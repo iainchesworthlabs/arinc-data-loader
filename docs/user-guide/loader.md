@@ -1,90 +1,95 @@
 # The loader, screen by screen
 
 The **ARINC Data Loader** has one working window, the **workbench**, plus a few dialogs. This page
-shows how the workbench is laid out; the tasks have their own pages.
+shows the layout of the workbench. The tasks have their own pages.
 
 ![The workbench, nothing chosen yet](../images/app-workbench-empty.png)
 
 ## The header
 
-At the top: the **ADL** mark and the name, a **readiness chip** (**SETUP** on the first-run screen,
-**NOT READY**, **READY**, **RUNNING** while a job runs, then **COMPLETE** or **FAILED** until the next one; the status bar at the bottom says the same), and the buttons
-[Preferences](preferences.md) and **About**. Under the header a [licence notice](licence.md#the-notice-under-the-header) shows when a licence
-ends soon, is in its grace period or has ended, or when the date of the computer looks wrong; it is never a dialog. At the
-right of the status bar the **edition chip** says which edition this is (**Community**, **Pro** or **Enterprise**); pressing
-it opens the [Licence window](licence.md).
+At the top, the header has the **ADL** mark and the name, a **readiness chip**, and the buttons
+[Preferences](preferences.md) and **About**. The readiness chip says **SETUP** on the first-run screen. Then it says
+**NOT READY** or **READY**. It says **RUNNING** while a job runs. After the job, it says **COMPLETE** or **FAILED** until
+the next job starts. The status bar at the bottom says the same.
+
+Under the header, a [licence notice](licence.md#the-notice-under-the-header) shows when a licence ends soon, when a
+licence is in its grace period, when a licence ended, or when the date of the computer looks wrong. The notice is never a
+dialog. At the right of the status bar, the **edition chip** says which edition this is (**Community**, **Pro** or
+**Enterprise**). When you press the chip, it opens the [Licence window](licence.md).
 
 ## The rail (left): what you are working with
 
-The rail has two numbered blocks. It scrolls by itself when the window is short; the action bar
-never does.
+The rail has 2 numbered blocks. The rail scrolls automatically when the window is short. The action bar
+never scrolls.
 
-**01 Target** is the equipment to talk to.
+**01 Target** is the equipment that the loader communicates with.
 
-- A chip says **SET** when the address and `THW_ID_POS` form something the loader can use, or
+- A chip says **SET** when the loader can use the address and the `THW_ID_POS`. Otherwise it says
   **NOT SET**.
-- **Find** looks for targets on the network (FIND), see
-  [Find a target](find-a-target.md). The targets that answered are listed under **FOUND**; click
-  one to fill in its address and `THW_ID_POS` (its row says **SELECTED**).
-- **Address** takes the target's IPv4 address, four numbers from 0 to 255 separated by dots
-  (`10.0.0.2`), and **THW_ID_POS** its identifier (`HNPFMS_L`). Type them yourself for a target
-  that does not answer FIND (or one reached over AFDX, which has no broadcast).
-- **Properties...** shows what is known about the target ([Preferences and the other
+- **Find** looks for targets on the network (FIND). See
+  [Find a target](find-a-target.md). **FOUND** lists the targets that answered. Click
+  a target to fill in its address and `THW_ID_POS`. The row of the target then says **SELECTED**.
+- **Address** takes the IPv4 address of the target. This is 4 numbers from 0 to 255 with dots between them
+  (`10.0.0.2`). **THW_ID_POS** takes the identifier of the target (`HNPFMS_L`). Type these values yourself for a
+  target that does not answer FIND, or for a target that you reach over AFDX. AFDX has no broadcast.
+- **Properties...** shows what the loader knows about the target ([Preferences and the other
   dialogs](preferences.md#target-properties)).
 
-**02 Media set** is what to upload, see [Choose and check a media set](choose-a-media-set.md).
+**02 Media set** is what the loader uploads. See [Choose and check a media set](choose-a-media-set.md).
 
 - A chip says **NOT CHOSEN**, **CHECKING**, **CHECKED**, **INVALID** or **UNCHECKED**.
-- **Choose folder...** picks the folder; **Re-check** reads and checks
-  it again; **Properties...** shows everything in it.
-- **LOADS** lists the loads in the set, each with a check box; **All** and **None** tick and
-  untick every one. The ticked loads are what an upload sends. While an upload runs, each ticked
+- **Choose folder...** picks the folder. **Re-check** reads and checks
+  the set again. **Properties...** shows everything in the set.
+- **LOADS** lists the loads in the set, each with a check box. **All** and **None** tick and
+  untick every load. An upload sends the ticked loads. While an upload runs, each ticked
   load shows its own progress bar, percentage and status here.
-- **WARNING** lines list where the set departs from the standard's recommendations.
+- **WARNING** lines list the places where the set differs from the recommendations of the standard.
 
 ## The work area (right)
 
-A strip at the top, **TRANSFER**, has the switch **Upload / Download**. The switch cannot be
-changed while a job runs. Whether the loader can work is said once, by the chip in the header; the
-panels say what is missing, and a finished transfer says how it ended in its receipt.
+A strip at the top, **TRANSFER**, has the switch **Upload / Download**. You cannot
+change the switch while a job runs. Only the chip in the header says whether the loader can work. The
+panels say what is missing. The receipt of a finished transfer says how the transfer ended.
 
-- **Upload** shows the plan ("Upload 1 load to HNPFMS_L"), the three **preflight tiles**
-  (Target, Media set, Loads; each with a chip that says whether it is in place), a banner that
-  says what to do next or "Ready to upload", the **payload** (the loads that will be sent, with
-  their contents and status) and, after a transfer, the **receipt**. See [Upload](upload.md).
+- **Upload** shows these items. See [Upload](upload.md).
+  - The plan ("Upload 1 load to HNPFMS_L").
+  - The 3 **preflight tiles** (Target, Media set, Loads). Each tile has a chip that says whether it is in place.
+  - A banner that says what to do next or "Ready to upload".
+  - The **payload**: the loads that the loader will send, with their contents and status.
+  - After a transfer, the **receipt**.
 - **Download** shows the mode (**Media defined** or **Operator defined**), the files, and the
   destination folder. See [Download](download.md).
 
 ## The dock (below the work area)
 
-Two tabs: **ACTIVITY**, the log of what the target said and what the loader noticed, and
-**TARGET CONFIGURATION**, the hardware and parts a target reported when you pressed **Read
-information**. **Clear** empties the log; **Hide** / **Show** collapses the dock. See
+The dock has 2 tabs. **ACTIVITY** is the log of what the target said and what the loader noticed.
+**TARGET CONFIGURATION** shows the hardware and parts that a target reported when you pressed **Read
+information**. **Clear** empties the log. **Hide** / **Show** collapses and expands the dock. See
 [The log, the receipt and failures](log-and-receipt.md).
 
 ## The action bar (bottom)
 
-Always visible. On the left: what is happening or what is missing ("Upload needs a checked media
-set, at least one ticked load and a target."), and a progress bar with a percentage while a job
-runs. On the right:
+The action bar is always visible. On the left, it shows what the loader does now or what is missing. An example is "Upload needs a
+checked media set, at least one ticked load and a target." It also shows a progress bar with a percentage while a job
+runs. On the right, it has these buttons:
 
 - **Read information** (Upload view only) asks the target what it holds.
-- The one main button, **Upload** or **Download**, dimmed until everything needed is in place.
-- **Abort**, only while an operation (not a FIND or a media set check) is running.
+- The main button, **Upload** or **Download**, is dimmed until everything that the job needs is in place.
+- **Abort** is available only while an operation runs (not during a FIND or a media set check).
 
 ## The footer
 
-The state (**Idle**, what is being done, **Complete**, **Failed**), the target, the media set
-folder and the version.
+The footer shows the state (**Idle**, a description of the current job, **Complete** or **Failed**), the target, the
+media set folder and the version.
 
 ## Closing the window during an operation
 
-If a job is running, closing the window asks first.
+If a job runs, the loader asks first when you close the window.
 
 ![The question asked when the window is closed during an operation](../images/app-close-dialog.png)
 
-**Keep working** closes the question. **Abort and close** asks the target to abort and closes when it
-confirms, which can take up to 13 seconds.
+**Keep working** closes the question. **Abort and close** asks the target to abort. The loader closes when the
+target confirms. This can take up to 13 seconds.
 
 ## What a first start looks like
 

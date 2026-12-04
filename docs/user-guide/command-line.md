@@ -1,10 +1,10 @@
 # Command line and exit codes
 
-Five of the programs are run from a command line: `adl_write_payloads`, which writes sample media sets, `adl_mock`, a mock target with no window, `adl_make_set`, which makes a media set from a description file and says what a media set holds, `adl_load`, which runs one operation on one target, and `adl_licence`, which shows and manages the licence on the computer. The three programs with windows (`adl_app`, `adl_media_gen` and `adl_mock_target`) take one option and nothing else.
+Five of the programs run from a command line. `adl_write_payloads` writes sample media sets. `adl_mock` is a mock target with no window. `adl_make_set` makes a media set from a description file and says what a media set holds. `adl_load` runs one operation on one target. `adl_licence` shows and manages the licence on the computer. The three programs with windows (`adl_app`, `adl_media_gen` and `adl_mock_target`) take one option and no other option.
 
 ## `adl_write_payloads`
 
-It writes the sample media sets of the libraries to a folder, so that you can try another loader on them, and reads each one back and verifies it. It is in the release packages beside the other programs ([Installing](installing.md#getting-the-programs)).
+It writes the sample media sets of the libraries to a folder. You can use them to try another loader. The program also reads each set back and verifies it. The release packages hold it beside the other programs ([Installing](installing.md#getting-the-programs)).
 
 ```text
 usage: adl_write_payloads [--scenario <name>]... <output-directory>
@@ -17,15 +17,15 @@ and has files in it is never overwritten.
 
 | Argument | What it does |
 | --- | --- |
-| `<output-directory>` | The folder to write into. It is made if it does not exist. Each scenario goes into a folder of its own, named for the scenario, with one `member_NNN` folder for each member. Give it once. Its name can have any characters in it, on Windows as elsewhere (accented letters, Japanese, an emoji). The program prints the folder as UTF-8, which a Windows console shows correctly when it is set to UTF-8 (`chcp 65001`). |
-| `--scenario <name>` | Write only this scenario. It can be given more than once, and a scenario named twice is written once. |
-| `--list` | Print the name and a one-line description of every scenario, and nothing else. It takes no other argument. |
+| `<output-directory>` | The folder to write into. The program makes it if it does not exist. Each scenario goes into its own folder, with the name of the scenario. That folder holds one `member_NNN` folder for each member. Give this argument once. The name can have any characters, on Windows and on other systems (accented letters, Japanese, an emoji). The program prints the folder as UTF-8. A Windows console shows UTF-8 correctly when you set it to UTF-8 (`chcp 65001`). |
+| `--scenario <name>` | Write only this scenario. You can give this option more than once. The program writes a scenario that you name twice only once. |
+| `--list` | Print the name and a one-line description of every scenario. The program prints nothing else. This option takes no other argument. |
 
-With no `--scenario`, every scenario is written.
+If you give no `--scenario`, the program writes every scenario.
 
 ### The scenarios
 
-`--list` prints this (the same four scenarios are described in [Files the programs read and write](../file-reference.md#scenarios)):
+`--list` prints this text. [Files the programs read and write](../file-reference.md#scenarios) describes the same four scenarios.
 
 ```text
 two-member
@@ -40,7 +40,7 @@ arinc615-boeing777
 
 ### An example
 
-This was run on Windows with the Release build, in a folder with no `samples` folder in it:
+This example ran on Windows with the Release build. The folder had no `samples` folder in it:
 
 ```text
 > adl_write_payloads --scenario two-member --scenario boeing777 samples
@@ -59,19 +59,21 @@ For each scenario the program prints one line:
 <name>: <n> members, <n> files, <n> loads, <n> batches, <n> findings -> <folder>
 ```
 
-A count of one is printed as `1 member`, `1 file`, `1 load`, `1 batch` or `1 finding`. After the line comes one indented line for each *finding*: the standard's clause and what departs from its recommendations. The samples have findings on purpose, because some of them follow the standard's own examples (Appendix F), which do not satisfy every recommendation. A finding is a warning. It does not make the program fail.
+For a count of one, the program prints `1 member`, `1 file`, `1 load`, `1 batch` or `1 finding`. After that line, the program prints one indented line for each *finding*. The line gives the standard's clause and what departs from its recommendations.
+
+The samples have findings on purpose. Some samples follow the standard's own examples (Appendix F). Those examples do not satisfy every recommendation. A finding is a warning. It does not make the program fail.
 
 ### Exit codes
 
 | Code | Meaning |
 | --- | --- |
-| 0 | Every scenario asked for was written, read back and verified. `--list` also ends with 0. |
-| 1 | A scenario could not be built, written, read back or verified. The scenarios before it were written. |
-| 2 | The command line could not be used. Nothing was written. The usage text is printed after the reason, on the error output. |
+| 0 | The program wrote, read back and verified every scenario that you asked for. `--list` also ends with 0. |
+| 1 | The program could not build, write, read back or verify a scenario. It wrote the scenarios before that scenario. |
+| 2 | The program could not use the command line. It wrote nothing. It prints the usage text after the reason, on the error output. |
 
 ### Messages
 
-The program prints errors on the error output, and the report and the list on the standard output.
+The program prints errors on the error output. It prints the report and the list on the standard output.
 
 | Message | Exit code | What to do |
 | --- | --- | --- |
@@ -80,12 +82,12 @@ The program prints errors on the error output, and the report and the list on th
 | `more than one output directory given` | 2 | Give one folder. |
 | `no output directory given` | 2 | Give the folder to write into, or use `--list`. |
 | `no scenario called <name> (see --list)` | 2 | Use a name that `--list` prints. |
-| `<scenario>: cannot build: <reason>` | 1 | A defect in the program: the sample could not be built. Report it ([Support](../support.md)). |
-| `<scenario>: cannot write <path>: <reason>` | 1 | The folder is not writable, or a `member_NNN` folder that has anything in it is there already. The program never writes into a folder that holds something. Remove it or choose another output folder. |
-| `<scenario>: cannot read back <path>: <reason>` | 1 | What was written could not be read back. Check the disk, then report it if it happens again. |
-| `<scenario>: does not verify: <reason>` | 1 | The set was written and does not pass the check. A defect in the program: report it. |
+| `<scenario>: cannot build: <reason>` | 1 | This is a defect in the program. It could not build the sample. Report it ([Support](../support.md)). |
+| `<scenario>: cannot write <path>: <reason>` | 1 | The folder is not writable, or a `member_NNN` folder that is not empty is already there. The program does not write into a folder that holds something. Remove that folder or choose another output folder. |
+| `<scenario>: cannot read back <path>: <reason>` | 1 | The program could not read back what it wrote. Check the disk. If it happens again, report it. |
+| `<scenario>: does not verify: <reason>` | 1 | The program wrote the set, and the set does not pass the check. This is a defect in the program. Report it. |
 
-An example of the second to last case, from running the same command twice:
+This example shows the second to last case. It happens when you run the same command twice:
 
 ```text
 > adl_write_payloads --scenario arinc615 samples
@@ -94,7 +96,7 @@ arinc615: cannot write samples\arinc615\member_001: member directory exists and 
 1
 ```
 
-The trees it writes have not been read by another loader ([What has been checked](../status.md)).
+No other loader read the trees that the program writes ([What has been checked](../status.md)).
 
 ## `adl_mock`
 
@@ -1004,15 +1006,15 @@ What a command prints when it works:
 
 ## The windows programs
 
-`adl_app`, `adl_media_gen` and `adl_mock_target` have one command-line option, and these exit codes:
+`adl_app`, `adl_media_gen` and `adl_mock_target` have one command-line option and the exit codes below:
 
 | Option | What it does |
 | --- | --- |
-| `--smoke-test` | Opens the window, draws one frame, prints `smoke-test: first frame drawn` and exits with code 0. It is for checking that a package starts. |
+| `--smoke-test` | Opens the window, draws one frame, prints `smoke-test: first frame drawn` and exits with code 0. Use it to check that a package starts. |
 
 | Exit code | Meaning |
 | --- | --- |
 | 0 | You closed the window, or `--smoke-test` drew its frame. |
-| 1 | The window could not be created. The program ends at once. |
+| 1 | The program could not create the window. The program ends at once. |
 
-No other exit code is set by the programs' code, and none is documented for them. A program that is stopped from outside, or that the system ends, has whatever code the system gives it.
+The programs' code sets no other exit code, and this guide documents none. If something outside stops a program, or the system ends it, the program has the exit code that the system gives it.

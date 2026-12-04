@@ -11,7 +11,7 @@ description: Community is free and open source, for the bench. Pro is for the ri
 <section class="adl-head"><div class="icl-wrap">
 <p class="icl-eyebrow">Pricing</p>
 <h1>The bench, the rig and the programme</h1>
-<p class="icl-lead">Community has everything for one engineer at a bench, free and open source. Pro is for the rig: many targets, unattended, with the record kept. Enterprise is for the programme: the whole site, and the evidence for certification work.</p>
+<p class="icl-lead">Community has everything for one engineer at a bench. It is free and open source. Pro is for the rig. It is for many targets, unattended, with the record kept. Enterprise is for the programme. It covers the whole site and gives the evidence for certification work.</p>
 </div></section>
 
 <section class="icl-section icl-section--tint"><div class="icl-wrap">
@@ -61,7 +61,7 @@ description: Community is free and open source, for the bench. Pro is for the ri
 <a class="icl-button icl-button--ghost" href="../support/#talk-to-us">Contact sales</a>
 </li>
 </ul>
-<p class="icl-muted">The Pro tools and the conformance kit are in development, and Pro and Enterprise are quoted on request. Every edition stays under the GNU General Public License: the Community programs do the same with or without a licence, and a paid edition takes nothing away. <a href="../licensing/">Licensing</a> has the detail.</p>
+<p class="icl-muted">The Pro tools and the conformance kit are in development. We quote Pro and Enterprise on request. Every edition stays under the GNU General Public License. The Community programs do the same with or without a licence. A paid edition takes nothing away. <a href="../licensing/">Licensing</a> has the detail.</p>
 </div></section>
 
 <section class="icl-section"><div class="icl-wrap">
@@ -100,19 +100,19 @@ description: Community is free and open source, for the bench. Pro is for the ri
 <section class="icl-section icl-section--tint"><div class="icl-wrap">
 <h2>Questions about the editions</h2>
 <div class="icl-faq">
-<details><summary>Does a licence change what the Community programs do?</summary><p>No. The Community programs do the same with or without a licence, and nothing in them is locked or hidden. The Pro tools are programs of their own, in a Pro package, that drive the same public commands anyone can use.</p></details>
-<details><summary>Can I use the Community edition at work?</summary><p>Yes. The GNU General Public License lets anyone use, change and share the code. If you distribute a program that includes the library, the licence's terms apply to that program too. <a href="../licensing/">Licensing</a> has the detail; take your own advice for your case.</p></details>
-<details><summary>What is a seat?</summary><p>The terms of Pro define a seat, and your licence file shows how many you have. An Enterprise site licence has no seat count.</p></details>
+<details><summary>Does a licence change what the Community programs do?</summary><p>No. The Community programs do the same with or without a licence. They do not lock or hide anything. The Pro tools are separate programs, in a Pro package. They drive the same public commands that anyone can use.</p></details>
+<details><summary>Can I use the Community edition at work?</summary><p>Yes. The GNU General Public License lets anyone use, change and share the code. If you distribute a program that includes the library, the licence's terms apply to that program too. <a href="../licensing/">Licensing</a> has the detail. Get your own advice about your case.</p></details>
+<details><summary>What is a seat?</summary><p>The terms of Pro define a seat. Your licence file shows how many seats you have. An Enterprise site licence has no seat count.</p></details>
 <!-- OWNER DECISION: the definition of a seat (pro-features decision B: one computer is recommended), and the trial terms (14 days on request, as in Virtual Serial Studio, is the plan). -->
-<details><summary>Can I try Pro first?</summary><p>Yes, ask us for a trial licence. The Community edition has every program and library, so you can try the software itself today.</p></details>
-<details><summary>What happens when a licence ends?</summary><p>Nothing you made is lost: a record written with Pro can be read and checked with no licence. An Enterprise licence keeps the tools released during its term working after it ends, because a programme that relies on a kit keeps the tool at that version.</p></details>
-<details><summary>Does the qualification kit qualify the tool for my project?</summary><p>Your project qualifies a tool, for its own use of it, and your authority accepts that. The kit is the evidence for the tool's side. <a href="../qualification-kit/">The qualification kit</a> says what is in it and who does what.</p></details>
-<details><summary>How do I buy?</summary><p>Tell us the edition, how many seats or which site, and which versions you use, and we send a quote. <a href="../support/#talk-to-us">Talk to us</a>.</p></details>
+<details><summary>Can I try Pro first?</summary><p>Yes. Ask us for a trial licence. The Community edition has every program and library. Because of this, you can try the software itself now.</p></details>
+<details><summary>What happens when a licence ends?</summary><p>You lose nothing that you made. Without a licence, you can read and check a record that Pro wrote. After an Enterprise licence ends, the tools that we released during its term continue to work. This is because a programme that relies on a kit keeps the tool at that version.</p></details>
+<details><summary>Does the qualification kit qualify the tool for my project?</summary><p>Your project qualifies a tool for its own use of the tool. Your authority accepts the qualification. The kit is the evidence about the tool. <a href="../qualification-kit/">The qualification kit</a> says what is in the kit and who does what.</p></details>
+<details><summary>How do I buy?</summary><p>Tell us the edition, how many seats or which site, and which versions you use. Then we send a quote. <a href="../support/#talk-to-us">Talk to us</a>.</p></details>
 </div>
 </div></section>
 
 <section class="icl-section icl-cta"><div class="icl-wrap">
 <h2>Start with Community</h2>
-<p class="icl-lead">Every program and library, free, on Windows, Linux and macOS.</p>
+<p class="icl-lead">Every program and library is free, on Windows, Linux and macOS.</p>
 <div class="icl-actions"><a class="icl-button" href="../downloads/">Download</a><a href="../support/#talk-to-us">Contact sales</a></div>
 </div></section>

@@ -9,36 +9,38 @@ layout: prose
 
 ## Before you ask
 
-- The [guide](user-guide/index.md) is organised by task. [Troubleshooting](user-guide/troubleshooting.md) lists what the programs show and what to check, starting with the most common.
-- [FAQ](faq.md) and the guide's [longer list of questions](user-guide/faq.md) answer the questions that come up first.
-- [What has been checked](status.md) says what has not been tried, so you know whether a problem is a known gap.
+- The [guide](user-guide/index.md) groups its pages by task. [Troubleshooting](user-guide/troubleshooting.md) lists what the programs show and what to check, with the most common first.
+- [FAQ](faq.md) and the guide's [longer list of questions](user-guide/faq.md) answer the questions that people ask first.
+- [What has been checked](status.md) says what the project did not try. Use it to see if a problem is a known gap.
 
 ## Report a problem
 
-Open an issue on the project's [GitHub issues](https://github.com/iainchesworthlabs/arinc-data-loader/issues) page and use the bug report form. It asks for:
+Open an issue on the project's [GitHub issues](https://github.com/iainchesworthlabs/arinc-data-loader/issues) page. Use the bug report form. The form asks for:
 
-- the version, which About shows, and the platform;
-- what happened and what you expected;
-- the steps to reproduce it;
+- the version, which About shows, and the platform
+- what happened and what you expected
+- the steps to reproduce it
 - the activity log text and the text of any dialog.
 
-The smallest load or header file that shows the problem helps most. There is a form for feature requests too. For more than a small change, open an issue before you send a pull request.
+The smallest load or header file that shows the problem helps most. There is also a form for feature requests. If you plan more than a small change, open an issue before you send a pull request.
 
-**Do not attach a load, a media set or a capture taken from a real aircraft or from a customer's equipment.** Make a small one that shows the problem.
+**Do not attach a load, a media set or a capture taken from a real aircraft or from a customer's equipment.** Make a small example that shows the problem.
 
 ## Report a security problem
 
-Report it privately, not as a public issue: on the repository's Security tab choose "Report a vulnerability". If you cannot use that, open an issue that says only that you have a security matter, with no details, and the maintainer will arrange a private channel. [The security policy](https://github.com/iainchesworthlabs/arinc-data-loader/blob/main/SECURITY.md) says what counts. The programs do not authenticate a target or encrypt anything, because ARINC 615A over TFTP has neither, and a report that depends on that is a limit of the protocol.
+Report it privately, not as a public issue. On the repository's Security tab, choose "Report a vulnerability". If you cannot use that, open an issue that says only that you have a security matter. Give no details in the issue. The maintainer will arrange a private channel.
+
+[The security policy](https://github.com/iainchesworthlabs/arinc-data-loader/blob/main/SECURITY.md) says which problems it covers. The programs do not authenticate a target or encrypt anything, because ARINC 615A over TFTP has neither. A report that depends on that is a limit of the protocol.
 
 ## Talk to us
 
-For Pro and Enterprise, a quote, a trial, the qualification kit or a port to your platform, tell us what you load, onto what, how many seats and which versions you use.
+For Pro and Enterprise, you can ask for a quote, a trial, the qualification kit or a port to your platform. Tell us what you load, onto what, how many seats and which versions you use.
 
-The form goes to one person and to no one else. Nothing you write is published, and there is no automatic reply: we answer by email, from our own address. Please put nothing confidential in it, and do not paste a load, a media set or a capture from a real aircraft or a customer's equipment. <a href="/privacy/#contact-form">What the form keeps, and for how long</a>.
+The form goes to one person and to no one else. We do not publish anything that you write. There is no automatic reply, but we answer by email, from our own address. Put nothing confidential in the form. Do not paste a load, a media set or a capture from a real aircraft or a customer's equipment. <a href="/privacy/#contact-form">What the form keeps, and for how long</a>.
 
 <form id="contact-form" class="adl-form" method="post" action="/api/contact">
 <input type="hidden" name="source" value="adl">
-<p class="adl-form__help">Every field is needed except the organisation.</p>
+<p class="adl-form__help">Fill in every field except the organisation.</p>
 <div>
 <label for="cf-name">Your name</label>
 <input id="cf-name" name="name" type="text" autocomplete="name" maxlength="100" required>
@@ -66,7 +68,7 @@ The form goes to one person and to no one else. Nothing you write is published, 
 <div>
 <label for="cf-message">Your message</label>
 <textarea id="cf-message" name="message" rows="7" minlength="10" maxlength="4000" required aria-describedby="cf-message-help"></textarea>
-<p id="cf-message-help" class="adl-form__help">At least 10 characters and at most 4,000, with no more than two web addresses.</p>
+<p id="cf-message-help" class="adl-form__help">Use at least 10 characters and no more than 4,000. Put no more than 2 web addresses in the message.</p>
 </div>
 <div class="adl-form__trap" aria-hidden="true">
 <label for="cf-ref">Leave this field empty</label>
@@ -85,7 +87,7 @@ The form goes to one person and to no one else. Nothing you write is published, 
 | --- | --- |
 | Community | Help from the community on the GitHub issues page. The project is maintained by one person, so there is no guaranteed response time and no promised schedule for a fix. Until version 1.0, only the latest release receives fixes. |
 | Pro | A private support channel with response targets, help with use and integration, supported versions with security fixes, and an update policy. |
-| Enterprise | A support agreement for the site, the [qualification kit](qualification-kit.md) for each supported version, and a version kept supported for as long as a kit relies on it. |
+| Enterprise | A support agreement for the site, the [qualification kit](qualification-kit.md) for each supported version, and support for a version for as long as a kit relies on that version. |
 
 <!-- OWNER DECISION: the support channel, hours, response times, supported versions and update policy for the paid editions. -->
 
