@@ -7,17 +7,17 @@ description: The ADL Library and the three tools built on it, the Data Loader, t
 <section class="adl-head"><div class="icl-wrap">
 <p class="icl-eyebrow">Products</p>
 <h1>A library and the tools built on it</h1>
-<p class="icl-lead">The ADL Library implements ARINC 615A and ARINC 665. The three tools are built on it and come in one package for Windows, Linux and macOS. Use the tools as they are, build the library into your own, or both.</p>
+<p class="icl-lead">The ADL Library implements ARINC 615A and ARINC 665. The three tools use the library. They come in one package for Windows, Linux and macOS. Use the tools as they are, build the library into your own tools, or do both.</p>
 <div class="icl-actions"><a class="icl-button" href="../downloads/">Download</a><a class="icl-button icl-button--ghost" href="../pricing/">Compare editions</a></div>
 </div></section>
 
 <section class="icl-section icl-section--tint"><div class="icl-wrap">
 <h2 class="icl-sr">The products</h2>
 <ul class="icl-grid adl-grid-4">
-<li><article class="icl-card"><p class="adl-kicker">For developers</p><h3><a href="library/">ADL Library</a></h3><p>Static C++23 libraries and a CMake package: the ARINC 615A codec, engine and runner, the ARINC 665 code, the media tree and the platform layer.</p><span class="icl-card__tag">Desktop systems and RTOS ports</span></article></li>
+<li><article class="icl-card"><p class="adl-kicker">For developers</p><h3><a href="library/">ADL Library</a></h3><p>Static C++23 libraries and a CMake package. They hold the ARINC 615A codec, engine and runner, the ARINC 665 code, the media tree and the platform layer.</p><span class="icl-card__tag">Desktop systems and RTOS ports</span></article></li>
 <li><article class="icl-card"><p class="adl-kicker">Desktop tool</p><h3><a href="data-loader/">Data Loader</a></h3><p>Checks a media set, finds targets, and runs Information, Upload and Download, with a log and a receipt.</p><span class="icl-card__tag">Windows, Linux, macOS</span></article></li>
-<li><article class="icl-card"><p class="adl-kicker">Desktop tool</p><h3><a href="media-set-generator/">Media Set Generator</a></h3><p>Builds an ARINC 665 load and media set from your files, and verifies it by reading it back.</p><span class="icl-card__tag">Windows, Linux, macOS</span></article></li>
-<li><article class="icl-card"><p class="adl-kicker">Desktop tool</p><h3><a href="mock-target/">Mock Target</a></h3><p>A software ARINC 615A target over real sockets, with faults you switch on.</p><span class="icl-card__tag">Windows, Linux, macOS</span></article></li>
+<li><article class="icl-card"><p class="adl-kicker">Desktop tool</p><h3><a href="media-set-generator/">Media Set Generator</a></h3><p>Builds an ARINC 665 load and media set from your files. Then it verifies the set by reading it.</p><span class="icl-card__tag">Windows, Linux, macOS</span></article></li>
+<li><article class="icl-card"><p class="adl-kicker">Desktop tool</p><h3><a href="mock-target/">Mock Target</a></h3><p>A software ARINC 615A target over real sockets, with faults that you switch on.</p><span class="icl-card__tag">Windows, Linux, macOS</span></article></li>
 </ul>
 </div></section>
 
@@ -25,8 +25,8 @@ description: The ADL Library and the three tools built on it, the Data Loader, t
 <div class="adl-two">
 <div>
 <h2>How they fit together</h2>
-<p>Every tool is a window on the library. The Media Set Generator writes media sets with the ARINC 665 code; the Data Loader reads and checks them with the same code, and loads them with the ARINC 615A engine; the Mock Target answers it with a separately written transfer layer, so the two ends of a dialogue share no transfer code.</p>
-<p>A program of your own can use any part: the ARINC 665 code alone in a build pipeline, the engine alone on an embedded target with its own network stack, or the runner for a whole operation over UDP.</p>
+<p>Every tool is a user interface to the library. The Media Set Generator writes media sets with the ARINC 665 code. The Data Loader reads and checks the media sets with the same code. It loads them with the ARINC 615A engine. The Mock Target answers the loader with its own transfer layer, a separate implementation. The two ends of a dialogue share no transfer code.</p>
+<p>A program of your own can use any part of the library. It can use the ARINC 665 code alone in a build pipeline. It can use the engine alone on an embedded target that has its own network stack. It can use the runner for a whole operation over UDP.</p>
 <ul class="adl-links"><li><a href="../developers/architecture/">Architecture</a></li><li><a href="../features/">All features</a></li></ul>
 </div>
 <ol class="adl-stack" aria-label="How the products are layered, from the tools at the top to the operating systems at the bottom">

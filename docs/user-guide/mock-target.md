@@ -1,94 +1,103 @@
 # Run the mock target
 
-The **ARINC Mock Target** behaves as this project reads ARINC 615A, over real network sockets, so
-you can use the loader without any hardware. It answers FIND, serves the Information, Upload and
-Download dialogues, keeps what an upload sends it, and can be told to misbehave on purpose so that
-you can watch the loader cope. It is **for practice, demonstrations and testing. It is not a real
-target**: it does not load anything into anything, and it has not been compared with any other
-implementation of the standard.
+The **ARINC Mock Target** behaves as this project reads ARINC 615A. It uses real network sockets, so
+you can use the loader without any hardware. It answers FIND and serves the Information, Upload and
+Download dialogues. It keeps what an upload sends to it. You can tell it to misbehave on purpose, to
+see how the loader reacts.
+
+It is **for practice, demonstrations and testing. It is not a real target**. It does not load
+anything into anything. No one compared it with any other implementation of the standard.
 
 ![The mock target, stopped](../images/mock-stopped.png)
 
-At the right of its status bar is the **edition chip**, which says which edition this is and opens the
-[Licence window](licence.md); a licence notice can show under the header. Neither changes what the mock target does.
+The edition chip is at the right of the status bar. It says which edition this is and opens the
+[Licence window](licence.md). A licence notice can show under the header. Neither changes what the mock target does.
 
-The window has the settings on the left, numbered, and on the right what the target is doing:
-the current operation, its activity log and the files it has stored. The header chip says
-**STOPPED** or **SERVING**, and **Start** and **Stop** are the two buttons next to it. Every
-setting is dimmed while the target is serving: stop it, change what you want, start it again.
+The window has the numbered settings on the left. On the right, it shows what the target does: the
+current operation, its activity log and the files that it stored. The header chip says **STOPPED** or
+**SERVING**. **Start** and **Stop** are the two buttons next to the chip. The window dims every setting
+while the target serves.
+
+To change a setting:
+
+1. Stop the target.
+2. Change the setting.
+3. Start the target again.
 
 ## 01 Identity
 
-What the target answers when a loader asks FIND, and how it is addressed.
+What the target answers when a loader asks FIND, and how a loader addresses the target.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| **Hardware ID** | `HNPFMS` | The target's hardware ID, at most 15 characters. Required: **Start** is dimmed without it |
+| **Hardware ID** | `HNPFMS` | The target's hardware ID, at most 15 characters. Required. **Start** is dimmed without it |
 | **Type name** | `FMS` | The kind of equipment, at most 8 characters |
-| **Position** | `L` | Where it is fitted (left, right ...), at most 8 characters. May be empty |
+| **Position** | `L` | Where the equipment is fitted (for example left or right), at most 8 characters. Can be empty |
 | **Literal name** | `FMS LEFT` | A readable name, at most 20 characters |
 | **Manufacturer code** | `HNP` | The manufacturer's code, at most 3 characters |
-| **THW_ID_POS** | (shown) | The hardware ID, an underscore and the position, here `HNPFMS_L`. This is what you type into the loader to address the target. **Copy** puts it on the clipboard |
+| **THW_ID_POS** | (shown) | The hardware ID, an underscore and the position, here `HNPFMS_L`. Type this in the loader to address the target. **Copy** puts it on the clipboard |
 
-The window does not check those lengths. If one of the five fields is longer, the target cannot
-build its answer to FIND, so it sends none: the loader's FIND lists nothing from this target, and
-the mock target's activity log still says "answered FIND". An operation that names the target by
-hand does not use the FIND answer.
+The window does not check those lengths. If one of the five fields is longer than the limit, the
+target cannot build its answer to FIND, so it sends no answer. Then the loader's FIND lists nothing
+from this target, and the mock target's activity log still says "answered FIND". An operation that
+names the target by hand does not use the FIND answer.
 
 ## 02 Ports
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| **TFTP control port** | 59 | The port the loader's requests go to. The standard says 59. The loader asks the target to use a port of its own for the files it serves, so the two can share a machine as long as the loader's control port (in its [Preferences](preferences.md)) is not also 59 |
-| **FIND port** | 1001 | The port FIND requests arrive on |
-| **This computer only (127.0.0.1)** | off | Listens on the loopback address alone instead of every network interface. A loader on the same computer can reach it and no other computer can; the operating system's firewall does not ask about it. Leave it off for a loader on another machine |
+| **TFTP control port** | 59 | The port that the loader's requests go to. The standard says 59. The loader asks the target to use a port of its own for the files that it serves. The target and the loader can share a computer if the loader's control port (in its [Preferences](preferences.md)) is not 59 |
+| **FIND port** | 1001 | The port on which FIND requests arrive |
+| **This computer only (127.0.0.1)** | off | The target listens on the loopback address only, and not on every network interface. A loader on the same computer can reach the target. No other computer can reach it. The firewall of the operating system does not ask about it. Leave this off for a loader on another computer |
 
-Both ports must be between 1 and 65535. On Linux and macOS, ports below 1024 may need extra
-privilege, and on Windows the firewall may ask the first time (see
+Both ports must be between 1 and 65535. On Linux and macOS, ports below 1024 can need extra
+privilege. On Windows, the firewall can ask the first time (see
 [Installing](installing.md#what-the-firewall-asks)).
 
 ## 03 Storage
 
-**Choose folder...** names a folder where the target keeps what an upload sends it, and where
-the files it can give in a download are taken from. **Open folder** opens it.
+**Choose folder...** names a folder. The target keeps in this folder what an upload sends to it, and
+takes from it the files that it can give in a download. **Open folder** opens the folder.
 
-- An **upload** is stored in `<storage>/<load part number>/<file name>`: one folder per load, with
-  the header file, the data files and the support files as the target read them.
+- The target stores an **upload** in `<storage>/<load part number>/<file name>`. There is 1 folder for
+  each load, with the header file, the data files and the support files as the target read them.
 - A **download** serves the files in `<storage>/holds`. You make the `holds` folder yourself inside
-  the storage folder: the mock target does not make it. The list of files is read **once, when you
-  press Start**; a file you put there while the target is serving is not offered until you stop and
-  start again. With no storage folder, no `holds` folder, or an empty `holds`, the target holds one
-  file, `DEMO.TXT`.
-- With no storage folder the target still works, but an upload is not kept. The window says so
-  ("No storage folder chosen. The target still serves; an upload is not kept.").
+  the storage folder, because the mock target does not make it. The target reads the list of files
+  **once, when you press Start**. If you put a file in the folder while the target serves, the
+  target does not offer it. Stop the target and start it again to offer it. If there is no storage folder, no
+  `holds` folder or an empty `holds` folder, the target holds 1 file, `DEMO.TXT`.
+- If there is no storage folder, the target still works, but it does not keep an upload. The window
+  says so ("No storage folder chosen. The target still serves; an upload is not kept.").
 
 ## 04 Behaviour
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| **Think time** | 1000 ms (0 to 60 000) | How long the target takes to answer a request, as a slow piece of equipment would |
+| **Think time** | 1000 ms (0 to 60 000) | The time that the target takes to answer a request, as a slow piece of equipment does |
 | **Status period** | 4 s (0 to 3600) | How often the target writes a status file while it works. A shorter period makes a demonstration faster |
 
 In the pictures of the mock target in this guide, **Think time** is 500 and **Status period** is 2.
 
 ## 05 Fault injection
 
-Everything here defaults to *behaving*. The block's chip says **BEHAVING** or **N ACTIVE**, and
-**Reset all** puts every fault back, so a demonstration cannot quietly run with a fault left on.
-This block is below the fold in a short window, so while any fault is armed a chip (**2 faults
-injected**) also shows in the header and in the footer; press it and the rail scrolls to this block.
-The faults are for seeing what the loader does when the target is not well behaved.
+Every setting here has the default *behaving*. The chip of the block says **BEHAVING** or **N ACTIVE**.
+**Reset all** puts every fault back, so a demonstration cannot run with a fault left on without your
+knowledge.
 
-| Fault | What the target does | What you should see in the loader |
+In a short window, you cannot see this block without scrolling. While any fault is set, a chip
+(**2 faults injected**) also shows in the header and in the footer. Press the chip to scroll the rail
+to this block. Use the faults to see what the loader does when the target does not behave well.
+
+| Fault | What the target does | What you see in the loader |
 | --- | --- | --- |
-| **Answer WAIT** (seconds) | Answers the loader's first request with WAIT for that many seconds (the standard's way to say "not yet") | The log notes that the target asked to wait; the operation starts later |
-| **Answer WAIT every request** | Does that for every request | The loader waits each time |
+| **Answer WAIT** (seconds) | Answers the loader's first request with WAIT for that number of seconds (the standard's way to say "not yet") | The log notes that the target asked to wait. The operation starts later |
+| **Answer WAIT every request** | Does the same for every request | The loader waits each time |
 | **Refuse** | Refuses the chosen operation (*Information*, *Upload*, *Download (media defined)*, *Download (operator defined)*) with "operation denied" | The operation ends **FAILED**, the outcome is "denied by the target", and a dialog opens |
 | **Drop every Nth status file** | Does not send every Nth status file | The log reports status files lost |
-| **Corrupt served files** | Flips a bit in the middle of each file it serves, **protocol files included**: the initialization file that every operation (Information, Upload and both Downloads) starts with, and each file a download gives | The operation usually ends at once, **FAILED**, for example with "unsupported protocol version" (the damaged protocol file), before any data is transferred |
-| **Send a wrong checksum option** | Attaches a wrong check value to the files it serves | The log shows `checksum did not match: <file>` as a **NOTE** line, the file is still received and kept, and the operation **completes**: the mismatch is only a note, so read the log |
-| **Abort after N status files** | Stops on its own after N status files, saying it aborted | The outcome is "aborted by the target" |
-| **Go silent after the first status file** | Stops answering at all | The loader waits for its 13 second time-out, then reports "data load protocol time-out". The target stays silent until the next operation request arrives, which wakes it (its log says "wakes for a new operation"): you do not need to stop and start it |
+| **Corrupt served files** | Flips a bit in the middle of each file that it serves. This includes the **protocol files**: the initialization file that every operation (Information, Upload and both Downloads) starts with, and each file that a download gives | The operation usually ends at once with **FAILED**, for example with "unsupported protocol version" (the damaged protocol file), before any data is transferred |
+| **Send a wrong checksum option** | Attaches a wrong check value to the files that it serves | The log shows `checksum did not match: <file>` as a **NOTE** line. The loader still receives and keeps the file, and the operation **completes**. The mismatch is only a note, so read the log |
+| **Abort after N status files** | Stops by itself after N status files, and says that it aborted | The outcome is "aborted by the target" |
+| **Go silent after the first status file** | Stops all answers | The loader waits for its 13 second time-out, then reports "data load protocol time-out". The target stays silent until the next operation request arrives. That request wakes the target (its log says "wakes for a new operation"). You do not need to stop and start the target |
 
 ![The mock target with a fault set](../images/mock-faults.png)
 
@@ -101,28 +110,31 @@ A file that cannot be used loads nothing, and the line beside the button says wh
 ## What Read information shows
 
 When the loader runs **Read information**, the mock target always reports the same fixed sample: the
-hardware "FMS LEFT", serial number `SN-0001`, and two parts, `ACM47-1234-5678` ("FMS 1 OPS") and
-`ACM47-8765-4321 A` ("FMS 1 DATA"). It is not taken from the identity settings or from the storage
-folder, and it does not change when an upload is stored. The first part number happens to be the
-load made in [the demonstration](demonstration.md), so seeing it does not mean an upload has
+hardware "FMS LEFT", serial number `SN-0001`, and 2 parts. The parts are `ACM47-1234-5678`
+("FMS 1 OPS") and `ACM47-8765-4321 A` ("FMS 1 DATA"). The target does not take the sample from the
+identity settings or from the storage folder. The sample does not change when the target stores an
+upload. The first part number is also the part number of the load that
+[the demonstration](demonstration.md) makes. Because of this, you cannot use it to see that an upload
 happened.
 
 ## The right-hand side
 
-- **Operation** shows what the target is doing (Information, Upload, Download (media defined),
-  Download (operator defined), *Waiting for a request* or *Not started*) and, for an operation
-  that has progress, the percentage "of the
-  target's list". The bar moves only while the target is working on a request. Whether the target
-  is serving is said once, by the chip in the header; the footer says where it listens.
-- **Activity** lists every status file, file read or written, WAIT and abort, each with its time
-  and a colour for its seriousness. **Clear** empties it.
-- **Stored files** lists the files an upload left, with their sizes.
+- **Operation** shows what the target does (Information, Upload, Download (media defined),
+  Download (operator defined), *Waiting for a request* or *Not started*). For an operation that has
+  progress, it also shows the percentage "of the target's list". The bar moves only while the target
+  works on a request. The chip in the header says once whether the target serves. The footer says
+  where the target listens.
+- **Activity** lists every status file, every file read or written, every WAIT and every abort. Each
+  entry has its time and a colour for its seriousness. **Clear** empties the list.
+- **Stored files** lists the files that an upload left, with their sizes.
 
 ![The mock target after an upload](../images/mock-stored.png)
 
 ## Stopping
 
-**Stop** (the main button while the target is serving, as **Start** is while it is stopped) ends the session at once. If an operation was running the loader will notice that the
-target went quiet and report it (see [Troubleshooting](troubleshooting.md#the-target-does-not-answer)).
+**Stop** ends the session at once. **Stop** is the main button while the target serves, and **Start**
+is the main button while the target is stopped. If an operation runs when you press **Stop**, the loader will notice that
+the target went quiet, and will report it (see
+[Troubleshooting](troubleshooting.md#the-target-does-not-answer)).
 
 Next: [the loader](loader.md).

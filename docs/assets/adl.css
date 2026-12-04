@@ -105,6 +105,8 @@
 /* Keep the FAQ and body text on the left edge of the page, with a readable line length */
 .icl-section .icl-faq { margin-inline: 0; }
 .icl-section > .icl-wrap > p { max-width: var(--icl-measure); }
+/* The note under the editions runs the width of the cards, not of one column */
+.icl-section > .icl-wrap > .adl-plans + p { max-width: none; margin-top: var(--icl-space-5); font-size: var(--icl-step--1); }
 
 /* ---------- The product pages ---------- */
 

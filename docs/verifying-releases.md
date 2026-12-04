@@ -1,24 +1,24 @@
 # Verifying a release
 
-*For people who download ARINC Data Loader. How the release is built and signed is
-[Releasing](releasing.md).*
+*For people who download ARINC Data Loader. [Releasing](releasing.md) describes how the project builds and
+signs the release.*
 
-Every GitHub release carries, beside the packages:
+Every GitHub release has the packages and these items:
 
-- `SHA512SUMS`, the SHA-512 of every file in the release except the signatures and itself;
-- a detached PGP signature `<file>.asc` for **every** file, `SHA512SUMS` included, made with the
-  organisation's release key;
-- a GitHub **build-provenance attestation** for every file except the signatures, which says that the file
-  was built by the release workflow of this repository, from this commit, on GitHub's runners;
-- the software bill of materials, `arinc-data-loader-<version>.spdx.json` (SPDX 2.3) and
-  `arinc-data-loader-<version>.cdx.json` (CycloneDX 1.6), with the SPDX documents of the Qt modules it
-  refers to.
+- `SHA512SUMS` has the SHA-512 of every file in the release except the signatures and itself.
+- A detached PGP signature `<file>.asc` is there for **every** file, `SHA512SUMS` included. The organisation's
+  release key makes the signature.
+- A GitHub **build-provenance attestation** is there for every file except the signatures. It says that the
+  release workflow of this repository built the file from this commit on GitHub's runners.
+- The software bill of materials is `arinc-data-loader-<version>.spdx.json` (SPDX 2.3) and
+  `arinc-data-loader-<version>.cdx.json` (CycloneDX 1.6). The release also has the SPDX documents of the Qt
+  modules that the software bill of materials refers to.
 
-Each check answers a different question, so use the ones you can:
+Each check answers a different question. Use the checks that you can:
 
 | Check | What it shows | What it does not |
 | --- | --- | --- |
-| SHA-512 | The file you have is the file that was listed | Who listed it |
+| SHA-512 | The file that you have is the file that the list names | Who made the list |
 | PGP signature | The holder of the release key signed exactly this file | That the build was sound |
 | Attestation | GitHub's runner built this file from this repository's workflow at that commit | Anything about the key |
 
@@ -32,16 +32,18 @@ Each check answers a different question, so use the ones you can:
 | Created | 2026-10-22 |
 | Expires | 2028-10-21 |
 
-The public key is [`docs/signing-key.asc`](signing-key.asc) in this repository, and
-the same file is in each release as `arinc-data-loader-release-key.pgp`. Release 0.1.0 was signed with an earlier key, `C6B4 AD93 067E B501 F450  5BCF 3FF3 6825 5329 8A53`, and lists
-`SHA256SUMS`; the steps below use `SHA256SUMS` and `sha256sum` for it. The key is **not** on a
-keyserver. Do not trust a key because it came with the download: compare the fingerprint above with
-the one in [SECURITY.md](../SECURITY.md), which is a separate file, and with the
-repository on GitHub as you see it.
+The public key is [`docs/signing-key.asc`](signing-key.asc) in this repository. The same file is in each
+release as `arinc-data-loader-release-key.pgp`. The project signed release 0.1.0 with an earlier key, `C6B4 AD93 067E B501 F450  5BCF 3FF3 6825 5329 8A53`. That release lists
+`SHA256SUMS`. For that release, use `SHA256SUMS` and `sha256sum` in the steps below. The key is **not** on a
+keyserver.
+
+Do not trust a key because it came with the download. Compare the fingerprint above with
+the fingerprint in [SECURITY.md](../SECURITY.md), which is a separate file. Also compare it with the
+repository on GitHub, as you see it.
 
 ## 1. Check the signatures
 
-You need [GnuPG](https://gnupg.org/) (`gpg`). Download the release's files into one directory, then:
+You need [GnuPG](https://gnupg.org/) (`gpg`). Download the files of the release into one directory. Then run these commands:
 
 ```sh
 gpg --import arinc-data-loader-release-key.pgp     # or docs/signing-key.asc from the repository
@@ -53,7 +55,7 @@ gpg --verify arinc-data-loader-0.1.2-linux-x86_64.tar.gz.asc arinc-data-loader-0
 
 A good signature says `Good signature from "ARINC Data Loader Releases <...>"`. gpg also prints
 `WARNING: This key is not certified with a trusted signature!` unless you have signed the key
-yourself. That is expected: the fingerprint comparison above is the check.
+yourself. This warning is normal. The fingerprint comparison above is the check.
 
 ## 2. Check the checksums
 
@@ -67,12 +69,12 @@ shasum -a 512 --check SHA512SUMS                  # macOS
 Get-FileHash -Algorithm SHA512 .\arinc-data-loader-0.1.2-windows-x86_64.zip
 ```
 
-Signing `SHA512SUMS` signs every file in it, so a good signature on `SHA512SUMS` plus a matching sum
-is as good as a signature on the file.
+A signature on `SHA512SUMS` covers every file that it lists. A good signature on `SHA512SUMS` and a matching
+sum are as good as a signature on the file.
 
 ## 3. Check the attestation
 
-With the [GitHub CLI](https://cli.github.com/) (`gh`), after `gh auth login`:
+Use the [GitHub CLI](https://cli.github.com/) (`gh`). Run `gh auth login` first. Then run:
 
 ```sh
 gh attestation verify arinc-data-loader-0.1.2-linux-x86_64.tar.gz \
@@ -80,18 +82,18 @@ gh attestation verify arinc-data-loader-0.1.2-linux-x86_64.tar.gz \
     --signer-workflow iainchesworthlabs/icl-common-infra/.github/workflows/release-publish.yml
 ```
 
-It prints the commit and the workflow run the file came from. `--source-ref refs/tags/v0.1.2` also
-pins the tag. Without `gh`, the attestation is in the release's
-[attestations page](https://github.com/iainchesworthlabs/arinc-data-loader/attestations).
+It prints the commit and the workflow run that the file came from. The option `--source-ref refs/tags/v0.1.2`
+also pins the tag. If you do not have `gh`, find the attestation on the
+[attestations page](https://github.com/iainchesworthlabs/arinc-data-loader/attestations) of the release.
 
-The SPDX SBOM is attested as a statement about the packages: `gh attestation verify <package> --repo
+The attestation of the SPDX SBOM is a statement about the packages. To verify it, run `gh attestation verify <package> --repo
 iainchesworthlabs/arinc-data-loader --predicate-type https://spdx.dev/Document/v2.3`.
 
 ## All of it at once
 
 [`tools/release/verify_release.sh`](../tools/release/verify_release.sh) does steps 1 to 3 on a
-directory of downloaded files (it needs `gpg`, `sha512sum` and `gh`; if `sha512sum` is missing, as it may be
-on macOS where step 2 uses `shasum`, do the steps by hand), and is what the release workflow runs on its own
+directory of downloaded files. It needs `gpg`, `sha512sum` and `gh`. If the machine does not have `sha512sum`, do the steps by
+hand. This can be the case on macOS, where step 2 uses `shasum`. The release workflow runs the script on its own
 output before it drafts the release:
 
 ```sh
@@ -101,31 +103,31 @@ tools/release/verify_release.sh ./downloaded-release docs/signing-key.asc
 ## What the packages are, and what they are not
 
 - **The packages are not code-signed by a certificate that operating systems trust.** The four
-  Windows programs carry an Authenticode signature from the organisation's test certificate (the
-  package is named `-testsigned`; one built without signing is named `-unsigned`), and there is no
-  Developer ID signature or notarisation on macOS. The PGP signature above is the project's own.
-  Expect the system to warn the first time:
-  - *Windows* (SmartScreen): "Windows protected your PC": choose **More info**, then **Run anyway**,
-    after you have verified the zip. The test signature is trusted only on a machine that has
-    installed the test CA
+  Windows programs have an Authenticode signature from the organisation's test certificate (the package is named
+  `-testsigned`, and a build without signing is named `-unsigned`). On macOS, there is no Developer ID signature and no notarisation. The PGP signature above is the
+  project's own. Expect the system to show a warning the first time:
+  - *Windows* (SmartScreen): the message is "Windows protected your PC". Verify the zip first. Then choose
+    **More info** and then **Run anyway**. Windows trusts the test signature only on a machine that has the
+    test CA installed
     ([how](https://github.com/iainchesworthlabs/icl-common-infra/blob/develop/docs/test-signing.md)).
-  - *macOS* (Gatekeeper): the bundles are signed ad hoc (which an Apple-silicon Mac needs to run them
-    at all), not by an identified developer. After verifying the disk image, open the application
-    with a right click, **Open**, or allow it under *System Settings, Privacy & Security*. A file
-    downloaded with a browser carries a quarantine flag; `xattr -dr com.apple.quarantine
-    "ARINC Data Loader.app"` removes it from a copy you have verified.
-  - *Linux*: nothing asks; the tar.gz unpacks into a directory of its own.
-- **Qt is in the packages as separate shared libraries**, under the LGPL, as the
-  [notices](../notices/README.md) in `NOTICES.txt` (inside every package, and in each program under
-  About, Licences) say. You can replace them with another build of the same Qt version.
-- **Reproducibility.** The builds are made on GitHub's hosted runners from a pinned toolchain
-  ([CI](ci.md), "What CI pins") but are not bit-for-bit reproducible: the attestation tells you
-  where a file came from, not that you would get the same bytes.
+  - *macOS* (Gatekeeper): the bundles have an ad hoc signature, not a signature of an identified developer.
+    An Apple-silicon Mac needs an ad hoc signature to run them at all. First verify the disk image. Then
+    open the application with a right click and **Open**, or allow it under *System Settings, Privacy &
+    Security*. A file that you download with a browser has a quarantine flag. The command `xattr -dr
+    com.apple.quarantine "ARINC Data Loader.app"` removes the flag from a copy that you verified.
+  - *Linux*: the system shows no prompt. The tar.gz unpacks into a directory of its own.
+- **Qt is in the packages as separate shared libraries**, under the LGPL. The
+  [notices](../notices/README.md) in `NOTICES.txt` say this. `NOTICES.txt` is inside every package, and in
+  each program under About, Licences. You can replace the libraries with another build of the same Qt
+  version.
+- **Reproducibility.** GitHub's hosted runners make the builds from a pinned toolchain
+  ([CI](ci.md), "What CI pins"). The builds are not bit-for-bit reproducible. The attestation tells you
+  where a file came from. It does not tell you that you will get the same bytes.
 
 ## If a check fails
 
-Do not run the file. A mismatch can be a damaged download; download it again and compare. A bad
+Do not run the file. A mismatch can be a damaged download, so download the file again and compare. A bad
 signature on a file whose sum matches `SHA512SUMS` means that `SHA512SUMS` or the signature is not
 what the project published. In either case, report it privately, as [SECURITY.md](../SECURITY.md)
-describes. If the release key itself is ever revoked or replaced, the announcement is in `SECURITY.md`
-and in the release notes of the first release signed with the new one.
+describes. If the project revokes or replaces the release key itself, it will announce this. The announcement will be in `SECURITY.md`
+and in the release notes of the first release that the project signs with the new key.

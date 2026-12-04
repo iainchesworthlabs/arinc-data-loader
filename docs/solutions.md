@@ -16,17 +16,17 @@ description: How makers of loader hardware, suppliers of loadable software, test
 <div>
 <p class="adl-kicker">For makers of ground support equipment and loader hardware</p>
 <h2>Build a data loader</h2>
-<p>Put the ARINC 615A side of the loader in your own product, so your team writes the user interface, the hardware support and the workflow, and not the protocol.</p>
+<p>Put the ARINC 615A side of the loader in your own product. Your team then writes the user interface, the hardware support and the workflow. Your team does not write the protocol.</p>
 <ul class="adl-ticks">
 <li>The engine runs FIND, Information, Upload and both Downloads, with the time-outs, retries and aborts of the standard.</li>
-<li>It holds no socket, thread or clock, so it fits a desktop program, a portable loader on an RTOS, or a network stack of your own.</li>
+<li>It holds no socket, thread or clock. It fits a desktop program, a portable loader on an RTOS, or a network stack of your own.</li>
 <li>The runner drives a whole operation over UDP when you want it to.</li>
 <li>The ARINC 665 code checks every media set before your product sends it.</li>
 <li>Enterprise adds platform and target-side work on your system, by agreement.</li>
 </ul>
 <ul class="adl-uses"><li><a href="../products/library/">ADL Library</a></li><li><a href="../platforms/">Platforms</a></li><li><a href="../products/mock-target/">Mock Target</a></li></ul>
 </div>
-<figure class="adl-shot"><img src="../images/app-workbench-ready.png" width="1280" height="900" loading="lazy" alt="The Data Loader with a media set checked and a target named, ready to upload."><figcaption>The Data Loader is one loader built on the library.</figcaption></figure>
+<figure class="adl-shot"><img src="../images/app-workbench-ready.png" width="1280" height="900" loading="lazy" alt="The Data Loader with a media set checked and a target named, ready to upload."><figcaption>The Data Loader is one loader that uses the library.</figcaption></figure>
 </div>
 </div></section>
 
@@ -35,13 +35,13 @@ description: How makers of loader hardware, suppliers of loadable software, test
 <div>
 <p class="adl-kicker">For suppliers of avionics software</p>
 <h2>Package loadable software</h2>
-<p>Deliver each software part as an ARINC 665 media set: the header file, the data and support files, the lists and the check values, laid out the way a loader expects.</p>
+<p>Deliver each software part as an ARINC 665 media set. The set has the header file, the data and support files, the lists and the check values. The files are in the arrangement that a loader expects.</p>
 <ul class="adl-ticks">
-<li>The Media Set Generator builds a set from a form, and verifies it by reading it back.</li>
-<li>The library does the same in your build pipeline, with no window, from a description of the loads.</li>
-<li>The check reports each place a set departs from the standard's recommendations, with the clause, before the set leaves you.</li>
-<li>Sample sets, including the ARINC 615 and Boeing 777 layouts of Appendix F, for trying a loader.</li>
-<li>Pro adds a media set pipeline: batches of sets from one table, comparison and manifests (planned).</li>
+<li>The Media Set Generator builds a set from a form. It verifies the set by reading it from disk.</li>
+<li>The library does the same in your build pipeline, with no window. It uses a description of the loads.</li>
+<li>Before the set leaves you, the check reports each place where the set differs from the standard's recommendations, with the clause.</li>
+<li>You get sample sets, including the ARINC 615 and Boeing 777 layouts of Appendix F. Use the sets to try a loader.</li>
+<li>Pro adds a media set pipeline for batches of sets from one table, for comparison and for manifests (planned).</li>
 </ul>
 <ul class="adl-uses"><li><a href="../products/media-set-generator/">Media Set Generator</a></li><li><a href="../products/library/">ADL Library</a></li></ul>
 </div>
@@ -54,11 +54,11 @@ description: How makers of loader hardware, suppliers of loadable software, test
 <div>
 <p class="adl-kicker">For test labs and integrators</p>
 <h2>Test benches and CI</h2>
-<p>Exercise a loading process without the equipment, against a target that fails on demand in eight ways, and run the same operations again in continuous integration.</p>
+<p>Test a loading process without the equipment. Use a target that fails on demand in eight ways. Run the same operations again in continuous integration.</p>
 <ul class="adl-ticks">
-<li>The Mock Target answers over real sockets, and waits, refuses, drops, corrupts, aborts or goes silent when told to.</li>
-<li>The Data Loader gives a log and a receipt for each operation, to compare runs.</li>
-<li>In your own tests, the library's fake platform runs whole operations with no network and with time that moves only when told, so a failure repeats every time.</li>
+<li>The Mock Target answers over real sockets. It waits, refuses, drops, corrupts, aborts or goes silent when you tell it to.</li>
+<li>The Data Loader gives a log and a receipt for each operation. You can use them to compare runs.</li>
+<li>In your own tests, the library's fake platform runs whole operations with no network. Time in the fake platform moves only when the test tells it to move. Because of this, a failure repeats every time.</li>
 <li>Pro adds rig automation, kept records and a rack of simulated targets with repeatable fault scenarios (planned).</li>
 </ul>
 <ul class="adl-uses"><li><a href="../products/mock-target/">Mock Target</a></li><li><a href="../products/data-loader/">Data Loader</a></li><li><a href="../developers/testing/">Testing</a></li></ul>
@@ -72,11 +72,11 @@ description: How makers of loader hardware, suppliers of loadable software, test
 <div>
 <p class="adl-kicker">For programmes that assess their tools</p>
 <h2>Certification projects</h2>
-<p>A project that uses a tool to prepare, check or load software decides whether the tool needs to be assessed, and at what level. The evidence for that assessment is about the tool: what it is for, how it was made and checked, and what it could get wrong.</p>
+<p>A project that uses a tool to prepare, check or load software decides whether to assess the tool, and at what level. The evidence for that assessment is about the tool. It says what the tool is for, how its maker made and checked it, and what errors it can make.</p>
 <ul class="adl-ticks">
 <li>The qualification kit of the Enterprise edition collects that evidence for each supported version.</li>
-<li>Much of it comes from records the project keeps already: the tests and their results, the coverage pages, the build records, the signed releases.</li>
-<li>Your project keeps its own part: the plan, the level, the assessment in your environment, and the dealings with your authority.</li>
+<li>Much of it comes from records that the project already keeps. These are the tests and their results, the coverage pages, the build records and the signed releases.</li>
+<li>Your project keeps its own part. This is the plan, the level, the assessment in your environment, and the contact with your authority.</li>
 </ul>
 <ul class="adl-uses"><li><a href="../qualification-kit/">Qualification kit</a></li><li><a href="../assurance/">How it is verified</a></li><li><a href="../pricing/">Enterprise</a></li></ul>
 </div>
@@ -90,6 +90,6 @@ description: How makers of loader hardware, suppliers of loadable software, test
 
 <section class="icl-section icl-section--tint icl-cta"><div class="icl-wrap">
 <h2>Not sure which fits?</h2>
-<p class="icl-lead">Tell us what you load, and onto what.</p>
+<p class="icl-lead">Tell us what you load and what you load it onto.</p>
 <div class="icl-actions"><a class="icl-button" href="../support/#talk-to-us">Talk to us</a><a href="../pricing/">Compare editions</a></div>
 </div></section>

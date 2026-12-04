@@ -1,35 +1,40 @@
 # Keyboard
 
-The windows can be used without a mouse. This page says what works in the **loader**, which has had
-a keyboard pass and automated tests for it; the generator and the mock target follow the same
-rules but have not had that pass yet. None of it has been checked with a screen reader (the
-controls carry accessible names that are the text on the screen, so one should announce them, but
-that is untested).
+You can use the windows without a mouse. This page says what works in the **loader**. The loader had
+a keyboard pass and has automated tests for it. The generator and the mock target follow the same
+rules, but they did not have that pass yet. No one checked any of this with a screen reader. The
+controls carry accessible names that are the text on the screen, so a screen reader can announce them,
+but this is untested.
 
 ## Moving around
 
-- **Tab** moves to the next control and **Shift+Tab** to the previous one. Every control you can
-  press is a tab stop; a dimmed (disabled) control is skipped. The control that has the focus is
-  outlined with a 2 pixel ring, in a text field, a drop-down list or a number field as well.
+- **Tab** moves to the next control. **Shift+Tab** moves to the previous control. Every control that you
+  can press is a tab stop. **Tab** and **Shift+Tab** skip a dimmed (disabled) control. A 2 pixel ring
+  outlines the control that has the focus, also in a text field, a drop-down list or a number field.
 - **Space** or **Return** presses a button and ticks or unticks a check box.
-- The **Upload / Download** switch, the **ACTIVITY / TARGET CONFIGURATION** tabs, the
-  **Media defined / Operator defined** choice and the **targets FIND lists** are a single tab stop
-  each: use the **arrow keys** (and **Home** and **End**) to choose between their parts, and the
-  focus moves with the choice. Choosing is immediate; pressing the part that is already chosen
-  leaves it chosen. In the list of targets, **Return** or **Space** chooses the one you are on.
-  In the first three, **Up** and **Down** go to the previous and next part in every language, and
-  **Left** and **Right** do the same in left-to-right languages but swap in Hebrew and Yiddish
-  (**Right** goes to the previous part). In the list of targets, **Left** always means the previous
-  target and **Right** the next one.
+- These controls are one tab stop each:
+  - the **Upload / Download** switch
+  - the **ACTIVITY / TARGET CONFIGURATION** tabs
+  - the **Media defined / Operator defined** choice
+  - the **targets FIND lists**
+- In these controls, use the **arrow keys** (and **Home** and **End**) to choose between their parts. The
+  focus moves with the choice. The choice takes effect at once. If you press the part that is already
+  chosen, it stays chosen. In the list of targets, **Return** or **Space** chooses the target that you
+  are on.
+- In the first three, **Up** and **Down** go to the previous part and the next part in every language.
+  In left-to-right languages, **Left** and **Right** do the same. In Hebrew and Yiddish, **Left** and
+  **Right** swap: **Right** goes to the previous part.
+- In the list of targets, **Left** always goes to the previous target and **Right** goes to the next
+  target.
 - The **activity log**, the **target configuration** and the lists in the media set properties are
-  stops of their own: **Up**, **Down**, **Page Up**, **Page Down**, **Home** and **End** scroll them.
+  tab stops of their own. **Up**, **Down**, **Page Up**, **Page Down**, **Home** and **End** scroll them.
   **Ctrl+C** (**Cmd+C** on a Mac) in the activity log (the loader's and the mock target's) copies
   every line, as "time  SEVERITY  message".
-- A page that is longer than the window scrolls to follow the control you tab to.
-- In a drop-down list (a check value, the language, the refusal choice of the mock target) the
-  arrow keys move through the entries, and **Return** or **Space** opens and confirms.
-- In a number field (a port, a time, a count) type the number, or use the **up** and **down**
-  arrow keys, or the **−** and **+** buttons.
+- A page that is longer than the window scrolls to the control that you tab to.
+- In a drop-down list (a check value, the language, the refusal choice of the mock target), the
+  arrow keys move through the entries. **Return** or **Space** opens the list, and confirms an entry.
+- In a number field (a port, a time, a count), type the number. You can also use the **up** and
+  **down** arrow keys, or the **−** and **+** buttons.
 
 The **edition chip** at the right of the status bar is a button: Tab reaches it, and Enter or Space opens the
 [Licence window](licence.md).
@@ -37,34 +42,38 @@ The **edition chip** at the right of the status bar is a button: Tab reaches it,
 ## Dialogs
 
 A dialog (Preferences, the properties pages, About, Licences, the question and error dialogs)
-keeps the keyboard to itself while it is open, and opens with the focus inside it: on the first
-field in Preferences, on the main button in the others. **Esc** closes it without applying
-anything (on the error dialog it acknowledges the failure, as **OK** does). **Return** or **Enter**
-in a dialog presses its main button (Save, Close or OK; the filled one) unless you are on another
-button or a control that uses the key. The one exception is the question that appears when you
-close the loader during a transfer: it starts on **Keep working** and **Return** does not stop the
-transfer, so stopping takes a deliberate Tab to **Abort and close**. When a dialog closes, the focus
-goes back to the control you opened it from.
+keeps the keyboard to itself while it is open. A dialog opens with the focus inside it: on the first
+field in Preferences, and on the main button in the other dialogs. **Esc** closes a dialog without
+applying anything. On the error dialog, **Esc** acknowledges the failure, as **OK** does. When a dialog
+closes, the focus goes back to the control that you opened it from.
 
-The system's own folder and file choosers (the media set, the download folder, the generator's
-files and output folder) are the operating system's, with its usual keys.
+In a dialog, **Return** or **Enter** presses the main button (the filled button: Save, Close or OK).
+If the focus is on another button, or on a control that uses the key, the key acts on that button or
+control.
+
+The question that appears when you close the loader during a transfer is the one exception. The focus
+starts on **Keep working**, so **Return** does not stop the transfer. To stop the transfer, you must
+press Tab to move to **Abort and close**.
+
+The folder and file choosers (the media set, the download folder, the generator's files and output
+folder) are the choosers of the operating system. They use the usual keys of the operating system.
 
 ## Shortcuts
 
 | Shortcut | Window | What it does |
 | --- | --- | --- |
-| **Ctrl+F** (on a Mac, **Cmd+F**) | Loader | Runs FIND (when nothing else is running) |
+| **Ctrl+F** (on a Mac, **Cmd+F**) | Loader | Runs FIND (when nothing else runs) |
 | The system's *Preferences* key (on a Mac, **Cmd+,**) | Loader | Opens Preferences |
 | The system's *Quit* key (**Ctrl+Q** on Linux, **Cmd+Q** on a Mac) | All three | Closes the window |
 
-On a Mac these are **Cmd+F** and **Cmd+C**. The loader declares its Find shortcut as Ctrl+F, which
-Qt turns into the Command key on a Mac (the programs do not switch that off), and the log's copy
-is the system's standard Copy key. This has not been tried on a Mac.
+On a Mac, these are **Cmd+F** and **Cmd+C**. The loader declares its Find shortcut as Ctrl+F. Qt turns
+Ctrl+F into the Command key on a Mac, and the programs do not switch that off. The copy shortcut of the
+log is the system's standard Copy key. No one tried this on a Mac.
 
-On Windows the system defines no Quit key; close a window with its close button or **Alt+F4**. If
-the loader is busy, closing asks first.
+On Windows, the system defines no Quit key. To close a window, use its close button or **Alt+F4**. If
+the loader is busy, it asks before it closes.
 
 ## Voice control and automation
 
-A text or number field can also be set from outside (by a screen reader's or voice control's
-"set value" action, or by UI Automation); the loader takes the new text as if it had been typed.
+A screen reader or a voice control can use a "set value" action to set a text or number field from
+outside. UI Automation can also set the field. The loader takes the new text as if you typed it.

@@ -1,30 +1,30 @@
 # Using the libraries
 
-*For a programmer who wants to build on the ARINC 665 or ARINC 615A code in a program of their own. People who
+*For a programmer who wants to use the ARINC 665 or ARINC 615A code in a program of their own. People who
 only run the programs need the [user's guide](user-guide/index.md).*
 
-Each release has a **development package** beside the programs: the headers, the static libraries and a CMake
-package called `adl`. It holds the libraries that do not need Qt and that include no operating-system header
-themselves:
+Each release has a **development package** next to the programs. The package contains the headers, the static
+libraries and a CMake package called `adl`. It contains the libraries that do not need Qt. These libraries include
+no operating-system header themselves:
 
 | Target | What it is |
 | --- | --- |
 | `adl::arinc665` | ARINC 665 media sets, loads, batch files and check values |
 | `adl::arinc615a` | The ARINC 615A codec and the data loader's state machines (no sockets, no threads) |
-| `adl::arinc615a_runner` | The runner that drives those state machines over `adl::platform`'s sockets, and a file source and sink over a directory |
+| `adl::arinc615a_runner` | The runner that drives those state machines over the sockets of `adl::platform`, and a file source and a file sink for a directory |
 | `adl::media_tree` | A media set as a directory tree on disk |
 | `adl::loader_core` | What the loader does besides showing a window: a media set on disk read and checked into a report, the index of its files, the folder a download is written into, a target's address, one operation made and run against a target, and the record of an operation with the recorder that fills it and the writer of the [file it is kept in](file-reference.md#the-operation-record) |
 | `adl::platform` | The platform interfaces (files, memory, threads, clock, UDP sockets, queues) and this host's implementation of them |
 
-What is not in the package, and why, is in [Releasing](releasing.md#the-development-package). The pages that
+[Releasing](releasing.md#the-development-package) lists what is not in the package, and why. The pages that
 describe the design are [Architecture](architecture.md), [Platform abstraction](platform-abstraction.md),
 [ARINC 665 coverage](arinc665-coverage.md) and [ARINC 615A engine](arinc615a-engine.md).
 
 ## Use it from CMake
 
-The package is a zip (Windows) or a tar.gz (Linux, macOS) named
-`arinc-data-loader-dev-<version>-<system>-<arch>`. It unpacks into a directory called
-`arinc-data-loader-<version>-<system>-<arch>`, which is the directory to give CMake:
+The package is a zip (Windows) or a tar.gz (Linux, macOS) with the name
+`arinc-data-loader-dev-<version>-<system>-<arch>`. It unpacks into a directory with the name
+`arinc-data-loader-<version>-<system>-<arch>`. Give this directory to CMake:
 
 ```sh
 cmake -S . -B build -DCMAKE_PREFIX_PATH=/path/to/arinc-data-loader-0.1.2-linux-x86_64
@@ -41,20 +41,20 @@ target_compile_features(my_tool PRIVATE cxx_std_23)
 target_link_libraries(my_tool PRIVATE adl::media_tree)    # brings adl::arinc665 with it
 ```
 
-- The libraries are **static**, so nothing is needed when the program runs, and the package needs no Qt.
-- The code is C++23: it uses `std::expected` and `std::span`, so the compiler and its standard library must have
-  them ([Building](building.md#requirements) lists the compilers CI uses).
-- **Before 1.0 the interfaces are not stable.** The package's version file accepts the same minor version only:
-  `find_package(adl 0.1 ...)` finds 0.1.x and not 0.2.
+- The libraries are **static**, so the program needs no files from the package when it runs. The package needs no Qt.
+- The code is C++23. It uses `std::expected` and `std::span`, so the compiler and its standard library must have
+  them. [Building](building.md#requirements) lists the compilers that CI uses.
+- **Before 1.0 the interfaces are not stable.** The version file of the package accepts the same minor version only.
+  For example, `find_package(adl 0.1 ...)` finds 0.1.x and not 0.2.
 - CI installs the development package into an empty folder and builds a program against it
-  (`tests/packaging/consumer`, the test `system.install_consumer`), so a header or a library missing from the
-  package fails the release.
+  (`tests/packaging/consumer`, the test `system.install_consumer`). If a header or a library is missing from the
+  package, the release fails.
 
 ## Example: check a media set folder
 
-This program reads a media set from disk, the way the loader does when it checks one, and prints what the
-library finds. It is `tests/packaging/consumer/check_media_set.cpp`, which CI builds against the installed
-package.
+This program reads a media set from disk and prints what the library finds. It reads the media set in the same
+way that the loader does when it checks one. The program is `tests/packaging/consumer/check_media_set.cpp`. CI
+builds it against the installed package.
 
 ```cpp
 #include <iostream>
@@ -92,33 +92,35 @@ int main(int argc, char** argv) {
 }
 ```
 
-Two things to see in it:
+The program shows two things:
 
-- **Failure is a value.** Every call that can fail returns a `std::expected`, and nothing in the libraries
-  throws. A *finding* is not a failure: a set that departs from what the standard recommends (a part number
-  format, a file name) is still read, and each departure is a `Finding` that names the clause.
-- **Reading is in two steps.** `adl::media_tree` reads the members from disk and does no ARINC 665 parsing;
-  `adl::arinc665::read_media_set` parses and checks them and does no file input. The same split lets a program
-  that has the members some other way use the second step alone.
+- **Failure is a value.** Every call that can fail returns a `std::expected`. Nothing in the libraries throws.
+  A *finding* is not a failure. The library still reads a set that departs from what the standard recommends
+  (a part number format, a file name). Each departure is a `Finding` that names the clause.
+- **Reading is in two steps.** `adl::media_tree` reads the members from disk and does no ARINC 665 parsing.
+  `adl::arinc665::read_media_set` parses and checks them and does no file input. A program that gets the members
+  in another way can use the second step alone. The split makes this possible.
 
-To make a media set instead, `adl::arinc665::build_media_set` takes a description of the loads and returns the
-members, and `adl::media_tree::write_media_set_tree` writes them to a folder. `apps/write_payloads/main.cpp` does
-both and then reads the folder back, and is the shortest complete program of that kind in the repository.
+To make a media set instead, use `adl::arinc665::build_media_set`. It takes a description of the loads and returns
+the members. Then use `adl::media_tree::write_media_set_tree`, which writes the members to a folder.
+`apps/write_payloads/main.cpp` does both and then reads the folder back. It is the shortest complete program of
+that kind in the repository.
 
 ## The ARINC 615A part
 
-The codec and the engine are **sans-I/O**: they hold no socket, thread, clock or file system, and work on bytes.
-The engine is told the time and the bytes that arrived, and returns the bytes to send. To run a whole operation
-over UDP a program uses `adl::arinc615a_runner`, which opens the sockets and drives the engine through
-`adl::platform` (`adl::platform::make_host()` gives this machine's implementation). A program for another
-system, or a test, can drive the engine itself with no network at all.
-[ARINC 615A engine](arinc615a-engine.md) describes the interfaces, the memory the engine needs and the choices
-made where the standard is unclear.
+The codec and the engine are **sans-I/O**. They hold no socket, thread, clock or file system, and they work on
+bytes. The program gives the engine the time and the bytes that arrived. The engine returns the bytes to send.
 
-Nothing has been checked against a real target or another implementation of ARINC 615A
-([the user's guide](user-guide/files-and-limits.md#what-has-not-been-checked) says what has been checked and how).
+To run a whole operation over UDP, a program uses `adl::arinc615a_runner`. The runner opens the sockets and drives
+the engine through `adl::platform`. `adl::platform::make_host()` gives this machine's implementation. A program
+for another system, or a test, can drive the engine itself with no network.
+[ARINC 615A engine](arinc615a-engine.md) describes the interfaces, the memory that the engine needs and the
+choices that the project made where the standard is unclear.
+
+No check of the code against a real target or another implementation of ARINC 615A exists.
+[The user's guide](user-guide/files-and-limits.md#what-has-not-been-checked) says what the project checked and how.
 
 ## Zephyr and FreeRTOS
 
-The development package is for the three desktops. The experimental Zephyr and FreeRTOS ports are built by
-projects of their own, not by this package; [Building](building.md#zephyr-and-freertos) says how.
+The development package is for the three desktops. Projects of their own build the experimental Zephyr and FreeRTOS ports. This package does not build them.
+[Building](building.md#zephyr-and-freertos) says how to build them.

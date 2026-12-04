@@ -1,6 +1,6 @@
 # Quick reference
 
-The numbers and names the guide uses, on one page. Each section says where the detail is.
+This page has the numbers and names that the guide uses. Each section says where the detail is.
 
 ## The programs
 
@@ -16,29 +16,29 @@ The numbers and names the guide uses, on one page. Each section says where the d
 
 ## Ports
 
-All UDP over IPv4.
+All ports use UDP over IPv4.
 
 | Port | Who listens | For |
 | --- | --- | --- |
 | 59 | The target. The mock target's *TFTP control port*, which you can change. | The loader's requests. The loader always sends its requests to port 59 of the target. |
 | 1001 | The target (the mock target's *FIND port*, which you can change). The loader, while a FIND runs. | FIND |
-| 59, unless you change it (Preferences, *Control port*) | The loader, during an operation | The target comes back here with status files, lists, and in a download the files. Change it if the target is on the same computer. |
+| 59, unless you change it (Preferences, *Control port*) | The loader, during an operation | The target comes back to this port with status files and lists, and with the files in a download. Change the port if the target is on the same computer. |
 | Chosen by the system | The loader, one for each transfer | The files of one transfer |
 | 40000 and up | The mock target, for each transfer | Its replies |
 
-On Linux, ports below 1024 need extra privilege ([Troubleshooting](troubleshooting.md#a-port-is-in-use-or-not-allowed)). [What the firewall asks](installing.md#what-the-firewall-asks).
+On Linux, ports below 1024 need extra privilege ([Troubleshooting](troubleshooting.md#a-port-is-in-use-or-not-allowed)). For the firewall, see [What the firewall asks](installing.md#what-the-firewall-asks).
 
 ## Time-outs
 
 | What | Value |
 | --- | --- |
-| A packet with no answer | 2 seconds, and one retry |
+| A packet with no answer | 2 seconds, and 1 retry |
 | No status file | 13 seconds, then "data load protocol time-out" |
 | FIND listens for | 3 seconds |
 
 ## The operations and their files
 
-Each file is named `<THW_ID_POS>` and an extension, for example `HNPFMS_L.LCI`. The detail is in [Files the programs read and write](../file-reference.md#the-twelve-arinc-615a-protocol-files).
+Each file has the name `<THW_ID_POS>` and an extension, for example `HNPFMS_L.LCI`. The detail is in [Files the programs read and write](../file-reference.md#the-twelve-arinc-615a-protocol-files).
 
 | Operation | The loader reads | The loader writes | The target writes |
 | --- | --- | --- | --- |
@@ -61,7 +61,7 @@ Each file is named `<THW_ID_POS>` and an extension, for example `HNPFMS_L.LCI`. 
       <name>.LDR       support files
 ```
 
-[The media set on disk](../file-reference.md#the-media-set-on-disk) has the rest. The folder layout is this project's own.
+[The media set on disk](../file-reference.md#the-media-set-on-disk) has more detail. The folder layout is this project's own.
 
 ## Check values
 
@@ -93,33 +93,41 @@ Each file is named `<THW_ID_POS>` and an extension, for example `HNPFMS_L.LCI`. 
 | The system's Quit key | Close the window |
 | Ctrl+C (Cmd+C on a Mac) in the activity log | Copy the log |
 
-[Keyboard](keyboard.md) has the rest.
+[Keyboard](keyboard.md) has the other keys.
 
 ## Exit codes
 
 | Program | Code | Meaning |
 | --- | --- | --- |
 | `adl_write_payloads` | 0 | Everything was written and verified |
-| | 1 | A scenario could not be built, written, read back or verified |
-| | 2 | The command line could not be used |
-| `adl_make_set` | 0 | Done: the set was made and verified, or checked, or read |
-| | 1 | The set does not read or does not verify |
-| | 2 | The command line could not be used |
-| | 3 | The description, a source file or the folder given cannot be used |
-| | 4 | `--output` is there already and is not an empty folder |
+| | 1 | The program failed to build, write, read back or verify a scenario |
+| | 2 | The program cannot use the command line |
+| `adl_make_set` | 0 | Done: the program made and verified the set, or checked it, or read it |
+| | 1 | The program cannot read the set, or the set does not verify |
+| | 2 | The program cannot use the command line |
+| | 3 | The program cannot use the description, a source file or the folder given |
+| | 4 | `--output` already exists and is not an empty folder |
 | | 5 | A local failure: memory, a disk, or standard output |
 | `adl_load` | 0 | The operation completed (`find`: it ran) |
 | | 1 | The operation ran and failed |
-| | 2 | The command line could not be used |
-| | 3 | The media set could not be read, or changed after it was checked |
+| | 2 | The program cannot use the command line |
+| | 3 | The program cannot read the media set, or the media set changed after the program checked it |
 | | 4 | The target did not answer |
-| | 5 | A port, a folder or the record file could not be used |
-| `adl_licence` | 0 | It was done: `show` looked, a file was imported or was there already, a file was removed, or a program would accept the file |
-| | 1 | It could not be done, or a program would refuse the file |
-| | 2 | The command line could not be used |
+| | 5 | The program cannot use a port, a folder or the record file |
+| `adl_licence` | 0 | Done: `show` looked, the program imported a file or the file was there already, the program removed a file, or a program accepts the file |
+| | 1 | The program cannot do it, or a program refuses the file |
+| | 2 | The program cannot use the command line |
 | The three programs with windows | 0 | The window was closed, or `--smoke-test` drew its frame |
-| | 1 | The window could not be created |
+| | 1 | The program failed to create the window |
 
 ## Limits
 
-The main ones: 1 to 255 members; 64 targets from one FIND; 256 files in one media defined download; a `THW_ID_POS` of 1 to 240 characters; one job at a time. [Limits and known issues](limits.md) has all of them.
+The main limits are:
+
+- 1 to 255 members
+- 64 targets from 1 FIND
+- 256 files in 1 media defined download
+- a `THW_ID_POS` of 1 to 240 characters
+- 1 job at a time
+
+[Limits and known issues](limits.md) has all of the limits.

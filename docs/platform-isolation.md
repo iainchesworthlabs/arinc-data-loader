@@ -1,20 +1,18 @@
 # Platform isolation
 
-> **Principle.** The operating system is a CMake decision, not a source-code
-> one. Everything that differs between platforms lives in
-> `libs/platform/<name>/`, behind a header in `libs/platform/interfaces/`, and
-> the platform's own `platform.cmake` says which of those files are compiled and
-> what they link against. Shared code - everything else - does not know which
-> platforms exist: no `#ifdef`, no OS header, no runtime "which OS am I on".
+> **Principle.** The operating system is a CMake decision and not a source-code decision. Everything that differs
+> between platforms is in `libs/platform/<name>/`, behind a header in `libs/platform/interfaces/`. The
+> `platform.cmake` of each platform says which of those files CMake compiles and what they link against. Shared code
+> (everything else) does not know which platforms exist. It has no `#ifdef`, no OS header and no run-time check of
+> which OS the program runs on.
 
-Adding a platform is therefore two edits: a new `libs/platform/<name>/`
+Adding a platform needs two edits: a new `libs/platform/<name>/`
 directory, and one branch in the selector, `cmake/Platform.cmake`. Nothing in
-`libs/arinc665`, the application, the tests or any other CMake file needs to learn the
-platform's name.
+`libs/arinc665`, the application, the tests or any other CMake file needs the name of the platform.
 
-This is a rule for every contributor, and it is enforced by a check (see
-[Enforcement](#enforcement)): a new `#ifdef` in shared code turns the
-`platform.isolation` test red.
+This is a rule for every contributor. A check enforces the rule (see
+[Enforcement](#enforcement)). If a contributor adds a new `#ifdef` in shared code, the
+`platform.isolation` test fails.
 
 ## The layout
 
@@ -40,105 +38,113 @@ tests/conformance/           the same checks against the real host and the fake
 tests/fake/                  the fake platform
 ```
 
-When two platforms would otherwise copy an implementation, put it in the `posix/` directory beside them (the INTEGRITY 5.0.8 port reuses it) and let each platform's
-`platform.cmake` name the file. Neither `posix/` nor `ghs/` is a platform, and
-neither needs a `platform.cmake` of its own. The POSIX
-systems differ in a few places (a condition variable's clock, thread priorities,
-flushing a file to disk, a thread's name); those are functions declared in
-`posix/posix_os.hpp` and defined once per system (`linux/os_linux.cpp`,
-`macos/os_macos.cpp`), so the shared code has no `#ifdef`. `detail/` holds code that
-has no operating system in it and that every platform compiles. Reach for a
-platform's own directory when the implementations genuinely differ.
+If two platforms need the same implementation, put the implementation in the `posix/` directory beside them (the
+INTEGRITY 5.0.8 port reuses it). Then let the `platform.cmake` of each platform name the file. Neither `posix/` nor
+`ghs/` is a platform. Neither needs a `platform.cmake` of its own.
+
+The POSIX systems differ in a few places: a condition variable's clock, thread priorities, flushing a file to disk
+and a thread's name. The code for these places is a set of functions. `posix/posix_os.hpp` declares the functions,
+and each system defines them once (`linux/os_linux.cpp`, `macos/os_macos.cpp`). So the shared code has no `#ifdef`.
+
+`detail/` holds code that has no operating system code in it. Every platform compiles this code. Use the directory
+of a platform only when the implementations really differ.
 
 ## How CMake selects
 
-`cmake/Platform.cmake` is the **only** CMake file that tests `WIN32`, `APPLE` or
-`UNIX` (and `ANDROID`, `IOS` and `EMSCRIPTEN`, which it turns into an error
-saying which platforms are targets), or `CMAKE_SYSTEM_NAME`. It maps them to a
-platform name, includes `libs/platform/<name>/platform.cmake`, and then checks that
-the fragment filled in the whole contract (`cmake/PlatformContract.cmake`). Every
-other CMake file reads what the fragment declared.
+`cmake/Platform.cmake` is the **only** CMake file that tests `WIN32`, `APPLE`, `UNIX`, `ANDROID`, `IOS`,
+`EMSCRIPTEN` or `CMAKE_SYSTEM_NAME`. It turns `ANDROID`, `IOS` and `EMSCRIPTEN` into an error that says which
+platforms are targets. It maps these names to a platform name, includes `libs/platform/<name>/platform.cmake`, and
+then checks that the fragment fills in the whole contract (`cmake/PlatformContract.cmake`). Every other CMake file
+reads what the fragment declares.
 
-**How the selector learns the target.** A desktop build needs nothing: `WIN32`,
-`APPLE` and `UNIX` say which it is, and QNX is recognised from `CMAKE_SYSTEM_NAME`.
-An RTOS build is a cross build, and CMake has no system name for FreeRTOS or Zephyr
-(their toolchains say "Generic") or for VxWorks, so the target is named with one
-cache variable that only the selector reads:
+**How the selector knows the target.** A desktop build needs nothing. `WIN32`, `APPLE` and `UNIX` say which desktop
+it is, and the selector recognises QNX from `CMAKE_SYSTEM_NAME`. An RTOS build is a cross build. CMake has no system
+name for FreeRTOS, Zephyr (their toolchains say "Generic") or VxWorks. So you name the target with one cache
+variable that only the selector reads:
 
 ```sh
 cmake -DADL_TARGET_PLATFORM=freertos --toolchain <toolchain file> ...
 ```
 
-`ADL_TARGET_PLATFORM` wins over detection when it is set. A name it does not know
-is an error that lists the ones it does. The rest of the build never sees it, so
-the isolation check has nothing to find. The selector then reads the fragment's
-`ADL_PLATFORM_STATUS` and refuses a platform that is only a design, and one whose
-code has never been compiled unless `-DADL_ACCEPT_UNBUILT_PLATFORM=ON`. A platform whose image a
-project of its own builds (an RTOS: Zephyr's `find_package(Zephyr)`, a FreeRTOS kernel port and `main`)
-says where in `ADL_PLATFORM_PROJECT`, and the selector refuses it with that pointer; that project
-includes the platform's fragment itself for the source list, and the fragment is the one place the
-sources of the platform are named.
+If `ADL_TARGET_PLATFORM` is set, it has priority over detection. If the selector does not know the name, the result
+is an error that lists the names that the selector knows. The rest of the build never sees the variable, so the
+isolation check has nothing to find.
+
+Then the selector reads `ADL_PLATFORM_STATUS` of the fragment. It refuses a platform that is only a design. It also
+refuses a platform whose code was never compiled, unless `-DADL_ACCEPT_UNBUILT_PLATFORM=ON` is set.
+
+A platform can have an image that a project of its own builds. An RTOS is such a platform (Zephyr's
+`find_package(Zephyr)`, a FreeRTOS kernel port and `main`). The fragment of such a platform says where the image is
+built in `ADL_PLATFORM_PROJECT`, and the selector refuses the platform with that pointer. That project includes the
+fragment of the platform itself for the source list. The fragment is the one place where the sources of the platform
+are named.
 
 The contract:
 
 | What | Declared as | Read by |
 | --- | --- | --- |
 | Source files compiled into `adl_platform` (relative to `libs/platform`) | `ADL_PLATFORM_SOURCES` | `libs/platform/CMakeLists.txt` |
-| System libraries `adl_platform` links | `ADL_PLATFORM_LINK_LIBRARIES` | `libs/platform/CMakeLists.txt` |
+| System libraries that `adl_platform` links | `ADL_PLATFORM_LINK_LIBRARIES` | `libs/platform/CMakeLists.txt` |
 | Compile definitions, for `adl_platform` only (Windows: `WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE _WIN32_WINNT=0x0A00`) | `ADL_PLATFORM_COMPILE_DEFINITIONS` | `libs/platform/CMakeLists.txt` |
 | The name in the version block (`Windows`, `Linux`, `macOS`) | `ADL_PLATFORM_DISPLAY_NAME` | The configure summary, the applications' version block (`cmake/AdlUi.cmake`) |
-| Whether this is a desktop (installers, the Qt applications and notices exist) | `ADL_PLATFORM_DESKTOP` | `CMakeLists.txt`, which looks for Qt and builds the applications by default only on a desktop; checked by the contract |
+| Whether this is a desktop (installers, the Qt applications and notices exist) | `ADL_PLATFORM_DESKTOP` | `CMakeLists.txt`, which looks for Qt and builds the applications by default only on a desktop. The contract checks it |
 | For a desktop only: the notice fragments the platform adds, one sentence on where the programs get Qt, and the strings the generated notices must contain | `ADL_PLATFORM_NOTICE_FRAGMENTS`, `ADL_PLATFORM_NOTICE_QT_DEPLOYMENT`, `ADL_PLATFORM_NOTICE_EXPECTED` | `cmake/AdlUi.cmake`, `tests/system/check_notices.cmake` |
 | Optional: a vendor package the platform needs, whether it was found, its name and a hint | `ADL_PLATFORM_PACKAGE_FOUND`, `ADL_PLATFORM_PACKAGE_NAME`, `ADL_PLATFORM_PACKAGE_HINT` | `cmake/Platform.cmake`, which fails the configure by name when the package is missing (the INTEGRITY platforms) |
-| Whether there is code to build and CI runs it (`supported`), CI runs it on a simulator only (`experimental`), the code has never been compiled (`unbuilt`), or there is only a design (`design-only`) | `ADL_PLATFORM_STATUS` | `cmake/Platform.cmake`, which refuses a build for the last, and for `unbuilt` unless `ADL_ACCEPT_UNBUILT_PLATFORM` is on |
-| Optional: where the platform's image is built, for a platform the top-level project does not build | `ADL_PLATFORM_PROJECT` | `cmake/Platform.cmake`, which refuses to configure and says where to go |
-| Where an installed Qt lives | `ADL_PLATFORM_QT_SEARCH_ROOTS`, `ADL_PLATFORM_QT_ARCH_DIRS` | `cmake/FindQt6.cmake` |
-| For a desktop only: where the programs and the documents are installed, which CPack generators make the runtime and the development package, and the hooks that install a program and configure packaging | `ADL_PLATFORM_INSTALL_BINDIR`, `ADL_PLATFORM_INSTALL_DOCDIR`, `ADL_PLATFORM_PACKAGE_RUNTIME_GENERATORS`, `ADL_PLATFORM_PACKAGE_DEVELOPMENT_GENERATORS`, `adl_platform_install_app(<target> <qml_dir>)`, `adl_platform_configure_packaging()` | `cmake/AdlInstall.cmake`, `cmake/AdlPackage.cmake`; checked by `cmake/PlatformContract.cmake` |
+| The status of the platform: `supported` (there is code to build and CI runs it), `experimental` (CI runs it on a simulator only), `unbuilt` (the code was never compiled) or `design-only` (there is only a design) | `ADL_PLATFORM_STATUS` | `cmake/Platform.cmake`, which refuses a build for `design-only`, and for `unbuilt` unless `ADL_ACCEPT_UNBUILT_PLATFORM` is on |
+| Optional: where the platform's image is built, for a platform that the top-level project does not build | `ADL_PLATFORM_PROJECT` | `cmake/Platform.cmake`, which refuses to configure and says where to go |
+| Where an installed Qt is | `ADL_PLATFORM_QT_SEARCH_ROOTS`, `ADL_PLATFORM_QT_ARCH_DIRS` | `cmake/FindQt6.cmake` |
+| For a desktop only: where the programs and the documents are installed, which CPack generators make the runtime and the development package, and the hooks that install a program and configure packaging | `ADL_PLATFORM_INSTALL_BINDIR`, `ADL_PLATFORM_INSTALL_DOCDIR`, `ADL_PLATFORM_PACKAGE_RUNTIME_GENERATORS`, `ADL_PLATFORM_PACKAGE_DEVELOPMENT_GENERATORS`, `adl_platform_install_app(<target> <qml_dir>)`, `adl_platform_configure_packaging()` | `cmake/AdlInstall.cmake` and `cmake/AdlPackage.cmake`. `cmake/PlatformContract.cmake` checks them |
 | What makes a Qt application a program of this desktop (no console window on Windows, a bundle on macOS) | `adl_platform_configure_app(<target>)` | `apps/app`, `apps/media_gen` and `apps/mock_target` `CMakeLists.txt` |
 | Qt's runtime beside a program, including the QML modules in `<qml_dir>` (`windeployqt` on Windows) | `adl_platform_deploy_qt_runtime(<target> <qml_dir>)` | the same three, and the `CMakeLists.txt` of `apps/app/tests`, `apps/media_gen/tests`, `apps/mock_target/tests` and `tests/ui` |
 
-The full contract is the header comment of `cmake/Platform.cmake`. A fragment
-that forgets part of it fails the configure by name, not three files away. A
-hook is defined by every platform, as a no-op where there is nothing to do.
+The header comment of `cmake/Platform.cmake` has the full contract. If a fragment leaves out part of the contract,
+the configure fails and gives the name of the missing part. The error does not appear in a different file. Every
+platform defines each hook, as a no-op where there is nothing to do.
 
-Compiler concerns (`/W4` against `-Wall`, sanitizer flags) are a separate axis:
-they stay in `cmake/CompilerWarnings.cmake`, `Sanitizers.cmake` and
-`Coverage.cmake`, and are keyed on the compiler, not the operating system.
+Compiler concerns (`/W4` against `-Wall`, sanitizer flags) are a separate matter. They stay in
+`cmake/CompilerWarnings.cmake`, `Sanitizers.cmake` and `Coverage.cmake`. CMake selects them by the compiler, not by
+the operating system.
 
 ## Adding a platform
 
-1. Create `libs/platform/<name>/` with one implementation of each interface
-   (`paths_<name>.cpp` and the files named in
-   [platform abstraction](platform-abstraction.md); use a `posix/` file where the
-   implementation is the same) and a `platform.cmake` that fills in the
-   contract, with `ADL_PLATFORM_STATUS` `unbuilt` until CI builds it and runs the platform suite
-   (`experimental` on a simulator, `supported` on the target).
-   Copy the closest existing platform's and change what differs.
-2. Add a branch for it in `cmake/Platform.cmake`, and its name to the choices of
-   `ADL_TARGET_PLATFORM` if it is a cross build.
-3. If it has a test case only it can run, add `tests/platform/<name>/` for it (optional: `freertos`, `zephyr` and `zephyr_smoke` are examples; the other checks in `tests/platform/` are CMake scripts that apply to every platform).
+1. Create `libs/platform/<name>/`. Put in it one implementation of each interface (`paths_<name>.cpp` and the files
+   named in [platform abstraction](platform-abstraction.md)). If the implementation is the same as the
+   implementation in `posix/`, use the `posix/` file. Add a `platform.cmake` that fills in the contract.
 
-That is the source tree. Three things outside it still carry platform names,
-because their formats cannot read a CMake variable: the configure, build and
-test presets in `CMakePresets.json` (names, the `hostSystemName` condition and
-the vcpkg triplet), any `platform` expression in `vcpkg.json` (there are none
-today) and the legs of the CI workflows. Add the platform to those as you would
-a new build target.
+   Set `ADL_PLATFORM_STATUS` to `unbuilt` until CI builds the platform and runs the platform suite. Then set it to
+   `experimental` if CI runs the suite on a simulator, or to `supported` if CI runs it on the target. Copy the
+   `platform.cmake` of the closest existing platform and change what differs.
+2. Add a branch for the platform in `cmake/Platform.cmake`. If the platform is a cross build, also add its name to
+   the choices of `ADL_TARGET_PLATFORM`.
+3. If the platform has a test case that only this platform can run, add `tests/platform/<name>/` for it. This step is
+   optional. `freertos`, `zephyr` and `zephyr_smoke` are examples. The other checks in `tests/platform/` are CMake
+   scripts that apply to every platform.
 
-The `platform.isolation` test reports a source file in the new directory that no
-`platform.cmake` names, `platform.fragments` reports a fragment that does not
-satisfy the contract, and `platform.selector` configures the project for the
-platforms that have no code to check that the selector understands an explicit
-target and refuses the ones it should.
+That is the source tree. Three things outside the source tree still have platform names, because their formats
+cannot read a CMake variable:
+
+- the configure, build and test presets in `CMakePresets.json` (names, the `hostSystemName` condition and the vcpkg
+  triplet)
+- any `platform` expression in `vcpkg.json` (there are none now)
+- the legs of the CI workflows
+
+Add the platform to these things in the same way as for a new build target.
+
+These tests check the new platform:
+
+- The `platform.isolation` test reports a source file in the new directory that no `platform.cmake` names.
+- The `platform.fragments` test reports a fragment that does not meet the contract.
+- The `platform.selector` test configures the project for the platforms that have no code. It checks that the
+  selector understands an explicit target and refuses the targets that it must refuse.
 
 ## What to do instead of an `#ifdef`
 
-Ask: could a source file per platform, or a value CMake passes in, express this?
-The cases already in the tree:
+Ask this question: can a source file for each platform, or a value that CMake passes in, express the need?
+The tree already has these cases:
 
 | Need | Done as |
 | --- | --- |
-| `<windows.h>` without the `min`/`max` macros, and with the wide-character API | `WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE` (and `_WIN32_WINNT`) are in the Windows `platform.cmake` and passed to `adl_platform`; no source file defines them |
+| `<windows.h>` without the `min`/`max` macros, and with the wide-character API | The Windows `platform.cmake` has `WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE` (and `_WIN32_WINNT`), and CMake passes them to `adl_platform`. No source file defines them |
 | The path of the running executable | `interfaces/adl/platform/paths.hpp`; `windows/paths_windows.cpp`, `linux/paths_linux.cpp`, `macos/paths_macos.cpp` |
 | The computer's name, the folder for a user's data, the folder for an administrator's files | The same `paths.hpp` and `paths_<name>.cpp` files. Windows asks for its known folders. Linux and macOS share `posix/locations_posix.cpp` (the host name and the home directory) and apply the rules in `detail/data_locations.hpp`, which read no environment and are tested on every host |
 | The arguments of a command-line program as UTF-8 (on Windows `main` is given them in the system's code page, which has lost a character it has no letter for), and a path made from UTF-8 text | `interfaces/adl/platform/arguments.hpp` (`arguments`, `path_from_utf8`). Windows reads the wide command line in `windows/arguments_windows.cpp`; every other platform names `detail/arguments_passthrough.cpp`, which returns `argv` as it is. The split of a command line and the conversions between UTF-8 and UTF-16 are in `detail/command_line.hpp`, which reads no system state and is tested on every host. A program's `main` takes its arguments from `arguments` ([architecture](architecture.md#command-line-programs)) |
@@ -147,7 +153,7 @@ The cases already in the tree:
 | An RTOS target that CMake has no name for | `-DADL_TARGET_PLATFORM=<name>`, read only by `cmake/Platform.cmake` |
 | A program with no console window on Windows, a bundle on macOS | The `adl_platform_configure_app` hook in each fragment |
 | Where to find Qt on each system | `ADL_PLATFORM_QT_SEARCH_ROOTS` in each fragment, read by `cmake/FindQt6.cmake` |
-| Copying Qt's DLLs beside the program on Windows | The `adl_platform_deploy_qt_runtime` hook; Linux and macOS define it as a no-op |
+| Copying Qt's DLLs beside the program on Windows | The `adl_platform_deploy_qt_runtime` hook. Linux and macOS define it as a no-op |
 
 ## Rules
 
@@ -156,59 +162,55 @@ The cases already in the tree:
 - Declare what the program needs from the OS in `libs/platform/interfaces/`, in
   `namespace adl::platform`, with a comment saying that there is one definition
   per platform.
-- Implement it once per platform, and list each file in the `platform.cmake` of
-  every platform that compiles it.
-- Put OS-tied defines and link libraries in the fragment, never in a shared
+- Implement the interface once for each platform. List each file in the `platform.cmake` of every platform that
+  compiles the file.
+- Put defines and link libraries that depend on the operating system in the fragment. Do not put them in a shared
   `CMakeLists.txt`.
-- Pass a value in with `target_compile_definitions`, or generate it into a header
-  with `configure_file`, when all that differs is a constant.
+- If a constant is the only difference, pass the value in with `target_compile_definitions`. You can also generate
+  it into a header with `configure_file`.
 
-**Don't**
+**Do not**
 
 - Add `#if`, `#ifdef`, `#ifndef`, `#elif`, `#else` or `#endif` anywhere in
   first-party C++ (`libs/`, `apps/`, `tests/`, `tools/`), platform directories included.
-  They are already selected by CMake.
-- Add `#define` or `#undef` there either. Use `constexpr`, an inline function or
-  a template; a value the build has to hand the program arrives as a compile
-  definition or a generated header. `#include` and `#pragma once` are fine.
+  CMake already selects the platform directories.
+- Add `#define` or `#undef` in that code. Use `constexpr`, an inline function or a template. A value that the build
+  gives to the program comes as a compile definition or a generated header. You can use `#include` and
+  `#pragma once`.
 - Include an OS header (`<windows.h>`, `<unistd.h>`, `<sys/...>`, the Apple
   frameworks, `<mach-o/dyld.h>`, `<emscripten.h>`) outside `libs/platform/` and
   `tests/platform/`.
-- Read `argv` in the `main` of a command-line program, or construct a `std::filesystem::path` from the
-  `std::string` of an argument. Take the arguments from `adl::platform::arguments` and make the path with
-  `adl::platform::path_from_utf8` ([architecture](architecture.md#command-line-programs) says why).
-- Ask the OS what it is at run time (`QSysInfo`, `QOperatingSystemVersion`,
+- Read `argv` in the `main` of a command-line program. Take the arguments from `adl::platform::arguments` instead.
+- Construct a `std::filesystem::path` from the `std::string` of an argument. Make the path with
+  `adl::platform::path_from_utf8` instead ([architecture](architecture.md#command-line-programs) says why).
+- Ask the OS at run time which OS it is (`QSysInfo`, `QOperatingSystemVersion`,
   `Q_OS_*`, `platformName()`, QML's `Qt.platform`) outside the platform section.
 - Test `WIN32`, `APPLE`, `UNIX`, `LINUX`, `ANDROID`, `IOS`, `EMSCRIPTEN`,
-  `CMAKE_SYSTEM_NAME` or `$<PLATFORM_ID:...>` in any CMake file but
+  `CMAKE_SYSTEM_NAME` or `$<PLATFORM_ID:...>` in any CMake file except
   `cmake/Platform.cmake` and the platform fragments.
 
 ## Enforcement
 
-`tools/checks/check_platform_isolation.ps1` is registered as the
-`platform.isolation` test (whenever `pwsh` is found), and CI runs it as a job of
-its own as well, so a violation shows even while a platform's build is red. It
-fails, with a `file:line` for each finding, on:
+The project registers `tools/checks/check_platform_isolation.ps1` as the `platform.isolation` test (whenever `pwsh`
+is found). CI also runs it as a job of its own, so a violation shows even when the build of a platform fails. The
+check fails, with a `file:line` for each finding, on:
 
-1. any preprocessor conditional in first-party C++ (`libs/`, `apps/`, `tests/`, `tools/`),
-   deliberately broader than "no OS macros": an `#if 0` or a feature `#ifdef`
-   counts too. The platform directories are not exempt;
-2. an OS header, or an OS-querying API (`QSysInfo`, `Q_OS_*`, `platformName()`,
-   `Qt.platform`, ...), outside `libs/platform/` and `tests/platform/`. QML and
-   JavaScript files are scanned for the APIs too. (The conformance tests and the
-   fake use only the platform interfaces and the standard library, so they are
-   outside the exemption and pass the check as any shared code does.);
-3. a platform directory without a `platform.cmake`, or a translation unit
-   (`.cpp`, `.cc`, `.cxx` or `.mm`) in one that no `platform.cmake` names
-   outside a comment. (`detail/`, `interfaces/`, `posix/`, `ghs/` and `fuzz/` are not
-   platforms, and are not required to have one; the translation units in `posix/`
-   and `ghs/` must still be named by some fragment; those in `detail/`,
-   `interfaces/` and `fuzz/` are not looked for in the fragments);
+1. any preprocessor conditional in first-party C++ (`libs/`, `apps/`, `tests/`, `tools/`). The rule is broader than
+   "no OS macros" on purpose: an `#if 0` or a feature `#ifdef` also counts. The platform directories are not exempt.
+2. an OS header, or an API that asks about the OS (for example `QSysInfo`, `Q_OS_*`, `platformName()` or
+   `Qt.platform`), outside `libs/platform/` and `tests/platform/`. The check scans QML and JavaScript files for the
+   APIs too. The conformance tests and the fake use only the platform interfaces and the standard library. So they
+   are outside the exemption, and they pass the check in the same way as any shared code.
+3. a platform directory without a `platform.cmake`, or a translation unit (`.cpp`, `.cc`, `.cxx` or `.mm`) in a
+   platform directory that no `platform.cmake` names outside a comment. `detail/`, `interfaces/`, `posix/`, `ghs/` and
+   `fuzz/` are not platforms, and they do not need a `platform.cmake`. Some fragment must still name the translation
+   units in `posix/` and `ghs/`. The check does not look for the translation units in `detail/`, `interfaces/` and
+   `fuzz/` in the fragments.
 4. a test of the operating system (`WIN32`, `APPLE`, `UNIX`, `LINUX`,
    `ANDROID`, `IOS`, `MINGW`, `CYGWIN`, `EMSCRIPTEN`, `CMAKE_SYSTEM_NAME`,
-   `$<PLATFORM_ID:...>`) in any CMake file but `cmake/Platform.cmake`, the
+   `$<PLATFORM_ID:...>`) in any CMake file except `cmake/Platform.cmake`, the
    platform fragments, any vcpkg triplet under `cmake/triplets/` (there are none
-   yet) and the toolchain files under `cmake/toolchains/`;
+   now) and the toolchain files under `cmake/toolchains/`.
 5. any `#define` or `#undef` in first-party C++.
 
 Run it from the repository root:
@@ -217,34 +219,33 @@ Run it from the repository root:
 pwsh ./tools/checks/check_platform_isolation.ps1
 ```
 
-It exits 0 when clean, 1 when it found violations, and 2 when it was started
-somewhere that has no `libs/platform/`. A finding is also printed as a GitHub
-Actions annotation, so on a pull request it lands on the line.
+It exits 0 when it finds no violation, 1 when it finds violations, and 2 when you start it where there is no
+`libs/platform/`. It also prints each finding as a GitHub Actions annotation, so on a pull request the finding shows
+on the line.
 
-What it scans: `libs`, `apps`, `tests`, `tools` and `cmake`, and the top-level
-`CMakeLists.txt`. It asks git which files count, so build output and anything
-git ignores are skipped, while a new file that is not yet committed is still
-checked; outside a git work tree it scans everything, and says how many files it
-skipped. `cmake/icl/` is not scanned: it is vendored from icl-common-infra.
+The check scans `libs`, `apps`, `tests`, `tools` and `cmake`, and the top-level `CMakeLists.txt`. It asks git which
+files count. So it skips build output and anything that git ignores, but it still checks a new file that is not
+committed. Outside a git work tree, it scans everything and says how many files it skipped. It does not scan
+`cmake/icl/`, because the files in it come from icl-common-infra.
 
-What it does not do: it is a pattern scan, not a parser. It cannot tell that a
-portable-looking call behaves differently on two systems, and compiler tests in
-CMake (`if(MSVC)`, `CXX_COMPILER_ID`) are a different axis and are not matched.
-The rule is held by review as much as by the check.
+The check is a pattern scan, not a parser. It cannot tell that a call that looks portable behaves differently on two
+systems. It does not match compiler tests in CMake (`if(MSVC)`, `CXX_COMPILER_ID`), because they are a different
+matter. Review enforces the rule as much as the check does.
 
-It looks at the files of this repository, and so does the count of preprocessor
-conditionals and definitions in `tools/preprocessor-baseline.json`. A platform that
-a build takes from a directory outside the repository (`ADL_PLATFORM_DIR`) is in
-neither, and is not bound by the rules above; [what is and is not checked for
-it](platform-abstraction.md#what-is-checked-and-what-is-not) is written down with the
-platform layer.
+The check looks at the files of this repository, and so does the count of preprocessor conditionals and definitions in
+`tools/preprocessor-baseline.json`. A build can take a platform from a directory outside the repository
+(`ADL_PLATFORM_DIR`). Neither the check nor the count covers such a platform, and the rules above do not bind it.
+[Platform abstraction](platform-abstraction.md#what-is-checked-and-what-is-not) says what is checked for it and what is
+not.
 
-The CMake side has its own check, the `platform.fragments` test
-(`tests/platform/check_fragments.cmake`). A build includes only the
-`platform.cmake` of the platform it targets, so the others would otherwise be
-exercised only on their own machines. The test includes every fragment it
-finds, each in a process of its own, and holds it to the contract: every
-variable and hook defined, every file it compiles present, and a branch in the
-selector for it (and the other way: a branch with no fragment behind it). It
-runs wherever the tests run, so a typo in the macOS fragment fails a Windows
-build in seconds rather than a macOS one later.
+The CMake side has its own check: the `platform.fragments` test (`tests/platform/check_fragments.cmake`). A build
+includes only the `platform.cmake` of the platform that it targets. So without this test, each of the other
+fragments runs only on its own machine. The test includes every fragment that it finds, each in a process of its own.
+It holds each fragment to the contract:
+
+- every variable and hook is defined
+- every file that the fragment compiles is present
+- the selector has a branch for the fragment, and each branch in the selector has a fragment
+
+The test runs wherever the tests run. So a typo in the macOS fragment fails a Windows build in seconds. The failure
+does not wait for a later macOS build.

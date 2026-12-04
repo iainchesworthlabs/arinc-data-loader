@@ -1,74 +1,81 @@
 # Upload
 
-Upload sends the ticked loads of a media set to the target. The target reads the files it needs
-from the loader, one at a time, checks them, and reports its progress in status files.
+Upload sends the ticked loads of a media set to the target. The target reads the files that it needs from the loader,
+one at a time. The target checks the files and reports its progress in status files.
 
 ## Before you start
 
-The **Upload** view of the workbench says what is still needed. It has three **preflight tiles**:
+The **Upload** view of the workbench says what is still needed. It has 3 **preflight tiles**:
 
 | Tile | In place when |
 | --- | --- |
-| **Target** | an address and `THW_ID_POS` are set (chip **SET**), or **Find the target automatically** is on (**AUTO**). Otherwise **MISSING** |
-| **Media set** | a set has been chosen and **CHECKED** |
-| **Loads** | at least one load is ticked (**SET**), otherwise **NONE** |
+| **Target** | you set an address and a `THW_ID_POS` (chip **SET**), or **Find the target automatically** is on (**AUTO**). Otherwise the tile says **MISSING** |
+| **Media set** | you chose a set and the loader checked it (**CHECKED**) |
+| **Loads** | you ticked at least one load (**SET**). Otherwise the tile says **NONE** |
 
-A banner under the tiles says what to do next ("Choose a media set first", "The media set is not
-valid", "Tick at least one load" with **Tick all loads**, "Choose or find a target" with **Find targets**), each with a button that does it, and, when
-everything is in place, "Ready to upload". Only then is **Upload** (bottom right) enabled. The
-plan line above says what will happen: "Upload 1 load to HNPFMS_L".
+A banner under the tiles says what to do next. The messages are "Choose a media set first", "The media set is not
+valid", "Tick at least one load" and "Choose or find a target". The last 2 messages have the buttons **Tick all loads**
+and **Find targets**. Each message has a button that does what the message says.
+
+When everything is in place, the banner says "Ready to upload". Only then is **Upload** (bottom right) enabled. The plan
+line above says what will happen: "Upload 1 load to HNPFMS_L".
 
 ![Ready to upload](../images/app-workbench-ready.png)
 
-Below the tiles the **payload** lists the ticked loads: part number, contents (header file name,
-number of data and support files, the hardware it is for) and status (**TICKED**).
+Below the tiles, the **payload** lists the ticked loads. For each load, it gives the part number, the contents (header
+file name, number of data and support files, the hardware that the load is for) and the status (**TICKED**).
 
 ## While it runs
 
-Press **Upload**. The window locks the things you could change (the ticks, the target, the switch),
-the button says "Uploading...", and the action bar shows a progress bar and a percentage: how far the
-target's list of loads has got, as the target reports it. Each ticked load shows its own
-percentage and status in the rail ("waiting", then what the target says), and, if the target gives
-up on a load, why. The log fills with what the target said and with each file the target reads
-("The target read ACM47.LUH (220 bytes)").
+Press **Upload**. The window locks the things that you can change otherwise (the ticks, the target, the switch). The
+button says "Uploading...". The action bar shows a progress bar and a percentage. They show how far the target is
+through its list of loads, as the target reports it.
+
+Each ticked load shows its own percentage and status in the rail ("waiting", then what the target says). If the target
+stops work on a load, the rail also shows the reason. The log shows what the target said and each file that the target
+reads ("The target read ACM47.LUH (220 bytes)").
 
 ![An upload in progress](../images/app-upload-running.png)
 
-**Abort** asks the target to stop. The target is told, and the operation ends when it confirms
-(or after 13 seconds without hearing from it). The result says whether the target confirmed.
+**Abort** asks the target to stop. The operation ends when the target confirms, or after 13 seconds without an answer
+from the target. The result says whether the target confirmed.
 
 ## When it ends
 
-The header says **COMPLETE** or **FAILED**, and a **receipt** appears under the payload:
+The header says **COMPLETE** or **FAILED**, and a **receipt** appears under the payload. The receipt has these parts:
 
 ![A finished upload and its receipt](../images/app-upload-complete.png)
 
-- the outcome: for example "completed", or "completed, 1 load failed" if the target accepted the
-  operation but gave up on a load (that is a failure, and is shown as one), or "aborted by the
-  operator";
-- the detail: "The target read 3 files." (and whether an abort was confirmed);
-- a last line with the date and time the operation ended, the target, the media set and how many
-  loads were ticked.
+- the outcome, for example "completed", "completed, 1 load failed" or "aborted by the operator"
+- the detail, for example "The target read 3 files." (and whether the target confirmed an abort)
+- a last line with the date and time that the operation ended, the target, the media set and the number of loads that
+  were ticked
 
-A failure also opens a dialog once. See [The log, the receipt and failures](log-and-receipt.md).
+The outcome "completed, 1 load failed" means that the target accepted the operation but stopped work on a load. The
+loader shows this outcome as a failure. A failure also opens a dialog once. See
+[The log, the receipt and failures](log-and-receipt.md).
 
 ## Which files the target gets
 
-A media set can hold several files of the same name, in different folders or on different members.
-The target names the file it wants and may add, in its request, a 16-bit CRC of the one it means.
-That CRC is the only thing the loader uses to choose between files of one name: it serves the
-file of that name whose CRC matches. If only one file has the name, it is served whatever check
-value the request carries. If several have the name and the request carries no 16-bit CRC, the
-first of them in `FILES.LUM` is served. If several have it and none matches, the target is told
-the file is not found and ends the operation.
+A media set can hold several files with the same name, in different folders or on different members. The target names
+the file that it wants. The target can add to its request a 16-bit CRC of the file that it means. This CRC is the only
+thing that the loader uses to choose between files with one name. The loader serves the file with that name whose CRC
+matches.
 
-The files are read from the media set folder when the target asks, not copied beforehand. What
-was checked is what is sent. When you press **Upload**, the loader first compares every file of
-the set with what the check saw, before it contacts the target, and it compares each file again
-as the target opens it. If a file was edited, replaced or removed after the check, it is not sent:
-found before the target is contacted, nothing is sent at all; found as the target opens a file,
-that file is refused and the upload ends. Either way the result says "the media set changed after
-it was checked" and names the file, and the media set goes back to unchecked. Check it again
-(**Re-check**) and upload again; see [Re-checking](choose-a-media-set.md#re-checking).
+If only one file has the name, the loader serves that file, whatever check value the request carries. If several files
+have the name and the request carries no 16-bit CRC, the loader serves the first of them in `FILES.LUM`. If several
+files have the name and none matches, the loader tells the target that the file is not found. The target then ends the
+operation.
+
+The loader reads the files from the media set folder when the target asks. It does not copy the files beforehand. The
+loader sends what the check verified. When you press **Upload**, the loader compares every file of the set with what
+the check saw. It does this before it contacts the target. It compares each file again when the target opens the file.
+
+If a file changed after the check (edited, replaced or removed), the loader does not send it. If the loader finds the
+change before it contacts the target, it sends nothing at all. If it finds the change when the target opens a file, the
+loader refuses that file and the upload ends.
+
+In both cases the result says "the media set changed after it was checked" and names the file. The media set goes back
+to unchecked. Press **Re-check**. Then upload again. See [Re-checking](choose-a-media-set.md#re-checking).
 
 Next: [download](download.md).

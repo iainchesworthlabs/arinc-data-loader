@@ -1,33 +1,34 @@
 # Safety of use
 
-ARINC Data Loader is free software with no warranty. It is a preliminary release, and nothing in it has been checked against real equipment. This page says what the programs are for, and what not to rely on them for.
+ARINC Data Loader is free software with no warranty. It is a preliminary release. The project did not check it against real equipment. This page says what the programs are for and what you must not rely on them for.
 
 ## What they are for
 
-- Learning how an ARINC 615A loader and a target talk, and how an ARINC 665 media set is laid out.
-- Making and checking media sets on a bench, and trying them on the mock target.
-- Trying other loaders and tools on the sample media sets.
-- Building your own tools on the libraries.
+- To learn how an ARINC 615A loader and a target exchange messages, and what the layout of an ARINC 665 media set is.
+- To make and check media sets on a bench, and to try them on the mock target.
+- To try other loaders and tools on the sample media sets.
+- To build your own tools on the libraries.
 
 ## What not to rely on them for
 
-Do not rely on the programs, unless your own programme has assessed them for that use, to:
+Do not rely on the programs to do these things, unless your own programme assessed them for that use:
 
-- find an error in software or data that will be loaded into equipment in service, or to show that a load or a media set is correct;
-- leave software or data unchanged between the file you chose and the file the target receives;
-- load equipment in service;
-- show that a target behaves as ARINC 615A says it should.
+- Find an error in software or data that you will load into equipment in service.
+- Show that a load or a media set is correct.
+- Make sure that software or data does not change between the file you chose and the file that the target receives.
+- Load equipment in service.
+- Show that a target behaves as ARINC 615A specifies.
 
-Why:
+These are the reasons:
 
-- The programs have been tested against a simulated target and a mock target that the project wrote from its own reading of the standards. Both ends of those tests share that reading, so the tests cannot show that the reading is right ([What has been checked](../status.md)).
-- The places where the standards are unclear were settled by the project's own choices ([Limits and known issues](limits.md#not-checked)).
-- The check the loader makes of a media set is what the code does: it reads the set, checks its lengths, CRCs and check values, and reports departures from the standard's recommendations as warnings. It is not a review of the load's content.
+- The project tested the programs against a simulated target and a mock target. The project wrote both from its own reading of the standards. Both ends of those tests share that reading, so the tests cannot show that the reading is right ([What has been checked](../status.md)).
+- Where the standards are unclear, the project made its own choices ([Limits and known issues](limits.md#not-checked)).
+- The loader's check of a media set is what the code does. The loader reads the set. It checks the lengths, the CRCs and the check values. It reports departures from the standard's recommendations as warnings. The check is not a review of the content of the load.
 - A checksum in a load detects damage. It does not detect tampering ([Security and threat model](../security.md)).
-- Nothing about the programs has been reviewed by anyone independent of the person who wrote them.
+- No person independent of the author reviewed any part of the programs.
 
 ## What to do
 
-- Check what you load by a method you trust, as well as by this one.
-- If you use the programs in work that needs evidence about the tool, your own programme decides how the tool is used and what assessment that needs. [Assurance](../assurance.md) says what evidence exists and what does not.
-- Report a problem you find ([Support](../support.md)).
+- Check what you load with a method that you trust, and also with these programs.
+- If you use the programs in work that needs evidence about the tool, your own programme decides how you use the tool. Your programme also decides what assessment the tool needs. [Assurance](../assurance.md) says which evidence exists and which evidence does not exist.
+- Report a problem that you find ([Support](../support.md)).

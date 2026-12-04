@@ -1,11 +1,10 @@
 # Building
 
-This page builds ARINC Data Loader from source. What CI runs is in [CI](ci.md).
+This page shows how to build ARINC Data Loader from source. The page [CI](ci.md) says what CI runs.
 
-Only Windows with MSVC 19.51 (Visual Studio 2026) has been built and tested by
-hand so far; Linux (GCC 15, in a container) has been built and tested too. The
-Linux and macOS presets and platform code are written to the same pattern and run
-in CI; macOS has never been tried by hand.
+Only Windows with MSVC 19.51 (Visual Studio 2026) was built and tested by hand so far. Linux (GCC 15, in a
+container) was also built and tested. The presets and the platform code for Linux and macOS use the same pattern.
+They run in CI. macOS was never tried by hand.
 
 ## Requirements
 
@@ -13,16 +12,16 @@ in CI; macOS has never been tried by hand.
 | --- | --- | --- |
 | CMake | 4.0 or newer | The presets require it. 4.4.0 was used |
 | Ninja | any recent | The presets use the Ninja generator |
-| A C++23 compiler | MSVC from Visual Studio 2022 17.x or Visual Studio 2026; GCC 14 or newer; AppleClang 16 or newer | The code uses `std::expected` and `<span>`. The `linux-gcc-*` presets set the compiler to `g++`, so that is the one used; with an older `g++` on the path, configure with `-DCMAKE_CXX_COMPILER=<path to a newer g++>` |
-| Git | any recent | vcpkg is cloned from the fork at configure time |
-| PowerShell 7 (`pwsh`) | 7.0 or newer | For the [platform-isolation check](platform-isolation.md#enforcement). Optional: without it the `platform.isolation` test is not registered |
-| Python 3 | | The project's own CMake does not use it. It installs the pinned tools with `pip` (clang-format, clang-tidy, gcovr, MkDocs: the files in `.github/requirements`) and, when someone regenerates the golden payloads by hand, runs `tests/golden/make_golden.py` and `make_golden_615a.py` |
-| clang-tidy | 23.1.3 | Only for the `linux-gcc-tidy` preset: the PyPI wheel pinned in `.github/requirements/static-analysis.txt` ([nightly analysis](static-analysis.md)) |
-| Network access | | The first configure bootstraps vcpkg and builds Catch2 |
-| Qt | 6.12 | Only for the applications (`-DADL_BUILD_APP=ON`): the prebuilt desktop kit, with the modules and system libraries listed under [Building the application](#building-the-application) |
+| A C++23 compiler | MSVC from Visual Studio 2022 17.x or Visual Studio 2026, GCC 14 or newer, or AppleClang 16 or newer | The code uses `std::expected` and `<span>`. The `linux-gcc-*` presets set the compiler to `g++`, so the build uses `g++`. If an older `g++` is on the path, configure with `-DCMAKE_CXX_COMPILER=<path to a newer g++>` |
+| Git | any recent | At configure time, CMake clones vcpkg from the fork |
+| PowerShell 7 (`pwsh`) | 7.0 or newer | For the [platform-isolation check](platform-isolation.md#enforcement). Optional. Without it, CMake does not register the `platform.isolation` test |
+| Python 3 | | The project's own CMake does not use Python. Python installs the pinned tools with `pip` (clang-format, clang-tidy, gcovr, MkDocs: the files in `.github/requirements`). When someone regenerates the golden payloads by hand, Python runs `tests/golden/make_golden.py` and `make_golden_615a.py` |
+| clang-tidy | 23.1.3 | Only for the `linux-gcc-tidy` preset. The PyPI wheel pinned in `.github/requirements/static-analysis.txt` has this version ([nightly analysis](static-analysis.md)) |
+| Network access | | The first configure step bootstraps vcpkg and builds Catch2 |
+| Qt | 6.12 | Only for the applications (`-DADL_BUILD_APP=ON`). The prebuilt desktop kit, with the modules and system libraries that [Building the application](#building-the-application) lists |
 
-The macOS presets set the vcpkg triplet `arm64-osx` and a deployment target of macOS 14.4, so they are
-for Apple silicon; an Intel Mac is not covered.
+The macOS presets set the vcpkg triplet `arm64-osx` and a deployment target of macOS 14.4. Because of this, they are
+for Apple silicon. The presets do not cover an Intel Mac.
 
 ## Clone
 
@@ -31,21 +30,21 @@ git clone https://github.com/iainchesworthlabs/arinc-data-loader
 cd arinc-data-loader
 ```
 
-Dependencies come from vcpkg in manifest mode. The manifest's `builtin-baseline` (`vcpkg.json`) names a
-commit of the organisation's vcpkg fork (`iainchesworthlabs/vcpkg`); vcpkg reads the ports of that
-commit from a checkout whose history holds it. `cmake/icl/IclVcpkgRoot.cmake` finds or makes that
-checkout at configure time, so nothing has to be installed machine-wide. It uses the first of these
+Dependencies come from vcpkg in manifest mode. The `builtin-baseline` of the manifest (`vcpkg.json`) names a
+commit of the organisation's vcpkg fork (`iainchesworthlabs/vcpkg`). vcpkg reads the ports of that commit from a
+checkout whose history holds the commit. At configure time, `cmake/icl/IclVcpkgRoot.cmake` finds or makes that
+checkout. Because of this, you do not need to install anything machine-wide. The file uses the first of these
 that applies:
 
-1. `-DCMAKE_TOOLCHAIN_FILE=...` (or an IDE that sets it), used as it is.
-2. `ADL_VCPKG_ROOT`, a vcpkg checkout you manage yourself. A different commit from the baseline is a
-   warning, since a baseline newer than the scripts it is built with can fail.
-3. `ADL_VCPKG_STORE`, else `ICL_VCPKG_STORE`: a shared store (below).
+1. `-DCMAKE_TOOLCHAIN_FILE=...` (or an IDE that sets it). CMake uses the file as it is.
+2. `ADL_VCPKG_ROOT`, a vcpkg checkout that you manage yourself. If the commit is not the baseline,
+   CMake gives a warning. A baseline that is newer than the scripts that build it can fail.
+3. `ADL_VCPKG_STORE`, or if it is not set, `ICL_VCPKG_STORE`: a shared store (below).
 4. `VCPKG_ROOT`, which CI sets.
 
-With none of them set, a configure that needs vcpkg stops and lists these options. A libraries-only
-build (`cmake --preset <name> -DADL_BUILD_APP=OFF`) still needs vcpkg for Catch2 unless
-`-DADL_BUILD_TESTS=OFF`, and needs no Qt.
+If none of them is set, a configure that needs vcpkg stops and lists these options. A libraries-only build
+(`cmake --preset <name> -DADL_BUILD_APP=OFF`) needs no Qt. It still needs vcpkg for Catch2, unless you set
+`-DADL_BUILD_TESTS=OFF`.
 
 ## Sharing vcpkg between checkouts
 
@@ -58,29 +57,32 @@ setx ICL_VCPKG_STORE C:\icl\vcpkg
 export ICL_VCPKG_STORE=$HOME/.cache/icl/vcpkg
 ```
 
-`ICL_VCPKG_STORE` is read by every Iain Chesworth Labs repository that vendors `cmake/icl`, so they all
-share the one directory. `ADL_VCPKG_STORE` overrides it for ARINC Data Loader alone.
+Every Iain Chesworth Labs repository that vendors `cmake/icl` reads `ICL_VCPKG_STORE`, so they all share the one
+directory. `ADL_VCPKG_STORE` overrides it for ARINC Data Loader alone.
 
-The first configure clones the fork into `<store>/mirror` and checks out the baseline commit into
-`<store>/<first 12 characters of the commit>`. Every checkout (of this repository or another) that
-pins the same commit uses that directory; when the baseline moves, the new commit gets a directory of
-its own, and nothing that already exists is touched. That is the point of a directory per commit rather
-than one shared checkout: a checkout of another branch, or a build that is running, never has vcpkg
-change under it. Directories of old commits can be deleted when you no longer need them
+The first configure step clones the fork into `<store>/mirror`. It checks out the baseline commit into
+`<store>/<first 12 characters of the commit>`. Every checkout (of this repository or another) that pins the same
+commit uses that directory. When the baseline changes, the new commit gets a directory of its own.
+
+The configure step does not change anything that already exists. Each commit has its own directory, and there is
+no shared checkout. For this reason, vcpkg never changes under a checkout of another branch or under a build in
+progress.
+
+You can delete the directories of old commits when you no longer need them
 (`git -C <store>/mirror worktree remove <dir>`).
 
-Already have a full clone of the fork somewhere? Set `ICL_VCPKG_MIRROR` (or `ADL_VCPKG_MIRROR`) to it
-and the store makes its checkouts from that instead of cloning again.
+If you already have a full clone of the fork, set `ICL_VCPKG_MIRROR` (or `ADL_VCPKG_MIRROR`) to it. The store then
+makes its checkouts from that clone and does not clone again.
 
-A build directory remembers the vcpkg it was first configured with, so after the baseline moves,
-configure it again with `cmake --fresh --preset <name>` (CMake says so). Build artifacts are separate
-from all this: share the downloads, binary cache and installed tree with `VCPKG_DOWNLOADS`,
+A build directory keeps the vcpkg that it was first configured with. Because of this, after the baseline changes,
+configure the build directory again with `cmake --fresh --preset <name>` (CMake says so). Build artifacts are
+separate from all this. To share the downloads, the binary cache and the installed tree, use `VCPKG_DOWNLOADS`,
 `VCPKG_BINARY_SOURCES` and `VCPKG_INSTALLED_DIR`, as vcpkg documents.
 
 ## First build
 
-Run these from a shell where the compiler is available: on Windows a Developer
-PowerShell for Visual Studio (the Ninja generator does not find MSVC by itself).
+Run these commands from a shell where the compiler is available. On Windows, use a Developer PowerShell for
+Visual Studio (the Ninja generator does not find MSVC by itself).
 
 ```sh
 # Windows
@@ -99,12 +101,11 @@ cmake --build --preset macos-clang-debug
 ctest --preset macos-clang-debug
 ```
 
-The build trees are `build/<preset>`, and the programs are in
-`build/<preset>/bin`.
+The build tree for a preset is `build/<preset>`. The programs are in `build/<preset>/bin`.
 
 ## What CMake builds
 
-The build has a source side and a target side, and the libraries sit on both.
+The build has a source side and a target side. The libraries are on both sides.
 
 | What | Targets | Added by | Runs on |
 | --- | --- | --- | --- |
@@ -117,37 +118,39 @@ The build has a source side and a target side, and the libraries sit on both.
 | The mock target's scenarios | `adl::mock_scenario` (the file, and the player that gives it to the engine; [described here](mock-target.md#scenarios)); built, never installed or packed | always, on a desktop | source (desktop) |
 | Command-line loader | `adl_load` (no Qt; [the command](load-command.md)) | always | source (desktop) |
 | Source-side applications (Qt) | `adl_app` (the data loader), `adl_media_gen` (the media set generator), `adl_mock_target` (a 615A target, for demonstrations) | `ADL_BUILD_APP`, on by default on a desktop | source (desktop) |
-| Test programs | `adl_unit_tests`, `adl_platform_tests`, `adl_engine_tests`, `adl_mock_tests`, `adl_mock_core_tests`, `adl_mock_cli_tests`, `adl_mock_command_test`, `adl_loopback_test`, `adl_licence_tests`, `adl_licence_owner_tests`, `adl_scenario_base_tests`, `adl_mock_scenario_tests`, `adl_mock_scenario_engine_tests`; with the applications also `adl_app_tests`, `adl_app_qml_test`, `adl_ui_tests`, `adl_window_state_tests`, `adl_gen_tests`, `adl_gen_qml_test`, `adl_mock_model_test`, `adl_mock_qml_test` | `ADL_BUILD_TESTS=ON` | source (desktop) |
+| Test programs | `adl_unit_tests`, `adl_platform_tests`, `adl_engine_tests`, `adl_mock_tests`, `adl_mock_core_tests`, `adl_mock_cli_tests`, `adl_mock_command_test`, `adl_loopback_test`, `adl_licence_tests`, `adl_licence_owner_tests`, `adl_scenario_base_tests`, `adl_mock_scenario_tests`, `adl_mock_scenario_engine_tests`. With the applications, also `adl_app_tests`, `adl_app_qml_test`, `adl_ui_tests`, `adl_window_state_tests`, `adl_gen_tests`, `adl_gen_qml_test`, `adl_mock_model_test`, `adl_mock_qml_test` | `ADL_BUILD_TESTS=ON` | source (desktop) |
 | Target side | the libraries above, for the target's platform | `ADL_TARGET_PLATFORM` (or a toolchain that sets it) | target (embedded) |
 
-The **source side** is the operator's machine: the loader, the generator and the payload writer. The
-**target side** is the aircraft equipment: the libraries build for it — the 615A engine is sans-I/O and
-the platform layer has a fragment per platform — but there is no target-side application yet. The mock
-target stands in for one in demonstrations. A target-side program (answering `.LCI` and writing its
-status files) is on the [roadmap](roadmap.md#3-arinc-615a); it would be the fourth kind of output,
-selected the way the applications are.
+The **source side** is the operator's machine. It has the loader, the generator and the payload writer. The
+**target side** is the aircraft equipment. The libraries build for the target side: the 615A engine is sans-I/O,
+and the platform layer has a fragment for each platform.
+
+There is no target-side application yet. The mock target stands in for one in demonstrations. A target-side program (that answers `.LCI` and writes its status files) is on
+the [roadmap](roadmap.md#3-arinc-615a). If the program exists, it is the fourth kind of output. The build selects
+it in the same way as the applications.
 
 ## Building the application
 
-`ADL_BUILD_APP` builds all three Qt applications, not only the loader: **`adl_app`** (the data
-loader, [described here](app.md)), **`adl_media_gen`** (the media set generator,
-[described here](media-gen.md)) and **`adl_mock_target`** (a 615A target over real sockets,
-[described here](mock-target.md)). They are the source side's programs, so they build **by default
-on Windows, Linux and macOS** — the desktops are the only place Qt exists — provided the Qt 6.12
-kit can be found. A target build (`ADL_TARGET_PLATFORM` names an RTOS) has no Qt and leaves them
-off; a desktop where the kit is not found configures the libraries alone, says so in the status
-block, and `-DADL_BUILD_APP=ON` turns that absence into an error, while `-DADL_BUILD_APP=OFF` is
-the deliberate libraries-only build.
+`ADL_BUILD_APP` builds all three Qt applications, not only the loader. They are **`adl_app`** (the data loader,
+[described here](app.md)), **`adl_media_gen`** (the media set generator, [described here](media-gen.md)) and
+**`adl_mock_target`** (a 615A target over real sockets, [described here](mock-target.md)). They are the programs of
+the source side. Because of this, they build **by default on Windows, Linux and macOS**, if the build can find the
+Qt 6.12 kit. The desktops are the only place where Qt exists.
 
-They need the prebuilt kit, not vcpkg, and `find_package(Qt6 6.12 ...)` has to succeed. The programs
-use the modules Core, Gui, Qml, Quick, Quick Controls 2 and Linguist Tools (`lupdate` and `lrelease`),
-and their tests Test and Quick Test. CI installs the desktop kit for each system with
-`.github/actions/install-qt/install_qt.py`, which checks every archive against a SHA-256 pinned in this
+A target build (`ADL_TARGET_PLATFORM` names an RTOS) has no Qt and leaves the applications off. If a desktop does
+not have the kit where CMake looks, the configure step builds the libraries alone and says so in the status block.
+In that case, `-DADL_BUILD_APP=ON` turns the absence into an error. `-DADL_BUILD_APP=OFF` is the deliberate
+libraries-only build.
+
+The applications need the prebuilt kit, not vcpkg. `find_package(Qt6 6.12 ...)` must succeed. The programs use the
+modules Core, Gui, Qml, Quick, Quick Controls 2 and Linguist Tools (`lupdate` and `lrelease`). Their tests use the
+modules Test and Quick Test. For each system, CI installs the desktop kit with
+`.github/actions/install-qt/install_qt.py`. The script checks every archive against a SHA-256 that is pinned in this
 repository ([CI](ci.md#toolchain-choices)).
 
-`cmake/FindQt6.cmake` looks in `QT_ROOT_DIR` first (set it to the kit's directory, the one that holds
-`lib/cmake/Qt6`), then in the places the platform's fragment lists (`libs/platform/<name>/platform.cmake`)
-for a kit laid out as `<root>/6.x/<kit directory>`:
+`cmake/FindQt6.cmake` looks in `QT_ROOT_DIR` first. Set it to the directory of the kit, the one that holds
+`lib/cmake/Qt6`. Then the file looks in the places that the platform's fragment lists
+(`libs/platform/<name>/platform.cmake`) for a kit with the layout `<root>/6.x/<kit directory>`:
 
 | System | Usual roots | Kit directories |
 | --- | --- | --- |
@@ -155,18 +158,18 @@ for a kit laid out as `<root>/6.x/<kit directory>`:
 | Linux | `~/Qt`, `/opt/Qt`, `/usr/lib/qt6`, `/usr/lib/x86_64-linux-gnu/qt6` | `gcc_64` |
 | macOS | `~/Qt`, `/opt/Qt`, `/usr/local/opt/qt6`, `/opt/homebrew/opt/qt6` | `macos`, `clang_64` |
 
-A Qt installed directly under a root (`<root>/lib/cmake/Qt6`, which is how a system package such as
-`qt6-base-dev` lays it out) is found too. A kit in one of the roots above needs no `QT_ROOT_DIR`, so an IDE that
-does not pass it (Visual Studio's CMake integration, for one) still finds the kit. An explicit
-`-DCMAKE_PREFIX_PATH=...` always wins.
+`cmake/FindQt6.cmake` also finds a Qt that is installed directly under a root (`<root>/lib/cmake/Qt6`). A system
+package such as `qt6-base-dev` uses this layout. A kit in one of the roots above needs no `QT_ROOT_DIR`. Because of
+this, an IDE that does not pass `QT_ROOT_DIR` (for example Visual Studio's CMake integration) still finds the kit.
+An explicit `-DCMAKE_PREFIX_PATH=...` always takes priority.
 
-On Linux the prebuilt kit also needs some of the system's libraries. Configuring against it asks for
-OpenGL's headers and `libGL.so`, and the xkbcommon, EGL and fontconfig development packages bring the
-libraries it links to. CI installs `libgl-dev`, `libegl-dev`, `libxkbcommon-dev`, `libfontconfig-dev`,
-`libdbus-1-3` and `libglib2.0-0t64` with apt (`.github/actions/install-qt/action.yml`).
+On Linux, the prebuilt kit also needs some of the system's libraries. The configure step against the kit asks for
+OpenGL's headers and `libGL.so`. The xkbcommon, EGL and fontconfig development packages provide the libraries that
+the kit links to. CI installs `libgl-dev`, `libegl-dev`, `libxkbcommon-dev`, `libfontconfig-dev`, `libdbus-1-3` and
+`libglib2.0-0t64` with apt (`.github/actions/install-qt/action.yml`).
 
-So the ordinary desktop presets contain the applications and their tests, and an IDE that reads
-`CMakePresets.json` (Visual Studio, VS Code, CLion) lists them:
+The ordinary desktop presets include the applications and their tests. An IDE that reads `CMakePresets.json`
+(Visual Studio, VS Code, CLion) lists them:
 
 ```sh
 cmake --preset windows-msvc-debug
@@ -184,43 +187,46 @@ cmake --preset windows-msvc-debug -DADL_BUILD_APP=OFF   # libraries only
 cmake --preset windows-msvc-debug                       # applications and their tests
 ```
 
-On Windows the build runs windeployqt after linking, so the programs start from anywhere (Qt's DLLs,
-its plugins and the QML modules the windows import are copied beside them). On Linux they find Qt the
-way the build did; on macOS the programs are application bundles that run against the Qt installation they
-were built with, and `cmake --install` runs `macdeployqt` on each bundle to copy Qt's frameworks, plugins and
-QML modules into it, which is how the disk image under [Packages](#packages) is made.
+On Windows, the build runs windeployqt after linking. Because of this, the programs start from anywhere.
+windeployqt copies Qt's DLLs, its plugins and the QML modules that the windows import beside the programs.
 
-The tests that need Qt are `app.tests` and `app.qml`, `media_gen.tests` and `media_gen.qml`, and
-`mock.model` and `mock.qml`; they run in the same `ctest` as the rest when `ADL_BUILD_APP` is on,
-and look for the offscreen platform plugin in the kit's own `plugins` directory. The mock target's
-engine has no Qt in it, so its tests (`mock.engine`) and the `loopback.integration` test run with
-`ADL_BUILD_APP` off too. `loopback.integration` runs the loader's runner over real sockets on
-127.0.0.1 against the mock target's engine (nothing below port 1024, a few seconds per
-operation); it is labelled `integration`.
+On Linux, the programs find Qt in the same way as the build did. On macOS, the programs are application bundles
+that run against the Qt installation that they were built with. `cmake --install` runs `macdeployqt` on each bundle
+to copy Qt's frameworks, plugins and QML modules into it. This is how the disk image under [Packages](#packages) is
+made.
+
+The tests that need Qt are `app.tests` and `app.qml`, `media_gen.tests` and `media_gen.qml`, and `mock.model` and
+`mock.qml`. When `ADL_BUILD_APP` is on, they run in the same `ctest` as the other tests. They look for the offscreen
+platform plugin in the `plugins` directory of the kit.
+
+The engine of the mock target has no Qt. Its tests (`mock.engine`) and the `loopback.integration` test run with
+`ADL_BUILD_APP` off too. The `loopback.integration` test runs the loader's runner over real sockets on 127.0.0.1
+against the engine of the mock target. It uses nothing below port 1024. Each operation takes a few seconds. It has the
+label `integration`.
 
 ### The demonstration
 
-The mock target and the loader are two programs, so they can run on one machine (the target's
-transfer ports start at 40000 and grow, and it honors the loader's `port` option) or on two.
-[The user's guide](user-guide/demonstration.md) takes you through it step by step, with the
-generator making the media set. In short, on one machine:
+The mock target and the loader are two programs. They can run on one machine or on two. On one machine, the
+target's transfer ports start at 40000 and go up, and the target uses the loader's `port` option.
+[The user's guide](user-guide/demonstration.md) has the demonstration step by step, and the generator makes the
+media set in it. In short, on one machine:
 
-1. Start `adl_mock_target`, choose a storage directory and press **Start**.
-2. Generate a media set with `adl_media_gen`, or write the samples with `adl_write_payloads`.
-3. Start `adl_app`, press **Find** (or type the target's address `127.0.0.1` and
-   `<THW_ID_POS>` `HNPFMS_L`), choose the media set directory, tick a load and **Upload**.
-4. To watch the loader cope, turn on a fault injection in the mock target (stop it, set the
-   fault, start it again) and run the operation again.
+1. Start `adl_mock_target`. Choose a storage directory. Press **Start**.
+2. Generate a media set with `adl_media_gen`. Or write the samples with `adl_write_payloads`.
+3. Start `adl_app`. Press **Find**, or type the target's address `127.0.0.1` and the `<THW_ID_POS>` `HNPFMS_L`.
+   Choose the media set directory. Tick a load. Press **Upload**.
+4. To see how the loader reacts to a fault, turn on a fault injection in the mock target. Stop the mock target.
+   Set the fault. Start the mock target again. Then run the operation again.
 
-On Linux and macOS binding ports 59 and 1001 may need privileges; the mock target's ports are
-editable, and the loader takes the target's port from Preferences (anything but 59 is sent to the
-target as the `port` option).
+On Linux and macOS, binding to ports 59 and 1001 can need privileges. You can edit the mock target's ports. The
+loader takes the target's port from Preferences (the loader sends any port but 59 to the target as the `port`
+option).
 
 ## Writing sample payloads
 
-`adl_write_payloads` writes the sample media sets (the scenario of the golden
-tests and the ARINC 615 and Boeing 777 layouts of Appendix F) to a directory, one
-directory per scenario and one per media set member, for trying other loaders:
+`adl_write_payloads` writes the sample media sets to a directory. The sets are the scenario of the golden tests and
+the ARINC 615 and Boeing 777 layouts of Appendix F. They are for trying other loaders. There is one directory for
+each scenario and one for each media set member:
 
 ```sh
 build/windows-msvc-debug/bin/adl_write_payloads --list
@@ -228,8 +234,8 @@ build/windows-msvc-debug/bin/adl_write_payloads out/payloads
 build/windows-msvc-debug/bin/adl_write_payloads --scenario arinc615 out/payloads
 ```
 
-It reads each set back from the disk and verifies it before reporting it, and it
-does not write over a directory that has files in it.
+It reads each set back from the disk and verifies the set before it reports it. It does not write over a directory
+that has files in it.
 
 ## Running one operation without a window
 
@@ -248,80 +254,77 @@ build/windows-msvc-debug/bin/adl_load upload --target 10.0.0.2 --position HNPFMS
 
 | Preset | Compiler | Notes |
 | --- | --- | --- |
-| `windows-msvc-debug`, `windows-msvc-release` | MSVC | triplet `x64-windows`; the applications are on |
-| `windows-msvc-analyze` | MSVC | Debug with `/analyze` (MSVC Code Analysis); tests and applications on; nightly |
-| `linux-gcc-debug`, `linux-gcc-release` | GCC | triplet `x64-linux`; the applications are on |
-| `linux-gcc-coverage` | GCC | Debug with `--coverage`; sanitizers off; the `coverage` target runs the tests and enforces 90% lines / 80% branches ([Testing](testing.md#coverage)) |
-| `linux-gcc-tidy` | GCC + clang-tidy | clang-tidy is the compiler launcher, warnings are errors; tests and applications off; nightly |
-| `linux-gcc-sonar` | GCC | Configure only, to write the `compile_commands.json` the optional SonarQube scan reads |
-| `linux-clang-debug` | Clang | Debug ASan/UBSan; tests on, applications off; nightly |
-| `macos-clang-debug`, `macos-clang-release` | AppleClang | triplet `arm64-osx`; the applications are on |
-| `ghs508-ghs-debug`, `ghs508-ghs-release` | GHS `cxppc` | INTEGRITY 5.0.8 cross build; `ADL_ACCEPT_UNBUILT_PLATFORM=ON`, tests and the applications off (a target build); needs `INTEGRITY_ROOT`/`INTEGRITY_BSP_ROOT`/`INTEGRITY_TOOLCHAIN_ROOT` (or the compilers on PATH) |
-| `ghs178b-ghs-debug`, `ghs178b-ghs-release` | GHS `cxppc` | INTEGRITY-178B cross build; as above, with `INTEGRITY178_ROOT` |
+| `windows-msvc-debug`, `windows-msvc-release` | MSVC | triplet `x64-windows`. The applications are on |
+| `windows-msvc-analyze` | MSVC | Debug with `/analyze` (MSVC Code Analysis). Tests and applications on. Nightly |
+| `linux-gcc-debug`, `linux-gcc-release` | GCC | triplet `x64-linux`. The applications are on |
+| `linux-gcc-coverage` | GCC | Debug with `--coverage`. Sanitizers off. The `coverage` target runs the tests and requires 90% lines / 80% branches ([Testing](testing.md#coverage)) |
+| `linux-gcc-tidy` | GCC + clang-tidy | clang-tidy is the compiler launcher. Warnings are errors. Tests and applications off. Nightly |
+| `linux-gcc-sonar` | GCC | Configure only, to write the `compile_commands.json` that the optional SonarQube scan reads |
+| `linux-clang-debug` | Clang | Debug ASan/UBSan. Tests on, applications off. Nightly |
+| `macos-clang-debug`, `macos-clang-release` | AppleClang | triplet `arm64-osx`. The applications are on |
+| `ghs508-ghs-debug`, `ghs508-ghs-release` | GHS `cxppc` | INTEGRITY 5.0.8 cross build. `ADL_ACCEPT_UNBUILT_PLATFORM=ON`, tests and the applications off (a target build). Needs `INTEGRITY_ROOT`/`INTEGRITY_BSP_ROOT`/`INTEGRITY_TOOLCHAIN_ROOT` (or the compilers on PATH) |
+| `ghs178b-ghs-debug`, `ghs178b-ghs-release` | GHS `cxppc` | INTEGRITY-178B cross build. As above, with `INTEGRITY178_ROOT` |
 
-A Debug build of the applications cannot be used to open the system's own file dialogs on
-Windows: under AddressSanitizer the dialog code (`ntshrui.dll`, reached from the common file
-dialog) trips a heap-buffer-overflow report and the program exits with status 1 when "Choose..." is
-pressed. Use a Release build (`windows-msvc-release`) to drive the windows by hand or to
-[regenerate the screenshots](screenshots.md).
+On Windows, you cannot use a Debug build of the applications to open the system's own file dialogs. Under
+AddressSanitizer, the dialog code (`ntshrui.dll`, reached from the common file dialog) causes a heap-buffer-overflow
+report. The program then exits with status 1 when you press "Choose...". Use a Release build
+(`windows-msvc-release`) to operate the windows by hand or to [regenerate the screenshots](screenshots.md).
 
-The Windows, Linux and macOS presets are available only on their own host. The
-`ghs*` presets have no such condition, so every host lists them; they need the
-INTEGRITY toolchain. The desktop Debug presets turn on AddressSanitizer (and
-UndefinedBehaviorSanitizer where the compiler has it), except the analysis
-presets (`windows-msvc-analyze`, `linux-gcc-coverage`, `linux-gcc-tidy`,
-`linux-gcc-sonar`), which turn the sanitizers off on purpose; every first-party
-target is built with warnings as errors.
+The Windows, Linux and macOS presets are available only on their own host. The `ghs*` presets have no such
+condition, so every host lists them. They need the INTEGRITY toolchain. The desktop Debug presets turn on
+AddressSanitizer (and UndefinedBehaviorSanitizer where the compiler has it). The analysis presets
+(`windows-msvc-analyze`, `linux-gcc-coverage`, `linux-gcc-tidy`, `linux-gcc-sonar`) are an exception: they turn the
+sanitizers off on purpose. The build compiles every first-party target with warnings as errors.
 
 ### The standard presets
 
-CI builds with these names, which are the same in every repository of the organisation. They leave
-the compiler to `CC` and `CXX` (Linux), so the same preset serves GCC and Clang.
+CI builds with these preset names. The names are the same in every repository of the organisation. On Linux, the
+presets leave the compiler to `CC` and `CXX`, so the same preset works with GCC and Clang.
 
 | Preset | Host | Builds |
 | --- | --- | --- |
 | `linux-debug` | Linux | Debug, sanitizers off |
 | `linux-release` | Linux | Release |
 | `linux-asan-ubsan` | Linux | RelWithDebInfo at `-O1` with AddressSanitizer and UndefinedBehaviorSanitizer (`ICL_SANITIZERS=address,undefined`) |
-| `linux-tsan` | Linux | The same with ThreadSanitizer (`ICL_SANITIZERS=thread`); use Clang |
+| `linux-tsan` | Linux | The same with ThreadSanitizer (`ICL_SANITIZERS=thread`). Use Clang |
 | `linux-coverage` | Linux | Debug with gcov instrumentation, sanitizers off |
 | `macos-release` | macOS | Release |
 | `windows-msvc-release` | Windows | Release |
 | `windows-msvc-asan` | Windows | RelWithDebInfo with AddressSanitizer |
 
-The sanitizer presets set `ICL_SANITIZERS` (vendored `cmake/icl/IclSanitizers.cmake`), which applies to
-every configuration and cannot be combined with Tracy or coverage. `ctest --preset linux-tsan` leaves
-out the tests that run Qt's event loop and threads (names starting `app.`, `mock.`, `media_gen.`,
-`ui.`, `loopback.` and `system.adl_`): Qt and glib are not built with ThreadSanitizer, so it reports
-their hand-off between threads as races. The platform, engine and library tests run under it.
+The sanitizer presets set `ICL_SANITIZERS` (vendored `cmake/icl/IclSanitizers.cmake`). It applies to every
+configuration. You cannot combine it with Tracy or coverage.
 
-Every first-party target is also built with the hardening options of `cmake/icl/IclHardening.cmake`
-(stack protector, `_FORTIFY_SOURCE=3` in optimised builds, control-flow protection, RELRO and position
-independent code on Linux; `/GS /guard:cf /sdl` on MSVC). They are build options of the targets and
-are not part of the installed `adl` package.
+`ctest --preset linux-tsan` leaves out the tests that run Qt's event loop and threads (names that start with
+`app.`, `mock.`, `media_gen.`, `ui.`, `loopback.` and `system.adl_`). Qt and glib are not built with
+ThreadSanitizer. Because of this, ThreadSanitizer reports their hand-off between threads as races. The platform,
+engine and library tests run under it.
+
+The build also compiles every first-party target with the hardening options of `cmake/icl/IclHardening.cmake`. On
+Linux, these are stack protector, `_FORTIFY_SOURCE=3` in optimised builds, control-flow protection, RELRO and
+position independent code. On MSVC, they are `/GS /guard:cf /sdl`. They are build options of the targets. They are
+not part of the installed `adl` package.
 
 ## Options
 
 | Option | Default | Does |
 | --- | --- | --- |
-| `ADL_BUILD_TESTS` | `ON` | Builds the unit, integration and system suites and pulls Catch2 from vcpkg |
-| `ADL_BUILD_APP` | ON on a desktop when Qt is found, OFF otherwise | Builds the three Qt applications and their tests (`-DADL_BUILD_APP=OFF` on a desktop is the libraries-only build; `ON` with no kit is an error) |
+| `ADL_BUILD_TESTS` | `ON` | Builds the unit, integration and system suites and gets Catch2 from vcpkg |
+| `ADL_BUILD_APP` | ON on a desktop when Qt is found, OFF otherwise | Builds the three Qt applications and their tests. `-DADL_BUILD_APP=OFF` on a desktop is the libraries-only build. `ON` with no kit is an error |
 | `ADL_ENABLE_SANITIZERS` | `ON` | ASan (and UBSan) in Debug |
 | `ADL_ENABLE_COVERAGE` | `OFF` | gcov-style instrumentation and the `coverage` target (the coverage preset sets it) |
-| `ADL_COVERAGE_LINE_THRESHOLD` | `90` | The line coverage the `coverage` target requires (percent) |
-| `ADL_COVERAGE_BRANCH_THRESHOLD` | `80` | The branch coverage the `coverage` target requires (percent) |
-| `ADL_ENABLE_CLANG_TIDY` | `OFF` | Runs clang-tidy as the compiler launcher for the first-party targets under `src/`, with `.clang-tidy` and warnings as errors (the tests clear the launcher; the `linux-gcc-tidy` preset sets it) |
-| `ADL_ENABLE_MSVC_ANALYSIS` | `OFF` | Adds MSVC Code Analysis (`/analyze /analyze:external-`) to every first-party target; MSVC only (the `windows-msvc-analyze` preset sets it) |
-| `ADL_ENABLE_TRACY` | `OFF` | Links Tracy and pulls it from vcpkg; use a Release build for numbers worth reading |
-| `ADL_TARGET_PLATFORM` | empty | Names the platform for a cross build, where the toolchain does not (`windows`, `linux`, `macos`, `qnx`, `ghs508`, `ghs178b`, `vxworks`, `freertos`, `zephyr`). A desktop build leaves it empty. `freertos` and `zephyr` are accepted and refused: their images are built by projects of their own ([below](#zephyr-and-freertos)). See [platform isolation](platform-isolation.md#how-cmake-selects) |
-| `ADL_PLATFORM_DIR` | empty | A directory outside this repository that holds the platform `ADL_TARGET_PLATFORM` names: its `platform.cmake` and its sources. With it set, `ADL_TARGET_PLATFORM` is required and may be any name; empty, the platform is the one in `libs/platform/<name>` ([below](#a-platform-from-another-directory)) |
-| `ADL_ACCEPT_UNBUILT_PLATFORM` | `OFF` | Allows building a platform whose code has never been compiled (QNX and the two INTEGRITY ports). A platform with no code at all is refused whatever this says |
+| `ADL_COVERAGE_LINE_THRESHOLD` | `90` | The line coverage that the `coverage` target requires (in percent) |
+| `ADL_COVERAGE_BRANCH_THRESHOLD` | `80` | The branch coverage that the `coverage` target requires (in percent) |
+| `ADL_ENABLE_CLANG_TIDY` | `OFF` | Runs clang-tidy as the compiler launcher for the first-party targets under `src/`, with `.clang-tidy` and warnings as errors. The tests clear the launcher. The `linux-gcc-tidy` preset sets the option |
+| `ADL_ENABLE_MSVC_ANALYSIS` | `OFF` | Adds MSVC Code Analysis (`/analyze /analyze:external-`) to every first-party target. MSVC only. The `windows-msvc-analyze` preset sets the option |
+| `ADL_ENABLE_TRACY` | `OFF` | Links Tracy and gets it from vcpkg. Use a Release build to get useful numbers |
+| `ADL_TARGET_PLATFORM` | empty | Names the platform for a cross build, if the toolchain does not name it (`windows`, `linux`, `macos`, `qnx`, `ghs508`, `ghs178b`, `vxworks`, `freertos`, `zephyr`). A desktop build leaves it empty. `freertos` and `zephyr` are accepted and refused: projects of their own build their images ([below](#zephyr-and-freertos)). See [platform isolation](platform-isolation.md#how-cmake-selects) |
+| `ADL_PLATFORM_DIR` | empty | A directory outside this repository that holds the platform that `ADL_TARGET_PLATFORM` names: its `platform.cmake` and its sources. If you set it, `ADL_TARGET_PLATFORM` is required and can be any name. If it is empty, the platform is the one in `libs/platform/<name>` ([below](#a-platform-from-another-directory)) |
+| `ADL_ACCEPT_UNBUILT_PLATFORM` | `OFF` | Allows the build of a platform whose code was never compiled (QNX and the two INTEGRITY ports). The build refuses a platform with no code at all, whatever this option says |
 
-The Green Hills INTEGRITY platforms are [reviewed in
-docs/platform-ghs.md](platform-ghs.md): what the two source trees provide, how
-`cmake/FindIntegrity.cmake` and `cmake/FindIntegrity178.cmake` find them, and
-what is still open before a first compile. They have never been compiled and
-their code says so.
+The Green Hills INTEGRITY platforms are reviewed in [docs/platform-ghs.md](platform-ghs.md). The page says what the
+two source trees provide, how `cmake/FindIntegrity.cmake` and `cmake/FindIntegrity178.cmake` find them, and what is
+still open before a first compile. The platforms were never compiled, and their code says so.
 
 ### A platform from another directory
 
@@ -354,8 +357,8 @@ not exist or has no `platform.cmake`, stops and says which.
 
 ## Packages
 
-`cmake --install` and CPack make the packages a release ships ([Releasing](releasing.md) says what is
-in them and why). With a Release build of the applications:
+`cmake --install` and CPack make the packages that a release ships ([Releasing](releasing.md) says what is in them
+and why). To make the packages, use a Release build of the applications:
 
 ```sh
 cmake --preset linux-gcc-release            # or windows-msvc-release, macos-clang-release
@@ -364,26 +367,29 @@ cd build/linux-gcc-release && cpack -B packages
 pwsh ../../tools/release/Test-Package.ps1 -Package packages/arinc-data-loader-0.1.2-linux-x86_64.tar.gz
 ```
 
-`cpack` writes the runtime package (the three applications, `adl_mock`, `adl_write_payloads`, `adl_licence`, Qt's runtime files,
-`README.txt`, `LICENSE.txt`, `NOTICES.txt`) and the development package (the libraries, headers and the `adl`
-CMake package) for this system; `-DADL_RELEASE_VERSION=0.2.0-rc.1` names them for a pre-release. To use the
-development package, `find_package(adl 0.1 REQUIRED)` with its directory on `CMAKE_PREFIX_PATH`. The macOS
-presets set `CMAKE_OSX_DEPLOYMENT_TARGET` to 14.4, the oldest macOS Qt 6.12 supports; a build for an older one
-would fail Qt's own check, so it is set on purpose and not left to the SDK. A Debug build installs libraries
-compiled with the sanitizers, which only a program built with them can link; package from a Release build.
+`cpack` writes 2 packages for this system. The runtime package has the three applications, `adl_mock`,
+`adl_write_payloads`, `adl_licence`, Qt's runtime files, `README.txt`, `LICENSE.txt` and `NOTICES.txt`. The
+development package has the libraries, the headers and the `adl` CMake package. `-DADL_RELEASE_VERSION=0.2.0-rc.1`
+names the packages for a pre-release. To use the development package, call `find_package(adl 0.1 REQUIRED)` with its
+directory on `CMAKE_PREFIX_PATH`.
+
+The macOS presets set `CMAKE_OSX_DEPLOYMENT_TARGET` to 14.4, the oldest macOS that Qt 6.12 supports. A build for an
+older macOS fails Qt's own check. For this reason, the presets set it on purpose and do not leave it to the SDK. A
+Debug build installs libraries that are compiled with the sanitizers. Only a program that is built with the
+sanitizers can link them. Package from a Release build.
 
 ## Zephyr and FreeRTOS
 
-Both are *experimental*: built, and their tests run, on a simulator in CI, and nowhere else
-([what that means](platform-abstraction.md#the-freertos-and-zephyr-ports)). An RTOS image is built around
-the product's kernel configuration, so neither is a configuration of this project's own CMake; each has a
-program of its own that tests it, and a product does what that program does with its own board.
+Both are *experimental*. They are built, and their tests run, on a simulator in CI and nowhere else
+([what that means](platform-abstraction.md#the-freertos-and-zephyr-ports)). The product's kernel configuration
+decides how an RTOS image is built. Because of this, neither port is a configuration of this project's own CMake.
+Each port has a program of its own that tests it. A product does what that program does with its own board.
 
 ### Zephyr
 
-The platform layer is a Zephyr module: `zephyr/module.yml` names `libs/platform/zephyr` as its CMake
-directory and its Kconfig. To use it, add this repository to the application's west manifest (or name it
-in `ZEPHYR_EXTRA_MODULES`) and set, in `prj.conf`:
+The platform layer is a Zephyr module. `zephyr/module.yml` names `libs/platform/zephyr` as its CMake directory and
+its Kconfig. To use the module, add this repository to the application's west manifest (or name it in
+`ZEPHYR_EXTRA_MODULES`). Then set these options in `prj.conf`:
 
 ```text
 CONFIG_CPP=y
@@ -391,21 +397,24 @@ CONFIG_STD_CPP23=y
 CONFIG_ADL_PLATFORM=y
 ```
 
-`CONFIG_ADL_PLATFORM` depends on, and does not select, the network stack (`CONFIG_NETWORKING`,
-`CONFIG_NET_IPV4`, `CONFIG_NET_UDP`, `CONFIG_NET_SOCKETS`) and `CONFIG_FILE_SYSTEM`: selecting
-`NETWORKING` from a module makes a dependency loop through C++ and OpenThread. It selects the full C++
-library (`CONFIG_REQUIRES_FULL_LIBCPP`), dynamic threads and the socket options the port sets. The
-application mounts the file system the loader writes to, as it would for anything else, before it asks for
-a `Host`, and sizes the pools: a TFTP block can be 65 464 bytes, so a stack that must carry one needs
-`CONFIG_NET_BUF_*` and the interface MTU to match (`tests/platform/zephyr/prj.conf` is a working set for
-native_sim, with the loopback interface's MTU at 65 535). The module's own options are
-`CONFIG_ADL_HEAP_BYTES`, `CONFIG_ADL_THREAD_STACK_BYTES`, `CONFIG_ADL_FS_COHERENT_HANDLES`,
-`CONFIG_ADL_WARNINGS_AS_ERRORS` (the loader's sources are built with `-Werror` and the rest of the
-project's warning set only where this is on; CI's configurations turn it on, and a product should leave it
-off, since another compiler or optimisation level can warn about correct code) and `CONFIG_ADL_LIBRARIES`
-(build the ARINC 665 and 615A libraries into the image; default on).
+`CONFIG_ADL_PLATFORM` depends on the network stack (`CONFIG_NETWORKING`, `CONFIG_NET_IPV4`, `CONFIG_NET_UDP`,
+`CONFIG_NET_SOCKETS`) and on `CONFIG_FILE_SYSTEM`. It does not select them. The reason is that a selection of
+`NETWORKING` from a module makes a dependency loop through C++ and OpenThread. `CONFIG_ADL_PLATFORM` selects the
+full C++ library (`CONFIG_REQUIRES_FULL_LIBCPP`), dynamic threads and the socket options that the port sets.
 
-The test program, built as any Zephyr application is, for native_sim:
+The application mounts the file system that the loader writes to before it asks for a `Host`. It does this in the same way
+as for anything else. The application also sizes the pools. A TFTP block can be 65 464 bytes. Because of this, a
+stack that must carry one needs `CONFIG_NET_BUF_*` and the interface MTU to match. `tests/platform/zephyr/prj.conf`
+is a working set for native_sim, with the loopback interface's MTU at 65 535.
+
+The module's own options are `CONFIG_ADL_HEAP_BYTES`, `CONFIG_ADL_THREAD_STACK_BYTES`,
+`CONFIG_ADL_FS_COHERENT_HANDLES`, `CONFIG_ADL_WARNINGS_AS_ERRORS` and `CONFIG_ADL_LIBRARIES`. Only where
+`CONFIG_ADL_WARNINGS_AS_ERRORS` is on, the build compiles the loader's sources with `-Werror` and the rest of the
+project's warning set. CI's configurations turn it on. Leave it off in a product, because another compiler or
+optimisation level can warn about correct code. `CONFIG_ADL_LIBRARIES` builds the ARINC 665 and 615A libraries into
+the image. The default is on.
+
+The test program is built like any Zephyr application, for native_sim:
 
 ```sh
 # once: a west workspace with Zephyr at the version tests/platform/zephyr/west.yml pins
@@ -418,64 +427,70 @@ pip install -r <workspace>/zephyr/scripts/requirements-base.txt
 ZEPHYR_BASE=<workspace>/zephyr tools/ci/zephyr_native_sim.sh
 ```
 
-That script is what CI runs. It needs `west` (pinned in `.github/requirements/zephyr.txt`), CMake, Ninja,
-a C++23 `g++` (the host compiler is the toolchain: `ZEPHYR_TOOLCHAIN_VARIANT=host`), the device tree
-compiler (`dtc`) and `gperf`, and is for Linux or WSL. It builds the program for `native_sim/native/64`,
-runs it in a directory of its own, and exits with Catch2's status. Pass Catch2's arguments in
-`ADL_CATCH_ARGS` (`ADL_CATCH_ARGS="[conformance] --durations yes"`); `zephyr.exe --rt` runs the clock in
-real time instead of as fast as the host allows.
+CI runs that script. The script is for Linux or WSL. It needs `west` (pinned in `.github/requirements/zephyr.txt`),
+CMake, Ninja, a C++23 `g++` (the host compiler is the toolchain: `ZEPHYR_TOOLCHAIN_VARIANT=host`), the device tree
+compiler (`dtc`) and `gperf`. It builds the program for `native_sim/native/64`, runs the program in a directory of
+its own, and exits with Catch2's status. Pass Catch2's arguments in `ADL_CATCH_ARGS`
+(`ADL_CATCH_ARGS="[conformance] --durations yes"`). `zephyr.exe --rt` runs the clock in real time, not as fast as
+the host allows.
 
-A smoke test of the platform layer on a Cortex-M3 under QEMU, built with the Zephyr SDK's own toolchain
-(GCC, picolibc, no exceptions), is `tools/ci/zephyr_qemu_smoke.sh`; it needs the SDK
-(`tools/ci/install_zephyr_sdk.sh <directory>`, which downloads and checks the pinned release files, then
-`ZEPHYR_SDK_INSTALL_DIR` pointing at the directory) as well as
-`ZEPHYR_BASE`, builds `tests/platform/zephyr_smoke` for `mps2/an385`, runs it in `qemu-system-arm` (the SDK's
-or the machine's) and exits 0 only if the program reported no failure.
+`tools/ci/zephyr_qemu_smoke.sh` is a smoke test of the platform layer on a Cortex-M3 under QEMU. The smoke test is
+built with the Zephyr SDK's own toolchain (GCC, picolibc, no exceptions). The script needs the SDK and
+`ZEPHYR_BASE`. To get the SDK, run `tools/ci/install_zephyr_sdk.sh <directory>`, which downloads and checks the
+pinned release files. Then point `ZEPHYR_SDK_INSTALL_DIR` at the directory.
 
-The whole test program on a board is `tools/ci/zephyr_qemu_suite.sh`: it builds `tests/platform/zephyr` for
-`qemu_cortex_a9` with the same SDK (GCC 14.3, picolibc, the SDK's libstdc++ with exceptions and RTTI), runs
-it in the SDK's `qemu-system-xilinx-aarch64` (a distribution's QEMU has no machine for this board) and exits 0
-only if Catch2 reported that every test passed. It needs the same setup as the smoke test; a run takes a few
-minutes to build and about five seconds in QEMU. The board's settings are in
-`tests/platform/zephyr/boards/qemu_cortex_a9.conf` and `.overlay`: picolibc with a 32 MB malloc arena, a larger
-kernel address space for the MMU, Zephyr's POSIX layer for what libstdc++ asks of the C library, and a
-simulated flash for littlefs, since the board has none.
+The script builds `tests/platform/zephyr_smoke` for `mps2/an385`. It runs the program in `qemu-system-arm` (the SDK's
+or the machine's). It exits 0 only if the program reported no failure.
+
+`tools/ci/zephyr_qemu_suite.sh` runs the whole test program on a board. It builds `tests/platform/zephyr` for
+`qemu_cortex_a9` with the same SDK (GCC 14.3, picolibc, the SDK's libstdc++ with exceptions and RTTI). It runs the
+program in the SDK's `qemu-system-xilinx-aarch64`, because a distribution's QEMU has no machine for this board. It
+exits 0 only if Catch2 reported that every test passed. It needs the same setup as the smoke test. A run takes a few
+minutes to build and about 5 seconds in QEMU.
+
+The settings of the board are in `tests/platform/zephyr/boards/qemu_cortex_a9.conf` and `.overlay`:
+
+- picolibc with a 32 MB malloc arena
+- a larger kernel address space for the MMU
+- Zephyr's POSIX layer for what libstdc++ asks of the C library
+- a simulated flash for littlefs, because the board has none
 
 ### FreeRTOS
 
-`tests/platform/freertos` is a CMake project that does what a product's CMake does, on a host: it
-fetches FreeRTOS-Kernel, lwIP and littlefs at pinned versions and hashes, builds them with the
-configuration in `tests/platform/freertos/config.cmake` (FreeRTOSConfig.h, lwipopts.h and lwIP's
-`cc.h`, written as text because this repository's source has no `#define`), builds the platform layer from
-the same fragment the other platforms use and links them with a `main` that starts the scheduler and runs
-Catch2 in a task:
+`tests/platform/freertos` is a CMake project that does what a product's CMake does, on a host. It fetches
+FreeRTOS-Kernel, lwIP and littlefs at pinned versions and hashes. It builds them with the configuration in
+`tests/platform/freertos/config.cmake`. The configuration has FreeRTOSConfig.h, lwipopts.h and lwIP's `cc.h`. They
+are written as text, because this repository's source has no `#define`.
+
+The project builds the platform layer from
+the same fragment that the other platforms use. It links the results with a `main` that starts the scheduler and
+runs Catch2 in a task:
 
 ```sh
 tools/ci/freertos_posix_sim.sh          # Linux; needs CMake 4, Ninja and a C++23 g++
 ```
 
-A product does the same with its own kernel port and its own configuration. What the platform layer asks of
+A product does the same with its own kernel port and its own configuration. The platform layer needs this from
 them:
 
 - **FreeRTOS**: `INCLUDE_vTaskDelete`, `INCLUDE_vTaskDelay`, mutexes, counting semaphores, queues, dynamic
-  allocation (a heap: `pvPortMalloc` serves the memory provider) and, for a thread made on storage the
-  caller supplies, static allocation. Task functions must not be `noexcept` frames that a cancellation could
-  unwind through (only the POSIX simulator port does that).
+  allocation (a heap: `pvPortMalloc` serves the memory provider) and, for a thread that is made on storage that the
+  caller supplies, static allocation. Task functions must not be `noexcept` frames that a cancellation can unwind
+  through (only the POSIX simulator port does that).
 - **lwIP**: the sockets API (`LWIP_SOCKET`), `LWIP_SOCKET_POLL`, UDP and IPv4, `SO_REUSE`, `LWIP_SO_RCVBUF`,
-  `LWIP_TCPIP_CORE_LOCKING`, and mailboxes and pools big enough for the datagrams in flight (a 65 507 byte
-  datagram is one pbuf). Its own `sys_arch` is the product's (`tests/platform/freertos/sim` has the
-  simulator's).
-- **littlefs**: built with `LFS_THREADSAFE` and a lock and unlock in its configuration, mounted before the
-  loader asks for a `Host`.
+  `LWIP_TCPIP_CORE_LOCKING`, and mailboxes and pools that are big enough for the datagrams in transit (a 65 507 byte
+  datagram is one pbuf). `sys_arch` is the product's own (`tests/platform/freertos/sim` has the simulator's).
+- **littlefs**: littlefs built with `LFS_THREADSAFE` and a lock and unlock in its configuration, and mounted before
+  the loader asks for a `Host`.
 
 The product tells the platform layer about the file system and the priority of the network task with
-`adl::platform::freertos::set_environment` (`libs/platform/freertos/environment.hpp`), once, before
+`adl::platform::freertos::set_environment` (`libs/platform/freertos/environment.hpp`). It does this once, before
 `make_host()`. The simulator's `main` is `tests/platform/freertos/sim/main.cpp`.
 
 ## The documentation site
 
-The pages in `docs/` are built into a website with MkDocs. Install it from the hash-locked requirements and
-build strictly, which is what CI does ([Documentation site](ci.md#documentation-site)):
+MkDocs builds the pages in `docs/` into a website. Install MkDocs from the hash-locked requirements and build with
+`--strict`. CI does the same ([Documentation site](ci.md#documentation-site)):
 
 ```sh
 python -m pip install --require-hashes -r .github/requirements/docs.txt
@@ -486,21 +501,21 @@ cmake --build build/<preset> --target docs     # the same, into build/<preset>/s
 
 ## Formatting
 
-The repository's `.clang-format` is applied with one pinned release:
+Apply the repository's `.clang-format` with one pinned release:
 
 ```sh
 pip install -r .github/requirements/lint.txt
 clang-format -i $(git ls-files 'src/*.cpp' 'src/*.hpp' 'src/*.h' 'tests/*.cpp' 'tests/*.hpp' 'tests/*.h')
 ```
 
-The CI job checks every file under `libs/`, `apps/` and `tests/` with one of the extensions `.cpp`, `.hpp`, `.h`,
-`.cc`, `.hh`, `.cxx`, `.hxx`, `.inl` and `.ipp` ([CI](ci.md#the-jobs-in-ciyml)); the command above names the
-three that the tracked files use.
+The CI job checks every file under `libs/`, `apps/` and `tests/` that has one of the extensions `.cpp`, `.hpp`,
+`.h`, `.cc`, `.hh`, `.cxx`, `.hxx`, `.inl` and `.ipp` ([CI](ci.md#the-jobs-in-ciyml)). The command above names the
+three extensions that the tracked files use.
 
 ## Static analysis
 
-The same presets CI's nightly analysers use run locally; the pinned clang-tidy
-is the one from `.github/requirements/static-analysis.txt`:
+The presets that CI's nightly analysers use also run locally. The pinned clang-tidy is the one from
+`.github/requirements/static-analysis.txt`:
 
 ```sh
 pip install -r .github/requirements/static-analysis.txt
@@ -512,13 +527,12 @@ cmake --build --preset linux-clang-debug
 ctest --preset linux-clang-debug
 ```
 
-On Windows, from a Developer PowerShell:
+On Windows, use a Developer PowerShell:
 
 ```sh
 cmake --preset windows-msvc-analyze
 cmake --build --preset windows-msvc-analyze
 ```
 
-[Nightly static and dynamic analysis](static-analysis.md) has the jobs, the
-suppression rules and the SonarQube setup. Compiler warnings are errors in every
-build regardless of these switches.
+[Nightly static and dynamic analysis](static-analysis.md) has the jobs, the suppression rules and the SonarQube
+setup. Compiler warnings are errors in every build, whatever these switches set.

@@ -1,18 +1,18 @@
 # Findings of the media set check
 
-A *finding* is a place where a load or a media set departs from what ARINC 665-3 recommends. The standard says "must" for some things and "should" for others. Where it says "must", the file is refused. Where it says "should", the file is read, and the departure is reported as a finding. A finding is a warning: it does not stop the loader from reading a set or from uploading it. *Finding* is this project's own word.
+A *finding* is a place where a load or a media set departs from what ARINC 665-3 recommends. The standard says "must" for some things and "should" for others. If the standard says "must", the loader refuses the file. If the standard says "should", the loader reads the file and reports the departure as a finding. A finding is a warning. It does not stop the loader from reading a set or from uploading it. *Finding* is this project's own word.
 
 You see findings in three places:
 
-- In the loader, as the warnings of a media set: the count in the check line (`; %n warning(s) against the standard's recommendations`) and the list in **Properties...** ([Choose and check a media set](choose-a-media-set.md)).
-- In the generator, as marks on the fields and the rows of the form ([Make a media set](make-a-media-set.md)).
-- In the output of `adl_write_payloads`, as an indented line after each scenario ([Command line and exit codes](command-line.md#an-example)).
+- The loader shows them as the warnings of a media set. It shows the count in the check line (`; %n warning(s) against the standard's recommendations`) and the list in **Properties...** ([Choose and check a media set](choose-a-media-set.md)).
+- The generator shows them as marks on the fields and the rows of the form ([Make a media set](make-a-media-set.md)).
+- `adl_write_payloads` prints them as an indented line after each scenario ([Command line and exit codes](command-line.md#an-example)).
 
-Each finding has the number of the section of ARINC 665-3 that it is about, and a sentence. A value that the program fills in is shown here as `…`. The sentences are in English in every language. This page lists every one that the library `adl::arinc665` can produce when it checks a load, a media set, a name or a part number, with the section the project took it from; the standard's own words are not copied here.
+Each finding has two parts: the number of the section of ARINC 665-3 that it is about, and a sentence. This page shows a value that the program fills in as `…`. The sentences are in English in every language. This page lists every sentence that the library `adl::arinc665` can produce when it checks a load, a media set, a name or a part number. It gives the section that the project took each sentence from. This page does not copy the standard's own words.
 
-What to do about a finding: if you want the set to meet the recommendation, change the file with the tool that made it, or the field in the generator, and check the set again. If you meant it, as the sample sets that follow the standard's own examples do, leave it.
+If you want the set to meet the recommendation, change the file with the tool that made it, or change the field in the generator. Then check the set again. If the departure is on purpose, leave it. The sample sets that follow the standard's own examples have such departures on purpose.
 
-The library also checks a media label (section 3.3 of the standard). None of the programs reads a label, so those messages come only from a program of your own that calls `adl::arinc665::check_label`.
+The library also checks a media label (section 3.3 of the standard). None of the programs reads a label. Those messages come only from a program of your own that calls `adl::arinc665::check_label`.
 
 ## The messages
 
@@ -94,4 +94,4 @@ The library also checks a media label (section 3.3 of the standard). None of the
 | 3.3.1 | `the label has no product acceptance or release stamp` |
 | 3.3.1 | `the media creation date is not a valid day, month and year` |
 
-A finding whose clause is shown as (varies) takes its section from the part that is being checked.
+If the clause shows (varies), the finding takes its section from the part that the library checks.
