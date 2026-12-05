@@ -53,6 +53,29 @@ description: Where the ADL Library and the tools run, what has run on each platf
 <ul class="adl-links"><li><a href="../developers/platform-abstraction/">Platform abstraction</a></li><li><a href="../developers/platform-isolation/">Platform isolation</a></li><li><a href="../developers/building/">Building</a></li></ul>
 </div></section>
 
+<section class="icl-section" id="the-platform-pack"><div class="icl-wrap">
+<div class="adl-two">
+<div>
+<h2>The platform pack</h2>
+<p>The Enterprise platform pack is a tool, <code>adl_platform</code>, for the work around a port. <code>check</code> reads your port folder against a checkout of this repository and says what the build will refuse. <code>new</code> writes the start of a port outside the checkout. <code>run</code> configures, builds and runs the platform suite for your port with your toolchain, through a run-prefix if the tests must run on a board or in a simulator, and writes a report.</p>
+<p>This is a run on the Windows platform of this repository, at commit <code>3de348d</code>, on Windows 11 with MSVC 19.51, Ninja and CMake 4.4, in a Debug build. <code>check</code> found 0 errors and 0 warnings. <code>run</code> exited with 0 and the suite passed 79 of 79. It took 78.8 seconds in all. The run folder has <code>report.txt</code>, <code>report.json</code>, <code>summary.json</code>, <code>junit.xml</code>, <code>events.jsonl</code>, the CTest list and results, and a log for each stage. A run with no run-prefix, as this one, runs the tests on the computer that built them.</p>
+</div>
+<div>
+<pre class="adl-code"><code>Tests: 79 selected: 79 passed, 0 failed,
+0 timed out, 0 skipped, 0 not run.
+
+STAGE      RESULT       SECONDS
+check      ok           0.000
+configure  ok           35.071
+build      ok           11.738
+list       ok           1.066
+test       ok           29.998</code></pre>
+<p>The report lists what was configured, built and run, and what each test did on that system and toolchain. A test that is skipped is named as skipped.</p>
+<ul class="adl-links"><li><a href="../pricing/">Compare editions</a></li><li><a href="../developers/building/">Building a port from another directory</a></li></ul>
+</div>
+</div>
+</div></section>
+
 <section class="icl-section icl-section--tint icl-cta"><div class="icl-wrap">
 <h2>Your operating system is not listed?</h2>
 <p class="icl-lead">The platform layer is the only part that changes. Tell us which system and toolchain you use. The Enterprise platform pack checks a port and runs the platform suite on your toolchain.</p>
