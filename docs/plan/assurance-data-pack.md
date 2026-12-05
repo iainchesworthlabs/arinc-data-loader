@@ -104,7 +104,7 @@ adl-pack-<version>/
 
 The layout above is as drawn, with these additions: folder 04 holds `tool-qualification-plan.md`; folder 05 holds `verification-cases.csv`, `traceability.csv`, `verification-procedure.md` and `results/`; folder 06 holds the configuration index, the change log, `change-history.csv` and the problem reports; folder 08 also holds `sign-off.md` and `generated-facts.txt`.
 
-The folders marked "people" are written by people. The generator makes a template for each item, with the sentence `To be written by people.` under each heading, and writes no statement about the tool in it. It takes a finished item from any folder that the inputs file names (`written`), so a folder `docs/assurance/` is one choice and not a need. A file that still holds the sentence is not taken as written. Nobody has written any of the seven items yet.
+The folders marked "people" are written by people. The generator makes a template for each item, with the sentence `To be written by people.` under each heading, and writes no statement about the tool in it. It takes a finished item from any folder that the inputs file names (`written`), so a folder of that kind in the docs is one choice and not a need. A file that still holds the sentence is not taken as written. Nobody has written any of the seven items yet.
 
 ## 8. What the user's project adds
 
