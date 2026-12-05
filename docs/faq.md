@@ -34,7 +34,7 @@ Short answers. Each one links to the page that has more. The guide has [a longer
     Testing against target equipment and other vendors' tools is next on the roadmap. [What has been checked](status.md) has the detail.
 
 **Can I use it in a certification project?**
-: Your project decides if a tool needs qualification, and at what level. The [qualification kit](qualification-kit.md) of the Enterprise edition is in preparation. Its purpose is to be the evidence for that. [Assurance](assurance.md) says how we verify the tools.
+: Your project decides if a tool needs qualification, and at what level. The [qualification kit](qualification-kit.md) of the Enterprise edition is the evidence for that. Its generator is built. The items that people write are templates. [Assurance](assurance.md) says how we verify the tools.
 
 ## Using it
 
@@ -53,7 +53,7 @@ Short answers. Each one links to the page that has more. The guide has [a longer
 ## Editions and licence
 
 **What does each edition include?**
-: Community (the bench) is free and has the programs, the libraries and the source. Pro (the rig) has support, supported versions, and tools to load many targets unattended and to keep the record. Enterprise (the programme) has a site licence, the qualification kit and platform work. See [Pricing](pricing.md).
+: Community (the bench) is free and has the programs, the libraries and the source. Pro (the rig) has support, supported versions, and tools to load many targets unattended and to keep the record. Enterprise (the programme) has a site licence, the qualification kit, a conformance kit, a platform pack and platform work. See [Pricing](pricing.md).
 
 **What is the licence?**
 : Every edition uses the GNU General Public License, version 3 or later. See [Licensing](editions.md).

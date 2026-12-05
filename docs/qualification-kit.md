@@ -4,14 +4,16 @@ title: Qualification kit
 title_tag: "Qualification kit: ARINC Data Loader for DO-178C projects"
 description: The qualification kit of the Enterprise edition is the evidence a DO-178C project needs to assess ARINC Data Loader as a tool under DO-330, for each supported version.
 ---
-<!-- OWNER DECISION: the kit is planned (docs/plan/assurance-data-pack.md) and not built. Its contents, the levels it is made for, the
-     price, how it is delivered, who reviews and approves it and what independence is offered are not decided. This page never claims certification, qualification, compliance or approval of the tool: the project that uses it qualifies it,
+<!-- OWNER DECISION: the generator is built (adl_qualkit, in the private repository; docs/plan/assurance-data-pack.md). The items for people
+     are templates that nobody has written. Nothing in the kit has been shown to an assessor, and the plan's statements about the standards
+     are not checked against the documents. The levels the kit is made for, the price, how it is delivered, who writes and reviews the items
+     and what independence is offered are not decided. This page never claims certification, qualification, compliance or approval of the tool: the project that uses it qualifies it,
      for its own use. -->
 <section class="adl-head"><div class="icl-wrap">
 <p class="icl-eyebrow">Enterprise edition</p>
 <h1>The qualification kit</h1>
-<p class="icl-lead">The kit is the evidence that a DO-178C project needs to assess ARINC Data Loader as a tool under DO-330. We put it together for each supported version and arrange it as DO-330 names its data.</p>
-<ul class="icl-tags"><li>Enterprise edition</li><li>For each supported version</li><li>In preparation</li></ul>
+<p class="icl-lead">The kit is the evidence that a DO-178C project needs to assess ARINC Data Loader as a tool under DO-330. A program of ours builds it for each supported version and arranges it as DO-330 names its data. The parts that need people are templates.</p>
+<ul class="icl-tags"><li>Enterprise edition</li><li>For each supported version</li><li>Generator built</li></ul>
 <div class="icl-actions"><a class="icl-button" href="../support/#talk-to-us">Talk to us about the kit</a><a class="icl-button icl-button--ghost" href="../pricing/">Compare editions</a></div>
 </div></section>
 
@@ -30,30 +32,30 @@ description: The qualification kit of the Enterprise edition is the evidence a D
 <section class="icl-section"><div class="icl-wrap">
 <div class="adl-intro">
 <h2>What is in the kit</h2>
-<p>There is one kit for each version, as one signed folder. The items are the data items that DO-330 names. What each item holds depends on the level that your project needs.</p>
+<p>There is one kit for each version, as one folder with a signed list of every file in it. The items are the data items that DO-330 names. A program makes some of them from the project's records. Your people, or ours, write the others on templates. What each item holds depends on the level that your project needs.</p>
 </div>
 <div class="adl-table"><table>
 <thead><tr><th scope="col">Item</th><th scope="col">What it holds</th><th scope="col">Made from</th></tr></thead>
 <tbody>
-<tr><th scope="row">Intended use and operating environment</th><td><p>It says what each program and library function is for. It also gives the platforms and versions, the inputs and outputs, and what is out of scope. A project can adopt or narrow this statement.</p></td><td><p>The user guide, the platform matrix, the limits</p></td></tr>
-<tr><th scope="row">Error analysis</th><td><p>For each function, how it can insert or miss an error, what detects the error, and the evidence.</p></td><td><p>The libraries' own checks: read-back, CRCs and check values</p></td></tr>
-<tr><th scope="row">Tool qualification plan</th><td><p>A plan for the qualification at your level. It gives what the qualification claims, the process, and who does what. It is a template that your project completes.</p></td><td><p>Written for the kit</p></td></tr>
-<tr><th scope="row">Tool operational requirements</th><td><p>What the tool must do when you use it as intended. The requirements are numbered, and each one is testable.</p></td><td><p>Written for the kit, from the coverage pages</p></td></tr>
-<tr><th scope="row">Verification cases and procedures</th><td><p>The tests, how each test runs and what it shows. Each test links to a requirement.</p></td><td><p>The test suite, the golden files, the fuzz harnesses</p></td></tr>
-<tr><th scope="row">Verification results</th><td><p>The results for the kit's version, with the build that made them, and the coverage.</p></td><td><p>The release build's test runs</p></td></tr>
-<tr><th scope="row">Configuration index</th><td><p>The baseline: the commit and tag, the hash of every file, the compiler and tool versions, the bill of materials and the attestations.</p></td><td><p>The release records</p></td></tr>
-<tr><th scope="row">Problem reports</th><td><p>The open and closed problems of the version, each with a class that depends on its effect.</p></td><td><p>The issue tracker</p></td></tr>
-<tr><th scope="row">Quality assurance records</th><td><p>The reviews of the version, and who did them.</p></td><td><p>Review records</p></td></tr>
-<tr><th scope="row">Accomplishment summary</th><td><p>What we did, what we found and what remains open at the version.</p></td><td><p>Written for the kit</p></td></tr>
+<tr><th scope="row">Intended use and operating environment</th><td><p>It says what each program and library function is for. It also gives the platforms and versions, the inputs and outputs, and what is out of scope. A project can adopt or narrow this statement.</p></td><td><p>A template for people to write</p></td></tr>
+<tr><th scope="row">Error analysis</th><td><p>For each function, how it can insert or miss an error, what detects the error, and the evidence.</p></td><td><p>A template for people to write</p></td></tr>
+<tr><th scope="row">Tool qualification plan</th><td><p>A plan for the qualification at your level. It gives what the qualification claims, the process, and who does what. It is a template that your project completes.</p></td><td><p>A template for people to write</p></td></tr>
+<tr><th scope="row">Tool operational requirements</th><td><p>What the tool must do when you use it as intended. The requirements are numbered, and each one is testable.</p></td><td><p>A template for people to write</p></td></tr>
+<tr><th scope="row">Verification cases and procedures</th><td><p>The tests, how each test runs and what it shows. A table sets the sections of ARINC 665-3 and ARINC 615A-3 beside the tests that the coverage pages name, with the results.</p></td><td><p>Made by the generator, from the coverage pages and the test suite</p></td></tr>
+<tr><th scope="row">Verification results</th><td><p>The results of the tests for the kit's version, the commit they are for, and what the build was.</p></td><td><p>Made by the generator, from the test results that you give it</p></td></tr>
+<tr><th scope="row">Configuration index</th><td><p>The baseline: the commit and tag, the hash of every file, the compiler and tool versions, and the bill of materials.</p></td><td><p>Made by the generator, from the checkout and the release records</p></td></tr>
+<tr><th scope="row">Problem reports</th><td><p>The open and closed problems of the version, as the issue tracker had them. People give each one a class.</p></td><td><p>Made by the generator, from an export of the issue tracker</p></td></tr>
+<tr><th scope="row">Quality assurance records</th><td><p>The reviews of the version, and who did them.</p></td><td><p>A template for people to write</p></td></tr>
+<tr><th scope="row">Accomplishment summary</th><td><p>What we did, what we found and what remains open at the version.</p></td><td><p>A template for people to write</p></td></tr>
 </tbody></table></div>
-<p class="icl-muted"><!-- OWNER DECISION: the levels the kit is made for. -->The first kit will state which levels the kit is for.</p>
+<p class="icl-muted"><!-- OWNER DECISION: the levels the kit is made for. -->The first kit will state which levels the kit is for. The kit also has the change history of the version, and a sign-off page.</p>
 </div></section>
 
 <section class="icl-section icl-section--tint"><div class="icl-wrap">
 <div class="adl-two">
 <div>
 <h2>Built from the records the project already keeps</h2>
-<p>Much of a kit comes from what every release already has. This is the tests and their results, the coverage pages, the signed and attested release files, the bill of materials and the change history. The coverage pages put each section of the standards next to its tests. A generator will put these records into the kit for a version. Because of this, the evidence matches the code that it describes.</p>
+<p>Much of a kit comes from what every release already has. This is the tests and their results, the coverage pages, the signed and attested release files, the bill of materials and the change history. The coverage pages put each section of the standards next to its tests. A generator puts these records into the kit for a version. It takes a checkout at the release tag, the results of that build's tests, the bill of materials files, an export of the issues and a list of supported versions. It needs no network. Because of this, the evidence matches the code that it describes.</p>
 <ul class="adl-ticks">
 <li>More than 550 test cases, golden files from a second implementation, and 16 fuzz harnesses.</li>
 <li>Coverage held at 90 percent of lines and 80 percent of branches.</li>
@@ -63,7 +65,7 @@ description: The qualification kit of the Enterprise edition is the evidence a D
 </div>
 <div>
 <h2>Who does what</h2>
-<p><strong>We supply</strong> the evidence about the tool, for the version you use.</p>
+<p><strong>We supply</strong> the evidence about the tool, for the version you use. We sign the kit with a key. The signature shows that the kit is unchanged since it was signed. It does not show that the tool is right.</p>
 <p><strong>Your project</strong> decides where the project's plan uses the tool. It decides the software level of what the tool touches, and so the tool qualification level. It decides whether to qualify the tool at all. It verifies the tool in its own environment. It keeps its own checks that do not rely on the tool. It works with its authority.</p>
 <p>Tool qualification belongs to a project and its own use of the tool. The authority of the project accepts the qualification. The kit is evidence for that work. The kit does not replace your plan, your reviews or the acceptance by your authority.</p>
 </div>

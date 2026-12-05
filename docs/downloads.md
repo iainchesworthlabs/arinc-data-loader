@@ -61,8 +61,30 @@ cmake --build --preset linux-gcc-release</code></pre>
 </div>
 </div></section>
 
+<section class="icl-section icl-section--tint" id="pro-and-enterprise"><div class="icl-wrap">
+<div class="adl-two">
+<div>
+<h2>The Pro and Enterprise tools</h2>
+<p>The Pro and Enterprise tools are programs of their own. They are not in the public release. They come in one package for each system, as a <code>.zip</code> for Windows or a <code>.tar.gz</code> for Linux, after a quote or a trial. The package has the tools, a bill of materials, the notices, the terms and the Pro guide. It does not have the licence. The licence is a separate file.</p>
+<p>The tools drive the free <code>adl_load</code> and <code>adl_mock</code>. Take those from a public release. The note that comes with the package says which release the tools were tried with.</p>
+<p>Community, Pro and Enterprise use the same free programs. A licence file adds nothing to them.</p>
+</div>
+<div>
+<h2>Check the package</h2>
+<p>The note that comes with a package gives the commands for your system. They are the same steps as for a public release:</p>
+<ol class="adl-steps">
+<li><h3>The signature</h3><p>Check the signature of the checksum file with the public key. Get the fingerprint of the key from us by another route than the package.</p></li>
+<li><h3>The checksum</h3><p>Check the checksum of the package against that file.</p></li>
+<li><h3>The tool starts</h3><p>Run <code>--version</code> on a tool. It prints the tool, its version and the version of its events.</p></li>
+</ol>
+<p>The signature and the checksum show that the file is the one that we signed. They do not show that a tool does what you need.</p>
+</div>
+</div>
+<ul class="adl-links"><li><a href="../guide/verifying-releases/">Verifying releases</a></li><li><a href="../pricing/">Compare editions</a></li></ul>
+</div></section>
+
 <section class="icl-section icl-cta"><div class="icl-wrap">
 <h2>Need support or a licence?</h2>
-<p class="icl-lead">Pro and Enterprise use the same packages, with support and a licence file.</p>
+<p class="icl-lead">Pro and Enterprise add support, a licence file and the paid tools. <a href="../support/#licences-for-pro-and-enterprise">Licences</a> says how you get a licence.</p>
 <div class="icl-actions"><a class="icl-button" href="../pricing/">Compare editions</a><a href="../support/#talk-to-us">Talk to us</a></div>
 </div></section>

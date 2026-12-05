@@ -4,6 +4,8 @@ This is a plan. It is not published (`plan/` is excluded from the site, `mkdocs.
 
 Written 2026-11-19. The owner's decisions are collected in [section 10](#10-decisions-for-the-owner). No price, date or support term is invented here.
 
+**State on 2026-12-05.** The wording of this page is from 2026-11-19 and has not been rewritten. What it calls proposed is now built in the private repository: the four Pro tools (`adl_rig`, `adl_records`, `adl_lab`, `adl_media`), the conformance kit (`adl_conformance`), the qualification kit generator (`adl_qualkit`) and the platform pack (`adl_platform`). CI runs their tests on Windows and Linux, and they have been run against the free `adl_load` and `adl_mock`. They have not been run against real equipment. Nothing is delivered yet: delivery needs a public release that has the commands, a tag and real terms. [What has been checked](../status.md#the-paid-tools) says what was run.
+
 ## 1. Summary
 
 **The line between the editions.**
@@ -106,7 +108,7 @@ Five rules hold the line.
 | `pro.lab` | The target lab | Pro, Enterprise, trial |
 | `pro.media` | The media set pipeline | Pro, Enterprise, trial |
 | `enterprise.conformance` | The conformance kit | Enterprise |
-| `enterprise.platform.<name>` | A platform pack, by platform | Enterprise, by agreement |
+| `enterprise.platform.<name>` | A platform pack (`adl_platform`), by platform | Enterprise, by agreement |
 
 A Pro licence is written with `support` and `pro.*`. An Enterprise licence is written with `support`, `pro.*`, `enterprise.*` and `data_packs`. A trial carries `pro.*` only. Adding a name does not change the file format.
 
@@ -165,16 +167,16 @@ This is the weakest of the four. Most of its value is in the public seam. It is 
 
 Feature `enterprise.conformance`. For a supplier who writes a target's loading function, or a loader of their own, and wants it exercised before it meets real equipment.
 
-- **Test a target.** A set of scripted sessions run against the customer's target: loss, duplication, reordering, WAIT, ABORT, silence, time-outs, wrong check values. The project's own tests already run these against a simulated target on the fake network. The kit runs them against a real one and writes a report.
+- **Test a target.** A set of scripted sessions run against the customer's target: loss, duplication, reordering, WAIT, ABORT, silence, time-outs, wrong check values. The project's own tests already run these against a simulated target on the fake network. The kit runs them against a target and writes a report. Built: it drives `adl_load --scenario` for a target and `adl_mock --scenario` for a loader, both public.
 - **Test a loader.** The same from the other side, with the scenario sets of the target lab.
 
-What the report may say: what the target did, against this project's reading of the standard. It never says that a target meets the standard. Nothing here has been run against real equipment ([what has been checked](../status.md)).
+What the report may say: what the target did, against this project's reading of the standard. It never says that a target meets the standard. Nothing here has been run against real equipment ([what has been checked](../status.md#the-paid-tools)).
 
-Not known, and it decides the cost: a loader that misbehaves on purpose does not exist. The engine is written to behave. Under the choice of [6.2](#62-two-ways-a-pro-program-can-use-the-engine) the mechanism for that is public, and it is the hardest part of the kit. How much of it is built in public is to be decided before P6 is briefed.
+The question that decided the cost was a loader that misbehaves on purpose. It is answered: the misbehaving loader is `adl_load --scenario` and the simulated target is `adl_mock --scenario`, both built in public. The kit was run against both, on one Windows computer, on loopback.
 
 ### 5.6 Data packs
 
-Feature `data_packs`. The Enterprise addition already planned in [the assurance data pack plan](assurance-data-pack.md). That plan stands and is not repeated here. It waits for its own decisions, and its largest part is written by people, not generated.
+Feature `data_packs`. The Enterprise addition already planned in [the assurance data pack plan](assurance-data-pack.md). That plan stands and is not repeated here. The generator is built (`adl_qualkit`). The items that need people are templates that nobody has written, and they wait for their own decisions.
 
 ### 5.7 Platform and target-side work
 
@@ -184,13 +186,13 @@ What exists: the platform layer is shaped for these. FreeRTOS and Zephyr are bui
 
 What an agreement could add:
 
-- **A port checked on the customer's system.** The conformance suite of the platform layer, run on their board and their toolchain, with the results. These toolchains are not free and cannot run in public CI, so this work is done with the customer.
+- **A port checked on the customer's system.** The conformance suite of the platform layer, run on their board and their toolchain, with the results. These toolchains are not free and cannot run in public CI, so this work is done with the customer. The private tool `adl_platform` does the mechanical part: it checks a port folder against a checkout as files, writes the start of a port, builds the platform suite for the port with the customer's toolchain, runs it through a run-prefix that the customer gives, and writes a report of what ran. It claims no port works. It has been run only on the free platforms and on a copy kept outside the checkout, not on a board or with an embedded toolchain.
 - **A target-side program.** The roadmap's missing piece: the program that answers the loader on the target.
 - **Other terms for the code.** A customer who ships equipment with GPL code inside it takes on the GPL's duties for that equipment. Most will not. So this pack is only worth offering if the code is also offered on other terms, which is the editions plan's decision 6 and needs a solicitor ([decision H](#10-decisions-for-the-owner)).
 
-Public seam it needs: a platform directory outside the repository (C7), so that a port can be kept by the customer or in the private repository without a fork.
+Public seam it needs: a platform directory outside the repository (C7, merged: `ADL_PLATFORM_DIR` with `ADL_TARGET_PLATFORM`). The tool also reads, as files, the lists `ADL_PLATFORM_CONTRACT_VARIABLES` and `ADL_PLATFORM_CONTRACT_HOOKS` of `cmake/PlatformContract.cmake`, the folder `libs/platform/interfaces/adl/platform`, and finds the suite as the tests of the program `adl_platform_tests`. Renaming any of these breaks the tool, so they are a seam to keep, and a change to them is a change to tell the owner of the private repository about.
 
-No work package for the ports is written here. Each needs a customer, a toolchain and decision H.
+No work package for the ports is written here. Each needs a customer, a toolchain and decision H. The tool is not the ports. It is the one piece that does not need a customer to be built.
 
 ### 5.8 Later candidates
 
@@ -209,7 +211,7 @@ Not planned. Listed so that they are not lost. The statements about the standard
 | 1 | Rig automation | The largest gap for a lab, and every other pack reuses its seam |
 | 2 | Load records and the audit | The second thing a lab or a line asks for. It reuses the signed-file envelope |
 | 3 | Target lab | Small once the mock target runs without its window |
-| 4 | Conformance kit | The one Enterprise feature that is code. It depends on the target lab and on decision A |
+| 4 | Conformance kit | The one Enterprise feature that is code. It depends on the target lab and on decision A. Built |
 | 5 | Media set pipeline | Low value on its own |
 | With people | Data packs | Its own plan. It does not wait for any of the above |
 | With a customer | Platform work | Needs decision H |
@@ -340,7 +342,7 @@ Each package is one pull request and can be given to one agent. Read [8.1](#81-r
 | P3 | private | The pytest plugin and the Robot Framework library | P1 | medium | started 2026-11-20, on a branch cut from P1's |
 | P4 | private | `adl_lab`: a rack of mock targets from one file. Scenario sets and record and replay are later work and wait for C5 | P0, and a stand-in for `adl_mock` until C4 is released | medium | started 2026-11-19 |
 | P5 | private | `adl_media`: batches, compare, manifest, site rules | P0, C6 | medium | after C6 |
-| P6 | private | The conformance kit | P4, and a decision on the misbehaving loader | large | last |
+| P6 | private | The conformance kit | P4, and the scenario files of `adl_load` and `adl_mock` (both built in public) | large | built |
 | P7 | private | The Pro package and the Pro guide | P1 and P2 | medium | after P2 |
 
 Four formats are Pro's own: the load plan, the signed record, the baseline file and the rack file. A format is hard to change once a customer has files in it, so they were written down on 2026-11-19, before the programs, in the private repository's design folder. The contract of the public commands the Pro tools start, and the operation record of C2, is [headless-commands.md](headless-commands.md). Both are for the owner to review.
@@ -441,7 +443,7 @@ These are shorter, because each waits for something that does not exist yet, and
 
 **P5. `adl_media`.** Batches from a table through the public generator command, compare, manifest, site rules. Feature `pro.media`.
 
-**P6. The conformance kit.** Not briefed until the misbehaving loader has an answer ([5.5](#55-conformance-kit)).
+**P6. The conformance kit.** Built; see the plan of the private repository (P6). The misbehaving loader has its answer ([5.5](#55-conformance-kit)).
 
 **P7. The package and the guide.** The Pro guide, the package for the three desktops, its signature and bill of materials, and the note that goes to a customer with it.
 

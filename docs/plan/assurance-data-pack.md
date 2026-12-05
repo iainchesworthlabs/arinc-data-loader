@@ -1,6 +1,6 @@
 # Assurance data packs: a plan
 
-This is a plan for the owner to decide. It is not published (`plan/` is excluded from the site, `mkdocs.yml`). It works out what a data pack for ARINC Data Loader, used as a test tool in aerospace certification work, should contain, says what the repository can already supply and what needs people, and proposes a generator and a folder layout. **No generator is built, and none will be until the owner agrees.** It belongs with [the editions plan](editions.md): the data pack is the Enterprise edition's addition.
+This is a plan for the owner to decide. It is not published (`plan/` is excluded from the site, `mkdocs.yml`). It works out what a data pack for ARINC Data Loader, used as a test tool in aerospace certification work, should contain, says what the repository can already supply and what needs people, and proposes a generator and a folder layout. **The owner agreed on 2026-12-05, and the generator is built:** `adl_qualkit`, in the private Pro repository (its design is the page docs/design/qualkit.md there). Sections 7 and 9 say what changed. The rest of this page is the plan as it was written. It belongs with [the editions plan](editions.md): the data pack is the Enterprise edition's addition.
 
 ## What this plan is not
 
@@ -62,7 +62,7 @@ Today there are no requirement identifiers. This plan does not write requirement
 - **Tests:** the Catch2 test case name or the CTest name. A tag such as `[R665-2.2.3.1.62]` on a test case would let a check read the link both ways. That changes test code, so it waits for the owner.
 - Topics that tool operational requirements would cover for the loader: reading and checking a media set; what the check refuses and what it reports; the operations and their time-outs; what is sent for an upload byte for byte; where files are written and what is never overwritten; abort. For the generator: what is written, in what layout, with which check values, and the read-back. The platform layer's behaviour and the limits of the programs are already in the guide and could be turned into requirements.
 
-Gaps today (measured by `tools/ci/check_traceability.py`): 10 coverage rows say `n/a` for tests and one says `by construction`, no row has a requirement identifier, the link from a row to a test is by test file name only, and the application's behaviour as against the standards' has no requirement list.
+Gaps today (measured by `tools/ci/check_traceability.py` on 19 November; the generator prints the counts for the checkout it is given, in `generated-facts.txt`, so they need no hand count): 10 coverage rows say `n/a` for tests and one says `by construction`, no row has a requirement identifier, the link from a row to a test is by test file name only, and the application's behaviour as against the standards' has no requirement list.
 
 ## 6. What could be generated from the repository, and what needs people
 
@@ -79,9 +79,9 @@ Gaps today (measured by `tools/ci/check_traceability.py`): 10 coverage rows say 
 
 Roughly: the evidence about what exists and what ran can be assembled by a program. What it means, and whether it is enough, is a person's judgement.
 
-## 7. A generator and a folder layout: proposed, not built
+## 7. A generator and a folder layout
 
-A generator would take a version (a tag) and write one folder, reproducibly. Proposed: a script, tools/assurance/make_pack.py (it does not exist), run on a clean checkout of the tag, with no network except to fetch the CI results of that commit through GitHub's interface; it writes no file outside the output folder.
+A generator takes a version (a tag) and writes one folder, reproducibly. It is `adl_qualkit`, a program of the Pro repository, and not a script of this one. It reads a checkout of this repository as files and asks `git` about it. It does not fetch CI results from GitHub: the person gives it the results of a build of the commit. It needs no network, and it writes no file outside the output folder. A requirement identifier does not exist yet, so it uses the section number of a coverage row as the id (for example `R665-1.3.2,3.4`).
 
 ```text
 adl-pack-<version>/
@@ -98,10 +98,13 @@ adl-pack-<version>/
   06-configuration-management/     change history, problem reports, release records
   07-quality-assurance/            review records, independence statements (people)
   08-accomplishment-summary/       the summary, with the generated facts
-  SHA256SUMS                       every file of the pack, and a signature by the release key
+  MANIFEST.json                    the SHA-512 of every file of the pack
+  MANIFEST.adlrec                  the manifest, signed with the site key
 ```
 
-The folders marked "people" are written by people and kept in the repository (proposed: a folder docs/assurance/, which does not exist), so they are under the same change control as the code. The generator copies them in, checks that each exists and has been reviewed at this version, and fails when one has not. It does not write them.
+The layout above is as drawn, with these additions: folder 04 holds `tool-qualification-plan.md`; folder 05 holds `verification-cases.csv`, `traceability.csv`, `verification-procedure.md` and `results/`; folder 06 holds the configuration index, the change log, `change-history.csv` and the problem reports; folder 08 also holds `sign-off.md` and `generated-facts.txt`.
+
+The folders marked "people" are written by people. The generator makes a template for each item, with the sentence `To be written by people.` under each heading, and writes no statement about the tool in it. It takes a finished item from any folder that the inputs file names (`written`), so a folder `docs/assurance/` is one choice and not a need. A file that still holds the sentence is not taken as written. Nobody has written any of the seven items yet.
 
 ## 8. What the user's project adds
 
@@ -109,7 +112,7 @@ The tool's place in the project's plan; the software level of what the tool is u
 
 ## 9. Decisions for the owner
 
-1. Whether to build the generator, and when. This plan stops here until then.
+1. Whether to build the generator, and when. Decided on 2026-12-05: built. Nothing in the kit has been shown to an assessor, and sections 2 and 3 are still unchecked against the standards.
 2. Who writes and who reviews the people-written items, and whether independence is offered ([editions.md](editions.md), decision 9).
 3. The first requirements: which topics, and whether to start with the loader or the generator.
 4. Whether to tag tests with requirement identifiers (a change to test code).

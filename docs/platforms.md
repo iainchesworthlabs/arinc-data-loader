@@ -45,7 +45,7 @@ description: Where the ADL Library and the tools run, what has run on each platf
 <p>The conformance suite needs only the interfaces. It runs every check against the real implementation of the port and against the fake platform. Because of this, the real implementation and the fake platform must pass the same checks. Then the ARINC 615A engine tests run on the port. They use the same sources that the desktop systems run.</p>
 <ol class="adl-steps">
 <li><h3>Write it</h3><p>Implement the interfaces in a new folder. If the system is POSIX, reuse the POSIX code.</p></li>
-<li><h3>Run the suite</h3><p>Build the conformance suite and the engine tests for the system. Run them on a simulator or a board.</p></li>
+<li><h3>Run the suite</h3><p>Build the conformance suite and the engine tests for the system. Run them on a simulator or a board. The Enterprise platform pack has a tool, <code>adl_platform</code>, for this step. It builds the suite for your port with your toolchain, runs it with a run-prefix that you give, and writes a report of what ran.</p></li>
 <li><h3>Raise its status</h3><p>The status is Experimental after CI runs the suite on a simulator. The status is Supported after the suite runs on the target.</p></li>
 </ol>
 </div>
@@ -55,7 +55,7 @@ description: Where the ADL Library and the tools run, what has run on each platf
 
 <section class="icl-section icl-section--tint icl-cta"><div class="icl-wrap">
 <h2>Your operating system is not listed?</h2>
-<p class="icl-lead">The platform layer is the only part that changes. Tell us which system and toolchain you use.</p>
-<!-- OWNER DECISION: whether a port to a customer's platform is offered, in which edition, and on what terms. -->
+<p class="icl-lead">The platform layer is the only part that changes. Tell us which system and toolchain you use. The Enterprise platform pack checks a port and runs the platform suite on your toolchain.</p>
+<!-- OWNER DECISION: whether a port to a customer's platform is offered, in which edition, and on what terms. The platform pack tool (adl_platform) is built. A customer's licence names it by platform, as enterprise.platform.<name>. -->
 <div class="icl-actions"><a class="icl-button" href="../support/#talk-to-us">Talk to us</a><a href="../developers/platform-abstraction/#adding-a-port">Adding a port</a></div>
 </div></section>
