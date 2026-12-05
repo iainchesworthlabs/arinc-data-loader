@@ -355,6 +355,12 @@ checked for a platform that is not in the repository.
 A configure that sets `ADL_PLATFORM_DIR` without `ADL_TARGET_PLATFORM`, or names a directory that does
 not exist or has no `platform.cmake`, stops and says which.
 
+The platform layer's suite is the tests of the program `adl_platform_tests`. They carry the labels `unit`
+and `integration`, so `ctest -L unit` runs every unit test of the project, not only the suite. To run the
+suite alone, run the program, or select its tests by name. A cross build lists the tests of a program by
+running it, when the program is built. When
+`CMAKE_CROSSCOMPILING_EMULATOR` is set, that run starts the program on the board or in the simulator during the build.
+
 ## Packages
 
 `cmake --install` and CPack make the packages that a release ships ([Releasing](releasing.md) says what is in them
