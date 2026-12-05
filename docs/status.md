@@ -8,6 +8,7 @@ This page is for engineers, technicians and programmers. They need to know in on
 - The tests are the project's own. A test has two ends: the library, and the simulated or mock target. The project wrote both ends from the same reading of the standards. The tests show that the code does what that reading says. They cannot show that the reading is right.
 - The automated tests run on Windows, Linux and macOS in continuous integration. The project used the programs by hand on Windows only.
 - FreeRTOS and Zephyr ran on simulators only. No board ran them.
+- The paid tools of Pro and Enterprise are built in a private repository. This page says in [one section](#the-paid-tools) what was run with them and what was not.
 
 ## The evidence levels
 
@@ -134,6 +135,16 @@ The release workflow also builds a program against the development package and w
   - The engine: the time-outs applied to `.LNO`, `.LCL` and `.LNL`.
 - The project did not confirm which check value a real target asks for each file of an upload. It also did not confirm how a real target forms its `THW_ID_POS` ([Where files go, and limits](user-guide/files-and-limits.md#what-has-not-been-checked)).
 - The random reference files of ARINC 665-3 Appendix L (T05 to T10) are not in the standard. The tests do not check their CRCs. The tests check manufacturer's codes for form only ([ARINC 665-3 coverage](arinc665-coverage.md#not-yet-verified)).
+
+### The paid tools
+
+The Pro and Enterprise tools are built in a private repository. This is what was run.
+
+- **All of them.** CI tests them on Windows and Linux. They drive the free `adl_load` and `adl_mock`. They were not run on macOS or against real equipment.
+- **The rig, records, lab and media tools** (`adl_rig`, `adl_records`, `adl_lab` and `adl_media`). Their tests run against stand-ins for the free commands. The project has also been running each of them by hand against the real free commands on Windows, and fixing what it finds.
+- **The conformance kit** (`adl_conformance`). On one Windows computer, on loopback, the kit ran every case on every operation it applies to, against `adl_mock --scenario` and `adl_load --scenario` of version 0.1.2. That was 131 runs: 88 as expected, 41 that only say what happened, 1 that ended differently from what the kit expected, and 1 that could not be judged. The whole library was then run again in WSL Debian (GCC 14) on the same computer, with the same counts. It was not run on macOS, on a Linux computer that is not WSL, against a target other than `adl_mock`, or against a loader other than `adl_load` ([the conformance kit](conformance-kit.md)).
+- **The qualification kit generator** (`adl_qualkit`). It ran once on a checkout of the public `develop` branch, and its author read the result. No assessor has seen the kit. The seven items for people to write are templates that nobody has written ([the qualification kit](qualification-kit.md)).
+- **The platform pack** (`adl_platform`). On the Windows platform of the public `develop` branch (commit 3de348d, MSVC 19.51, Debug), `check` found 0 errors and 0 warnings, and `run` passed 79 of 79 tests of the platform suite in 78.8 seconds. It also passed 79 of 79 on a copy of the Windows platform kept outside the checkout. The runs on Linux (Debian 13 under WSL2, GCC 14.2) are not yet a pass: 78 of 79 tests passed, and the one that failed has not been looked into. It did not run with QNX, INTEGRITY, VxWorks, FreeRTOS or Zephyr, with a run-prefix, on a board, or with an embedded toolchain. The tool used for the sample run was a development build, which checks no licence ([the platforms page](platforms.md)).
 
 ### Conditions not tried
 

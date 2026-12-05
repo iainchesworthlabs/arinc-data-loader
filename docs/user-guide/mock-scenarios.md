@@ -294,3 +294,7 @@ The usage errors of the command line (`--scenario cannot be used with <option>: 
 - It does not touch what the data loader sends. The faults on a datagram are for what the target sends; the loss of a block or an acknowledgement is seen from the other side as the data loader's retransmission.
 - It does not give a second target, a second operation at the same time, or a change to the identity of the target. Those are options of `adl_mock`.
 - It does not change a request that has been answered: a fault is for the next thing it acts on.
+
+## What else uses scenario files
+
+The Enterprise [conformance kit](../conformance-kit.md) (`adl_conformance`) writes scenario files and gives them to `adl_mock` and to `adl_load`. It uses them to try a loader, or a target, with one fault in each session. [Pricing](../pricing.md) says what the Enterprise edition includes.

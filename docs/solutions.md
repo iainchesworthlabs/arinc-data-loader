@@ -22,7 +22,7 @@ description: How makers of loader hardware, suppliers of loadable software, test
 <li>It holds no socket, thread or clock. It fits a desktop program, a portable loader on an RTOS, or a network stack of your own.</li>
 <li>The runner drives a whole operation over UDP when you want it to.</li>
 <li>The ARINC 665 code checks every media set before your product sends it.</li>
-<li>Enterprise adds platform and target-side work on your system, by agreement.</li>
+<li>Enterprise adds a platform pack, which checks a port and runs the platform suite on your toolchain. It also adds platform and target-side work on your system, by agreement.</li>
 </ul>
 <ul class="adl-uses"><li><a href="../products/library/">ADL Library</a></li><li><a href="../platforms/">Platforms</a></li><li><a href="../products/mock-target/">Mock Target</a></li></ul>
 </div>
@@ -41,7 +41,7 @@ description: How makers of loader hardware, suppliers of loadable software, test
 <li>The library does the same in your build pipeline, with no window. It uses a description of the loads.</li>
 <li>Before the set leaves you, the check reports each place where the set differs from the standard's recommendations, with the clause.</li>
 <li>You get sample sets, including the ARINC 615 and Boeing 777 layouts of Appendix F. Use the sets to try a loader.</li>
-<li>Pro adds a media set pipeline for batches of sets from one table, for comparison and for manifests (planned).</li>
+<li>Pro adds a media set pipeline for batches of sets from one table, for comparison and for manifests.</li>
 </ul>
 <ul class="adl-uses"><li><a href="../products/media-set-generator/">Media Set Generator</a></li><li><a href="../products/library/">ADL Library</a></li></ul>
 </div>
@@ -59,7 +59,7 @@ description: How makers of loader hardware, suppliers of loadable software, test
 <li>The Mock Target answers over real sockets. It waits, refuses, drops, corrupts, aborts or goes silent when you tell it to.</li>
 <li>The Data Loader gives a log and a receipt for each operation. You can use them to compare runs.</li>
 <li>In your own tests, the library's fake platform runs whole operations with no network. Time in the fake platform moves only when the test tells it to move. Because of this, a failure repeats every time.</li>
-<li>Pro adds rig automation, kept records and a rack of simulated targets with repeatable fault scenarios (planned).</li>
+<li>Pro adds rig automation, kept records and a rack of simulated targets with repeatable fault scenarios.</li>
 </ul>
 <ul class="adl-uses"><li><a href="../products/mock-target/">Mock Target</a></li><li><a href="../products/data-loader/">Data Loader</a></li><li><a href="../developers/testing/">Testing</a></li></ul>
 </div>
