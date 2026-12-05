@@ -66,7 +66,7 @@ cmake --build --preset linux-gcc-release</code></pre>
 <div>
 <h2>The Pro and Enterprise tools</h2>
 <p>The Pro and Enterprise tools are programs of their own. They are not in the public release. They come in one package for each system, as a <code>.zip</code> for Windows or a <code>.tar.gz</code> for Linux, after a quote or a trial. The package has the tools, a bill of materials, the notices, the terms and the Pro guide. It does not have the licence. The licence is a separate file.</p>
-<p>The tools drive the free <code>adl_load</code> and <code>adl_mock</code>. Take those from a public release. The note that comes with the package says which release the tools were tried with.</p>
+<p>The tools drive the free <code>adl_load</code> and <code>adl_mock</code>. The package does not hold them. Take them from a public release. The note that comes with the package says which release the tools were tried with.</p>
 <p>Community, Pro and Enterprise use the same free programs. A licence file adds nothing to them.</p>
 </div>
 <div>
