@@ -57,7 +57,7 @@ description: Community is free and open source, for the bench. Pro is for the ri
 <ul>
 <li>Everything in Pro, for the whole site</li>
 <li>The qualification kit for each supported version <span class="adl-chip adl-chip--exp">Generator built</span></li>
-<li>A conformance kit to exercise your target or your loader <span class="adl-chip adl-chip--exp">Built</span></li>
+<li><a href="../conformance-kit/">A conformance kit</a> to exercise your target or your loader <span class="adl-chip adl-chip--exp">Built</span></li>
 <li>A version kept supported for as long as a kit relies on it</li>
 <li>A platform pack for each of your platforms: a tool that checks a port and runs the platform suite on your own toolchain, with a report <span class="adl-chip adl-chip--exp">Built</span></li>
 <li>Platform and target-side work, by agreement</li>
@@ -91,7 +91,7 @@ description: Community is free and open source, for the bench. Pro is for the ri
 <tr class="adl-group"><th scope="colgroup" colspan="4">Assurance</th></tr>
 <tr><th scope="row">The published evidence: tests, coverage pages, what has been checked</th><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr><th scope="row">The qualification kit for each supported version <span class="adl-chip adl-chip--exp">Generator built</span></th><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
-<tr><th scope="row">A conformance kit to exercise your target or loader <span class="adl-chip adl-chip--exp">Built</span></th><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
+<tr><th scope="row"><a href="../conformance-kit/">A conformance kit</a> to exercise your target or loader <span class="adl-chip adl-chip--exp">Built</span></th><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr class="adl-group"><th scope="colgroup" colspan="4">Licence and support</th></tr>
 <tr><th scope="row">GNU General Public License, version 3 or later</th><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr><th scope="row">Licence</th><td>None needed</td><td>Per seat, yearly</td><td>Site licence</td></tr>

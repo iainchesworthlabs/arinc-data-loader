@@ -27,7 +27,7 @@ Every edition of ARINC Data Loader is free software under the GNU General Public
 | --- | --- |
 | Community | The programs, the libraries and the source, under the licence. Help from the community on GitHub. Fixes go into the latest release. There is no guaranteed response time. |
 | Pro | For the rig. It includes support with a private channel and response targets, supported versions with security fixes, an update policy, and the Pro tools. The Pro tools are rig automation, load records, a target lab and a media set pipeline. A licence is for each seat, for 1 year. |
-| Enterprise | For the programme. It includes everything in Pro for a whole site, the [qualification kit](qualification-kit.md) for each supported version, a conformance kit, a platform pack for each of your platforms (a tool that checks a port and runs the platform suite on your toolchain), and platform and target-side work by agreement. The licence is a site licence, on agreed terms. |
+| Enterprise | For the programme. It includes everything in Pro for a whole site, the [qualification kit](qualification-kit.md) for each supported version, the [conformance kit](conformance-kit.md), a platform pack for each of your platforms (a tool that checks a port and runs the platform suite on your toolchain), and platform and target-side work by agreement. The licence is a site licence, on agreed terms. |
 
 The licence file of a paid edition is a record of what you bought. The Community programs work in the same way with or without a licence file. Nothing in them is locked or hidden. The Pro tools are programs of their own, in a Pro package. Each Pro tool checks the licence itself. A licence file names the features that it gives, so a licence can include one Enterprise tool and not another.
 

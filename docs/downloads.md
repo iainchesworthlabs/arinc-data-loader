@@ -77,7 +77,7 @@ cmake --build --preset linux-gcc-release</code></pre>
 <li><h3>The checksum</h3><p>Check the checksum of the package against that file.</p></li>
 <li><h3>The tool starts</h3><p>Run <code>--version</code> on a tool. It prints the tool, its version and the version of its events.</p></li>
 </ol>
-<p>The signature and the checksum show that the file is the one that we signed. They do not show that a tool does what you need.</p>
+<p>The signature and the checksum show that the file is the one that we signed.</p>
 </div>
 </div>
 <ul class="adl-links"><li><a href="../guide/verifying-releases/">Verifying releases</a></li><li><a href="../pricing/">Compare editions</a></li></ul>

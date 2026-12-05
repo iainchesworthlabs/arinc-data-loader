@@ -297,4 +297,4 @@ The usage errors of the command line (`--scenario cannot be used with <option>: 
 
 ## What else uses scenario files
 
-The Enterprise conformance kit (`adl_conformance`) writes scenario files and gives them to `adl_mock` and to `adl_load`. It uses them to try a loader, or a target, with one fault in each session. [Pricing](../pricing.md) says what the Enterprise edition includes.
+The Enterprise [conformance kit](../conformance-kit.md) (`adl_conformance`) writes scenario files and gives them to `adl_mock` and to `adl_load`. It uses them to try a loader, or a target, with one fault in each session. [Pricing](../pricing.md) says what the Enterprise edition includes.

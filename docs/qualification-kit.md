@@ -65,7 +65,7 @@ description: The qualification kit of the Enterprise edition is the evidence a D
 </div>
 <div>
 <h2>Who does what</h2>
-<p><strong>We supply</strong> the evidence about the tool, for the version you use. We sign the kit with a key. The signature shows that the kit is unchanged since it was signed. It does not show that the tool is right.</p>
+<p><strong>We supply</strong> the evidence about the tool, for the version you use. We sign the kit with a key. The signature shows that the kit is unchanged since it was signed.</p>
 <p><strong>Your project</strong> decides where the project's plan uses the tool. It decides the software level of what the tool touches, and so the tool qualification level. It decides whether to qualify the tool at all. It verifies the tool in its own environment. It keeps its own checks that do not rely on the tool. It works with its authority.</p>
 <p>Tool qualification belongs to a project and its own use of the tool. The authority of the project accepts the qualification. The kit is evidence for that work. The kit does not replace your plan, your reviews or the acceptance by your authority.</p>
 </div>
