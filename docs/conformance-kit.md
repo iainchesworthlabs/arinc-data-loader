@@ -12,7 +12,7 @@ description: The conformance kit of the Enterprise edition runs scripted ARINC 6
 <p class="icl-eyebrow">Enterprise edition</p>
 <h1>The conformance kit</h1>
 <p class="icl-lead">Exercise a target or a loader before it meets real equipment. The kit runs scripted ARINC 615A sessions. In each session one thing goes wrong on purpose. The report says what your target or your loader did, set beside what this project reads in the standard for that fault.</p>
-<ul class="icl-tags"><li>Enterprise edition</li><li>For a target or a loader</li><li>Built</li></ul>
+<ul class="icl-tags"><li>Enterprise edition</li><li>For a target or a loader</li></ul>
 <div class="icl-actions"><a class="icl-button" href="../support/#talk-to-us">Talk to us about the kit</a><a class="icl-button icl-button--ghost" href="../pricing/">Compare editions</a></div>
 </div></section>
 

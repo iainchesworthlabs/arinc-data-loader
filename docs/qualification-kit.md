@@ -13,7 +13,7 @@ description: The qualification kit of the Enterprise edition is the evidence a D
 <p class="icl-eyebrow">Enterprise edition</p>
 <h1>The qualification kit</h1>
 <p class="icl-lead">The kit is the evidence that a DO-178C project needs to assess ARINC Data Loader as a tool under DO-330. A program of ours builds it for each supported version and arranges it as DO-330 names its data. The parts that need people are templates.</p>
-<ul class="icl-tags"><li>Enterprise edition</li><li>For each supported version</li><li>Generator built</li></ul>
+<ul class="icl-tags"><li>Enterprise edition</li><li>For each supported version</li></ul>
 <div class="icl-actions"><a class="icl-button" href="../support/#talk-to-us">Talk to us about the kit</a><a class="icl-button icl-button--ghost" href="../pricing/">Compare editions</a></div>
 </div></section>
 
