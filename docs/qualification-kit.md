@@ -51,6 +51,31 @@ description: The qualification kit of the Enterprise edition is the evidence a D
 <p class="icl-muted"><!-- OWNER DECISION: the levels the kit is made for. -->The first kit will state which levels the kit is for. The kit also has the change history of the version, and a sign-off page.</p>
 </div></section>
 
+<section class="icl-section"><div class="icl-wrap">
+<div class="adl-two">
+<div>
+<h2>A pack, made once</h2>
+<p>We built one pack with the generator, from the public tag <code>v0.1.2</code>, to see what it makes. It took the results of the 551 tests of the command-line build on Windows, and all 551 passed. The pack has 30 files. The generator wrote the baseline, the verification cases, the traceability table, the results, the configuration index, the problem reports and the change history. It left the seven items for people as templates, each marked <code>To be written by people.</code></p>
+<p>The pack is signed. We made the key for this trial, so it is not a key that we publish. The check of the whole pack prints one line and exits with 0:</p>
+<pre class="adl-code"><code>valid: signed by site-2026-a at 2026-12-05T04:09:05Z, 28 files</code></pre>
+<p>The signed list names 28 files. The other two are the list and its signature.</p>
+</div>
+<div>
+<h2>What the folders hold</h2>
+<pre class="adl-code"><code>00-baseline/                    baseline.json, file-hashes.csv, SBOM files
+01-intended-use/                template
+02-failure-analysis/            template
+03-requirements/                template
+04-plan/                        template
+05-verification/                cases, traceability.csv, results/
+06-configuration-management/    index, change history, problem reports
+07-quality-assurance/           template
+08-accomplishment-summary/      generated facts; template; sign-off
+MANIFEST.json, MANIFEST.adlrec  the SHA-512 of each file, signed</code></pre>
+</div>
+</div>
+</div></section>
+
 <section class="icl-section icl-section--tint"><div class="icl-wrap">
 <div class="adl-two">
 <div>
