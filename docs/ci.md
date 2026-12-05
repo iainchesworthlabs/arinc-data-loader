@@ -252,7 +252,7 @@ reason, on a bad one.
   (the `branch-names` ruleset refuses a branch with a name outside its list), runs in the `github-pages` environment (deployment branches:
   `main` only) and waits for the repository variable `PUBLISH_DOCS` to be `true` ([Releasing](releasing.md#setup)).
 - **iainchesworthlabs.com/adl/: the deploy.** The company site gives each program a role that may write its own path only, and
-  `icl-common-infra`'s reusable workflow `docs-deploy-aws.yml` (version 0.1.26 or later; this repository is pinned to 0.1.28) assumes it by
+  `icl-common-infra`'s reusable workflow `docs-deploy-aws.yml` (version 0.1.26 or later; this repository is pinned to 0.1.37) assumes it by
   OIDC, with no stored key, and syncs the built site to `adl/` of the company's bucket and invalidates its cache. `docs.yml` calls it three
   ways: a push to the branch `site` deploys the production site (`production-ref: refs/heads/site`, so no other ref can); a pull request from this
   repository that changes the documentation deploys a preview to `/_preview/adl/pr-<number>/` and comments the address on the pull request

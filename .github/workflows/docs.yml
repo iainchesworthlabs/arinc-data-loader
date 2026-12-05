@@ -92,7 +92,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@54f3b7ecd95fa07034f6f50a057c537ee98cd30d # v0.1.28
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@87eabe94de63967c272a923662d2be63208bd3dc # v0.1.37
     with:
       prefix: adl
       production-ref: refs/heads/site
@@ -130,7 +130,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@54f3b7ecd95fa07034f6f50a057c537ee98cd30d # v0.1.28
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@87eabe94de63967c272a923662d2be63208bd3dc # v0.1.37
     with:
       prefix: adl
       preview: true
@@ -148,7 +148,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@54f3b7ecd95fa07034f6f50a057c537ee98cd30d # v0.1.28
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@87eabe94de63967c272a923662d2be63208bd3dc # v0.1.37
     with:
       mode: remove-preview
       prefix: adl
