@@ -73,7 +73,7 @@ cmake --build --preset linux-gcc-release</code></pre>
 <h2>Check the package</h2>
 <p>The note that comes with a package gives the commands for your system. They are the same steps as for a public release:</p>
 <ol class="adl-steps">
-<li><h3>The signature</h3><p>Check the signature of the checksum file with the public key. Get the fingerprint of the key from us by another route than the package.</p></li>
+<li><h3>The signature</h3><p>Check the signature of the checksum file with the public key. Compare the key's fingerprint, character by character, with the one in your quote and the one on this site. Do not take it from the package. <a href="../guide/verifying-releases/">Verifying a release</a> shows how.</p></li>
 <li><h3>The checksum</h3><p>Check the checksum of the package against that file.</p></li>
 <li><h3>The tool starts</h3><p>Run <code>--version</code> on a tool. It prints the tool, its version and the version of its events.</p></li>
 </ol>
