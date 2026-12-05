@@ -86,13 +86,42 @@ description: The conformance kit of the Enterprise edition runs scripted ARINC 6
 </div>
 </div></section>
 
+<section class="icl-section"><div class="icl-wrap">
+<div class="adl-two">
+<div>
+<h2>A report, from a real run</h2>
+<p>This is the shape of a report. It comes from one case, run once on a Windows computer, with the kit playing the loader and the free Mock Target as the target. The report names the case and the operation, says what the kit did, says what to expect and cites the section of ARINC 615A-3, then says what happened.</p>
+<p>The case is one of the ones where the standard sets no limit, so the result is <code>observed</code>: the report says what the target did and does not judge it. A case that the standard does judge ends as <code>as_expected</code> or <code>differs</code>. The run folder also has the same report as JSON, and a JUnit file.</p>
+</div>
+<div>
+<pre class="adl-code"><code>Cases: 1. As expected: 0. Differ: 0. Observed: 1.
+Not judged: 0. Skipped: 0.
+
+NO  CASE           OPERATION    RESULT    SECONDS
+1   wait-repeated  information  observed  5.3
+
+1. wait-repeated (information): observed
+   What the kit did: The loader answers the target's
+   first request with WAIT:1, and its next two
+   requests the same.
+   What to expect: A WAIT is not an error, and the
+   standard sets no limit on how often one may come
+   (5.3.2.3.4). A target may have a limit of its own.
+   The report says what it did.
+   What happened: The fault was applied 3 times; the
+   first at 0.2 seconds. The operation completed. It
+   took 5.3 seconds.</code></pre>
+</div>
+</div>
+</div></section>
+
 <section class="icl-section icl-section--tint"><div class="icl-wrap">
 <div class="adl-two">
 <div>
 <h2>Built on the free programs</h2>
 <p>The kit holds no protocol engine of its own. It drives <code>adl_load</code> and <code>adl_mock</code>, which anyone can read, build and run under the GPL. A session is a scenario file and the events that the command writes. Because of this, a result that the kit shows can be repeated with the free programs and no licence.</p>
 <ul class="adl-ticks">
-<li>Every case has been run on every operation it applies to, against the free Mock Target and the free Data Loader.</li>
+<li>Every case has been run on every operation it applies to, against the free Mock Target and the free Data Loader, on Windows and again in Debian on WSL, with the same counts both times.</li>
 <li>A case that differs is not hidden: the run ends with exit code 1 and the report says what happened.</li>
 <li>The kit starts no program through a shell, and opens no port itself.</li>
 </ul>
