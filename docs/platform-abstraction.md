@@ -27,7 +27,7 @@ Make sure you understand this before you read more.
 | INTEGRITY 5.0.8 (GHS) | **unbuilt** | The code exists (`libs/platform/ghs508`, on top of `posix/`). It was never compiled against the INTEGRITY headers and never run. No GHS toolchain exists on this project's machines. [The GHS review](platform-ghs.md) lists the places where INTEGRITY's POSIX can differ |
 | INTEGRITY-178B (GHS) | **unbuilt** | The code exists (`libs/platform/ghs178b`, a native port with semaphores, the virtual-clock time-out pattern and ipflite). It was never compiled. `Threading::spawn` and the `FileSystem` are `unsupported` on purpose. [The GHS review](platform-ghs.md) says why |
 | VxWorks | **design only** | No code exists. The fragment exists to make the name known and to make the selector refuse a build with an explanation |
-| FreeRTOS | **experimental** | CI builds it and runs the conformance suite and the 615A engine tests on the kernel's POSIX simulator port. That is the real kernel in a Linux process, with lwIP's UDP sockets over its loopback interface and littlefs on a RAM block device (`libs/platform/freertos`, `tests/platform/freertos`). No target hardware, no real network interface and no real flash ran it. [What was and was not verified](#the-freertos-and-zephyr-ports) |
+| FreeRTOS | **experimental** | CI builds it and runs the conformance suite and the 615A engine tests on the kernel's POSIX simulator port. The kernel is the real one, in a Linux process. It has lwIP's UDP sockets over its loopback interface and littlefs on a RAM block device (`libs/platform/freertos`, `tests/platform/freertos`). No target hardware, no real network interface and no real flash ran it. [What was and was not verified](#the-freertos-and-zephyr-ports) |
 | Zephyr | **experimental** | CI builds it and runs the conformance suite and the 615A engine tests on Zephyr's `native_sim` board. That is Zephyr's own kernel, its IPv4/UDP stack (over its loopback interface) and littlefs on simulated flash, as a host process (`libs/platform/zephyr`, `tests/platform/zephyr`). No board ran it. [What was and was not verified](#the-freertos-and-zephyr-ports) |
 
 *Experimental* is a status of its own. It is more than QNX's unbuilt code, because the code compiles and a test suite
@@ -129,10 +129,10 @@ section quotes nothing.
 
 ### Why abstract classes, not link-time functions
 
-`paths.hpp` (the executable's path, the computer's name, and the folders for a user's data and for an
-administrator's files) and `arguments.hpp` ([below](#the-programs-arguments-argumentshpp)) are sets of free functions
-with one definition for each platform. The build chooses the definition at link time. That is right for something that
-nothing replaces.
+`paths.hpp` and `arguments.hpp` ([below](#the-programs-arguments-argumentshpp)) are sets of free functions
+with one definition for each platform. `paths.hpp` gives the executable's path, the computer's name, and the folders
+for a user's data and for an administrator's files. The build chooses the definition at link time. That is right for
+something that nothing replaces.
 
 The services here are different, because a test replaces them. The fake must stand in for the real services in the
 same program. So the services are abstract classes. `make_host()` is the one function that the build selects at link
@@ -199,8 +199,8 @@ context, with a template wrapper. This means that listing allocates nothing.
   Linux. File names reach the loader from a target on the network. So the
   interface makes a name mean one thing everywhere.
 - The 615A runner's `DirectoryFileSource` and `DirectoryFileSink` go further. They treat a name that a target
-  sends as a name and nothing more (`is_safe_file_name`: no separator, no `..`, no control
-  character, 254 characters at most). The engine accepts a write only for a file that the
+  sends as a name and nothing more. `is_safe_file_name` allows no separator, no `..`, no control
+  character and 254 characters at most. The engine accepts a write only for a file that the
   operation asked for. So no path of a target's choosing reaches the file system.
 - The `FileSystem` interface does **not** use `std::filesystem`. It has no path objects, iterators, error codes or
   allocation, and nothing that an RTOS's library lacks. `adl::media_tree` writes a media set to a directory, and the
@@ -302,8 +302,8 @@ returns in a `std::vector`.
 
 | | Windows | Linux, macOS | QNX | VxWorks | FreeRTOS | Zephyr |
 | --- | --- | --- | --- | --- | --- | --- |
-| `general` | `VirtualAlloc` (zeroed pages) | `posix_memalign` + `memset` | as POSIX | `memPartAlloc` from a partition made at start-up on a static array; in an ARINC 653 partition, the partition's memory | `pvPortMalloc` (heap_4/5) or a static array | `k_heap_aligned_alloc` on a `K_HEAP_DEFINE` heap, or a static array |
-| `resident` | `VirtualLock` (needs working-set quota) | `mlock` (limited by `RLIMIT_MEMLOCK`) | `mlock` | no paging in kernel mode: same as `general` (an RTP can differ; check) | no paging: same as `general` | no paging: same as `general` |
+| `general` | `VirtualAlloc` (zeroed pages) | `posix_memalign` + `memset` | as POSIX | `memPartAlloc` from a partition that the program makes at start-up on a static array. In an ARINC 653 partition, the partition's memory | `pvPortMalloc` (heap_4/5) or a static array | `k_heap_aligned_alloc` on a `K_HEAP_DEFINE` heap, or a static array |
+| `resident` | `VirtualLock` (needs working-set quota) | `mlock` (limited by `RLIMIT_MEMLOCK`) | `mlock` | no paging in kernel mode, so the same as `general`. An RTP can differ, so check | no paging: same as `general` | no paging: same as `general` |
 | Fixed blocks | `BlockPool` over the above | same | same | same, or `memPartLib`/`msgQ` | same, or `heap` per block size | `k_mem_slab` (native fixed-block allocator) |
 
 **Gaps and risks.**
@@ -367,7 +367,7 @@ because its guarantees come from time-outs and not from scheduling.
 
 | Level | Windows | Linux | macOS | QNX (unbuilt) | VxWorks (design) | FreeRTOS (experimental) | Zephyr (experimental) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Direction of the native scale | higher = more urgent | higher = more urgent (real-time classes) | higher = more urgent | higher = more urgent, 1 to 255 | **lower = more urgent**, 0 to 255 | higher = more urgent, 0 (idle) to `configMAX_PRIORITIES - 1` | **lower = more urgent**; negative = cooperative |
+| Direction of the native scale | higher = more urgent | higher = more urgent (real-time classes) | higher = more urgent | higher = more urgent, 1 to 255 | **lower = more urgent**, 0 to 255 | higher = more urgent, 0 (idle) to `configMAX_PRIORITIES - 1` | **lower = more urgent**, and negative = cooperative |
 | `lowest` | `THREAD_PRIORITY_LOWEST` | `SCHED_IDLE` | `SCHED_OTHER` at the range's minimum | 5 | 200 | 1 | the lowest application priority (`K_LOWEST_APPLICATION_THREAD_PRIO`) |
 | `low` | `BELOW_NORMAL` | `SCHED_BATCH` | a quarter up the range | 8 | 150 | a quarter of the way below the network task | three quarters of the way down |
 | `normal` | `NORMAL` | `SCHED_OTHER` | the middle of the range | 10 (QNX's default) | 100 (the usual application default) | half of the way below the network task | half way down the pre-emptible range |
@@ -375,12 +375,12 @@ because its guarantees come from time-outs and not from scheduling.
 | `highest` | `HIGHEST` | `SCHED_FIFO`, half way | the top of the range | 50 (an unprivileged process can be held to 63) | 55 | one below the network task, never the stack's priority | 1 (the system keeps 0) |
 | Refused when | never (within the normal class) | `SCHED_FIFO` needs `CAP_SYS_NICE` or `RLIMIT_RTPRIO`: `not_permitted` | never | above the process's allowed maximum | n/a | n/a | n/a |
 
-The VxWorks column is a proposal that is still to be settled against the product's priority plan. It is
+The VxWorks column is a proposal, and the product's priority plan must still confirm it. It is
 not code. The FreeRTOS and Zephyr columns are what the code does. The numbers are in
 [the section on those ports](#the-freertos-and-zephyr-ports). A product still has to settle these columns
 against its own plan.
 
-The rule that makes the levels safe is fixed. It has three parts:
+The rule that makes the levels safe does not change. It has three parts:
 
 - **Never produce a cooperative Zephyr priority.** Another thread never preempts a cooperative thread. So a runner that
   maps to a cooperative priority keeps everything below it from running. The map stays in the preemptible range.
@@ -402,11 +402,11 @@ The rule that makes the levels safe is fixed. It has three parts:
 
 | | Windows | Linux, macOS | QNX | VxWorks | FreeRTOS | Zephyr |
 | --- | --- | --- | --- | --- | --- | --- |
-| Thread | `_beginthreadex` (suspended, so the implementation sets priority and name first) | `pthread_create`. The thread sets its own priority before the entry function runs | as POSIX | `taskSpawn` / `taskCreate` or `pthread_create` | `xTaskCreate`, or **`xTaskCreateStatic`** with the spec's `stack_storage` and a static TCB | `k_thread_create` on a `K_THREAD_STACK_DEFINE` stack (`stack_storage`); never dynamic in a certified build |
+| Thread | `_beginthreadex` (suspended, so the implementation sets priority and name first) | `pthread_create`. The thread sets its own priority before the entry function runs | as POSIX | `taskSpawn` / `taskCreate` or `pthread_create` | `xTaskCreate`, or **`xTaskCreateStatic`** with the spec's `stack_storage` and a static TCB | `k_thread_create` on a `K_THREAD_STACK_DEFINE` stack (`stack_storage`). It is never dynamic in a certified build |
 | Join | `WaitForSingleObject` | `pthread_join` | as POSIX | `pthread_join` if pthreads are used. A native task has no join, so it signals a semaphore as its last act | no `join`. A task signals as its last act and deletes itself | `k_thread_join` |
 | Mutex | SRW lock | `pthread_mutex_t` | `pthread_mutex_t` (priority inheritance available) | `semMCreate(SEM_INVERSION_SAFE)` | `xSemaphoreCreateMutex` (priority inheritance) | `k_mutex` (priority inheritance) |
 | Semaphore | `CreateSemaphoreW` | mutex + condition variable (macOS has no `sem_init`) | `sem_init`/`sem_timedwait` or as POSIX | `semCCreate`, `semTake(ticks)` | `xSemaphoreCreateCounting` | `k_sem` |
-| Timed wait | `WaitForSingleObject(ms)` | `pthread_cond_timedwait` on a monotonic clock (Linux: `pthread_condattr_setclock`; macOS: `pthread_cond_timedwait_relative_np`) | as Linux | ticks | ticks | `k_timeout_t` |
+| Timed wait | `WaitForSingleObject(ms)` | `pthread_cond_timedwait` on a monotonic clock (Linux: `pthread_condattr_setclock`. macOS: `pthread_cond_timedwait_relative_np`) | as Linux | ticks | ticks | `k_timeout_t` |
 
 **Gaps and risks.**
 
@@ -435,7 +435,7 @@ whole messages, with timed `send` and `receive`.
 - **UDP datagrams, IPv4, and nothing more** (the list above). The interface has no TCP, IPv6,
   multicast membership, interface enumeration or name resolution. Nothing in 615A
   uses them. The first four are where RTOS stacks differ most.
-- **A socket is created already bound.** There is no unbound, half-open state
+- **A socket is bound when you create it.** There is no unbound, half-open state
   that you can get wrong. Port 0 asks for an unused port, and `local_endpoint()` reports the port.
 - **A time-out is a result, not an exception.** `receive_from` returns `timeout`. The
   datagram can be any size up to 65507 bytes. `receive_from` also says if the datagram was cut (`truncated`).
@@ -451,19 +451,19 @@ whole messages, with timed `send` and `receive`.
   `address_in_use`. No other process can take the port from the loader.
   `reuse_address` lets two sockets share an endpoint. FIND needs this when a loader and a
   target run on one machine in a test.
-- **Messages are bounded.** A queue holds `capacity` messages of at most
+- **A message has a size limit.** A queue holds `capacity` messages of at most
   `message_bytes`. The messages are whole and in order. The queue allocates the storage once at
   creation, or the caller supplies it (`QueueSpec::storage`).
-- **A queue is built from the platform's own mutex and semaphores** on every platform
+- **A queue uses the platform's own mutex and semaphores** on every platform
   that does not have a better one (`RingIpc`, portable code in `ring_ipc.hpp`). An
   RTOS port replaces it with the system's queue. You can use the system's queue from an interrupt, and it inherits
   priority. The system's queue is one of these: a FreeRTOS `QueueHandle_t`, a VxWorks `MSG_Q_ID`, a Zephyr
-  `k_msgq`, a QNX channel or a POSIX message queue. The buffer of a Zephyr `k_msgq` is supplied by the caller, which
+  `k_msgq`, a QNX channel or a POSIX message queue. The caller supplies the buffer of a Zephyr `k_msgq`, which
   matches `QueueSpec::storage`.
 
 | | Windows | Linux, macOS | QNX | VxWorks | FreeRTOS | Zephyr |
 | --- | --- | --- | --- | --- | --- | --- |
-| Stack | Winsock 2 (`WSAStartup` in `make_host`) | BSD sockets | BSD sockets (`io-sock`; older `io-pkt`), `-lsocket` | IPNET stack, BSD sockets | **FreeRTOS+TCP** (`FreeRTOS_socket`, its own API) **or lwIP** (BSD API or `netconn`) | native stack, BSD sockets (`zsock_*`, or POSIX names with `CONFIG_POSIX_API`) |
+| Stack | Winsock 2 (`WSAStartup` in `make_host`) | BSD sockets | BSD sockets (`io-sock`, or older `io-pkt`), `-lsocket` | IPNET stack, BSD sockets | **FreeRTOS+TCP** (`FreeRTOS_socket`, its own API) **or lwIP** (BSD API or `netconn`) | native stack, BSD sockets (`zsock_*`, or POSIX names with `CONFIG_POSIX_API`) |
 | Receive with time-out | `WSAPoll` + `recvfrom` | `poll` + `recvmsg` (non-blocking socket) | as POSIX | `select` (confirm `poll`) | `FREERTOS_SO_RCVTIMEO` on FreeRTOS+TCP. `SO_RCVTIMEO` or `select` on lwIP | `zsock_poll` + `zsock_recvfrom` |
 | Wait on many | `WSAPoll` | `poll` | `poll` | `select` | `FreeRTOS_select` with a socket set (needs `ipconfigSUPPORT_SELECT_FUNCTION`). lwIP `select`/`poll` | `zsock_poll` (bounded by `CONFIG_NET_SOCKETS_POLL_MAX`) |
 | Broadcast send | `SO_BROADCAST` | `SO_BROADCAST` | `SO_BROADCAST` | `SO_BROADCAST` | FreeRTOS+TCP: send to the broadcast address (receiving a broadcast depends on its configuration: **check**). lwIP: `SO_BROADCAST` | `SO_BROADCAST` support depends on the Zephyr version and its IPv4 options: **check** |
@@ -473,7 +473,7 @@ whole messages, with timed `send` and `receive`.
 
 **Gaps and risks.**
 
-- **Port 59 is privileged on Linux** (below `net.ipv4.ip_unprivileged_port_start`,
+- **Linux treats port 59 as privileged** (below `net.ipv4.ip_unprivileged_port_start`,
   1024 by default). A process that is not root and does not have
   `CAP_NET_BIND_SERVICE` cannot bind it. On recent releases, macOS allows a non-root process to bind a
   privileged port on the wildcard address. The project did not check this. Windows has no such rule, but its firewall
@@ -503,9 +503,9 @@ whole messages, with timed `send` and `receive`.
 
 ## The program's arguments (`arguments.hpp`)
 
-A command-line program gets its arguments as UTF-8 on every system, so that a folder or a file named with any
-characters works as an argument on Windows as it does on Linux and macOS. Two functions, one definition per
-platform like those of `paths.hpp`:
+A command-line program gets its arguments as UTF-8 on every system. A folder or a file with any characters in its
+name works as an argument on Windows as it does on Linux and macOS. There are two functions, with one definition for
+each platform like those of `paths.hpp`:
 
 - `std::vector<std::string> arguments(int argc, const char* const* argv)`: the program's arguments, the program
   name first. A `main` takes them in one line (`adl::platform::arguments(argc, argv)`), and
@@ -515,32 +515,38 @@ platform like those of `paths.hpp`:
   `to_platform_path` in `paths.hpp` are the other direction. There was no function that made a path from UTF-8
   text before this one.
 
-**Why Windows is different.** A program with a plain `int main(int argc, char** argv)` is given `argv` in the
-system's code page. A character the page has no letter for is replaced before the program starts (Japanese in a
-Western system arrives as question marks; an accented letter survives), so the name cannot be got back and
-the file it named is not found or, worse, another one is. The same code page decides what a
-`std::filesystem::path` made from a `std::string` means, and what `path::string()` gives back, which throws for a
-character outside it. So the program asks for the wide command line of the process, splits it, and
-converts to UTF-8; and the path is made from UTF-8 text and turned back with `to_utf8(path.u8string())`.
+**Why Windows is different.** A program with a plain `int main(int argc, char** argv)` gets `argv` in the
+system's code page. The system replaces a character that the page has no letter for before the program starts.
+Japanese in a Western system arrives as question marks, but an accented letter survives. So the program cannot get
+the name back, and it does not find the file that it named or, worse, it finds another file.
+
+The same code page decides what a `std::filesystem::path` made from a `std::string` means. It also decides what
+`path::string()` gives back, which throws for a character outside the page. So the program asks for the wide command
+line of the process, splits it, and converts it to UTF-8. It makes the path from UTF-8 text and turns the path back
+with `to_utf8(path.u8string())`.
 
 | | Windows | Linux, macOS, QNX, FreeRTOS, Zephyr, INTEGRITY 5.0.8 and 178B |
 | --- | --- | --- |
 | `arguments` | `GetCommandLineW`, split as the C run-time splits it (the program name, then backslashes before a quote, `""` inside quotes), each argument converted from UTF-16. Half of a surrogate pair becomes U+FFFD, and nothing throws | `argv` as it is: the system passes the bytes the user typed, with no check that they are UTF-8 |
-| `path_from_utf8` | UTF-8 to UTF-16, and the `std::wstring` is the path; a byte that is not UTF-8 becomes U+FFFD | The bytes are the path (`std::filesystem::path` of the `std::string`). On INTEGRITY the standard library may have only the empty `path` of [the GHS review](platform-ghs.md), which is then what is returned |
+| `path_from_utf8` | UTF-8 to UTF-16, and the `std::wstring` is the path. A byte that is not UTF-8 becomes U+FFFD | The bytes are the path (`std::filesystem::path` of the `std::string`). On INTEGRITY the standard library can have only the empty `path` of [the GHS review](platform-ghs.md), which is then what is returned |
 | Code | `windows/arguments_windows.cpp` | `detail/arguments_passthrough.cpp`, named in each of those platforms' `platform.cmake` |
 
-What the two share is `detail/command_line.hpp`: the split of a command line (`arguments_from_command_line`, a wide
-command line in and UTF-8 arguments out), `utf16_to_utf8`, `utf8_to_utf16` and the copy of `argv`. It reads no
-system state and throws for no text, so `tests/unit/arguments_test.cpp` runs every case on every host, including
-the ones only Windows meets. The split follows the C run-time that fills `argv`, not `CommandLineToArgvW`: the two
-differ for a program name with something after its closing quote, and the arguments of `main` are what a
-program that used `argv` would have had.
+Windows and the other platforms share `detail/command_line.hpp`. It has the split of a command line.
+`arguments_from_command_line` does the split, with a wide command line in and UTF-8 arguments out. The file also has
+`utf16_to_utf8`, `utf8_to_utf16` and the copy of `argv`. It reads no system state and throws for no text.
 
-What has run. Windows: the unit tests, and `tools.write_payloads.unicode_folder`, which starts
-`adl_write_payloads` as a process with an output folder named with an accented letter, Japanese and a character
-outside the Basic Multilingual Plane, and fails when the program reads `argv`. Linux: the same tests, on the
-passthrough. The other platforms compile the same passthrough file. macOS, FreeRTOS and Zephyr build it in CI, where it
-had not run when this was written; QNX and the two INTEGRITY platforms are unbuilt, so nothing has compiled it for them.
+So `tests/unit/arguments_test.cpp` runs every case on every host, including the ones only Windows meets. The split
+follows the C run-time that fills `argv`, not `CommandLineToArgvW`. The two differ for a program name with something
+after its closing quote. The arguments of `main` match what `argv` gives a program.
+
+What has run. On Windows, the unit tests ran. So did `tools.write_payloads.unicode_folder`. It starts
+`adl_write_payloads` as a process with an output folder. The folder name has an accented letter, Japanese and a
+character outside the Basic Multilingual Plane. The test fails when the program reads `argv`.
+
+On Linux, the same tests ran, on the passthrough.
+
+The other platforms compile the same passthrough file. CI builds it for macOS, FreeRTOS and Zephyr, but nothing had run
+it there at the time of writing. QNX and the two INTEGRITY platforms are unbuilt, so nothing has compiled it for them.
 
 ## The fake platform
 
@@ -593,7 +599,7 @@ not run. Nothing in this section ran on a board.
 | Storage in the run | littlefs on a RAM block device | littlefs on the simulated flash |
 | CI job | `FreeRTOS (POSIX simulator)` | `Zephyr (native_sim)`, and `Zephyr (QEMU, SDK toolchain)` for the Cortex-M3 and Cortex-A9 runs below |
 
-**What was verified.** Both test programs build with the project's warning set (`-Wall -Wextra -Wpedantic
+**What the project verified.** Both test programs build with the project's warning set (`-Wall -Wextra -Wpedantic
 -Werror` and the rest, on the platform layer's own sources). They run the whole platform layer suite and
 the 615A engine tests. These are the same Catch2 sources that the desktops run (`tests/conformance`, the fake and the
 engine tests, described in [testing](testing.md)). They also run a test of a thread on a stack that the caller made. There are 227
@@ -642,12 +648,12 @@ exceptions off, because Catch2 needs exceptions.
 **Where the code differs from the proposals in the tables above.** Each of these differences is something that the
 first run of the suite, or a reading of the headers, found:
 
-- **Files.** littlefs gives a file handle the file as it was when the handle was opened. It holds what a writer wrote
+- **Files.** littlefs gives a file handle the file as it was when the program opened the handle. It holds what a writer wrote
   in the writer's cache until a sync. The interface promises that a reader sees what a writer wrote by the time
   `write` returned. So both ports needed work to keep this promise.
 
     The ports sync a new or emptied file when they create it, and they sync every write. A reader looks at the file's
-    size before each read and reopens the file when the file has grown. A reader whose file was removed keeps the
+    size before each read and reopens the file when the file has grown. A reader whose file someone removed keeps the
     handle that it has. On Zephyr this is `CONFIG_ADL_FS_COHERENT_HANDLES` (on by default). With the option off,
     another handle sees data after `sync()` or `close()`, at the file system's speed.
 
@@ -670,8 +676,8 @@ first run of the suite, or a reading of the headers, found:
   caller's own storage. The port joins it with `k_thread_join`. FreeRTOS: `xTaskCreate`, or `xTaskCreateStatic` on the
   caller's storage.
 
-    A FreeRTOS task cannot be joined. So it signals a semaphore as its last act and waits to be
-    deleted, and the joiner deletes it. After this, the kernel has nothing left of the task. A task that deletes itself
+    You cannot join a FreeRTOS task. So the task signals a semaphore as its last act and waits for
+    the joiner to delete it. After this, the kernel has nothing left of the task. A task that deletes itself
     does not give this until the idle task runs.
 
     The task function must not be `noexcept`. On the POSIX simulator port, deleting a task cancels its thread. That
@@ -725,12 +731,12 @@ Zephyr, the stack's receive and transmit threads have priorities of their own
 - A real link. Both runs use the loopback interface only. So FIND's broadcast did not leave a machine. ARP and a
   link-layer MTU were not in the way. A 65 KB datagram was never fragmented on the wire.
 
-    The loopback has a 65535 byte MTU (Zephyr). On both ports, the stack's pools are sized for twice the amount that
+    The loopback has a 65535 byte MTU (Zephyr). On both ports, the pools of the stack hold twice the amount that
     one such datagram in flight needs. A product's `blksize` must be a size that its stack can carry (RFC 2348). No
     test exercised reassembly (`IP_REASSEMBLY`, `CONFIG_NET_IPV4_FRAGMENT`).
 
-- Real flash: littlefs on a NOR device with its wear and its power losses, and the cost of a sync for each
-  write (the reason `CONFIG_ADL_FS_COHERENT_HANDLES` exists).
+- Real flash: littlefs on a NOR device with its wear and its power losses. Also the cost of a sync for each
+  write, which is the reason `CONFIG_ADL_FS_COHERENT_HANDLES` exists.
 - Real hardware, and a 64-bit or exceptions-free build of the suite. The suite ran on the Zephyr SDK's
   GCC, picolibc and libstdc++ on an emulated Cortex-A9. The Cortex-M3 ran only the smoke test (Catch2
   needs exceptions). AArch64 does not link Catch2 (above). FreeRTOS was not built with an embedded
@@ -783,7 +789,7 @@ accepts any name ([a platform kept outside the repository](#a-platform-kept-outs
    `posix/posix_os.hpp` declares.
 3. Fill in the fragment. Set its status to `unbuilt`. List the files.
 4. Build the port. Run the conformance suite on the target. The suite needs only the
-   interfaces, and either a Catch2 that runs on the target or a small harness that calls the same
+   interfaces. It also needs a Catch2 that runs on the target, or a small harness that calls the same
    functions. `tests/platform/rtos_support/test_sources.cmake` lists the sources that the two RTOS
    programs run. `tests/platform/rtos_support/temp_dir.hpp` replaces the scratch directory on the host file system that
    the desktop tests use.
@@ -792,28 +798,31 @@ accepts any name ([a platform kept outside the repository](#a-platform-kept-outs
 
 ## A platform kept outside the repository
 
-A port does not have to be a directory of this repository. One for a system that is kept private, or one
-that is only being tried, can be built from a directory of its own, with no fork and nothing added under
+A port does not have to be a directory of this repository. You can build a port for a private system, or one that
+you only try, from a directory of its own. It needs no fork, and you add nothing under
 `libs/platform/`:
 
 ```sh
 cmake -DADL_TARGET_PLATFORM=myos -DADL_PLATFORM_DIR=/path/to/myos-port ...
 ```
 
-`ADL_TARGET_PLATFORM` names the platform: lower-case letters, digits and underscores, starting with a
-letter, and not necessarily a name the selector knows. `ADL_PLATFORM_DIR` is the directory that holds its
-`platform.cmake` and its sources. The selector includes `<directory>/platform.cmake` where it would have
-included `libs/platform/<name>/platform.cmake`, and does the rest as it does for any platform
-([how CMake selects](platform-isolation.md#how-cmake-selects)). If the name is one the selector knows, the
-directory is still the one read, and the repository's directory of that name is not. Without
-`ADL_PLATFORM_DIR` the selection is what it always was. A configure that sets it without a name, or names
-a directory that does not exist or one with no `platform.cmake`, stops and says which.
-[Building](building.md#a-platform-from-another-directory) has an example that can be run.
+`ADL_TARGET_PLATFORM` names the platform. The name has lower-case letters, digits and underscores, and starts with a
+letter. It need not be a name that the selector knows. `ADL_PLATFORM_DIR` is the directory that holds its
+`platform.cmake` and its sources. The selector includes `<directory>/platform.cmake` and not
+`libs/platform/<name>/platform.cmake`. It does the rest as it does for any platform
+([how CMake selects](platform-isolation.md#how-cmake-selects)).
+
+If the name is one that the selector knows, the selector still reads the directory that you give. It does not read
+the repository's directory of that name. Without `ADL_PLATFORM_DIR` the selection is what it always was.
+
+A configure stops and says which fault it found in these cases. You set `ADL_PLATFORM_DIR` without a name. Or the
+directory does not exist, or it has no `platform.cmake`.
+[Building](building.md#a-platform-from-another-directory) has an example that you can run.
 
 ### Writing the fragment
 
-The fragment fills in the same contract as an in-tree one (the header comment of `cmake/Platform.cmake`),
-and is checked against it in the same way. Three variables are set before it is included:
+The fragment fills in the same contract as an in-tree one (the header comment of `cmake/Platform.cmake`). The build
+checks it against the contract in the same way. The selector sets three variables before it includes the fragment:
 
 | Variable | Is |
 | --- | --- |
@@ -821,10 +830,10 @@ and is checked against it in the same way. Three variables are set before it is 
 | `ADL_PLATFORM_DIR` | The directory of the platform being built: the one the option gave, and `libs/platform/<name>` when it was not given |
 | `ADL_PLATFORM_EXTERNAL` | `ON` when the option was given, `OFF` otherwise |
 
-A path in `ADL_PLATFORM_SOURCES` that is relative is relative to `ADL_PLATFORM_ROOT`, as it is in the
-fragments of the repository, and one that is absolute is used as it is. So the sources the platforms share
-are named as the in-tree fragments name them, and are compiled from the repository, not copied; and a port's
-own files are named from the directory the option gave:
+A relative path in `ADL_PLATFORM_SOURCES` starts at `ADL_PLATFORM_ROOT`, as it does in the
+fragments of the repository. The build uses an absolute path as it is. So the fragment names the shared sources as
+the in-tree fragments name them. The build compiles them from the repository and does not copy them. The
+fragment names a port's own files from the directory that the option gave:
 
 ```cmake
 set(ADL_PLATFORM_SOURCES
@@ -841,34 +850,35 @@ set(ADL_PLATFORM_SOURCES
     detail/ring_queue.cpp)
 ```
 
-The fragments of the repository need no change for this: one way of writing a path serves both.
-`detail/arguments_passthrough.cpp` is the implementation of `arguments.hpp` for a system whose `main` is given
-the arguments as bytes (every system but Windows); a port whose system gives them in another form supplies its
-own.
+The fragments of the repository need no change for this, because one way of writing a path serves both.
+`detail/arguments_passthrough.cpp` is the implementation of `arguments.hpp` for a system whose `main` gets
+the arguments as bytes. Every system but Windows is such a system. A port whose system gives the arguments in
+another form supplies its own.
 
-What the port's sources can include: the interfaces (`<adl/platform/files.hpp>` and the others), and the
-private headers the repository's own platforms include (`"posix/posix_os.hpp"`, `"detail/path_rules.hpp"`),
-written as they are there. The port's own directory is on the include path after those, so a header of the
-port is found as `"name.hpp"` or `"subdirectory/name.hpp"`; one of the repository's is never hidden by a
-header of the same name in the port.
+The port's sources can include the interfaces (`<adl/platform/files.hpp>` and the others). They can also include the
+private headers that the repository's own platforms include (`"posix/posix_os.hpp"`, `"detail/path_rules.hpp"`),
+written as they are there. The port's own directory is on the include path after those. So the build finds a header
+of the port as `"name.hpp"` or `"subdirectory/name.hpp"`. A header of the same name in the port never hides one of
+the repository's.
 
 ### What is checked, and what is not
 
 The rules of [CONTRIBUTING.md](../CONTRIBUTING.md#platform-code-the-one-rule-that-is-not-about-style) are
-rules for the files of this repository: no preprocessor conditional or `#define`, no operating system
-header outside `libs/platform/` and `tests/platform/`, no test of the operating system in a CMake file
-outside the selector and the fragments. **A port kept outside the repository is not held to them.** It is
-its owner's code, and it may use a conditional, a definition or a system header wherever its system needs
-one. What the rules protect is the shared code, and a port cannot change that: it supplies what
-`adl_platform` supplies, behind the same interfaces, and the checks go on holding the shared code to the
-rules whatever is built. When a port is brought into the repository it becomes
-`libs/platform/<name>/`, with a branch in the selector, and the rules apply to it from then on: the
-conditionals come out of the source and into its fragment.
+rules for the files of this repository. They allow no preprocessor conditional or `#define`. They allow no
+operating system header outside `libs/platform/` and `tests/platform/`. They allow no test of the operating system
+in a CMake file outside the selector and the fragments. **A port kept outside the repository is not held to them.**
+It is its owner's code, and the owner can use a conditional, a definition or a system header wherever the system
+needs one.
+
+The rules protect the shared code, and a port cannot change that. It supplies what `adl_platform` supplies, behind
+the same interfaces. The checks go on holding the shared code to the rules, whatever the build builds. When a port
+comes into the repository, it becomes `libs/platform/<name>/`, with a branch in the selector, and the rules apply to
+it from then on. The conditionals come out of the source and into its fragment.
 
 | | For a platform outside the repository |
 | --- | --- |
 | The contract (`cmake/PlatformContract.cmake`): every variable and hook defined, every file the fragment lists present | **Checked**, when CMake configures |
-| `ADL_PLATFORM_STATUS`: a design-only platform is refused, an unbuilt one unless `ADL_ACCEPT_UNBUILT_PLATFORM` is on, one with an `ADL_PLATFORM_PROJECT` is refused and pointed there | **Applied**, as for any platform. The status is the port's owner's statement: nothing here has built or run the port, and the table at the top of this page does not list it |
+| `ADL_PLATFORM_STATUS`: the selector refuses a design-only platform. It refuses an unbuilt one unless `ADL_ACCEPT_UNBUILT_PLATFORM` is on. It refuses one with an `ADL_PLATFORM_PROJECT` and points to the project | **Applied**, as for any platform. The status is the port's owner's statement. Nothing here has built or run the port, and the table at the top of this page does not list it |
 | The compiler's warnings as errors, the sanitizers and the hardening options | **Applied**: the port is compiled as part of `adl_platform`, with what the other platforms get |
 | The platform layer's tests (`adl_platform_tests`): the conformance suite against the port's real host | **Run** if the port is built with tests on, which is how a port is tried (the example in [Building](building.md#a-platform-from-another-directory)) |
 | `platform.isolation` (`tools/checks/check_platform_isolation.ps1`): conditionals, defines, system headers, operating system tests | **Not checked**: it scans the files git tracks in this repository |
@@ -876,11 +886,11 @@ conditionals come out of the source and into its fragment.
 | `platform.fragments` (every fragment holds to the contract on every host) and `platform.selector` | **Not checked**: they read `libs/platform/*/platform.cmake` |
 | The CI workflows | **Not run**: none of them builds a directory it does not have |
 
-`platform.external` (`tests/platform/check_external.cmake`) holds the option itself: it copies the
-fragment and the sources of the platform the build targets to a directory outside the source tree,
-configures and builds the project from the copy under another name, checks from the compile commands that
-every file of the copy was compiled from the copy, and checks that each of the mistakes above is refused
-by name.
+`platform.external` (`tests/platform/check_external.cmake`) tests the option itself. It copies the
+fragment and the sources of the platform that the build targets to a directory outside the source tree.
+It configures and builds the project from the copy under another name. It checks from the compile commands that
+the build compiled every file of the copy from the copy. It also checks that the selector refuses each of the
+mistakes above by name.
 
 ## Gaps and risks
 
@@ -899,8 +909,8 @@ These gaps and risks matter most. They are in the order in which they are likely
 3. **`adl::arinc665` allocates**, so "no allocation after start-up" is not true of
    any program that decodes a header file. The route is in Area 2.
 4. **Priorities on a desktop are advisory**, and a runner can be late.
-5. **Port 59 is privileged on Linux.**
+5. **Linux treats port 59 as privileged.**
 6. **No wall clock on most RTOS targets.** `DNLD_INFO` dates and log timestamps
    need a source from the product.
-7. **The standard is silent on threads, memory and priorities**, so the whole
-   threading model here is this project's choice, and a different one may be wanted for a certified target.
+7. **The standard is silent on threads, memory and priorities.** So this project
+   chose the whole threading model here, and a different one may be wanted for a certified target.

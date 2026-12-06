@@ -56,30 +56,34 @@ uses, and what is still open. It is not legal advice, and it does not change the
    The About dialogs name Archivo and its licence. The Licences dialog
    contains both OFL texts.
 
-7. **The licence library is offered under two licences.** Its own files carry
-   `GPL-3.0-or-later OR BSD-2-Clause`, and you may use them under either one. They are the headers,
-   the sources (the signed-file reader, the strict JSON reader, the Ed25519 wrapper, the licence states
-   and the words) and the build files of `libs/licence`; its tests in `tests/licence`; the golden data
-   its tests compare against (`tests/golden/golden_licence.hpp` and the script that writes it,
-   `tests/golden/make_golden_licence.py`); the fuzz harness in `libs/licence/fuzz` and its seeds. The
-   texts are `LICENSES/GPL-3.0-or-later.txt` and `LICENSES/BSD-2-Clause.txt`. The reason is that
-   software kept outside this repository, which is not under the GPL, uses the same files at a pinned
-   commit. Three things in that part are not under the pair:
+7. **The project offers the licence library under two licences.** Its own files carry
+   `GPL-3.0-or-later OR BSD-2-Clause`, and you can use them under either one. The files are:
+   - The headers, the sources and the build files of `libs/licence`. The sources are the signed-file
+     reader, the strict JSON reader, the Ed25519 wrapper, the licence states and the words.
+   - Its tests in `tests/licence`.
+   - The golden data its tests compare against. These are `tests/golden/golden_licence.hpp` and the
+     script that writes it, `tests/golden/make_golden_licence.py`.
+   - The fuzz harness in `libs/licence/fuzz` and its seeds.
+
+   The texts are `LICENSES/GPL-3.0-or-later.txt` and `LICENSES/BSD-2-Clause.txt`. The reason for two
+   licences is this. Software outside this repository, which is not under the GPL, uses the
+   same files at a pinned commit. Three things in that part are not under the pair:
    - Monocypher (`third_party/monocypher`, item 2) keeps its own terms, BSD-2-Clause or CC0-1.0.
    - The Project Wycheproof vectors (`tests/licence/data/wycheproof`) are Apache-2.0, unchanged,
      from Google and the Wycheproof contributors.
    - Nothing outside the paths above changes. `libs/platform`, the other libraries, the programs and
-     the rest of the tests stay GPL-3.0-or-later. That includes `libs/licence_platform`, which fills in
-     the store's file interface with `adl::platform::FileSystem` and chooses the product's folders: it
-     uses the platform layer, so it is GPL-3.0-or-later only, with its tests in `tests/licence_platform`.
-     So are `libs/licence_cli` and `apps/licence`, the commands and the program of `adl_licence`, with their tests in
-     `tests/licence_cli`: they use the platform layer and the folders of this product.
+     the rest of the tests stay GPL-3.0-or-later. That includes `libs/licence_platform`. It fills in
+     the store's file interface with `adl::platform::FileSystem` and chooses the product's folders.
+     It uses the platform layer, so it is GPL-3.0-or-later only. Its tests are in
+     `tests/licence_platform`. The same is true of `libs/licence_cli` and `apps/licence`, the commands
+     and the program of `adl_licence`, with their tests in `tests/licence_cli`. They use the platform
+     layer and the folders of this product.
 
-   The library includes nothing from this repository: it takes the C++ standard library and Monocypher
-   (`tests/licence` also takes Catch2, which is BSL-1.0). Its CMake files use this repository's
-   warning, sanitizer and coverage targets and `adl_add_fuzz_target`; a user of the code under the
-   BSD terms writes their own build for it. The seeds are made from the golden data by
-   `tools/fuzz/make_seeds.py`, which is GPL-3.0-or-later like the other tools.
+   The library includes nothing from this repository. It takes the C++ standard library and Monocypher.
+   (`tests/licence` also takes Catch2, which is BSL-1.0.) Its CMake files use this repository's
+   warning, sanitizer and coverage targets and `adl_add_fuzz_target`. A user of the code under the
+   BSD terms writes their own build for it. `tools/fuzz/make_seeds.py` makes the seeds from the golden
+   data. It is GPL-3.0-or-later like the other tools.
 
 ## The notices the applications carry
 
