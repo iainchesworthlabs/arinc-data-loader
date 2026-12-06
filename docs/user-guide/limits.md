@@ -18,7 +18,7 @@ This page lists the limits of the programs and the known problems. The project r
 | Files the loader keeps open at once | 8 | The loader |
 | Targets one FIND lists | 64 | The loader |
 | Files named in one media defined download | 256 | The loader |
-| `THW_ID_POS` | 1 to 240 characters. No character is a control character, a slash or a backslash. For a download, every character must also be printable ASCII. No character can be a colon, an asterisk, a question mark, a quote, an angle bracket or a bar, because the download folder has the name of the `THW_ID_POS` | The loader |
+| `THW_ID_POS` | 1 to 240 characters. No character is a control character, a slash or a backslash. For a download, every character must also be printable ASCII. No character can be a colon, an asterisk, a question mark, a quote, an angle bracket or a bar. The reason is that the download folder has the name of the `THW_ID_POS` | The loader |
 | Mock target FIND answer | Hardware ID 15 characters, type name 8, position 8, literal name 20, manufacturer code 3 | ARINC 615A-3, Attachment 3 |
 | Activity log lines | 100 to 1 000 000 (default 2000) | The loader |
 | Licence files | At most 64 KiB each, and 64 files read from each of the two licence folders, in name order | The licence code ([where licence files go](licence.md#where-licence-files-go)) |
@@ -42,10 +42,10 @@ The project reviewed this page. It checked the numbers in the 8, 64, 240, 256, F
 
 Each problem has a way to avoid it. The dates are the dates of the source, not the dates of a fix.
 
-| Problem | Way round | Source |
+| Problem | How to avoid it | Source |
 | --- | --- | --- |
 | If the loader and the mock target run on one computer, FIND reports "0 targets answered". The reason is not known. | Type the target's address and `THW_ID_POS`. The [demonstration](demonstration.md) does this. | [Troubleshooting](troubleshooting.md#find-finds-nothing) and the 0.1.0 changelog (22 October 2026) |
-| In a Debug build that you make from source on Windows, the system's folder chooser ("Choose folder...") does not work, because Debug builds run under AddressSanitizer. A release package does not have this problem. | Build a Release configuration, or use a package. | The 0.1.0 changelog (22 October 2026) |
+| In a Debug build that you make from source on Windows, the system's folder chooser ("Choose folder...") does not work. The reason is that Debug builds run under AddressSanitizer. A release package does not have this problem. | Build a Release configuration, or use a package. | The 0.1.0 changelog (22 October 2026) |
 | On Linux, the mock target's ports (59 and 1001) and the loader's default control port (59) are below 1024. The system does not give them to an ordinary program. | Set the loader's control port to 5900 in Preferences. Or give the program the capability. Or lower `net.ipv4.ip_unprivileged_port_start` ([Installing](installing.md#linux)). | The 0.1.0 changelog (22 October 2026) |
 | No speaker read 7 of the 8 translations. They are machine drafts. The ARINC 665 findings, the platform's error codes, what a target itself sends and the mock target's protocol log lines stay in English. Chinese and Japanese use the system's fonts. A system without those fonts shows empty boxes. | Use English, or report the wording that is wrong ([Languages and colour](languages-and-colour.md)). | The 0.1.0 changelog (22 October 2026) |
 | The loader reads a batch file and counts it. It does nothing more with it. | Tick the loads to send. | [Where files go, and limits](files-and-limits.md#limits) |

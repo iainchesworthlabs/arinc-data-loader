@@ -4,7 +4,7 @@ You can use the windows without a mouse. This page says what works in the **load
 a keyboard pass and has automated tests for it. The generator and the mock target follow the same
 rules, but they did not have that pass yet. No one checked any of this with a screen reader. The
 controls carry accessible names that are the text on the screen, so a screen reader can announce them,
-but this is untested.
+but no one tested this.
 
 ## Moving around
 

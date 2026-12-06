@@ -46,7 +46,7 @@ The warnings do not stop an upload.
 ## Target properties
 
 **Properties...** in the target block shows what the loader knows about the target. It shows the
-address and `THW_ID_POS` that are set. If you chose the target from a FIND answer, it also shows
+current address and `THW_ID_POS`. If you chose the target from a FIND answer, it also shows
 everything that the target said. This is the address, hardware ID, type, position, name and
 manufacturer code. If you typed the target by hand, the page says that the loader used no FIND answer.
 
@@ -57,7 +57,7 @@ manufacturer code. If you typed the target by hand, the page says that the loade
 **About** shows what the window is for, the version, the build that the program came from, the
 licence and the repository address. The build information has the release, commit, branch, target and
 Qt version. It also has a note if the build had uncommitted changes. The software is free software
-under the GNU General Public License, version 3 or later. It comes with **no warranty**. A line
+under the GNU General Public License, version 3 or later, and it comes with **no warranty**. A line
 **Edition** says which edition this is. It has a **Licence...** button that opens the
 [Licence window](licence.md).
 

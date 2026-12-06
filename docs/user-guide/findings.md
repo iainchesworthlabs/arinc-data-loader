@@ -1,6 +1,6 @@
 # Findings of the media set check
 
-A *finding* is a place where a load or a media set departs from what ARINC 665-3 recommends. The standard says "must" for some things and "should" for others. If the standard says "must", the loader refuses the file. If the standard says "should", the loader reads the file and reports the departure as a finding. A finding is a warning. It does not stop the loader from reading a set or from uploading it. *Finding* is this project's own word.
+A *finding* is a place where a load or a media set departs from what ARINC 665-3 recommends. The standard says "must" for some things and "should" for others. If the standard says "must", the loader refuses the file. If the standard says "should", the loader reads the file and reports the departure as a finding. A finding is a warning that does not stop the loader from reading a set or from uploading it. *Finding* is this project's own word.
 
 You see findings in three places:
 

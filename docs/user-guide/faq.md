@@ -122,12 +122,12 @@ About, Licences and `NOTICES.txt` list each part with its terms. The project doe
 
 The loader, the generator and the mock target offer 8 languages. Machines drafted the first versions of 7 of them, without a translator. No speaker of French, Spanish, German, Yiddish, Hebrew, Chinese or Japanese read them.
 
-The tests check that every message has a translation of the right shape (placeholders, plural forms, markup). They do not check if the wording is good. Hebrew and Yiddish have no established avionics vocabulary, so they need review most. A review is a pull request that edits the `.ts` file of the language. See [Languages and colour](languages-and-colour.md#language) and [Translations](../translations.md).
+The tests check that every message has a translation of the right shape (placeholders, plural forms, markup). They do not check whether the wording is good. Hebrew and Yiddish have no established avionics vocabulary, so they need review most. A review is a pull request that edits the `.ts` file of the language. See [Languages and colour](languages-and-colour.md#language) and [Translations](../translations.md).
 
 ### Which edition do I have, and does a licence change what the programs do?
 
 The edition chip at the right of the status bar says which edition this is: Community, Pro or Enterprise. A licence file
-records that a paid edition was bought, and nothing in a program is switched off by one: every function works with no
+records the purchase of a paid edition. It switches nothing off in a program, and every function works with no
 licence. A paid edition adds support, supported versions and data packs, which are a service and documents. See
 [Your licence and edition](licence.md).
 
@@ -135,7 +135,7 @@ licence. A paid edition adds support, supported versions and data packs, which a
 
 Open an issue on the project's GitHub repository with the bug report form. The form asks for the version (from About), the platform, what happened, what you expected, the steps to reproduce, and logs. A report needs the log text and the dialog. The smallest load or header file that shows the problem helps most.
 
-The project is maintained by one person, so there is no guaranteed response time. Feature requests have a form of their own. For more than a small change, it is better to open an issue before you open a pull request. See [Troubleshooting](troubleshooting.md), the [bug report form](../../.github/ISSUE_TEMPLATE/bug_report.yml) and [CONTRIBUTING.md](../../CONTRIBUTING.md).
+One person maintains the project, so there is no guaranteed response time. Feature requests have a form of their own. For more than a small change, open an issue before you open a pull request. See [Troubleshooting](troubleshooting.md), the [bug report form](../../.github/ISSUE_TEMPLATE/bug_report.yml) and [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 ### Where do I report a security problem?
 

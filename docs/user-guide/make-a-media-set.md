@@ -1,7 +1,7 @@
 # Make a media set
 
-The **ARINC Media Set Generator** makes a media set from files on your disk. It works out the
-header file, the three list files and the check values. It writes the folder tree that the loader
+The **ARINC Media Set Generator** makes a media set from files on your disk. It makes the
+header file and the three list files, and it calculates the check values. It writes the folder tree that the loader
 opens. Then it checks the tree: it reads the tree back from disk. You decide the parts that are a
 person's choice (names, part numbers and which check values to use). The generator enforces the rest.
 
@@ -101,9 +101,9 @@ Press **Generate media set**. The generator does these steps:
    anything, the generator adds `_2` to the name. If that name is also in use, it adds `_3` instead,
    then `_4`, in the same way. Nothing is ever overwritten.
 
-When the generator ends, the header chip says **GENERATED**. A banner above the action bar says "Media
-set ... written and verified." The banner also shows the numbers of data and support files, the bytes,
-the members and the folder. The banner has an **Open folder** button.
+When the generator ends, the header chip says **GENERATED**. A banner above the action bar shows the numbers of data and support files, the bytes,
+the members and the folder. It also says "Media
+set ... written and verified." The banner has an **Open folder** button.
 
 If the read-back finds a difference from what the standard *recommends*, the banner adds the number of
 differences ("1 difference from the standard's recommendations."). The loader can still read the set
@@ -266,4 +266,4 @@ directories deep.
 **About** shows the version, the build that the program came from, the licence and a **Licences**
 button. The **Licences** button lists the third-party components inside the program.
 
-Next: [run the mock target](mock-target.md), or go straight to [the demonstration](demonstration.md).
+Next: [run the mock target](mock-target.md), or go to [the demonstration](demonstration.md).

@@ -47,7 +47,7 @@ Press **Download** when you have named no file. The loader asks the target for t
 view changes to **The target's list**. It shows every file with a check box, all ticked. Untick the files that you do
 not want. Then press **Download selected** to send your choice back.
 
-**Download selected** is dimmed while nothing is ticked.
+While you tick nothing, **Download selected** stays dimmed.
 
 **Choose none** cancels instead. It stops the operation, as the standard says, and the target confirms. The loader
 treats this as a failure and not as a normal cancel. The operation ends **FAILED** with the outcome "aborted by the
@@ -66,7 +66,7 @@ the loader requested, and where the files are.
 
 ![A finished download](../images/app-download-complete.png)
 
-A download counts as **failed** if the target reports a failed file **or if fewer files arrived than the loader asked
+A download counts as **failed** if the target reports a failed file. It also counts as **failed if fewer files arrived than the loader asked
 for** ("completed, 1 file missing"). The loader shows the hint "The target did not give back every file that was asked
 for. Check the names against what the target can give, and ask it why a file failed."
 

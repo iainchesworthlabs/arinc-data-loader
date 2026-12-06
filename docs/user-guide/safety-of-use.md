@@ -24,7 +24,7 @@ These are the reasons:
 - The project tested the programs against a simulated target and a mock target. The project wrote both from its own reading of the standards. Both ends of those tests share that reading, so the tests cannot show that the reading is right ([What has been checked](../status.md)).
 - Where the standards are unclear, the project made its own choices ([Limits and known issues](limits.md#not-checked)).
 - The loader's check of a media set is what the code does. The loader reads the set. It checks the lengths, the CRCs and the check values. It reports departures from the standard's recommendations as warnings. The check is not a review of the content of the load.
-- A checksum in a load detects damage. It does not detect tampering ([Security and threat model](../security.md)).
+- A check value in a load detects damage. It does not detect tampering ([Security and threat model](../security.md)).
 - No person independent of the author reviewed any part of the programs.
 
 ## What to do
