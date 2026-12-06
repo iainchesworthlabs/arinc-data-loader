@@ -48,15 +48,15 @@
   It uses `std::filesystem`, which is the same on every platform, so it holds no platform code. So `adl::arinc665`
   stays free of file I/O.
 
-  `adl::media_tree` refuses names that cannot be files on every platform. Because of this, a tree that one system
-  writes can be read on another system. It never overwrites anything and never follows a link.
+  `adl::media_tree` refuses names that cannot be files on every platform. Because of this, another system can read a
+  tree that one system writes. It never overwrites anything and never follows a link.
 - **`libs/loader_core`** is what the loader does that is not showing a window. It has no Qt. It has these parts:
 
   - a media set on disk, read and checked into a report (`check_media_set`)
   - the index of its files and the `FileSource` that an upload reads them through
-  - the `DNLD_DATA_<THW_ID_POS>_<number>` folder that a download is written into
+  - the `DNLD_DATA_<THW_ID_POS>_<number>` folder where a download writes its files
   - the target's address
-  - one operation: an `OperationPlan` of what the operator chose, and `run_operation` over the host's sockets with the operator's `OperationGate`, reduced to a result and a reason
+  - one operation: an `OperationPlan` of what the operator chose, and `run_operation`. It runs over the host's sockets with the operator's `OperationGate`. It returns a result and a reason
 
   `run_operation` holds the loader's control port for the one operation. So two of them cannot share port 59 on one
   address. The `OperationPool` (`operation_pool.hpp`) holds the port once and runs one operation for each target at
@@ -78,8 +78,8 @@
 - **`libs/set_maker`** is the media set generator without a window and without Qt. It is not in the development
   package.
 
-  A `SetPlan` is what a person decides about a media set: the files, the part numbers, the members, the check value
-  types, a batch, and more than one load. `validate` holds a plan to the rules of the generator's window.
+  A `SetPlan` is what a person decides about a media set. It holds the files, the part numbers, the members and the
+  check value types. It can also hold a batch and more than one load. `validate` holds a plan to the rules of the generator's window.
 
   `make_set` reads the files, builds the loads and the set, and writes the members to a folder beside the set's place.
   Then it reads that folder back with `adl::loader_core::check_media_set` (the loader's own check). Only then does it
@@ -120,7 +120,7 @@
 
   As with the licence, `adl_load_cli` knows only a `ScenarioSource` (`scenario.hpp`), a function from the host and the
   file's name to the faults of one operation. The `main` of the program gives it the source of this system
-  (`adl_load_scenario`, on a desktop, where the scenario libraries are built). A platform that has none gets a source
+  (`adl_load_scenario`, on a desktop, which has the scenario libraries). A platform that has none gets a source
   that refuses the option with a sentence.
 
   The licence that an operation ran under goes into its record. `adl_load_cli` knows only a `LicenceSource`
@@ -164,7 +164,7 @@
   the choices that the project made where the standard is unclear. [ARINC 615A coverage](arinc615a-coverage.md) goes
   through the standard section by section.
 - **`libs/arinc615a_mini`** is a second, independent TFTP implementation. It has lock-step blocks, the time-out and
-  retry, the options that the loader uses, and WAIT and ABORT. It is plain on purpose, and it is built on the codec.
+  retry, the options that the loader uses, and WAIT and ABORT. It is plain on purpose. It builds on the codec.
   So the tests check the engine against another reading of the standard and not against the engine itself.
 
   It uses the codec and the figures in `limits.hpp` (the time-outs, the retry count and the default block size). So
@@ -180,8 +180,8 @@
   reacts. A scenario is an ordered list of steps. Each step says when it is in effect, which of the datagrams that the
   loader sends it acts on, and what it does to them.
 
-  A step can drop a datagram, send it twice or late, change a byte, a check value or the length, answer with an ERROR,
-  WAIT or ABORT, abort at a chosen moment, or go silent.
+  A step can drop a datagram. It can send a datagram twice or late. It can change a byte, a check value or the
+  length. It can answer with an ERROR, WAIT or ABORT. It can abort at a chosen moment. It can go silent.
 
   The `Player` carries out a scenario through the `FaultHook` of the engine
   (`libs/arinc615a/include/adl/arinc615a/fault_hook.hpp`). The hook is the only place where the engine knows of
@@ -193,7 +193,8 @@
   licence library). It is not part of the installed `adl` package.
 - **`libs/mock_scenario`** is the scenario of the mock target. It is a file that says which fault happens when. The
   time is the nth request, the nth status file, or a time since the operation began. The fault is any fault that the
-  mock target has, a delay, or a fault on a datagram that the target sends (lost, repeated, late or reordered).
+  mock target has. It can also be a delay. It can also be a fault on a datagram that the target sends (lost,
+  repeated, late or reordered).
 
   The library reads the file over the shared reader of `libs/scenario_base` and writes it back in one form. It also has
   a `ScenarioPlayer`, which is the `FaultPlan` that the engine asks.
@@ -226,8 +227,8 @@
 
   On top of that interface is the store. The store has these parts:
 
-  - the licence files of a user's folder and of a folder that an administrator keeps (up to 64 of each, in name order,
-    the best one wins)
+  - the licence files of a user's folder and of a folder that an administrator keeps. There are up to 64 of each, in
+    name order. The best one wins
   - importing a file (never replacing one)
   - removing one from the user's folder
   - the signed revocation lists found beside the licences
@@ -240,20 +241,20 @@
 
   Signing is a separate target (`adl_licence_sign`) for the owner's tool and the tests. The published test key is also
   a separate target (`adl_licence_test_keys`). No program links either. The library uses no product name except in
-  `product.hpp`, `trusted_keys.cpp` and `revocations_release.cpp`, so that it can move into a repository that more
-  than one product shares.
+  `product.hpp`, `trusted_keys.cpp` and `revocations_release.cpp`. Because of this, it can move into a repository that
+  more than one product shares.
 
   Its strict JSON reader (no repeated key, no comment, no trailing comma, UTF-8 only, 8 levels deep) is also public as
   `adl/licence/json.hpp` (`adl::licence::json`). It is for the other files of this repository that have to mean one
   thing to every reader, such as a scenario file.
 - **`libs/licence_platform`** is the part of the licence work that is this product's. It has the `Files` interface of
   the store, filled in with `adl::platform::FileSystem`. It also has the folders where ARINC Data Loader keeps its
-  licences and its clock file. They are below the platform's user and machine folders, or below `ADL_SETTINGS_DIR`,
-  which a program passes in, so that a test never reads a real licence.
+  licences and its clock file. They are below the platform's user and machine folders, or below `ADL_SETTINGS_DIR`.
+  A program passes `ADL_SETTINGS_DIR` in, so that a test never reads a real licence.
 
   It also reads that variable for the programs without Qt (`environment_variable`, which `adl_licence` and `adl_load`
   use). This is the one part that differs between systems, so CMake compiles `os/<platform>/environment.cpp`, chosen by
-  the name of the platform. It is here and not in `adl::platform`, because a platform function would need an
+  the name of the platform. It is here and not in `adl::platform`. A platform function needs an
   implementation on every platform, the real-time ones included. Only a program with a file system reads a licence.
 
   The library is under the GPL alone, because it uses `adl::platform`. `libs/licence` is also offered under the BSD
@@ -283,13 +284,13 @@
 - **`libs/scenario_base`** is what the scenario files of the mock target and of the loader have in common. It has
   these parts:
 
-  - the random numbers (SplitMix64, with integer arithmetic only, so that a seed gives the same numbers on every
-    system and a run with faults can be repeated)
-  - the reading of the top level of a file and of the shape of its steps, with the strict JSON reader of the licence
-    library (`adl/licence/json.hpp`)
+  - the random numbers. They use SplitMix64, with integer arithmetic only. So a seed gives the same numbers on every
+    system, and a run with faults repeats
+  - the reading of the top level of a file and of the shape of its steps. It uses the strict JSON reader of the
+    licence library (`adl/licence/json.hpp`)
 
   It is a desktop library, like the licence library that it reads with, and it is not installed. The 2 kinds of
-  scenario are built on it and add their own actions.
+  scenario build on it and add their own actions.
 - **`apps/app`**, **`apps/media_gen`** and **`apps/mock_target`** are the Qt 6.12 applications. They are thin layers
   over the libraries:
 
@@ -380,23 +381,23 @@ has the same case as the classes around it.
 
 ## Command-line programs
 
-A program that is started from a command line (`adl_write_payloads`, `adl_mock`, `adl_make_set`, `adl_licence`, and any other that does not open a
-window) is written this way:
+A program that runs from a command line and opens no window follows these rules. Examples are `adl_write_payloads`,
+`adl_mock`, `adl_make_set` and `adl_licence`. The rules are:
 
 - **Its `main` takes its arguments from `adl::platform::arguments` and never reads `argv` itself.**
   `adl/platform/arguments.hpp` has it: `const std::vector<std::string> arguments = adl::platform::arguments(argc, argv);`
-  is the first line. On Windows `argv` is the command line narrowed to the system's code page, in which a folder or
-  file named with a character outside the page (Japanese on a Western system) has already been lost, and nothing
-  tells the program. `arguments` reads the command line of the process instead and returns each argument as UTF-8, on
-  every system, with the program name first, as `argv` has it.
-- **A path comes from an argument with `adl::platform::path_from_utf8`**, never from `std::filesystem::path{argument}`:
-  on Windows that reads the bytes in the code page, and makes another name without an error.
+  is the first line. On Windows, `argv` is the command line narrowed to the system's code page. In that code page, the
+  system has already lost a folder or file named with a character outside the page (Japanese on a Western system).
+  Nothing tells the program. `arguments` reads the command line of the process instead. It returns each argument as
+  UTF-8, on every system, with the program name first, as `argv` has it.
+- **A path comes from an argument with `adl::platform::path_from_utf8`**, never from `std::filesystem::path{argument}`.
+  On Windows, that reads the bytes in the code page. It makes another name without an error.
 - **Text for the person comes from a path with `to_utf8(path.u8string())`** (`paths.hpp`), never `path.string()` or
-  `path.generic_string()`: on Windows those are the code page again, and throw for a character outside it.
-- **`apps/make_set`** is `adl_make_set`: the program is `run_command` in a library of its own (`adl_make_set_cli`,
-  not installed) so that the tests run it on temporary folders, and `main.cpp` is only the call. It has no Qt, and
-  it is a desktop program, because the description file is read with the licence library's strict JSON reader
-  (`adl/licence/json.hpp`), which only a desktop build has. What it writes is JSON written by hand
+  `path.generic_string()`. On Windows, those give the code page again. They throw for a character outside it.
+- **`apps/make_set`** is `adl_make_set`. The program is `run_command` in a library of its own (`adl_make_set_cli`,
+  not installed), so that the tests run it on temporary folders. `main.cpp` is only the call. It has no Qt. It is a
+  desktop program, because it reads the description file with the strict JSON reader of the licence library
+  (`adl/licence/json.hpp`). Only a desktop build has that reader. It writes JSON by hand
   (`json.hpp`): events, one line each, and the inspection document, one line.
 - The three Qt programs take their arguments through Qt, which reads the command line itself, and are not
   concerned.

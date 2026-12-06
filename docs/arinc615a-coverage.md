@@ -7,7 +7,7 @@ An interoperability test against a real loader or target matters most in those p
 
 The page has the form of [the 665 page](arinc665-coverage.md). The section numbers are the section numbers of the 615A-3 edition in `docs/specs/`.
 
-The code is the **data loader's** half of the protocol. A target's half (answering `.LCI`, writing status files) exists only
+The code is the **data loader's** half of the protocol. A target's half answers `.LCI` and writes status files. It exists only
 as the simulated target of the tests and the mock target application (`apps/mock_target`, [the mock target](mock-target.md)).
 The mock target application is for demonstrations.
 
@@ -41,9 +41,9 @@ The mock target application is for demonstrations.
   - writes a file that was not asked for
 - **Nobody has checked the code against another implementation**, a loader or a target. The only whole operations over real
   sockets run against the mock target's engine (see [Not yet verified](#not-yet-verified)). The simulated target's TFTP
-  (`adl::arinc615a_mini`) is a second implementation. It is written separately from the engine's TFTP. But it uses the codec
-  and the figures in `limits.hpp` (the time-outs, the retry count and the default block size), so those are not
-  independently checked. Both are the project's reading of the standard.
+  (`adl::arinc615a_mini`) is a second implementation. The project wrote it separately from the engine's TFTP. But it uses the codec
+  and the figures in `limits.hpp`. These are the time-outs, the retry count and the default block size. So nobody
+  checks those figures independently. Both are the project's reading of the standard.
 - Not built: hardware (sections 1 to 4, Attachments 1 and 5) and anything on the target's side.
 
 ## Section by section
@@ -65,7 +65,7 @@ The mock target application is for demonstrations.
 | 5.3.2.3.8.3 | A transfer can use the timeout option | the code takes it from a peer's request (1 to 255 s) and uses it for its own retransmissions | `tftp_transfer_test` ("the timeout option the peer asks for") |
 | 5.3.2.3.8.4 | "Part Number" option | **there is none**. The text of 5.3.2.3.8.4 repeats the Timeout paragraph. Nothing is implemented | n/a (see [below](#places-the-standard-is-unclear)) |
 | 5.3.2.3.8.5 | `checksum_<n>` on a read request names a file among two files of one name (the 16-bit CRC from the header). On a write request, it gives a check value of the file. The standard recommends that the loader verifies the file. The option must not fail the transfer. The loader handles the file the same either way | Read: the code hands it to the `FileSource`. Write: the loader acknowledges the option if it can calculate the algorithm. It calculates the value while the blocks arrive, reports the verdict and keeps the file | `tftp_transfer_test` ("a checksum is verified", "every algorithm", "a read request's 16-bit CRC"), `data_loader_test` ("two files of one name", "a wrong checksum is reported and the file is kept") |
-| 5.3.2.3.8.6 | The `port` option, on an operation's initialization request only, moves the loader's control port for the operation. The target's port stays 59. A refusal can fail the operation | the loader sends it with the initialization request when its port is not 59 and when the target's port is not 59 (the option then names the loader's port, 59 included). If the target does not take the option, the result is a notice, and the time-out ends the operation if the target writes elsewhere | `data_loader_test` ("the port option moves", "the default control port", "a target that ignores the port option", "a target that is not on port 59 is told where the loader is"), `operations_test` ("the first thing sent", "the loader's port is sent whenever the target could not otherwise know it") |
+| 5.3.2.3.8.6 | The `port` option, on an operation's initialization request only, moves the loader's control port for the operation. The target's port stays 59. A refusal can fail the operation | the loader sends it with the initialization request when its own port is not 59 and when the target's port is not 59. The option then names the loader's port, 59 included. If the target does not take the option, the result is a notice. The time-out ends the operation if the target writes elsewhere | `data_loader_test` ("the port option moves", "the default control port", "a target that ignores the port option", "a target that is not on port 59 is told where the loader is"), `operations_test` ("the first thing sent", "the loader's port is sent whenever the target could not otherwise know it") |
 | 5.3.2.3.9 | Block numbers have 16 bits. The first is 1. A WRQ is acknowledged with 0. After 65535 comes 1 | `next_block`, used by both directions | `tftp_transfer_test` ("block numbers go 65535 and then 1", written across too), `tftp_test` |
 | 5.3.3, Attachment 3 | FIND: one broadcast request on port 1001, 3 s window, answers registered, invalid ones ignored | `FindClient`, `Runner::find` | `find_client_test`, `find_test` (codec) |
 | 5.3.4 | `THW_ID_POS`: the identifier, an underscore and 0 to 8 characters | the loader gets it from its configuration (`thw_id_pos`) and uses it in the names of the protocol files. The code refuses a name with a path in it | `operations_test` ("a request that cannot be made") |
@@ -79,11 +79,11 @@ The mock target application is for demonstrations.
 | 5.4.4 | Checksum of downloaded data is for information and does not stop the export | as 5.3.2.3.8.5 | `data_loader_test` ("a wrong checksum is reported and the file is kept") |
 | 5.4.4.3 | The download directory `DNLD_DATA_<THW_ID_POS>_<number>`, `DNLD_INFO_...` | **not in the engine**: it is the application's, with the sink. The application makes only `DNLD_DATA_...` (`DNLD_INFO_...` is not built). `DirectoryFileSink` writes to the directory that it gets | `directory_files_test` |
 | 5.4.5.1 | Status messages are the heartbeat, the abort, and the close of an operation | `on_*_status` of the listener and the DLP time-out. 0x0003 completes | `data_loader_test` ("thirteen seconds without a status file", "an Information operation with status files") |
-| 5.4.5.2 | Interruptions: the loader answers the target's status file write request with ABORT (codes 0x1004 or 0x1005), and the target echoes the code in its status file. The target aborts with 0x1003 | `DataLoader::abort`, `abort_status`, and the target's 0x1003 | `data_loader_test` ("the operator's abort stops an upload", "an abort before the target has accepted", "an abort the target never confirms", "a target's own abort", "a download is aborted"), `operations_test` |
-| 6.1, 6.2 | The messages between the DLA and the DLP, and the protocol files each uses | `OperationListener` callbacks and `DataLoader`'s inputs, one for each message: [TH_Information_Initialization] `start`, [Information_Initialization_Response] `on_initialization`, [TH_Information] `on_configuration_list`, [Information_Status] `on_configuration_status`, [Load_List] the `UploadOperation`, [File_Not_Available] `Notice::file_not_available`, [Upload_Information_Status] `on_upload_status`, [Downloading_Media_Initialization] and [..._Operator_...] the two download operations, [Downloading_File_Receipt] `on_file_received`, [Downloading_Information_Status] `on_download_status`, [Downloading_File_List_Receipt] and [File_Selection] `on_download_list`, [Abort_Request] `abort` | `data_loader_test` |
+| 5.4.5.2 | Interruptions: the loader answers the target's status file write request with ABORT (codes 0x1004 or 0x1005). The target echoes the code in its status file. The target aborts with 0x1003 | `DataLoader::abort`, `abort_status`, and the target's 0x1003 | `data_loader_test` ("the operator's abort stops an upload", "an abort before the target has accepted", "an abort the target never confirms", "a target's own abort", "a download is aborted"), `operations_test` |
+| 6.1, 6.2 | The messages between the DLA and the DLP, and the protocol files each uses | `OperationListener` callbacks and `DataLoader`'s inputs, one for each message. [TH_Information_Initialization] is `start`. [Information_Initialization_Response] is `on_initialization`. [TH_Information] is `on_configuration_list`. [Information_Status] is `on_configuration_status`. [Load_List] is the `UploadOperation`. [File_Not_Available] is `Notice::file_not_available`. [Upload_Information_Status] is `on_upload_status`. [Downloading_Media_Initialization] and [..._Operator_...] are the two download operations. [Downloading_File_Receipt] is `on_file_received`. [Downloading_Information_Status] is `on_download_status`. [Downloading_File_List_Receipt] and [File_Selection] are `on_download_list`. [Abort_Request] is `abort` | `data_loader_test` |
 | 6.2.1.2 etc. | A WAIT in answer to the initialization read: the DLP retries after the wait | as 5.3.2.3.4 | `data_loader_test` |
 | 6.2.7.3 | The `.LUR` write starts after the `.LUS` that says "accepted, not yet started" | `apply_status` sends the list at 0x0001. The simulated target refuses a list that comes before | `data_loader_test` (every upload; the simulated target of `tests/engine` refuses a list that comes before) |
-| 6.2.17 | On an abort request the loader refuses the target's next status file request with ABORT, and the target then writes a status file with 0x1004 or 0x1005 | as 5.4.5.2 | as 5.4.5.2 |
+| 6.2.17 | On an abort request, the loader refuses the target's next status file request with ABORT. The target then writes a status file with 0x1004 or 0x1005 | as 5.4.5.2 | as 5.4.5.2 |
 | 6.3.1 | Information chart: "any invalid structure is a fatal error". The target sends the status file at least once within the DLP time-out. WAIT lets the target reboot. The exception timer. With a fast `.LCL`, the target can send no status. In other cases, the last status file is 0x0003 | `DataLoader` | `data_loader_test` (the Information tests, the status and time-out tests), `operations_test` |
 | 6.3.2 | Upload chart. The loader is a TFTP server "without any hypothesis in the sequence" of requests. The loader serves several reads at a time. A file that is not available means WAIT | up to 8 slots. `FileSource::open` `not_available` gives `WAIT:x` | `data_loader_test` ("a file that is not there yet ..."), `operations_test` ("every transfer is in use") |
 | 6.3.3 | Media defined chart: the status 0x0001 before `.LNR` | as 6.2.7.3 | `data_loader_test` |
@@ -114,7 +114,7 @@ its own separate list of choices ([here](arinc615a-codec.md#places-the-standard-
    those two. The 13 seconds apply to `.LND→.LNS` and `.LNO→.LNS` (or `.LNO→.LNL` in the operator defined mode).
 2. **The table of DLP time-outs leaves out several transfers.** These are `.LCI→.LCL` (6.3.1 allows it), the loader's
    own `.LUR`, `.LNR` and `.LNA`, and the target's `.LCL` and `.LNL`. After each of them, the code applies the same 13
-   seconds. The time-out does not run during the transfer of a status file, of the loader's own list or of the target's
+   seconds. The time-out does not run during three transfers: a status file, the loader's own list and the target's
    `.LNL`. It does not stop for the transfer of a data file. The target's `.LCL` suspends the time-out only before the
    first status file arrives.
 3. **5.3.2.3.8.4 (Part Number) and the first paragraph of 5.3.2.3.8.5 repeat the Timeout paragraph**. So
@@ -129,23 +129,23 @@ its own separate list of choices ([here](arinc615a-codec.md#places-the-standard-
    Section 6.3.5 has the loader abort *any other* transfer with the message as well. Either informs the target. The status
    file after that is its confirmation.
 7. **How many WAITs**: the standard sets no limit. The loader gives up after 10.
-8. **Where an error to a refused request comes from**: the control port, where the request was sent. RFC 1350 gives
+8. **Where an error to a refused request comes from**: the control port that received the request. RFC 1350 gives
    it a new transfer ID.
 9. **A stray datagram** (a transfer ID that is not the peer's): the loader ignores it. RFC 1350 recommends an answer with error 5.
 10. **The dally**: the standard says "optional" in 5.4.3.1. The loader does it (two seconds) after the last ACK of a
     received file.
 11. **The block size** that the loader asks for (1024) and allows (4096): the standard does not set it.
-12. **The `port` option**: the standard says "should" be 49152 or more (the codec takes any port). A target
-    that does not acknowledge it is noted, not failed. The standard has every target on 59. If a target is not on 59,
-    the loader sends the option as well and names its own port (59 included), because nothing else tells that target
-    where to write.
-13. **Appendix G is figures with no packet bytes**. So the TFTP layouts and options are checked against the
-    RFCs and the standard's own WAIT and FIND examples only.
+12. **The `port` option**: the standard says "should" be 49152 or more (the codec takes any port). The loader
+    notes a target that does not acknowledge it, and does not fail the operation. The standard has every target on 59.
+    If a target is not on 59, the loader sends the option as well. The option names the loader's own port (59
+    included). Nothing else tells that target where to write.
+13. **Appendix G is figures with no packet bytes**. The tests check the TFTP layouts and options against only the
+    RFCs and the standard's WAIT and FIND examples.
 14. **The displayed text** of Table 6.4.10-1 is the application's. The engine reports codes.
 
 ## Not yet verified
 
-- **Against any other implementation of 615A**, a data loader or a target. The simulated target is built from
+- **Against any other implementation of 615A**, a data loader or a target. The project built the simulated target from
   the same reading of the standard, with its own TFTP code. A real target is likeliest to differ in the choices above.
   The first to confirm are 1, 2, 4 and the text-length choice of the codec.
 - **Over a real network.** The tests run the runner on the fake platform against the simulated target. They also run it on
@@ -159,6 +159,6 @@ its own separate list of choices ([here](arinc615a-codec.md#places-the-standard-
   and the runner that way with the SDK's GCC and with warnings as errors. But its smoke program runs only the platform
   layer. The library sources also compile that way under g++ 15 on a desktop. The objects hold no
   reference to `typeinfo` or to a throw (checked once by hand). No job runs the 615A tests without exceptions.
-- **Timing on a real-time system.** The tests run the time-outs on a clock that moves only when the test advances it. The
-  behaviour of the time-outs on a desktop that can be late is unmeasured. The loader's 2 and 13 second figures are generous
+- **Timing on a real-time system.** The tests run the time-outs on a clock that moves only when the test advances it. Nobody has
+  measured the behaviour of the time-outs on a desktop that can be late. The loader's 2 and 13 second figures are generous
   to such a desktop.
