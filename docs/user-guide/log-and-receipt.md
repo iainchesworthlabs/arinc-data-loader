@@ -19,14 +19,14 @@ loader keeps the log in memory only (see
 | Line | Meaning |
 | --- | --- |
 | `Looking for targets (broadcast, three seconds)...` / `2 targets answered` | A FIND started, and how it ended |
-| `Edition: Pro, licence ADL-2026-000123` / `Edition: Community` | Which edition the program ran as. It is the first line of every transfer (Read information, Upload, Download), before the line that says what is asked, and it is the licence in force when the transfer started. A licence that has ended is the Community edition, and the line then gives no number (see [Your licence and edition](licence.md)) |
+| `Edition: Pro, licence ADL-2026-000123` / `Edition: Community` | Which edition the program ran as. It is the first line of every transfer (Read information, Upload, Download), before the line that says what the loader asks. It shows the licence in force when the transfer started. A licence that has ended is the Community edition, and the line then gives no number (see [Your licence and edition](licence.md)) |
 | `Asking 127.0.0.1 (HNPFMS_L) for its configuration...` | An Information operation started |
 | `Uploading 1 load to 127.0.0.1 (HNPFMS_L)...` / `Downloading 2 files from ...` | An upload or a media defined download started |
 | `Asking 127.0.0.1 (HNPFMS_L) for the files it can download...` | An operator defined download started |
-| `No target is selected; looking for one first.` | **Find the target automatically** is on and the loader had no usable target, so a FIND runs before the operation (see [Find a target](find-a-target.md#find-a-target-find)) |
-| `The target that answered cannot be used: its THW_ID_POS is "..."` | **Find the target automatically** is on and exactly one target answered. Its `THW_ID_POS` is one that the loader cannot use (for a download, one that cannot name a folder). The loader starts nothing (see [Find a target](find-a-target.md#find-a-target-find)) |
+| `No target is selected; looking for one first.` | **Find the target automatically** is on and the loader had no usable target. A FIND runs before the operation (see [Find a target](find-a-target.md#find-a-target-find)) |
+| `The target that answered cannot be used: its THW_ID_POS is "..."` | **Find the target automatically** is on and exactly one target answered. The loader cannot use the `THW_ID_POS` of that target (for a download, it cannot name a folder). The loader starts nothing (see [Find a target](find-a-target.md#find-a-target-find)) |
 | `The target answered: accepted` | The target's answer to the request. *Accepted* is good. *Denied* or *not supported* is a refusal, and the target's reason is in brackets |
-| `Status 3: in progress, 50% of the list, about 6 s left` | A status file. The *counter* grows by 1 with every file that the target writes. The percentage is the part of the target's list of loads or files that is done. The time is the target's own estimate, and the loader shows it only when the target gives one |
+| `Status 3: in progress, 50% of the list, about 6 s left` | A status file. The *counter* grows by 1 with every file that the target writes. The percentage is the part of the target's list of loads or files that is done. The time is the target's own estimate. The loader shows it only when the target gives one |
 | `The target read ACM47.LUH (220 bytes)` | A file that the target read from the loader during an upload |
 | `Received FLIGHT01.LOG (1021 bytes)` | A file that arrived during a download |
 | `The target failed load ACM47-1234-5678 (ACM47.LUH): <reason>` / `The target failed file X: <reason>` | The target failed 1 load or file and said why. The loader logs this once |
@@ -35,8 +35,7 @@ loader keeps the log in memory only (see
 | `Finished: completed.` | The operation ended, and how it ended (see the outcomes below) |
 | `Reading the media set in ...` / `Read media set ACM-SET-0001: 1 load.` / `Checking the media set in ...` / `Checked media set ...: 1 load, 3 files.` | The media set read and check |
 
-The loader also reports **notices**. A notice is something that the protocol engine saw and that is
-useful to know. Notices are **NOTE** lines in the log. They have the ordinary ink of **INFO** lines, not
+The loader also reports **notices**. A notice is something useful that the protocol engine saw. Notices are **NOTE** lines in the log. They have the ordinary ink of **INFO** lines, not
 the ink of a warning or an error. A notice shows a name, then the file or detail, then a number if there
 is one:
 
@@ -45,7 +44,7 @@ is one:
 | `status files lost` | The counter of the target's status files skipped a number, so some status files did not arrive. This is not an error by itself |
 | `status file repeated`, `status file out of order` | A status file arrived twice, or an old status file arrived after a newer one. The loader ignores it |
 | `status file transfer failed` | The transfer of 1 status file failed. The loader continues |
-| `checksum did not match` | The check value of a file that the loader received is not the same as the check value that the target sent with it. This alone does not fail the transfer. Do not trust the file |
+| `checksum did not match` | The check value of a file that the loader received is not the same as the check value that the target sent with it. This does not fail the transfer by itself. Do not trust the file |
 | `checksum algorithm not supported` | The target used a check value that the loader cannot calculate |
 | `file not available` (n s) | The target is not ready to give the file. It asks the loader to try again after n seconds |
 | `request refused` | The target refused a request |
@@ -61,7 +60,7 @@ The outcome of an operation is one of these. It shows in the receipt and in `Fin
 
 | Outcome | Meaning |
 | --- | --- |
-| completed | The target said that it finished without error. If an *Upload* has a failed load, or a *Download* has a failed or missing file, the loader shows a failure: "completed, 1 load failed" or "completed, 1 file missing" |
+| completed | The target said that it finished without error. An *Upload* can have a failed load, or a *Download* can have a failed or missing file. Then the loader shows a failure: "completed, 1 load failed" or "completed, 1 file missing" |
 | denied by the target | The target refused the operation (status 0x1000) |
 | not supported by the target | The target does not do this operation (0x1002) |
 | aborted by the operator | You pressed **Abort**. The detail says whether the target confirmed that it stopped |
@@ -99,7 +98,8 @@ runs. The line is words only. A licence does not switch off anything in the load
 The receipt belongs to the last transfer. The next transfer replaces it. The log has the time of every
 line.
 
-If the target did not confirm an abort, the loader says "The target may still be loading; ask it what it is
+If the target does not confirm an abort, the loader says:
+"The target may still be loading; ask it what it is
 doing before trying again."
 
 ## Failures

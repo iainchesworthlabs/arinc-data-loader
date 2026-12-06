@@ -20,8 +20,8 @@ Check these items in this order:
 3. **Is `THW_ID_POS` right?** The loader asks for files named after it (`HNPFMS_L.LCI`). The mock target shows its
    own `THW_ID_POS` in its window. You can copy it.
 4. **Can the two computers communicate?** Try the address with `ping`. A firewall on the loader's computer or on the
-   target's computer can block UDP port **59**, the target's control port. During an upload or download, a firewall
-   can also block the loader's own control port, because the target sends its replies to it. See
+   target's computer can block UDP port **59**, the target's control port. During an upload or download, the target sends its replies to the loader's own control port.
+   A firewall can block that port too. See
    [Installing](installing.md#what-the-firewall-asks).
 5. **Is the target on port 59?** The loader always sends its request to port 59 of the target's address. This
    version cannot reach a target that listens on another port. The *control port* in Preferences is the loader's
@@ -132,8 +132,8 @@ may still be loading; ask it what it is doing before trying again."
 
 ## The windows
 
-- **The window opens on the first-run screen again.** Its settings are gone. Settings are
-  [stored per user](files-and-limits.md#where-files-go).
+- **The window opens on the first-run screen again.** Its settings are gone. The program keeps settings
+  [for each user](files-and-limits.md#where-files-go).
 - **The colours are the reverse of what you expect.** The programs follow the desktop's setting. See
   [Languages and colour](languages-and-colour.md#colour).
 - **The text is in another language.** In the loader, use **Preferences > Language**. In the generator
