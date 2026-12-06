@@ -261,6 +261,7 @@ std::expected<Inspection, InspectFailure> inspect_members(std::span<const MediaM
     for (const MediaMember* member : ordered)
     {
         std::vector<const MediaFile*> files;
+        files.reserve(member->files.size());
         for (const MediaFile& file : member->files)
         {
             files.push_back(&file);

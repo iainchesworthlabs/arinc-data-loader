@@ -23,7 +23,8 @@ constexpr std::size_t serve_block_size_cap = 1024;
 [[nodiscard]] std::string seconds_text(Instant at)
 {
     char buffer[32];
-    std::snprintf(buffer, sizeof buffer, "%.3f", std::chrono::duration<double>(at.since_origin).count());
+    static_cast<void>(
+        std::snprintf(buffer, sizeof buffer, "%.3f", std::chrono::duration<double>(at.since_origin).count()));
     return buffer;
 }
 
@@ -77,7 +78,7 @@ Instant MockEngine::now() const
     return link_ != nullptr ? link_->now() : Instant{};
 }
 
-void MockEngine::note(Severity severity, std::string text)
+void MockEngine::note(Severity severity, const std::string& text)
 {
     log_.push_back(seconds_text(now()) + " " + text);
     if (listener_ != nullptr)
@@ -519,12 +520,13 @@ void MockEngine::serve_init(const Endpoint& from, const TftpRequest& request, Ki
             case Effect::drop_datagram:
             case Effect::duplicate_datagram:
             case Effect::reorder_datagram:
-                break; // a fault on a datagram: the plan keeps it armed and answers on_datagram
             case Effect::drop_status_file:
             case Effect::abort:
             case Effect::silent:
             case Effect::wrong_checksum:
-                break; // for a status file or a time: a plan does not ask for them with a request
+                // delay to reorder_datagram: a fault on a datagram. The plan keeps it armed and answers on_datagram.
+                // The others are for a status file or a time: a plan does not ask for them with a request
+                break;
             }
         }
     }
@@ -665,12 +667,12 @@ MockEngine::checksum_for_file(const adl::arinc665::UserSuppliedFile& file) const
 }
 
 void MockEngine::write_file(const std::string& name, Bytes content, std::optional<ChecksumOption> checksum,
-                            std::function<void(MiniResult::Kind)> then, unsigned attempt)
+                            const std::function<void(MiniResult::Kind)>& then, unsigned attempt)
 {
     MiniTransfer& transfer = add_transfer(MiniTransfer::Role::client_write, name);
     transfer.on_done = [this, name, content, checksum, then, attempt](MiniTransfer& done) mutable
     {
-        const MiniResult result = done.result();
+        const MiniResult& result = done.result();
         checksum_acknowledged_ = checksum_acknowledged_ || done.checksum_acknowledged();
         remove_later(done.port());
         switch (result.kind)
@@ -708,13 +710,13 @@ void MockEngine::write_file(const std::string& name, Bytes content, std::optiona
 }
 
 void MockEngine::read_file(const std::string& name, std::optional<ChecksumOption> checksum,
-                           std::function<void(MiniResult::Kind, const Bytes&)> then, unsigned attempt)
+                           const std::function<void(MiniResult::Kind, const Bytes&)>& then, unsigned attempt)
 {
     MiniTransfer& transfer = add_transfer(MiniTransfer::Role::client_read, name);
     transfer.on_done = [this, name, checksum, then, attempt](MiniTransfer& done)
     {
-        const MiniResult result = done.result();
-        const Bytes received = done.received();
+        const MiniResult& result = done.result();
+        const Bytes& received = done.received();
         remove_later(done.port());
         switch (result.kind)
         {
@@ -818,11 +820,12 @@ void MockEngine::pump_status()
             case Effect::drop_datagram:
             case Effect::duplicate_datagram:
             case Effect::reorder_datagram:
-                break; // a fault on a datagram: the plan keeps it armed and answers on_datagram
             case Effect::wait:
             case Effect::refuse:
             case Effect::invalid_init_file:
-                break; // for a request: a plan does not ask for them with a status file
+                // delay to reorder_datagram: a fault on a datagram. The plan keeps it armed and answers on_datagram.
+                // The others are for a request: a plan does not ask for them with a status file
+                break;
             }
         }
     }
@@ -1078,13 +1081,6 @@ void MockEngine::start_work()
         return;
     }
     case Kind::upload:
-        post_status(StatusSpec{StatusCode::accepted, 0, ""});
-        start_heartbeat();
-        if (config_.silent)
-        {
-            go_silent();
-        }
-        return; // the load list comes next, from the loader
     case Kind::download_media:
         post_status(StatusSpec{StatusCode::accepted, 0, ""});
         start_heartbeat();
@@ -1092,7 +1088,7 @@ void MockEngine::start_work()
         {
             go_silent();
         }
-        return;
+        return; // for an upload, the load list comes next, from the loader
     case Kind::download_operator:
     {
         post_status(StatusSpec{StatusCode::accepted, 0, ""});
@@ -1560,11 +1556,12 @@ void MockEngine::apply_later_effects(const std::vector<Action>& actions)
         case Effect::drop_datagram:
         case Effect::duplicate_datagram:
         case Effect::reorder_datagram:
-            break; // a fault on a datagram: the plan keeps it armed and answers on_datagram
         case Effect::wait:
         case Effect::refuse:
         case Effect::invalid_init_file:
-            break; // for a request: a plan does not ask for them with a time
+            // delay to reorder_datagram: a fault on a datagram. The plan keeps it armed and answers on_datagram.
+            // The others are for a request: a plan does not ask for them with a time
+            break;
         }
     }
 }

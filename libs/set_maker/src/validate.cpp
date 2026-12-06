@@ -152,7 +152,8 @@ std::vector<Problem> validate(const SetPlan& plan)
         {
             const std::string& id = load.target_hardware_ids[k];
             const std::string text = findings_text(adl::arinc665::check_target_hardware_id(id));
-            add(problems, at(here + ".target_hardware_ids", k), text.empty() ? std::string{} : id + ": " + text);
+            add(problems, at(here + ".target_hardware_ids", k),
+                text.empty() ? std::string{} : std::string{id}.append(": ").append(text));
             for (std::size_t other = 0; other < k; ++other)
             {
                 if (load.target_hardware_ids[other] == id)

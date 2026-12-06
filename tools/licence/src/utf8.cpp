@@ -74,7 +74,7 @@ std::filesystem::path path_from_utf8(std::string_view text)
 {
     std::u8string wide(text.size(), u8'\0');
     std::ranges::transform(text, wide.begin(), [](char c) { return static_cast<char8_t>(c); });
-    return std::filesystem::path(std::move(wide));
+    return std::filesystem::path(wide);
 }
 
 std::string path_to_utf8(const std::filesystem::path& path)

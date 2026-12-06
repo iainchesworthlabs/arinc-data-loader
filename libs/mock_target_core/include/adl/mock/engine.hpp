@@ -288,7 +288,7 @@ private:
 
     // MiniHost helpers.
     [[nodiscard]] Instant now() const;
-    void note(Severity severity, std::string text);
+    void note(Severity severity, const std::string& text);
     void report_progress();
     MiniTransfer& add_transfer(MiniTransfer::Role role, std::string_view file = {});
     void remove_later(std::uint16_t port);
@@ -307,9 +307,9 @@ private:
 
     // Client side: writes and reads, with the DLP retry and the WAIT behaviour.
     void write_file(const std::string& name, Bytes content, std::optional<ChecksumOption> checksum,
-                    std::function<void(MiniResult::Kind)> then, unsigned attempt = 0);
+                    const std::function<void(MiniResult::Kind)>& then, unsigned attempt = 0);
     void read_file(const std::string& name, std::optional<ChecksumOption> checksum,
-                   std::function<void(MiniResult::Kind, const Bytes&)> then, unsigned attempt = 0);
+                   const std::function<void(MiniResult::Kind, const Bytes&)>& then, unsigned attempt = 0);
     [[nodiscard]] std::optional<ChecksumOption> checksum_for(const Bytes& content);
     [[nodiscard]] std::optional<ChecksumOption> checksum_for_file(const adl::arinc665::UserSuppliedFile& file) const;
 
