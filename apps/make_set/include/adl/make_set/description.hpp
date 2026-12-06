@@ -25,7 +25,7 @@ namespace adl::make_set
 {
 
 // The limits of format 1 (docs/file-reference.md).
-inline constexpr std::size_t max_description_bytes = 4U * 1024U * 1024U;
+inline constexpr std::size_t max_description_bytes = std::size_t{4} * 1024U * 1024U;
 inline constexpr std::size_t max_loads = 100;
 inline constexpr std::size_t max_files_in_a_load = 2000;
 inline constexpr std::size_t max_files_in_all = 20000;

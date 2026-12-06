@@ -524,7 +524,7 @@ std::expected<MadeSet, MakeFailure> run(const SetPlan& plan, const Destination& 
         const Place place = place_state(candidate, system);
         if (place == Place::unknown)
         {
-            rename_at = candidate;
+            rename_at = std::move(candidate);
             rename_system = system;
             break;
         }
@@ -545,7 +545,7 @@ std::expected<MadeSet, MakeFailure> run(const SetPlan& plan, const Destination& 
         std::filesystem::rename(partial.path(), candidate, error);
         if (!error)
         {
-            root = candidate;
+            root = std::move(candidate);
             partial.keep();
             break;
         }
@@ -557,7 +557,7 @@ std::expected<MadeSet, MakeFailure> run(const SetPlan& plan, const Destination& 
             }
             continue; // appeared while we looked: take the next name
         }
-        rename_at = candidate;
+        rename_at = std::move(candidate);
         rename_system = error.message();
         break;
     }
@@ -567,7 +567,7 @@ std::expected<MadeSet, MakeFailure> run(const SetPlan& plan, const Destination& 
     }
 
     MadeSet made;
-    made.path = root;
+    made.path = std::move(root);
     made.members = built->members.size();
     made.data_files = built->data_files;
     made.support_files = built->support_files;

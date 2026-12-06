@@ -97,7 +97,7 @@ make_download_directory(adl::platform::FileSystem& files, std::string_view direc
     }
     for (unsigned number = 1; number <= max_download_directories; ++number)
     {
-        const std::string path = std::string{directory} + "/" + download_directory_name(thw_id_pos, number);
+        std::string path = std::string{directory} + "/" + download_directory_name(thw_id_pos, number);
         const auto taken = files.stat(path);
         if (taken)
         {

@@ -45,7 +45,7 @@ int wait_condition(pthread_cond_t& condition, pthread_mutex_t& mutex, Duration t
 {
     constexpr std::int64_t nanoseconds_per_second = 1'000'000'000;
     timespec now{};
-    ::clock_gettime(CLOCK_MONOTONIC, &now);
+    static_cast<void>(::clock_gettime(CLOCK_MONOTONIC, &now));
     std::int64_t seconds = static_cast<std::int64_t>(now.tv_sec);
     std::int64_t nanoseconds = now.tv_nsec + timeout.count() % nanoseconds_per_second;
     seconds += timeout.count() / nanoseconds_per_second;

@@ -376,9 +376,9 @@ int verify_command(std::span<const std::string> arguments, const Console& consol
     }
 
     lic::Context where;
-    where.now = times[0] ? *times[0] : std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
-    where.latest_seen = times[1] ? *times[1] : lic::TimePoint::min();
-    where.build_time = times[2] ? *times[2] : lic::TimePoint::min();
+    where.now = times[0].value_or(std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now()));
+    where.latest_seen = times[1].value_or(lic::TimePoint::min());
+    where.build_time = times[2].value_or(lic::TimePoint::min());
     where.computer_name = options->value("--computer");
     where.keys = *keys;
     where.revocations = &revocations;

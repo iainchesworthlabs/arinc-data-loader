@@ -362,8 +362,9 @@ Verdict verdict_of(const adl::set_maker::MakeFailure& failure, const fs::path& o
 
 int run_make(const Options& options, Sink& sink)
 {
+    const std::string output_name = options.output.value_or(std::string{});
     JsonWriter started = started_event(sink);
-    started.member("description", options.subject).member("output", *options.output);
+    started.member("description", options.subject).member("output", output_name);
     sink.emit(started);
 
     const fs::path description_file = adl::platform::path_from_utf8(options.subject);
@@ -399,8 +400,8 @@ int run_make(const Options& options, Sink& sink)
         sink.emit(writer);
     }
 
-    const fs::path output = adl::platform::path_from_utf8(*options.output);
-    MakeHooks hooks{sink, *options.output};
+    const fs::path output = adl::platform::path_from_utf8(output_name);
+    MakeHooks hooks{sink, output_name};
     auto made = adl::set_maker::make_set(plan, adl::set_maker::Destination::exact(output), hooks);
     if (!made)
     {
@@ -411,14 +412,14 @@ int run_make(const Options& options, Sink& sink)
     const adl::loader_core::MediaSetReport& report = made->report;
     if (!sink.json())
     {
-        sink.plain(summary_line(report, *options.output));
+        sink.plain(summary_line(report, output_name));
         for (const std::string& finding : report.findings)
         {
             sink.plain("    " + finding);
         }
     }
     return finish(sink, Verdict{true, "completed", completion_sentence("written and verified", report), exit_ok}, {},
-                  &report, *options.output);
+                  &report, output_name);
 }
 
 // ---------------------------------------------------------------------------------------------------------

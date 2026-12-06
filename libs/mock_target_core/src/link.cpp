@@ -69,7 +69,7 @@ bool RealTargetLink::bind(std::uint16_t port, std::string& error)
     adl::platform::UdpOptions options;
     options.local = adl::platform::Endpoint{local_, port};
     options.reuse_address = true; // several targets (or a loader) may share this machine
-    options.receive_buffer_bytes = 256 * 1024;
+    options.receive_buffer_bytes = std::size_t{256} * 1024;
     auto opened = host_->network().open_udp(options);
     if (!opened)
     {

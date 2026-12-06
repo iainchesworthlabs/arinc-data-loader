@@ -32,7 +32,7 @@ description: The ARINC 615A protocol engine, the ARINC 665 media set code and a 
 <div>
 <h2>Use it from CMake</h2>
 <p>Point CMake at the unpacked development package. Link a target. The libraries are static. Because of this, a program needs nothing else when it runs. The package does not need Qt.</p>
-<pre class="adl-code"><code>find_package(adl 0.1 REQUIRED)
+<pre class="adl-code"><code>find_package(adl 1.0 REQUIRED)
 
 add_executable(my_tool main.cpp)
 target_compile_features(my_tool PRIVATE cxx_std_23)
