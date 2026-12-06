@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The image ClusterFuzzLite builds the libFuzzer harnesses in (docs/fuzzing.md). The base image is
 # pinned by digest; Dependabot's docker ecosystem moves it.
-FROM gcr.io/oss-fuzz-base/base-builder@sha256:8954f7ece3f9e0731a748ffd91ee966bc032b3340725e773aef3d7e82eb5d8b6
+FROM gcr.io/oss-fuzz-base/base-builder@sha256:f39f16806b3f1ef94e42d6866abdcc7ff6f5038225b9cc4c8054fadc91f9a77a
 
 COPY . $SRC/arinc-data-loader
 COPY .clusterfuzzlite/build.sh $SRC/build.sh
