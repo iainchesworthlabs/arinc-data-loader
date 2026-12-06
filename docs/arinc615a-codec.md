@@ -97,8 +97,8 @@ The packets are the packets of RFC 1350, in octet mode only. They have the optio
   - `port` (1 to 65535)
   - `checksum_<n>`
 
-  The codec ignores case when it compares names. If a known option is repeated, is not a plain
-  decimal number, or is out of range, the result is `Error::bad_option`. `OptionBuilder` makes
+  The codec ignores case when it compares names. If a known option repeats, is not a plain
+  decimal number, or has a value out of range, the result is `Error::bad_option`. `OptionBuilder` makes
   the options of a request and formats the numbers into a buffer of its own.
 - **The checksum option** (5.3.2.3.8.5) has a name that shows the algorithm. In
   `checksum_<n>`, `<n>` is the number in Table 5.1 of ARINC 665-3 (1 = 8-bit CRC to 5 = SHA-1,
@@ -163,14 +163,15 @@ use it to refuse a version that it does not know with an ABORT (section 6.4). `e
 
 ## Places the standard is unclear
 
-The project made the choices below. Each choice is isolated enough to change in one place. Each choice is a
+The project made the choices below. The code holds each choice in one place, so a change is small. Each choice is a
 reason to check the codec against a real target or loader. The independent writer
 (`tests/golden/make_golden_615a.py`) shares the choices.
 
-1. **What a text field's length counts.** The tables give an 8-bit length before each text and
-   say that the text is "zero terminated". The commentary of section 6.4 says that the length is the
-   size of the field, and the text does not need to fill the field. The commentary also says that
-   an implementer can set the length to the text plus its terminator, or to zero for no text.
+1. **What a text field's length counts.** The tables give an 8-bit length before each text.
+   They say that the text is "zero terminated". The commentary of section 6.4 says that the length is the
+   size of the field. The text does not need to fill the field. The commentary also says that
+   an implementer can set the length to the text plus its terminator. An implementer can also set it to zero for
+   no text.
 
    This library writes the length as the number of characters plus the NUL (so `Busy` is
    `05 42 75 73 79 00`). It writes an empty optional text as a lone `00`. It reads a field of
@@ -190,15 +191,15 @@ reason to check the codec against a real target or loader. The independent write
    directions. The reason is that a target's text goes to an operator's screen. The project does
    not want a terminal escape in the text to get there. The codec accepts bytes above 0x7F,
    because the standard says only "8-bit ASCII".
-4. **The tables as printed.** In the text of the PDF, the field sizes of Tables 6.4.1-1 and
-   6.4.6-1 are mixed up. The project uses an 8-bit Status Description Length in
+4. **The tables as printed.** The text of the PDF mixes up the field sizes of Tables 6.4.1-1 and
+   6.4.6-1. The project uses an 8-bit Status Description Length in
    6.4.1. In 6.4.6 it uses an 8-bit name length, an 8-bit user data length and the data per file.
 
    The sizes come from the cells of the table itself and from the field descriptions under the
    table. The user defined data of an entry in `.LNR` is up to 255 bytes, not text.
 5. **The status codes.** Table 6.4.10-1 lists 10 codes: 0x0001 to 0x0004, 0x1000, 0x1002 to
-   0x1005 and 0x1007. The codes 0x1001 and 0x1006 are not defined. The code 0x1007 is "load of a
-   header file failed" in a `.LUS` entry and "download of a file failed" in a `.LNS` entry. It
+   0x1005 and 0x1007. The codes 0x1001 and 0x1006 are not defined. The code 0x1007 has two texts.
+   In a `.LUS` entry it is "load of a header file failed". In a `.LNS` entry it is "download of a file failed". It
    is one code in two rows.
 
    In each field, the decoders accept only the codes that section 6.4.x lists for that field.
@@ -207,8 +208,8 @@ reason to check the codec against a real target or loader. The independent write
    decoder returns `Error::invalid_value` for anything else.
 
    The display texts of the table belong to the application. The codec does not carry them.
-6. **Fields the standard says must be 0.** The standard says that if the status is neither 2
-   nor 4, the exception timer and the estimated time must be 0. It says that the estimated time
+6. **Fields the standard says must be 0.** The exception timer and the estimated time
+   must be 0 when the status is neither 2 nor 4. The standard says that the estimated time
    is 0xFFFF when the target cannot say.
 
    Decoders return what the file holds. The standard's wording is about what a target sends.
@@ -216,7 +217,7 @@ reason to check the codec against a real target or loader. The independent write
 
    The text of 6.4.3 gives the estimated time as "-1 to 2^15-1" and then 0xFFFF. The
    codec carries it as a 16-bit figure, with `estimated_time_unknown` for 0xFFFF.
-7. **The ratios** (Load List Ratio, Load Ratio, Download List Ratio) are 24 bits of "three
+7. **The ratios** (Load List Ratio, Load Ratio, Download List Ratio) have 24 bits. The standard calls them "three
    characters, right adjusted with leading blanks". The codec holds each ratio as a
    `std::uint8_t` of 0 to 100. It writes a ratio as, for example, `"  7"`, `" 45"` or `"100"`.
    It reads blanks followed by digits (leading zeros too). It refuses a value that is over 100,
@@ -225,8 +226,8 @@ reason to check the codec against a real target or loader. The independent write
    6.4.4 recommends at least one load in the file. Every other list can be empty.
 9. **The checksum option's value.** Section 5.3.2.3.8.5 says "a string representation
    depending on the selected checksum algorithm" and says no more. The value is the check value
-   as ARINC 665 stores it, written as hexadecimal characters. A 16-bit CRC has 2 bytes, a CRC-8
-   has 2 bytes, a CRC-32 has 4 bytes, MD5 has 16 bytes and SHA-1 has 20 bytes.
+   as ARINC 665 stores it, written as hexadecimal characters. A 16-bit CRC has 2 bytes. A CRC-8
+   has 2 bytes. A CRC-32 has 4 bytes. MD5 has 16 bytes. SHA-1 has 20 bytes.
 
    The codec writes capitals and reads either case. If the number of characters is wrong, or a character is not
    hexadecimal, the result is `Error::bad_option`. The codec also refuses a packet with more
@@ -272,7 +273,7 @@ reason to check the codec against a real target or loader. The independent write
 - random bytes
 - a byte for byte comparison with an independent writer
 
-The independent writer is based on the tables. It shares no code with the library, but it shares the choices
+The independent writer follows the tables. It shares no code with the library, but it shares the choices
 above.
 
 **Not checked:** the codec against any other implementation of 615A, a loader or a target. The first

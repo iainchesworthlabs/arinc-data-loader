@@ -34,7 +34,7 @@ edition in `docs/specs/`.
 | 1.4.1 | Format versions 0x8004 (load), 0x9004 (batch), 0xA004 (media) | `FileFormatVersion`. The decoders require the class and a version that is these or later | `header_file_test`, `batch_file_test`, `media_files_test` (damage); `load_test` |
 | 1.4.2 | Creators do not add fields of their own at expansion points | the encoders write none, and there is no place to add one | by construction |
 | 1.4.3 | A tool reads a later version of its class through the pointers | every decoder walks by pointer and steps over what it does not know. A decoder accepts a later version number | `header_file_test` ("read by its pointers"), `batch_file_test`, `media_files_test` |
-| 1.4.4 | Absolute pointers (words from the start, "20" for the Load PN) and relative ones (the distance to the next entry, including the pointer, and 0 in the last entry) | header, lists and batch encoders and decoders | `header_file_test` ("fixed layout", "pointer of a list entry"), `batch_file_test`, `media_files_test` |
+| 1.4.4 | Absolute pointers count words from the start, and "20" is for the Load PN. Relative pointers give the distance to the next entry, including the pointer. They are 0 in the last entry | header, lists and batch encoders and decoders | `header_file_test` ("fixed layout", "pointer of a list entry"), `batch_file_test`, `media_files_test` |
 | 1.5 | Target hardware IDs: four hex characters (ARINC 429), or 4 to 15 characters that start with a manufacturer's code | `check_target_hardware_id` | `naming_test` |
 | 1.6 | Electronic distribution | the file formats do not depend on the medium. The library does not build packaging for distribution | n/a |
 | 2.1.1 | Part number `MMMCC-SSSS-SSSS`, upper-case alphanumerics, no I O Q Z in SSSS-SSSS, no blanks | `check_load_part_number`, `make_load_part_number` | `part_number_test` |
@@ -92,7 +92,7 @@ edition in `docs/specs/`.
 | App. A, B | Structure of a load and of a media set | the data model | `compatibility_test` |
 | App. C | Header file, LOADS.LUM and FILES.LUM layouts | as above, with the exceptions below | `golden_test` |
 | App. D | Reserved | n/a | n/a |
-| App. F | Loads that ARINC 615 and Boeing 777 loaders can also load: CONFIG.LDR and EXCONFIG.LDR as support files, the legacy header as a support file, and DISK.DIR and NON_LOAD.CRC in FILES.LUM only | `arinc615::ConfigLdrFile`, the file name checks, `PlacedFile` | `compatibility_test` |
+| App. F | Loads that ARINC 615 and Boeing 777 loaders can also load. CONFIG.LDR and EXCONFIG.LDR are support files. The legacy header is a support file. DISK.DIR and NON_LOAD.CRC are in FILES.LUM only | `arinc615::ConfigLdrFile`, the file name checks, `PlacedFile` | `compatibility_test` |
 | App. K, L | The CRC program and the reference files and their CRCs | `Crc<>` | `crc_test` (see [Not yet verified](#not-yet-verified)) |
 
 ## Places the standard is unclear
@@ -102,20 +102,20 @@ or do not say enough. The code holds each choice in one place, so a change is sm
 another tool.
 
 1. **What order the Load CRC and Load Check Value take the files in.**
-   Sections 2.2.3.1.61 and 2.2.3.1.63 say "the entire load" and list the data
-   files, the support files and the header, but give no order. The library
-   takes the header file first, then the data files, then the support files, each
-   in the order the header lists them (`load.cpp`, `load_check_value`/`load_crc`).
+   Sections 2.2.3.1.61 and 2.2.3.1.63 say "the entire load". They list the data
+   files, the support files and the header. They give no order. The library
+   takes the header file first. Then it takes the data files, then the support files.
+   Each group is in the order that the header lists it (`load.cpp`, `load_check_value`/`load_crc`).
    The Load CRC covers the header except its last two words, which are the Load CRC.
-   The Load Check Value covers the header up to its own fields, so it leaves out the
+   The Load Check Value covers the header up to its own fields. So it leaves out the
    Header File CRC and the Load CRC too.
 
    **The maintainer confirmed this as the intended order** (header, data files, support files). That is a decision about
    what to build, not a check against another tool's files. So this is still the
    most likely place to disagree with another tool's files.
 2. **The support file entry.** Table 2.2.3-1 and the field descriptions give a
-   support file a 32-bit length in bytes, a CRC-16 and a check value. Figure C-1
-   shows, for support files, a 32-bit length followed by the CRC and a *64-bit*
+   support file a 32-bit length in bytes. They also give it a CRC-16 and a check value. Figure C-1
+   shows a different entry for support files. It has a 32-bit length followed by the CRC. Then it has a *64-bit*
    length in bytes, as for data files. The library follows the table and the text
    (`header_file.cpp`, `write_support_files`).
 3. **The lists in Figures C-4 and C-5.** The figures show a "Header File
@@ -123,12 +123,12 @@ another tool.
    3.2.3.2 give LOADS.LUM a header file *name* and FILES.LUM both a name and a
    pathname. The field descriptions (3.2.3.1.16-.17, 3.2.3.2.15-.18) say the same.
    The library follows the tables and the text.
-4. **The pointer to the next load-list block in a batch file** (2.3.1.12) is
-   "the pointer to the first word in the group of data for the next block". The
+4. **The pointer to the next load-list block in a batch file** (2.3.1.12).
+   The standard says it is "the pointer to the first word in the group of data for the next block". The
    library writes it as a relative pointer, like the other list pointers. The value
    is the distance from the pointer to the next block's pointer.
 5. **No check value.** Section 5.1 gives values for the length and type of an absent check
-   value, but the copy of the standard that the project used has garbled values.
+   value. But the copy of the standard that the project used has garbled values.
    Sections 2.2.3.1.40-.42 and the matching sections for the other files say that the
    length is 0x0000. They say to leave out the type and the value. The library does that.
 6. **FILES.LUM's own check value** (3.2.3.2.27-.29). The standard says it is a check value of
@@ -144,7 +144,7 @@ another tool.
 9. **FILES.LUM lists LOADS.LUM and BATCHES.LUM once for each member.**
    This is because they differ from member to member. Each entry names its member.
 10. **The library writes Data File Length in Bytes** for every data file, as Figure C-1
-    shows it. The notes of Table 2.2.3-1 are garbled where they say whether it is
+    shows it. The notes of Table 2.2.3-1 have garbled text where they say whether it is
     optional.
 11. **Versions.** The decoders accept the right class at the version in 1.4.1 or
     later. The decoders refuse a load header of version 0x8003 (`bad_version`) because
@@ -158,8 +158,8 @@ The decoders do not refuse any of these:
 - spare Part Flags bits that are not 0
 - the value of the NUL that pads an odd-length text
 - a part number, file name or target hardware ID that is not in the recommended form (these are findings)
-- a Load Check Value or file check value of a type that the library cannot calculate (the decoders read and keep it, and
-  do not check it)
+- a Load Check Value or file check value of a type that the library cannot calculate. The decoders read and keep it.
+  They do not check it
 
 ## Not yet verified
 
@@ -169,9 +169,8 @@ The decoders do not refuse any of these:
   likely. Two checks can settle it. In the first, the library reads a load and a media set that an established tool wrote.
   In the second, an established tool reads a load and a media set that the library wrote.
 - **The random reference files of Appendix L** (T05 to T09) and the Ethernet
-  frame (T10). The publisher posts them, and they are not in the standard, so their
-  CRCs are not tested. The CRCs of the files that the appendix describes exactly (T01-T04, T11-T13)
-  are tested. The tests cover every CRC width for which the appendix gives a result.
+  frame (T10). The publisher posts them, and they are not in the standard, so no test covers their
+  CRCs. The tests cover the CRCs of the files that the appendix describes exactly (T01-T04, T11-T13). The tests cover every CRC width for which the appendix gives a result.
 - **Manufacturer's codes.** The library checks them for form, not against Attachment 1.
 - **The layout of a tree on a disk** is this project's own. It has one directory for each
   member, `member_001` to `member_255`, with the pathnames of section 3.2.3.2.18

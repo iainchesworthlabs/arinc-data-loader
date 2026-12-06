@@ -1,6 +1,6 @@
 # Roadmap
 
-This page lists what is built and what is planned, in the order that the project intends to do the work.
+This page lists what the project built and what it plans, in the order that the project intends to do the work.
 
 ## 1. The foundation (done)
 
@@ -28,7 +28,7 @@ back from a directory tree. It maps the standard's backslash pathnames to native
 directory. The sets are the golden scenario and the ARINC 615 and Boeing 777 layouts of Appendix F.
 They exist for trials with other loaders and for the 615A work to load.
 
-What is left:
+These items remain:
 
 - **Check it against another tool.** The second implementation shares the library's
   reading of the standard. Because of this, the places where the standard is unclear
@@ -49,15 +49,15 @@ in three pull requests, all done:
 1. **The platform abstraction (done).** Interfaces for files, memory, threads and priorities, a clock, UDP
    and message queues. The project implemented them for Windows, Linux and macOS, with a fake platform and a
    conformance suite. The project ported the platform layer to FreeRTOS and Zephyr and tested the ports on
-   simulators. The platform layer is written or designed for QNX, the INTEGRITY ports and VxWorks
+   simulators. The project wrote or designed the platform layer for QNX, the INTEGRITY ports and VxWorks
    ([platform abstraction](platform-abstraction.md)). Section 6 says where each stands.
 
     Because the transport is an interface, the engine does not include a socket header. The project can test
     the engine against a simulated target on the fake network.
 2. **The TFTP codec and the 615A messages (done).** `adl::arinc615a` has the packets of RFC 1350. These have
-   the options of RFC 2347 to 2349 and the 615A options (the checksum and port options, the WAIT and ABORT
-   error texts). It also has the FIND packets and the protocol files (`.LCI`, `.LCL`, `.LCS`, `.LUI`, `.LUR`,
-   `.LUS`, `.LND`, `.LNR`, `.LNS`, `.LNO`, `.LNL`, `.LNA`).
+   the options of RFC 2347 to 2349. They also have the 615A options: the checksum and port options, and the WAIT
+   and ABORT error texts. It also has the FIND packets and the protocol files. The files are `.LCI`, `.LCL`, `.LCS`,
+   `.LUI`, `.LUR`, `.LUS`, `.LND`, `.LNR`, `.LNS`, `.LNO`, `.LNL` and `.LNA`.
 
     The codec writes the packets and files into caller-supplied buffers and reads them back as checked views.
     It does not allocate memory, throw exceptions or use RTTI. The project tested it in the same way as the
@@ -78,14 +78,14 @@ in three pull requests, all done:
     not checked against another implementation, a loader or a target. Only the loopback test of the
     application work (section 4, slice 6) runs it over real sockets, against the mock target.
 
-What is left of the 615A work:
+The 615A work still has these items:
 
 - **Check it against a real target or loader.** Both ends of every test use the same reading of the standard.
   [The coverage page](arinc615a-coverage.md#places-the-standard-is-unclear) and
   [the codec page](arinc615a-codec.md#places-the-standard-is-unclear) list the choices that are most likely
   to differ. The text length of a protocol file is the first of them.
-- **A CI job that builds the library with `-fno-exceptions -fno-rtti` on a desktop compiler.** The library is
-  written for these options. The `Zephyr (QEMU, SDK toolchain)` job already builds it in this way for a
+- **A CI job that builds the library with `-fno-exceptions -fno-rtti` on a desktop compiler.** The project wrote the
+  library for these options. The `Zephyr (QEMU, SDK toolchain)` job already builds it in this way for a
   Cortex-M3.
 - **A target-side application.** The libraries build for the target's platform. The 615A engine is sans-I/O,
   and the platform layer has a fragment for each platform. But no program answers `.LCI` and writes the status
@@ -100,7 +100,7 @@ What is left of the 615A work:
 
     [Building](building.md#what-cmake-builds) lists what exists today.
 
-What is left from stage 1: the embedded ports are unbuilt or are designs (section 6).
+Stage 1 still has the embedded ports. They are unbuilt or are designs (section 6).
 
 ## 4. The application
 
@@ -113,7 +113,7 @@ On the three desktop legs, CI installs the kit with a pinned install script. The
 against a pinned SHA-256. CI builds the application with `-DADL_BUILD_APP=ON`. The project built the
 application in slices. [The application](app.md) says what each slice does.
 
-1. **The skeleton and the engine bridge (done).** The engine runs on a thread of its own, with a queued signal
+1. **The skeleton and the engine bridge (done).** The engine runs on a thread of its own. It has a queued signal
    route to the window and an atomic abort. The project tested it headless against the simulated target.
 
     The window reads a media set from a directory (shown, not yet used). It runs FIND and takes a target from
@@ -144,19 +144,19 @@ application in slices. [The application](app.md) says what each slice does.
     - properties for the media set (identity, loads, every file of `FILES.LUM`, the findings) and for the
       chosen target (its FIND answer)
     - a validation gate
-    - error handling that says what failed and, where the cause is known, what to do about it
+    - error handling that says what failed and, if the cause is clear, what to do about it
 
-    In the validation gate, reading the set is checking it. An unreadable set cannot be uploaded. Findings are
+    In the validation gate, reading the set is checking it. The operator cannot upload an unreadable set. Findings are
     warnings. A re-check finds files that changed on disk. The project tested the slice through `LoaderModel`
     and the window ([the application](app.md)).
 4. **The media set generator (done).** `apps/media_gen` is a second Qt application. In it, the operator picks
-   files from disk, describes the load and the media set, and generates the directory tree that the loader
-   opens. The project built it with `adl::arinc665` and `adl::media_tree`. It verifies the result by reading
+   files from disk and describes the load and the media set. Then the operator generates the directory tree that the
+   loader opens. The project built it with `adl::arinc665` and `adl::media_tree`. It verifies the result by reading
    it back. The tests read the result through the loader's own summary ([the generator](media-gen.md)).
 5. **The mock target (done).** `apps/mock_target` is a third Qt application. It is a 615A target over real
    sockets. With it, a person can demonstrate the dialogues from end to end without an embedded box. The
-   dialogues are FIND, Information, Upload (the mock target checks the checksums and stores the files to
-   disk), both Download modes and aborts.
+   dialogues are FIND, Information, Upload, both Download modes and aborts. In an Upload, the mock target checks the
+   checksums and stores the files to disk.
 
     The mock target also has failure injections that show how the loader handles failures
     ([the mock target](mock-target.md)). Its engine runs in the tests against the loader's real engine on the
@@ -191,7 +191,7 @@ application in slices. [The application](app.md) says what each slice does.
     The QML is a static module library. The application and the window's test both link it, so the test runs
     what ships ([the application](app.md)).
 
-What is left of the application:
+The application still has these items:
 
 - Review of the draft translations with speakers.
 
@@ -213,7 +213,7 @@ and `-DADL_ENABLE_TRACY=ON` are the switch. The zones are in the libraries, the
 application's engine and window, and its frame loop. The frame loop has frame marks, the frame interval
 and the render thread's time as plots.
 
-What is left is the trace work itself. The work is an
+The trace work itself remains. The work is an
 I/O-bound upload of a many-gigabyte media set, the target's transfer timing over a
 real network, and the GPU zones. The GPU zones need the graphics API's own
 instrumentation. [Profiling](profiling.md) says what the project instruments and how to take a trace
@@ -229,7 +229,7 @@ is the **Green Hills INTEGRITY support** ([the GHS review](platform-ghs.md)). It
 `cmake/FindIntegrity178.cmake`, the GHS toolchain files and presets. VxWorks
 178C remains the design target that it was.
 
-The platform layer is shaped for all of them ([platform abstraction](platform-abstraction.md)).
+The design of the platform layer fits all of them ([platform abstraction](platform-abstraction.md)).
 The state of each is:
 
 - a design for VxWorks
@@ -240,7 +240,7 @@ The state of each is:
 
 The aim of the structure is to make each of them a new platform and not a new codebase.
 
-What is left for FreeRTOS and Zephyr is a board. These are the steps:
+FreeRTOS and Zephyr still need a board. These are the steps:
 
 - Run the suite on a board.
 - Settle the priority plan against the threads of the network stack.
@@ -267,7 +267,7 @@ The rest of the work is:
     The library already returns errors as values, computes its CRC tables at compile time, has no static
     initialisation and no `iostream`. These are steps in that direction.
 
-    The platform layer and the 615A engine are written for no exceptions, no RTTI, caller-supplied
+    The project wrote the platform layer and the 615A engine for no exceptions, no RTTI, caller-supplied
     buffers and a sans-I/O core. The 615A codec already meets all four. It does no I/O, allocates nothing,
     throws nothing and needs no RTTI. The Zephyr job for a Cortex-M3 builds it with exceptions and RTTI off. No
     job builds it this way with a desktop compiler.
@@ -283,7 +283,7 @@ desktops. It also writes the SBOM, signs, attests and drafts a release
 ([Releasing](releasing.md)).
 
 On every pull request, CI builds the pages in `docs/` into a site in strict
-mode. The site is published from `main` ([CI](ci.md#documentation-site)).
+mode. CI publishes the site from `main` ([CI](ci.md#documentation-site)).
 CI enforces the coverage minimum (90% lines, 80% branches). It also enforces the UI and
 system suites. clang-tidy runs nightly with MSVC Code Analysis, CodeQL and Clang's
 sanitizers ([static-analysis.md](static-analysis.md)).

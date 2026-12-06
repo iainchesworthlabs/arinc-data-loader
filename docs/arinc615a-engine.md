@@ -3,9 +3,9 @@
 `adl::arinc615a` (`libs/arinc615a`) is the data loader's side of ARINC 615A-3, together with the
 [codec](arinc615a-codec.md). It does the TFTP transfer, the Information, Upload and Download operations of
 section 5.4, the time-outs and retries of Attachment 4, and FIND (Attachment 3). `adl::arinc615a_runner`
-(`libs/arinc615a_runner`) is the thin layer that drives it over `adl::platform`. This page says how the engine
-is built. It also says what the standard leaves unclear, what the project chose, and what is checked and what
-is not checked.
+(`libs/arinc615a_runner`) is the thin layer that drives it over `adl::platform`. This page describes the design
+of the engine. It also says what the standard leaves unclear, what the project chose, what the tests check, and
+what they do not check.
 
 [The coverage page](arinc615a-coverage.md) maps the standard onto the engine, section by section.
 Section numbers are those of 615A-3. 615A-3 is not in the repository ([docs/specs](specs/README.md)).
@@ -32,7 +32,7 @@ target side. The targets that exist are the simulated target of `tests/engine` a
 | `directory_files.hpp` (runner library) | `DirectoryFileSource` and `DirectoryFileSink` over a directory of the platform's files |
 
 A second TFTP implementation, `adl::arinc615a_mini` (`libs/arinc615a_mini`), is not part of the engine. It is
-separate code from the engine, and it is built on the codec. It is the TFTP of the simulated target of the tests
+separate code from the engine. It is the TFTP of the simulated target of the tests
 and of the mock target application. It uses the codec and the figures in `limits.hpp`. Because of this, the tests
 do not check the 2 s time-out, the retry count and the default block size independently.
 
@@ -52,10 +52,12 @@ const Instant wake = loader.next_wake();               // when to call on_timer 
 A transfer is one **slot**, and a slot is one socket. The runner opens the socket at the first send of the
 transfer. The runner closes it on a `release_slot` command.
 
-The commands of a call are valid until the next call. `take_commands()` hands them over once. If a driver carries
-them out again after a step that did not call the loader (for example, a poll of its controller), it repeats a
-`release_slot`. That `release_slot` can land after the slot goes to a new transfer. It then closes the socket of
-the new transfer.
+The commands of a call are valid until the next call. `take_commands()` hands them over once.
+
+A driver can carry
+them out again after a step that did not call the loader. An example is a poll of its controller. Then the driver
+repeats a `release_slot`. That `release_slot` can arrive after the slot goes to a new transfer. It then closes the
+socket of the new transfer.
 
 The loader is the TFTP client for the initialization file and for the list that it writes. The loader is the TFTP
 server for everything that the target starts, on its control port (59, or the port that the `port` option names).
@@ -75,20 +77,21 @@ FreeRTOS and Zephyr ports are experimental). A test can also drive the engine wi
   runner library (`adl::arinc615a_runner`) is host code. It uses `std::vector` and `std::string`.
 - **The caller gives the loader a workspace** (`DataLoader::workspace_bytes(config)`). The workspace is about
   270 KB with the defaults. Most of it is the protocol file buffers of 32 KB: one for each of the 6 slots and one
-  for the outgoing list. For each slot, the workspace holds a datagram buffer and a protocol file buffer. It also holds a buffer
-  that the loader encodes the outgoing list into. It holds a pool for the names that a download expects.
+  for the outgoing list. For each slot, the workspace holds a datagram buffer and a protocol file buffer. It also
+  holds a buffer for the outgoing list that the loader encodes. It holds a pool for the names that a download
+  expects.
 
-  The `DataLoader` object itself holds the slots, the expected files and the commands. It was about 16 KB on MSVC
-  when this page was written. The size was not measured again. Keep the object off a small stack. The loader
+  The `DataLoader` object itself holds the slots, the expected files and the commands. The size was about 16 KB on
+  MSVC when the author wrote this page. Nobody has measured it again since. Keep the object off a small stack. The loader
   refuses a protocol file that is larger than `max_protocol_file_bytes`, with error 3.
-- **A decoded packet or file views the bytes that it was decoded from.** Because of this, the loader owns every
+- **A decoded packet or file holds a view of the bytes that it decoded.** Because of this, the loader owns every
   buffer that it holds a view into. The protocol file that the loader receives stays in the slot's buffer until
   the loader decodes it, shows it to the listener and handles it. The data that the loader gives to the
   listener (a status file, a list, a file name) is valid **during the call only**. A listener that wants to keep
   the data copies it.
 - **`Command::bytes` points into a slot's datagram buffer** and is valid until the next call. The runner carries
   out the commands after each call, in order, before it makes another call.
-- **The work is bounded.** The maximums are:
+- **The work has bounds.** The maximums are:
   - 8 slots (6 by default)
   - 256 files that a download expects
   - 128 files chosen in an operator defined download
@@ -103,7 +106,7 @@ A transfer starts in one of 4 ways. `start_read` and `start_write` start a trans
 request. `accept_read` and `accept_write` start a transfer when a peer's request arrives. These rules apply to a
 transfer:
 
-- **Lock-step blocks.** The blocks are numbered from 1. The acknowledgment of a write request is block 0.
+- **Lock-step blocks.** The block numbers start at 1. The acknowledgment of a write request is block 0.
   **After 65535 comes 1**, never 0 (5.3.2.3.9). A test of the wrap uses 65 541 blocks of 8 bytes each way.
 - **A time-out of 2 seconds and 1 retry for each exchange.** After 2 attempts in all, the transfer fails
   (Attachment 4, 4-3). When a receiver waits for a block, it sends its last ACK again. A sender
@@ -127,13 +130,13 @@ transfer:
   same text during a transfer is an ordinary error. 5.3.2.3.5 says the same ("only when a connection request is
   received").
 - **ABORT** (5.3.2.3.6): `ABORT:XXXX` from the peer ends the transfer with the status code. `abort()` sends an
-  `ABORT:XXXX` to a peer that is known.
+  `ABORT:XXXX` to the peer, if the transfer knows who the peer is.
 - **A repeated request.** If a client whose first answer was lost sends the request again, the transfer sends
   the first answer again. It does not start a second transfer. If a block arrives again, the transfer
   acknowledges it again and writes it once.
 - **The dally.** After the last ACK of a file that it received, a receiver stays for
   the **dally** (2 seconds). The standard calls the dally "optional" in 5.4.3.1. During the dally, the receiver
-  answers a repeat of the last block. After the dally, the transfer is released.
+  answers a repeat of the last block. After the dally, the loader releases the transfer.
 - **Datagrams that are not for it.** The transfer ignores a datagram from another host. It ignores a datagram
   from another port than the port that the peer uses. It ignores a datagram with bytes that do not decode. The
   transfer takes these bytes as lost, because a damaged UDP datagram is lost. A block longer than the block size
@@ -144,10 +147,11 @@ transfer:
 ### Information (5.4.2, 6.3.1)
 
 The loader reads `<THW_ID_POS>.LCI`. If the target accepts, the target writes `<THW_ID_POS>.LCL` (the list). If
-the operation takes time, the target also writes `.LCS` status files. The operation is complete when the list has
-arrived and the target sent no status file. The operation is also complete when the list has arrived and the
-target sent a status file that says 0x0003. The first case is the fast case of 6.3.1 ("the operation will be completed at the end of transmission of
-the .LCL file").
+the operation takes time, the target also writes `.LCS` status files.
+
+The operation is complete when the list has arrived and the target sent no status file. The operation is also
+complete when the list has arrived and the target sent a status file that says 0x0003. The first case is the fast case of 6.3.1. Its text is "the operation will be completed at the end of
+transmission of the .LCL file".
 
 ### Upload, short load and full load (5.4.3, 6.3.2)
 
@@ -185,8 +189,8 @@ portable, platform independent names of `adl::arinc665::is_portable_file_name`, 
 sink's own `.part` suffix. Because of this, a colon, a device name or a trailing dot cannot reach the file system
 on any host.
 
-Each file goes to the `FileSink` as it arrives. The file is made permanent only when it is complete (`finish`).
-Otherwise it is discarded (`discard`).
+Each file goes to the `FileSink` as it arrives. The loader makes the file permanent only when the file is complete
+(`finish`). Otherwise the loader discards it (`discard`).
 
 `is_valid_thw_id_pos` checks `<THW_ID_POS>`. A valid value has 1 to 240 characters. None of the characters is a
 control character, a slash or a backslash. `DataLoader::start` refuses any other value with `invalid_value`.
@@ -207,9 +211,9 @@ engine resolves what the standard leaves unclear:
 - **`.LCI→.LCL`.** 6.3.1 says that the target can send no status file if "the `.LCI`-`.LCL` sequence is
   initiated before expiration of the DLP-TO". After `.LCI`, the loader accepts a status file or the list.
 - **After the loader's own list** (`.LUR`, `.LNR`, `.LNA`) **and after the target's list** (`.LCL`, `.LNL`), the
-  table says nothing. The engine applies the same 13 seconds from the end of that transfer. The reason is that
-  the standard also says that the target must send status files "within the maximum delay" "as soon as the list
-  transfer step phase begins".
+  table says nothing. The engine applies the same 13 seconds from the end of that transfer. The standard
+  also says that the target must send status files "within the maximum delay". It must send them "as soon as the
+  list transfer step phase begins".
 - **The time-out does not run while the loader transfers a status file, the loader's own list or the target's
   `.LNL`.** The target's `.LCL` suspends the time-out only when no status file has arrived yet. The TFTP time-out
   covers that transfer. The transfer of a data file does *not* suspend the time-out (5.4.5.1 says status files
@@ -218,7 +222,7 @@ engine resolves what the standard leaves unclear:
   A target that needs longer than 13 seconds for one file must do one of two things. It sends status files in
   parallel (6.3.2: "status file exchanges are relative to the whole transfer step"). Or it announces the delay
   with the exception timer.
-- **The exception timer** (6.3.1) is a field of the status file. The field is used only with status 2 and 4. The
+- **The exception timer** (6.3.1) is a field of the status file. Only status 2 and 4 use the field. The
   loader waits `max(13 s, timer)` for the next status file. If none comes, the operation ends with
   `exception_timer_expired`.
 - **A time-out is fatal**, with no retry (4-4.1). The operation ends with `dlp_timed_out`. The loader ends
@@ -254,12 +258,12 @@ old request.
   and sent the file again. A counter that is behind the last counter by less than 32768 is **out of order**. The
   loader does not show a repeat or an out of order file to the operator again. If a counter is ahead by more
   than one, status files were **lost**. The loader says how many (`Notice::status_counter_gap`).
-- **The status code** decides when the operation ends. 0x0003 completes the operation after the transfers that
-  are still open for the list or the files end. 0x1003 is an abort by the target (5.4.5.2). 0x1004 and 0x1005
-  confirm an abort of the loader. If the loader did not abort, and a target reports 0x1004 or 0x1005, the
-  operation ends with that outcome. Any other status code is "in progress". A status that says an operation
+- **The status code** decides when the operation ends. Status 0x0003 completes the operation, but only after the
+  transfers for the list or the files that are still open have ended. Status 0x1003 is an abort by the target
+  (5.4.5.2). Status 0x1004 and 0x1005 confirm an abort of the loader. If the loader did not abort and a target
+  reports 0x1004 or 0x1005, the operation ends with that outcome. Any other status code is "in progress". A status that says an operation
   completes before the loader sent its list is a protocol error.
-- **A file that is not a valid structure is fatal** (6.3.1 and the other charts: "any invalid structure is
+- **A file with an invalid structure is fatal** (6.3.1 and the other charts say: "any invalid structure is
   considered a fatal error"). It ends the operation with `protocol_error`. The loader aborts everything that is
   open.
 - A status file can list loads or files. Some of them can have the status 0x1007, which means that they failed.
@@ -316,8 +320,8 @@ The engine ignores these items (3-2: no errors in FIND):
 - an answer after the window
 
 A concentrator can answer for several units. Because of this, only an identical answer from the same host is a
-repeat. There is no retry. The standard has one request. The engine takes answers from any port (port 1001 is
-asked for, but the standard does not say that a target must use it).
+repeat. There is no retry. The standard has one request. The engine takes answers from any port. It sends the
+request to port 1001, but the standard does not say that a target must answer from that port.
 
 ## The runner
 
@@ -333,36 +337,46 @@ runner treats a datagram that it cannot send as lost.
 
 ## The fault hook
 
-`LoaderServices::faults` is a pointer to a `FaultHook` (`fault_hook.hpp`), null unless the caller sets one. With none
-the loader takes the path it always took. With one, the hook is told at the start of every call into the loader
-(`begin_call`), of every datagram that arrives (`on_arrival`, observation only), and of every command the loader makes
-(`on_command`): it writes into the loader's list what is to be carried out instead, which is nothing (the datagram is
-dropped), the command, a changed command, several (a datagram sent twice) or, later from `on_timer`, a command it
-held back. It may also ask for the loader's own abort at a chosen moment (`take_abort`). The loader does not know a
-fault was made: to it a datagram that was dropped or damaged by the hook is one dropped or damaged on the network,
-and its time-outs and retries go on as they do then. `next_wake()` includes the hook's own, so that a delayed
-datagram goes out when it is due whoever drives the loader. The engine still allocates nothing and throws nothing:
-the hook is `noexcept`, and what it holds is the hook's.
+`LoaderServices::faults` is a pointer to a `FaultHook` (`fault_hook.hpp`). It is null unless the caller sets one.
+With none, the loader takes the path it always took. With one, the loader calls the hook at the start of every call
+into the loader (`begin_call`). It also calls the hook for every datagram that arrives (`on_arrival`, observation
+only) and for every command that the loader makes (`on_command`).
 
-The hook has no fault of its own. `adl::loader_scenario` (`libs/loader_scenario`) is the implementation the
-repository uses, which carries out a scenario file; the file and what each fault does are in the
-[file reference](file-reference.md). A hook is the loader's side of a session only: what the target sends to the
-loader cannot be changed through it.
+In `on_command`, the hook writes into the loader's list what the loader must carry out instead. That can be
+nothing (the loader drops the datagram). It can be the command, or a changed command. It can be several commands (a
+datagram sent twice). Later, from `on_timer`, it can be a command that the hook held back. The hook can also ask
+for the loader's own abort at a chosen moment (`take_abort`).
+
+The loader cannot tell that the hook caused a fault. To the loader, a datagram that the hook dropped or damaged is one
+that the network dropped or damaged. Its time-outs and retries go on as they do then. `next_wake()` includes the
+hook's own wake time, so that a delayed datagram goes out when it is due, whatever drives the loader. The engine
+still allocates nothing and throws nothing. The hook is `noexcept`, and the hook owns what it holds.
+
+The hook has no fault of its own. `adl::loader_scenario` (`libs/loader_scenario`) is the implementation that the
+repository uses. It carries out a scenario file. The [file reference](file-reference.md) describes the file and
+what each fault does. A hook acts on the loader's side of a session only. It cannot change what the target sends
+to the loader.
 
 ## Things chosen where the standard is silent
 
 1. **The loader's block size**: The loader asks for 1024 and agrees to up to 4096. It takes the block size that
-   the target answers (down to 8). 5.3.2.3.8.1 says only that the loader "should implement the block size
-   option" and the fragmentation that it implies. `LoaderConfig` has both values.
-2. **Port 59** is the loader's control port unless configured. It is also the target's port unless configured. The
-   loader sends the `port` option when the target could not otherwise know where the loader is. That is the case when
-   the loader's port is not 59, and when the target's port is not 59 (then the option carries the loader's port, 59
-   included). The standard puts every target on 59. For a target elsewhere (a test target, or one that shares a
-   machine), the standard does not say where the target writes. The loader has only the option to tell that target
-   where to write. If the loader and the target are both on 59, the loader sends nothing. If a target leaves the
-   option out of its OACK, the target refused the option, and "the load operation may fail" (5.3.2.3.8.6). The
-   operation continues, and the loader reports `Notice::port_option_ignored`. If the target then writes anywhere but
-   where the loader is, the loader does not hear it, so the 13 second time-out ends the operation.
+   the target answers, down to 8. The standard asks only for the option and its fragmentation.
+   5.3.2.3.8.1 says: the loader "should implement the block size option". `LoaderConfig` has both values.
+2. **Port 59** is the loader's control port unless the configuration says otherwise. It is also the target's port
+   unless the configuration says otherwise. The loader sends the `port` option when the target cannot know in
+   any other way where the loader is. This is the case in two situations. In the first, the loader's port is not 59.
+   In the second, the target's port is not 59. In the second case, the option carries the loader's port, and this
+   includes 59.
+
+   The standard puts every target on 59. For a target elsewhere, the standard does not say where the target writes.
+   Such a target is a test target, or a target that shares a machine. The loader has only the option to tell that
+   target where to write. If the loader and the target are both on 59, the loader sends nothing.
+
+   If a target leaves
+   the option out of its OACK, the target refused the option. 5.3.2.3.8.6 says about this that "the load operation
+   may fail". The operation continues, and the loader reports `Notice::port_option_ignored`. If the target then
+   writes to a place other than the loader, the loader does not hear it. The 13 second time-out then ends the
+   operation.
 3. **Strays**: The engine ignores a datagram from another port of the right host. RFC 1350 says to answer it with
    error 5. The engine does not do this. Because of this, the engine never speaks to a host that is not its peer
    in the transfer.
@@ -370,12 +384,12 @@ loader cannot be changed through it.
    same for `.LNR`, because its chart (6.3.3) shows the same wait. For `.LNA` it is the operator's choice.
 5. **A WRQ for a file already received** gets error 6. A target that did not see the loader's last ACK repeats
    the last block, not the whole request. The dally answers the repeated block.
-6. **Completion** waits for the end of transfers that are still open for the list or a file. 6.3 says status
-   0x0003 is "the last file sent", but they are separate transfers and can overlap.
-7. **What the engine does not do**: The engine does not read a header file, so it does not know which files
-   belong to a load (the `FileSource` does know). It does not create the `DNLD_DATA_<THW_ID_POS>_<number>`
-   directory of 5.4.4.3 (the job of the application, with the sink). It does not run FIND before each operation
-   (the application can). It does not show the display texts of Table 6.4.10-1. It has no target side.
+6. **Completion** waits until every transfer for the list or a file has ended. Section 6.3 says that status
+   0x0003 is "the last file sent". The list and the files are separate transfers, and they can overlap.
+7. **What the engine does not do**: The engine does not read a header file. It does not know which files belong to
+   a load. The `FileSource` does know. It does not create the `DNLD_DATA_<THW_ID_POS>_<number>` directory of 5.4.4.3.
+   That is the job of the application, with the sink. It does not run FIND before each operation. The application
+   can do that. It does not show the display texts of Table 6.4.10-1. It has no target side.
 
 ## What has been checked, and what has not
 
@@ -405,5 +419,5 @@ is deterministic from a seed.
   `adl::platform` covers the sockets on their own.
 - The 615A tests under `-fno-exceptions -fno-rtti`. The `Zephyr (QEMU, SDK toolchain)` job builds the engine in
   that way (see [testing](testing.md#known-gaps)).
-- The choices above that are marked as the project's own. Choices 1 to 3 and the applications of the DLP-TO to
+- The choices above that the page marks as the project's own. Choices 1 to 3 and the applications of the DLP-TO to
   `.LNO`, `.LCL` and `.LNL` are the first to confirm against a real device.
