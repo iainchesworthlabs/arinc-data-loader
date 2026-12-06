@@ -3,8 +3,10 @@
 ## Find a target (FIND)
 
 FIND asks the whole local network "who is a target?" and lists every target that answers. Press
-**Find** in the **01 Target** block (or **Ctrl+F**, which is **Cmd+F** on a Mac. See
-[Keyboard](keyboard.md#shortcuts)). The loader says "Looking for targets (broadcast, three
+**Find** in the **01 Target** block. You can also press **Ctrl+F** (**Cmd+F** on a Mac). See
+[Keyboard](keyboard.md#shortcuts).
+
+The loader says "Looking for targets (broadcast, three
 seconds)...". It waits 3 seconds. Then it reports how many targets answered.
 
 ![The targets that answered a FIND](../images/app-find-results.png)
@@ -14,7 +16,7 @@ type name and the position. **Click a row** to choose it. The loader copies the 
 fields, and the row says **SELECTED**. **Properties...** then shows everything that the target said: hardware ID, type
 name, position, literal name and manufacturer code.
 
-If the FIND answer gives a hardware ID and a position, the loader joins them with an underscore to make the
+If the FIND answer gives a hardware ID and a position, the loader joins them with an underscore. The result is the
 `THW_ID_POS` (`HNPFMS` at `L` becomes `HNPFMS_L`). If there is no position, the loader uses the hardware ID alone. This method follows the examples in the standard. The project did not check it against a real target. You can
 always edit the field.
 
@@ -26,8 +28,10 @@ The target must listen on UDP port 59, and the
 identifier must be the one that the target expects. See [Troubleshooting](troubleshooting.md#find-finds-nothing).
 
 **FIND and an operation together.** In [Preferences](preferences.md), the setting **Find the target automatically**
-makes the loader run FIND by itself. This happens when you start an operation with no usable target (the chip says **NOT SET**). The
-log says "No target is selected; looking for one first." If exactly one target answers, the loader uses that target and
+makes the loader run FIND by itself. This happens when you start an operation with no usable target (the chip says **NOT SET**).
+The log says:
+"No target is selected; looking for one first."
+If exactly one target answers, the loader uses that target and
 the operation starts.
 
 If no target answers, or several targets answer, nothing starts and no dialog opens. **FOUND** lists the answers, and
@@ -45,9 +49,9 @@ numbers from 0 to 255 and the identifier is acceptable. An acceptable identifier
 is a control character, a slash or a backslash.
 
 Until then, the chip says **NOT SET**, the **Target** tile of the Upload view says **MISSING**, and **Read information**,
-**Upload** and **Download** stay dimmed. (If **Find the target automatically** is on, the tile says **AUTO**. Then the
-buttons are not dimmed for this reason.) The loader remembers the last target that you started an operation against, and
-puts it back next time.
+**Upload** and **Download** stay dimmed. If **Find the target automatically** is on, the tile says **AUTO**. Then the
+buttons are not dimmed for this reason.
+The loader remembers the last target that you started an operation against. It puts that target back next time.
 
 ## Read information
 
@@ -57,9 +61,8 @@ loader asks the target to describe itself. The operation does not change anythin
 writes.
 
 When the operation ends, the **TARGET CONFIGURATION** tab of the dock lists the hardware of the target (with serial
-numbers) and the software parts in it. The header chip says **COMPLETE** (or **FAILED**), and a receipt appears in the
-Upload view, as it does after an upload. The "loads ticked" on its last line counts only the ticks at that moment,
-because Information sends no load.
+numbers). It also lists the software parts in the target. The header chip says **COMPLETE** (or **FAILED**). A receipt appears in the
+Upload view, as it does after an upload. The "loads ticked" on its last line counts only the ticks at that moment, because Information sends no load.
 
 ![The target's configuration](../images/app-information.png)
 

@@ -35,10 +35,12 @@ the set list the findings too. Findings do not stop an upload.
 ## A set that fails
 
 If a file is missing, has the wrong length or does not match its check value, the chip says **INVALID**. The chip also
-says **INVALID** if a list file is damaged. The rail and the Upload view show the reason, for example "CRC mismatch" for
-a data file with a changed byte (this reason does not say which file). A dialog opens once with the reason and the hint
+says **INVALID** if a list file is damaged. The rail and the Upload view show the reason. An example is "CRC mismatch" for
+a data file with a changed byte (this reason does not say which file).
+
+A dialog opens once. It gives the reason and this hint:
 "Choose the folder the media set was written to, and make sure every file of the set is still
-in it". **Upload stays dimmed**, because nothing can be sent from a set that does not check.
+in it". **Upload stays dimmed**, because the loader cannot send anything from a set that does not check.
 
 ![A set whose check failed](../images/app-set-invalid.png)
 
@@ -53,7 +55,7 @@ that you edited, replaced or removed *after* the check.
 
 If the loader finds the change before it contacts the target, nothing goes to the target. If it finds the change when
 the target asks for the file, the loader refuses that file and the upload ends. In both cases the result says "the media
-set changed after it was checked" and names the file. The set counts as not checked again. Press **Re-check**, then
+set changed after it was checked" and names the file. The set is again not checked. Press **Re-check**, then
 upload.
 
 ## Sample media sets

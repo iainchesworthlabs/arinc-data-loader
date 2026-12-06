@@ -113,8 +113,7 @@ computer cannot reach a mock target with this box ticked. For that case, untick 
 ### Windows
 
 **What you see.** Windows Defender Firewall shows "Allow *adl_mock_target* to communicate on these networks?" It shows
-this question the first time that a program at an unfamiliar path listens on a non-loopback address. A new path is any
-new folder, for example a different build, a copy of the programs or the same programs after a move.
+this question the first time that a program at an unfamiliar path listens on a non-loopback address. Any new folder is a new path. Examples are a different build, a copy of the programs and the same programs after a move.
 
 If you press *Allow access*, Windows makes an inbound rule for that exact path. The rule is for **TCP and UDP, any port,
 on the private and public networks**. This rule is wider than the programs need. The window stays in front of other
@@ -168,7 +167,7 @@ options 1 and 2 on Ubuntu 26.04):
 
    The programs of the release package find the Qt libraries in the `lib/` folder of the package, through a path
    relative to the program. The project did not check whether this path works for a program that has a capability. Try
-   it before you rely on it. The capability does not take effect on a filesystem that is mounted `nosuid` (many `/tmp`
+   it before you rely on it. The capability has no effect on a filesystem that you mount with `nosuid` (many `/tmp`
    mounts). The build folder is normally fine.
 
    The system also ignores `LD_LIBRARY_PATH` for such a program. The system does not find a Qt that is available only
@@ -188,7 +187,7 @@ options 1 and 2 on Ubuntu 26.04):
 **What the mock target says.** If the mock target cannot bind a port, it stays *STOPPED* and shows
 `the FIND port could not be bound: port 1001: permission denied (a port below 1024 may need extra
 privilege; see Troubleshooting)`. The dialog of the loader reads "The loader could not use the network or
-its port...", and the log line of the loader ends with `(permission denied)`.
+its port...". The log line of the loader ends with `(permission denied)`.
 
 **The Linux firewall.** Most desktops have no firewall that blocks the programs. If `ufw` is on, allow your local
 network in with a command such as `sudo ufw allow from 192.168.1.0/24 proto udp`. Use your own subnet. If you use
@@ -199,7 +198,7 @@ are: draw a window, keep its settings, use UDP, bind a low port and access the u
 generator has no network access.
 
 The script `tools/network-access/linux/install_apparmor.sh` writes the 3 profiles for a
-build folder. It loads the profiles in **complain** mode. In this mode, nothing is blocked, and the system logs each
+build folder. It loads the profiles in **complain** mode. In this mode, nothing is blocked. The system logs each
 action that the profile does not allow:
 
 ```bash
@@ -232,7 +231,8 @@ A confined domain (for example a service that you wrote, or a container) needs a
 
 **The application firewall** (System Settings, Network, Firewall) shows "Do you want the application
 *adl_mock_target* to accept incoming network connections?" It shows this question when the firewall is on and a
-program starts to listen. This applies to a program that no trusted developer signed. Answer *Allow*. Or register the programs before they start, with
+program starts to listen. This applies to a program that no trusted developer signed. Answer *Allow*.
+Or register the programs before they start, with
 `sudo tools/network-access/macos/adl_macos_firewall.sh add <each .app>` (`status` lists them). The firewall does not
 filter loopback traffic, so the setting of the demonstration avoids the question.
 

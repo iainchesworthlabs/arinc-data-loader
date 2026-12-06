@@ -85,7 +85,7 @@ Every setting here has the default *behaving*. The chip of the block says **BEHA
 knowledge.
 
 In a short window, you cannot see this block without scrolling. While any fault is set, a chip
-(**2 faults injected**) also shows in the header and in the footer. Press the chip to scroll the rail
+(**2 faults injected**) shows in the header and in the footer. Press the chip to scroll the rail
 to this block. Use the faults to see what the loader does when the target does not behave well.
 
 | Fault | What the target does | What you see in the loader |
@@ -103,9 +103,11 @@ to this block. Use the faults to see what the loader does when the target does n
 
 ### A scenario file
 
-At the top of the block, **Scenario file...** opens a file chosen from the computer: a scenario file, which says which of these faults the target shows, and when, so that a run can be repeated ([Scenarios for the mock target](mock-scenarios.md) describes the file, and `adl_mock --scenario` takes the same one). While a scenario is loaded the line beside the button says its name and the number of its steps, the faults above are not used and cannot be changed (they keep what they were set to, and come back when the scenario is removed), and the chip counts the scenario as one. The button then reads **Remove the scenario**. Each step that fires is a line in the activity log, in the words of the file: `scenario step 2 (request 2, upload): delay 495`.
+At the top of the block, **Scenario file...** opens a file that you choose on the computer. This is a scenario file. It says which of these faults the target shows, and when, so that a run can be repeated. [Scenarios for the mock target](mock-scenarios.md) describes the file, and `adl_mock --scenario` takes the same file.
 
-A file that cannot be used loads nothing, and the line beside the button says why, in the sentences listed in [A file that is refused](mock-scenarios.md#a-file-that-is-refused). A scenario cannot be chosen or removed while the target is running.
+While a scenario is loaded, the line beside the button says its name and the number of its steps. The faults above are not used and you cannot change them. They keep what they were set to, and come back when you remove the scenario. The chip counts the scenario as one fault. The button then reads **Remove the scenario**. Each step that fires is a line in the activity log, in the words of the file: `scenario step 2 (request 2, upload): delay 495`.
+
+A file that cannot be used loads nothing. The line beside the button says why, in the sentences listed in [A file that is refused](mock-scenarios.md#a-file-that-is-refused). You cannot choose or remove a scenario while the target runs.
 
 ## What Read information shows
 
@@ -132,9 +134,9 @@ happened.
 
 ## Stopping
 
-**Stop** ends the session at once. **Stop** is the main button while the target serves, and **Start**
-is the main button while the target is stopped. If an operation runs when you press **Stop**, the loader will notice that
-the target went quiet, and will report it (see
+**Stop** ends the session at once. While the target serves, **Stop** is the main button. While the target is stopped, **Start**
+is the main button. If an operation runs when you press **Stop**, the loader notices that
+the target went quiet and reports it (see
 [Troubleshooting](troubleshooting.md#the-target-does-not-answer)).
 
 Next: [the loader](loader.md).
