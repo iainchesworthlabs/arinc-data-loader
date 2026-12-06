@@ -218,7 +218,7 @@ Read<std::optional<adl::arinc665::LoadType>> type_of(const Fields& load)
     {
         if (auto type = adl::set_maker::load_type_from_code(*code))
         {
-            return std::optional<adl::arinc665::LoadType>{std::move(*type)};
+            return type;
         }
         return fail(where + ": expected one of OPS, NDB, ADB, TST, or an object with description and id.");
     }

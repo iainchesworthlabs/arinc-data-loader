@@ -206,13 +206,14 @@ jobs:
 
       # The programs are signed where they are built; CPack copies them from there. SIGN_WINDOWS is
       # false (nothing signed), test (the organisation's test certificate) or production (not set up).
+      # A run that Dependabot started has no access to the signing secrets, so it signs nothing.
       # The runtime package then carries -unsigned or -testsigned in its name.
       - name: Sign the Windows programs
         id: sign
         if: runner.os == 'Windows'
         uses: iainchesworthlabs/icl-common-infra/actions/sign-windows@87eabe94de63967c272a923662d2be63208bd3dc # v0.1.37
         with:
-          mode: ${{ vars.SIGN_WINDOWS || 'false' }}
+          mode: ${{ github.actor == 'dependabot[bot]' && 'false' || vars.SIGN_WINDOWS || 'false' }}
           files: ${{ steps.programs.outputs.files }}
           rename: "false"
           pfx-base64: ${{ secrets.WIN_TESTSIGN_PFX_BASE64 }}

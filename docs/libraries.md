@@ -27,14 +27,14 @@ The package is a zip (Windows) or a tar.gz (Linux, macOS) with the name
 `arinc-data-loader-<version>-<system>-<arch>`. Give this directory to CMake:
 
 ```sh
-cmake -S . -B build -DCMAKE_PREFIX_PATH=/path/to/arinc-data-loader-0.1.2-linux-x86_64
+cmake -S . -B build -DCMAKE_PREFIX_PATH=/path/to/arinc-data-loader-1.0.0-alpha.1-linux-x86_64
 ```
 
 ```cmake
 cmake_minimum_required(VERSION 3.28)
 project(my_tool LANGUAGES CXX)
 
-find_package(adl 0.1 REQUIRED)
+find_package(adl 1.0 REQUIRED)
 
 add_executable(my_tool main.cpp)
 target_compile_features(my_tool PRIVATE cxx_std_23)
@@ -44,8 +44,8 @@ target_link_libraries(my_tool PRIVATE adl::media_tree)    # brings adl::arinc665
 - The libraries are **static**, so the program needs no files from the package when it runs. The package needs no Qt.
 - The code is C++23. It uses `std::expected` and `std::span`, so the compiler and its standard library must have
   them. [Building](building.md#requirements) lists the compilers that CI uses.
-- **Before 1.0 the interfaces are not stable.** The version file of the package accepts the same minor version only.
-  For example, `find_package(adl 0.1 ...)` finds 0.1.x and not 0.2.
+- **The interfaces are not yet stable.** The version file of the package accepts the same minor version only.
+  For example, `find_package(adl 1.0 ...)` finds 1.0.x and not 1.1.
 - CI installs the development package into an empty folder and builds a program against it
   (`tests/packaging/consumer`, the test `system.install_consumer`). If a header or a library is missing from the
   package, the release fails.

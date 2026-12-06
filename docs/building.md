@@ -374,13 +374,13 @@ and why). To make the packages, use a Release build of the applications:
 cmake --preset linux-gcc-release            # or windows-msvc-release, macos-clang-release
 cmake --build --preset linux-gcc-release
 cd build/linux-gcc-release && cpack -B packages
-pwsh ../../tools/release/Test-Package.ps1 -Package packages/arinc-data-loader-0.1.2-linux-x86_64.tar.gz
+pwsh ../../tools/release/Test-Package.ps1 -Package packages/arinc-data-loader-1.0.0-alpha.1-linux-x86_64.tar.gz
 ```
 
 `cpack` writes 2 packages for this system. The runtime package has the three applications, `adl_mock`,
 `adl_write_payloads`, `adl_licence`, Qt's runtime files, `README.txt`, `LICENSE.txt` and `NOTICES.txt`. The
 development package has the libraries, the headers and the `adl` CMake package. `-DADL_RELEASE_VERSION=0.2.0-rc.1`
-names the packages for a pre-release. To use the development package, call `find_package(adl 0.1 REQUIRED)` with its
+names the packages for a pre-release. To use the development package, call `find_package(adl 1.0 REQUIRED)` with its
 directory on `CMAKE_PREFIX_PATH`.
 
 The macOS presets set `CMAKE_OSX_DEPLOYMENT_TARGET` to 14.4, the oldest macOS that Qt 6.12 supports. A build for an

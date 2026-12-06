@@ -44,15 +44,15 @@ own, and the platform interfaces they run on:
 | `adl::platform` | The platform interfaces (files, memory, threads, clock, UDP sockets, queues) and this host's implementation of them |
 
 ```cmake
-find_package(adl 0.1 REQUIRED)
+find_package(adl 1.0 REQUIRED)
 target_link_libraries(my_tool PRIVATE adl::media_tree)
 ```
 
 They are static libraries, so the package needs nothing at run time. **Not** shipped, on purpose:
 `adl::samples` and `adl::arinc615a_mini` are test fixtures (the second, independent TFTP
 implementation exists to check the engine against, and is not an interface), and the code behind the
-applications (`apps/app`, `libs/ui`, ...) is written for those programs and for Qt. Before 1.0 the API is not
-stable: the package's version file accepts the same minor version only (`SameMinorVersion`).
+applications (`apps/app`, `libs/ui`, ...) is written for those programs and for Qt. The API is not
+yet stable: the package's version file accepts the same minor version only (`SameMinorVersion`).
 
 ### What is not shipped, and why
 
@@ -91,7 +91,7 @@ The workflow stops, and says why, when:
 1. **Version and changelog, in one pull request to `develop`** from a branch named `release/<major>.<minor>`
    (`release/0.1`; the changelog check lets only a `release/` branch change `CHANGELOG.md`). Set the version in `CMakeLists.txt`
    (`project(ArincDataLoader VERSION 0.1.1 ...)`) and in `vcpkg.json`. In prose, `SECURITY.md`'s table
-   of supported versions and the `find_package(adl 0.1 ...)` example above name the minor version:
+   of supported versions and the `find_package(adl 1.0 ...)` example above name the minor version:
    change them when it changes. Then assemble the fragments:
 
    ```sh
@@ -176,7 +176,8 @@ they carry `SHA256SUMS`, not `SHA512SUMS`.
 The repository variable `SIGN_WINDOWS` is `false` (the default), `test` or `production`. The Release
 workflow signs the four programs in place before CPack packs them:
 
-- `false`: nothing is signed; the Windows runtime package is named `...-windows-x86_64-unsigned.zip`.
+- `false`: nothing is signed; the Windows runtime package is named `...-windows-x86_64-unsigned.zip`. A run that Dependabot started always
+  uses this, because Dependabot has no access to the signing secrets.
 - `test`: signed with the organisation's test certificate (`WIN_TESTSIGN_PFX_BASE64` and
   `WIN_TESTSIGN_PFX_PASSWORD`); the package is `...-testsigned.zip`. Windows trusts it only on a machine
   that has installed the test CA ([the test-signing page of `icl-common-infra`](https://github.com/iainchesworthlabs/icl-common-infra/blob/develop/docs/test-signing.md)).

@@ -13,6 +13,7 @@ namespace adl::licence_platform
 std::optional<std::string> environment_variable(std::string_view name)
 {
     const std::string terminated{name};
+    // NOLINTNEXTLINE(concurrency-mt-unsafe): read when a command starts, and nothing here sets the environment
     const char* const value = std::getenv(terminated.c_str());
     if (value == nullptr)
     {

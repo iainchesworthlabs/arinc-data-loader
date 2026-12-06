@@ -20,7 +20,7 @@ public:
     Instant now() noexcept override
     {
         timespec ts{};
-        ::clock_gettime(CLOCK_MONOTONIC, &ts);
+        static_cast<void>(::clock_gettime(CLOCK_MONOTONIC, &ts));
         return Instant{Duration(static_cast<std::int64_t>(ts.tv_sec) * nanoseconds_per_second + ts.tv_nsec)};
     }
 

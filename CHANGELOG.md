@@ -13,6 +13,181 @@ Changes that are waiting for the next release are kept as small files in
 [`changelog.d`](changelog.d/README.md), one per change, and are assembled into this file
 when a release is cut ([docs/releasing.md](docs/releasing.md)).
 
+## [1.0.0-alpha.1] - 2026-12-07
+
+This release adds four command-line programs: `adl_load`, `adl_mock`, `adl_make_set` and `adl_licence`. They do from a
+script, a test rig or a CI job what the programs with windows do by hand. It also adds a way to make the loader and the
+mock target do something wrong on purpose, the record of an operation, and the licence and edition. The development
+package gains the library `adl::loader_core`.
+
+This is a pre-release of 1.0.0 (`v1.0.0-alpha.1`). It does not mean that the programs were checked against real equipment. See *Known limitations*.
+
+### Known limitations
+
+- **Nothing has been checked against a real target, a real loader or another tool's media sets.** The protocol and the
+  file formats are tested against simulated targets and against the mock target. See
+  [What has been checked](docs/status.md).
+- **The interfaces of the development package are not yet declared stable.** The version file of the package accepts the same
+  minor version only: `find_package(adl 1.0)` finds 1.0.x and not 1.1. See [Using the libraries](docs/libraries.md).
+- **The Windows package is signed with the organisation's test certificate** (`-testsigned`), which Windows trusts only
+  on a computer that has installed the test authority. There is no signature that Windows or macOS trusts. See
+  [Verifying a release](docs/verifying-releases.md).
+- **The Pro and Enterprise tools are not part of this release.** The pages about them say what is built and what was run.
+  See [What has been checked](docs/status.md#the-paid-tools).
+
+### Added
+
+#### Command-line programs
+
+- **`adl_load` runs one operation on one target with no window.** `adl_load find`, `information`, `upload` and `download`
+  do what the loader's window does for one target. An upload reads and checks the media set first, and refuses one that
+  cannot be read. A download writes the files into a folder of its own, and it can take all the files the target lists or
+  the ones you name. Each step is written to standard output as a JSON line (`--json`) or as a plain line. `--record` writes
+  the operation record as a file. The exit code says how the program ended (0 completed, 1 failed, 2 wrong usage, 3 the
+  media set could not be read or changed, 4 the target did not answer, 5 a local error). `--target-port` reaches a
+  simulated target that is not on port 59. The program is in the packages beside the other programs. Its text is English
+  only. See [the command adl_load](docs/load-command.md).
+
+- **`adl_load serve` runs operations on several targets from one loader port.** Every `adl_load` listens on port 59, so two
+  of them on one computer cannot both have it. `adl_load serve` is one process that holds the port once. It reads
+  requests on standard input, one line each, with the fields separated by a tab (`run`, `cancel` and `stop`). It starts each
+  `run` as an `information`, `upload` or `download` operation, and writes the events of each operation as JSON lines that carry
+  its `id`. One address has one operation at a time. Up to 64 operations run at once (`--max-operations`, 8 by default).
+  A request that cannot be started gets a `request_refused` event. It has no plan, retries, schedule or report: the
+  program that drives it keeps those. See [the command adl_load](docs/load-command.md#serve-one-loader-several-targets).
+
+- **`adl_load --scenario` makes the loader do something wrong on purpose.** A scenario file is a list of steps. Each step has
+  a moment (the nth request of the target, the nth status file it writes, or a time since the operation began), the
+  datagrams of the loader it applies to, and an action. An action can drop a datagram, send it several times, delay it,
+  hold it back until after the next one, change one byte or the check value, make it longer or shorter, replace it with
+  an ERROR, a WAIT or an ABORT, go silent for a while, or abort. A seed fixes every chance, so the same file gives the
+  same faults at the same moments. The program writes a `scenario_step` event for each step that acts. A file that cannot
+  be read ends the program with exit code 5 and one sentence that names the step. The commands say what the loader did and
+  how the operation ended. They never say that a target is right or wrong. See
+  [The loader's scenario file](docs/file-reference.md#loader-scenario-file) and
+  [the command adl_load](docs/load-command.md#--scenario-faults-on-purpose).
+
+- **`adl_mock` runs the mock target with no window.** It is for test rigs and CI jobs. The target's identity, folders, ports
+  and faults are options. It writes one line for each event (it started, an operation began, an upload arrived, an
+  operation ended, it stopped), or one JSON object with `--json`. It can stop after a number of operations or seconds.
+  It has two faults that the window has no control for: a refusal with status 0x1002, and an initialization file of
+  invalid structure. It is a mock, not a real target. See
+  [Command line and exit codes](docs/user-guide/command-line.md#adl_mock) and [the mock target](docs/mock-target.md#the-command).
+
+- **`adl_mock --scenario` makes the mock target misbehave from a file.** A step has a trigger (the nth request, the nth
+  status file, or a time since the operation began) and an action (WAIT, a refusal with 0x1000 or 0x1002, an invalid
+  initialization file, a lost status file, an abort, silence, a corrupted file, a wrong check value option, or a delay).
+  A seed fixes every chance, so a run with faults can be repeated. The program writes a `scenario_step` event for each step
+  that fires, and `stopped` lists the steps that never did. A file that cannot be used ends the program with exit code 5.
+  The mock target's window takes the same file with a new **Scenario file...** button. See
+  [Scenarios for the mock target](docs/user-guide/mock-scenarios.md).
+
+- **A scenario for the mock target can lose, repeat, delay or reorder the datagrams it sends.** Four actions act on single
+  datagrams: `delay` (which now holds back the datagrams that a step names, not only the next one), `drop_datagram`,
+  `duplicate_datagram` and `reorder_datagram`. A step can say which datagrams it is for (`on`: the kind, the file, the
+  block) and how many (`count`). A chance (`per_mille`) is drawn for each datagram from the seed. `adl_mock` writes a
+  `scenario_datagram` event for each datagram that a step met. `started` lists the actions this version knows
+  (`scenario_features`), and `adl_mock --scenario-actions` prints them.
+
+- **`adl_make_set` makes a media set from a description file.** `adl_make_set make` reads a JSON file that names the files,
+  the part numbers, the number of members, the check value types, a batch and one or more loads. It makes the media set by
+  the same rules as the generator's window, reads it back, checks it with the loader's own check, and only then puts it in
+  place. The same description and files give the same bytes on every run. `adl_make_set verify` checks a media set
+  folder. `adl_make_set inspect --json` writes what a media set holds as one JSON document. The generator's window and the
+  command use the same code. See [Command line and exit codes](docs/user-guide/command-line.md#adl_make_set) and
+  [the description file](docs/file-reference.md#the-media-set-description).
+
+- **`adl_licence` shows and manages the licence on a computer.** `adl_licence show` prints the edition, the licence in force
+  and every licence file the programs find. `adl_licence import <file>` copies a licence file, or a signed list of
+  withdrawn licences, into your licence folder. `adl_licence remove <name>` takes one out. `adl_licence verify <file>` says
+  what a program would make of a file and keeps nothing. It reads and writes the same files in the same folders as the
+  programs with windows (`ADL_SETTINGS_DIR` moves them). It uses no network. It is in the packages beside
+  `adl_write_payloads`. See [the command line](docs/user-guide/command-line.md#adl_licence).
+
+#### Licences and editions
+
+- **The programs show which edition they are, and read a licence file.** An edition chip in the status bar of the loader,
+  the generator and the mock target says Community, Pro or Enterprise. It opens a Licence window. The window shows whose
+  licence it is, for how long, what it includes and why a line is not available. You can import or remove a licence file
+  (`.adllic`) there. A notice under the header says when a licence ends soon, is in its grace period or has ended. About has
+  an Edition line. A Support window copies the licence number, the address of the project's issue list and the details of
+  the copy to the clipboard. A licence switches nothing off in a program and nothing is sent anywhere. With no licence the
+  programs are the Community edition. See [Your licence and edition](docs/user-guide/licence.md).
+
+- **The programs accept licences made for ARINC Data Loader.** Each program carries four public keys of ARINC Data Loader:
+  two that sign licences and two that sign lists of withdrawn licences. The Licence window and `adl_licence` take a file
+  made with one of them. A file made with any other key is refused as made for a newer version. See
+  [Your licence and edition](docs/user-guide/licence.md#a-licence-the-program-cannot-check).
+
+- **The loader's log and receipt, and the records of `adl_load`, say which edition the program ran as.** The loader writes
+  one line at the start of each transfer, `Edition: Community` or `Edition: Pro, licence ADL-2026-000123`, and repeats it
+  under the last line of its receipt. `adl_load` writes the edition, the state of the licence and the licence number in
+  the `licence` key of its operation record. The `format` of the record stays 1, and the events of `adl_load` do not change.
+  The licence is read when the operation starts, and nothing is written back. A licence that cannot be read is the
+  Community edition. See [The licence in a record](docs/file-reference.md#the-licence-in-a-record).
+
+#### Libraries and building
+
+- **The development package has a new library, `adl::loader_core`.** It holds what the loader does besides showing a window,
+  with no Qt: reading and checking a media set on disk, the index that an upload reads its files through, the folder a
+  download is written into, a target's address, and running one operation against a target. The loader's window uses
+  it, and nothing in the window changes. See [Using the libraries](docs/libraries.md).
+
+- **`adl::loader_core` can record an operation and write the record as a file.** The record holds the target, the
+  times, how the operation ended, the loads, the configuration that an Information operation read, the files that a download
+  received and the log. A recorder fills it from what the engine reports. A writer turns it into one JSON file with a fixed
+  layout. `adl_load --record` uses it. The loader's window does not write the file yet. See
+  [the operation record](docs/file-reference.md#the-operation-record).
+
+- **A platform can be built from a directory outside the repository.** Configure with
+  `-DADL_TARGET_PLATFORM=<name> -DADL_PLATFORM_DIR=<directory>`. The build takes the platform's `platform.cmake` and its
+  sources from that directory. A port to another operating system can then be kept in a repository of its own, and be
+  tried without a fork. Without `ADL_PLATFORM_DIR` nothing is different. See
+  [Building](docs/building.md#a-platform-from-another-directory) and
+  [Platform abstraction](docs/platform-abstraction.md#a-platform-kept-outside-the-repository).
+
+### Changed
+
+- **The pages for Pro and Enterprise say what is built.** The Pro tools, the conformance kit, the qualification kit
+  generator and the platform pack are built and tested in CI on Windows and Linux. They were run against the free
+  `adl_load` and `adl_mock` only, not against real equipment. None is delivered yet. The new
+  [conformance kit](docs/conformance-kit.md) page says what that kit does. The [pricing](docs/pricing.md),
+  [licensing](docs/editions.md), [qualification kit](docs/qualification-kit.md), [downloads](docs/downloads.md) and
+  [support](docs/support.md) pages say what each includes, how a licence is given and how a package is checked.
+  [What has been checked](docs/status.md#the-paid-tools) says what was run.
+
+### Fixed
+
+- **A media set folder with a file named outside the Windows code page is refused, not a crash.** On Windows, a file or
+  folder inside a member folder could have a character that the system's code page has no letter for (Japanese on a Western
+  system, for one). The code that reads a media set folder then threw an error that nothing caught, and the program ended.
+  The folder is now refused, as it is for any other name that a media set cannot hold (a colon, a trailing dot), and the
+  message names the file. See [Files the programs read and write](docs/file-reference.md).
+
+- **`adl_write_payloads` writes into a folder with any characters in its name on Windows.** A name with a character outside
+  the system's code page reached the program with question marks in it, so the program failed or wrote into a folder with
+  another name. It now reads its arguments as Unicode and prints the folder it wrote to as UTF-8. Linux and macOS were
+  not affected. See [the rule for command-line programs](docs/architecture.md#command-line-programs).
+
+- **The mock target no longer crashes when a port that one of its transfers needs is in use.** It writes some of its
+  datagrams from ports of its own. When one of them could not be opened (another program had it, or a second mock target
+  on the same address), the program crashed the next time it waited for the network, and the window disappeared. The datagram
+  is now lost, as UDP allows, and the mock target goes on. The loader's operation may then time out. See
+  [the mock target](docs/mock-target.md).
+
+- **The mock target's answer to FIND holds its own copy of the identity.** The answer was built from text that the window had
+  already let go of (the hardware ID, type, position, name and manufacturer code). The answer could carry the wrong text.
+  See [the mock target](docs/mock-target.md).
+
+- **The mock target ends an operation whose loader has gone away, and one that the loader aborted with a code of its own.**
+  Before, `adl_mock` and the mock target's window wrote status files for ever to a loader that had closed or stopped
+  answering. After an ABORT with a code that is none of the three codes of the standard, they answered nothing, and
+  served no later request until the program was started again. Now a status file that cannot be delivered (after the two
+  seconds and the retry of the standard, eight seconds in all) ends the operation with status 0x1003 (aborted by the
+  target) in `operation_ended`. An ABORT with another code is answered with 0x1004 and ends the operation. The page also says
+  what the target does when the acknowledgement of the last block of an initialization file is lost: it sends the block
+  again after two seconds. See [the mock target](docs/mock-target.md).
+
 ## [0.1.2] - 2026-11-19
 
 A maintenance release. The programs and the libraries are unchanged, and so is how they load and read data. The
@@ -239,7 +414,8 @@ These differ from the earlier Visual Studio project, whose code is not in this r
   checked against a SHA-256 pinned in the repository before it is unpacked, and the Python package that
   unpacks it is installed from a hash-locked requirements file.
 
-[Unreleased]: https://github.com/iainchesworthlabs/arinc-data-loader/compare/v0.1.2...develop
+[Unreleased]: https://github.com/iainchesworthlabs/arinc-data-loader/compare/v1.0.0-alpha.1...develop
+[1.0.0-alpha.1]: https://github.com/iainchesworthlabs/arinc-data-loader/compare/v0.1.2...v1.0.0-alpha.1
 [0.1.2]: https://github.com/iainchesworthlabs/arinc-data-loader/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/iainchesworthlabs/arinc-data-loader/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/iainchesworthlabs/arinc-data-loader/releases/tag/v0.1.0

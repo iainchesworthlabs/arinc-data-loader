@@ -54,10 +54,10 @@ details: the advisory is where that is agreed.
 
 | Version | Receives fixes |
 | --- | --- |
-| 0.1.x (the latest release) | Yes |
+| 1.0.x (the latest release) | Yes |
 | anything older | No |
 
-Until 1.0, only the latest release receives fixes. Version 0.1.2 is a preliminary release.
+Only the latest release receives fixes. Version 1.0.0-alpha.1 is a preliminary release.
 
 ## Signed releases
 

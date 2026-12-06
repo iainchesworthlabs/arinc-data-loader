@@ -358,7 +358,7 @@ int command_import(const Environment& environment, std::string_view file, const 
     }
     if (!status.value)
     {
-        out << format(message::imported_licence, {std::string("?"), name}) << '\n';
+        out << format(message::imported_licence, {"?", name}) << '\n';
         return exit_ok;
     }
     const lic::Licence& value = *status.value;

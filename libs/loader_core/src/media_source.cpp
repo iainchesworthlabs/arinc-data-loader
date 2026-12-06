@@ -60,7 +60,7 @@ using Fingerprint = MediaSetIndex::Fingerprint;
     }
     adl::arinc665::Sha1 sha1;
     // On the heap: 64 KiB is more stack than a function should take (MSVC code analysis, C6262).
-    std::vector<std::byte> block(64 * 1024);
+    std::vector<std::byte> block(std::size_t{64} * 1024);
     std::uint64_t offset = 0;
     while (offset < *size)
     {

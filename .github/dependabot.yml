@@ -3,7 +3,8 @@ version: 2
 # What Dependabot owns here:
 #
 #   github-actions   weekly. Minor and patch updates are grouped into one PR; a
-#                    major update is its own PR and waits for a human.
+#                    major update is its own PR and waits for a human. The
+#                    icl-common-infra pins are left to tools/ci/repin.py.
 #   pip              weekly. The pinned CI tooling (clang-format, gcovr,
 #                    clang-tidy) in .github/requirements.
 #   docker           weekly. The digest of the ClusterFuzzLite base image in .clusterfuzzlite.
@@ -44,6 +45,12 @@ updates:
       default-days: 7
     rebase-strategy: "disabled"
     open-pull-requests-limit: 3
+    ignore:
+      # icl-common-infra is one commit that the workflows and cmake/icl/ must name together, and
+      # Dependabot can only change the workflows: its pull request would fail Plan
+      # (tools/ci/sync_cmake.py --check) and wait for a person. The maintainer moves the pin
+      # with tools/ci/repin.py (docs/ci.md, "What CI pins").
+      - dependency-name: "iainchesworthlabs/icl-common-infra*"
     groups:
       # Everything below a major lands in one PR. Majors match no group, so
       # Dependabot raises each as its own PR.

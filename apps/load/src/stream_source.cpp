@@ -3,6 +3,7 @@
 #include "adl/platform/threads.hpp"
 
 #include <deque>
+#include <exception>
 #include <istream>
 #include <utility>
 
@@ -66,9 +67,17 @@ StreamLineSource::~StreamLineSource()
     }
     // The thread is blocked reading an input that has not ended, and nothing can wake it: joining would wait for
     // the end of the program. It and what it uses are left, reachable, for the program's exit to take.
-    // NOLINTNEXTLINE(cppcoreguidelines-owning-memory): never destroyed, on purpose
-    static auto* const abandoned = new std::vector<std::unique_ptr<State>>();
-    abandoned->push_back(std::move(state_));
+    try
+    {
+        // NOLINTNEXTLINE(cppcoreguidelines-owning-memory): never destroyed, on purpose
+        static auto* const abandoned = new std::vector<std::unique_ptr<State>>();
+        abandoned->push_back(std::move(state_));
+    }
+    catch (...)
+    {
+        std::terminate(); // out of memory at the end of the program: the thread cannot be left, and nothing else is
+                          // safe
+    }
 }
 
 adl::platform::Result<void> StreamLineSource::start()
