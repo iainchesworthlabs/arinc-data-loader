@@ -12,6 +12,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -362,7 +363,8 @@ TEST_CASE("a scenario file that cannot be used is told before anything else, wit
 
     SECTION("a file that is not there")
     {
-        ScenarioRig rig;
+        const auto holder = std::make_unique<ScenarioRig>();
+        ScenarioRig& rig = *holder;
         const std::vector<std::string_view> arguments = args("/scenarios/none.json");
         const CommandRun run = rig.run(arguments);
         CHECK(run.exit_code == 5);
@@ -371,7 +373,8 @@ TEST_CASE("a scenario file that cannot be used is told before anything else, wit
     }
     SECTION("a file that is not JSON")
     {
-        ScenarioRig rig;
+        const auto holder = std::make_unique<ScenarioRig>();
+        ScenarioRig& rig = *holder;
         put_scenario(rig, "not json");
         const CommandRun run = rig.run(args(scenario_path));
         CHECK(run.exit_code == 5);
@@ -382,7 +385,8 @@ TEST_CASE("a scenario file that cannot be used is told before anything else, wit
     }
     SECTION("a step that says something the loader cannot do, with the step and the key in the sentence")
     {
-        ScenarioRig rig;
+        const auto holder = std::make_unique<ScenarioRig>();
+        ScenarioRig& rig = *holder;
         put_scenario(rig, scenario_text(R"({"when":{"after_ms":0},"do":{"action":"drop","ms":5}})"));
         const CommandRun run = rig.run(args(scenario_path));
         CHECK(run.exit_code == 5);
@@ -392,7 +396,8 @@ TEST_CASE("a scenario file that cannot be used is told before anything else, wit
     }
     SECTION("a file larger than the limit is refused whole")
     {
-        ScenarioRig rig;
+        const auto holder = std::make_unique<ScenarioRig>();
+        ScenarioRig& rig = *holder;
         put_scenario(rig, std::string(262'145, ' '));
         const CommandRun run = rig.run(args(scenario_path));
         CHECK(run.exit_code == 5);
@@ -401,7 +406,8 @@ TEST_CASE("a scenario file that cannot be used is told before anything else, wit
     }
     SECTION("it is read before the media set, so a refused file is exit code 5 and not 3")
     {
-        ScenarioRig rig;
+        const auto holder = std::make_unique<ScenarioRig>();
+        ScenarioRig& rig = *holder;
         put_scenario(rig, "not json");
         const CommandRun run = rig.run({"upload", "--target", "10.0.0.2", "--position", "HNPFMS_L", "--media-set",
                                         "/not/there", "--all-loads", "--scenario", scenario_path, "--json"});
@@ -411,7 +417,8 @@ TEST_CASE("a scenario file that cannot be used is told before anything else, wit
     }
     SECTION("a file that is read leaves the media set's own problems as they are")
     {
-        ScenarioRig rig;
+        const auto holder = std::make_unique<ScenarioRig>();
+        ScenarioRig& rig = *holder;
         put_scenario(rig, scenario_text(""));
         const CommandRun run = rig.run({"upload", "--target", "10.0.0.2", "--position", "HNPFMS_L", "--media-set",
                                         "/not/there", "--all-loads", "--scenario", scenario_path, "--json"});
