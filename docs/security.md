@@ -50,7 +50,7 @@ place ([Platform isolation](platform-isolation.md)).
   reach the loader's UDP ports can pose as a target. Anything on the path can read or change a load.
   The loader tells the operator what the target reported. It does not decide that a target is genuine.
 - **A hostile operator.** The programs run with the operator's rights and write where the operator asks.
-- **The standards' own limits.** A checksum in a load detects damage, not tampering.
+- **The standards' own limits.** A check value in a load detects damage, not tampering.
 - **Qt and the operating system.** The packages contain Qt as shared libraries. To keep them current, a new
   release is necessary each time Qt publishes a fix.
 

@@ -13,7 +13,7 @@ no operating-system header themselves:
 | `adl::arinc615a` | The ARINC 615A codec and the data loader's state machines (no sockets, no threads) |
 | `adl::arinc615a_runner` | The runner that drives those state machines over the sockets of `adl::platform`, and a file source and a file sink for a directory |
 | `adl::media_tree` | A media set as a directory tree on disk |
-| `adl::loader_core` | What the loader does besides showing a window: a media set on disk read and checked into a report, the index of its files, the folder a download is written into, a target's address, one operation made and run against a target, and the record of an operation with the recorder that fills it and the writer of the [file it is kept in](file-reference.md#the-operation-record) |
+| `adl::loader_core` | What the loader does besides showing a window. It reads a media set on disk and checks it into a report. It also has the index of its files, the folder that a download goes into and a target's address. It makes one operation and runs it against a target. It has the record of an operation, with the recorder that fills it and the writer of the [file that holds it](file-reference.md#the-operation-record) |
 | `adl::platform` | The platform interfaces (files, memory, threads, clock, UDP sockets, queues) and this host's implementation of them |
 
 [Releasing](releasing.md#the-development-package) lists what is not in the package, and why. The pages that

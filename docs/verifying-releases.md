@@ -103,8 +103,8 @@ tools/release/verify_release.sh ./downloaded-release docs/signing-key.asc
 ## What the packages are, and what they are not
 
 - **The packages are not code-signed by a certificate that operating systems trust.** The four
-  Windows programs have an Authenticode signature from the organisation's test certificate (the package is named
-  `-testsigned`, and a build without signing is named `-unsigned`). On macOS, there is no Developer ID signature and no notarisation. The PGP signature above is the
+  Windows programs have an Authenticode signature from the organisation's test certificate. The name of the package includes
+  `-testsigned`. The name of a build without signing includes `-unsigned`. On macOS, there is no Developer ID signature and no notarisation. The PGP signature above is the
   project's own. Expect the system to show a warning the first time:
   - *Windows* (SmartScreen): the message is "Windows protected your PC". Verify the zip first. Then choose
     **More info** and then **Run anyway**. Windows trusts the test signature only on a machine that has the
