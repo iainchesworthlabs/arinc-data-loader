@@ -573,7 +573,7 @@ int run_operation_command(adl::platform::Host& host, const Options& options, Eve
     // file that cannot be used is a local error, as an operation that cannot run is.
     if (const std::optional<std::string> problem = command.load_scenario())
     {
-        err << "adl_load: --scenario " << *options.scenario << ": " << *problem << '\n';
+        err << "adl_load: --scenario " << options.scenario.value_or(std::string{}) << ": " << *problem << '\n';
         return exit_local_error;
     }
     // What can be wrong with the choice is found before anything is written: that is wrong usage, and no event is

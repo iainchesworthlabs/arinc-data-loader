@@ -364,7 +364,8 @@ int run_command(std::span<const std::string_view> arguments, std::ostream& out, 
                     fault_options(options)};
     if (scenario)
     {
-        started.scenario = ScenarioInfo{utf8(*options.scenario), scenario->steps.size(), scenario->seed};
+        started.scenario = ScenarioInfo{utf8(options.scenario.value_or(std::filesystem::path{})),
+                                        scenario->steps.size(), scenario->seed};
     }
     for (const std::string_view word : action_words())
     {
