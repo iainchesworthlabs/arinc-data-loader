@@ -49,7 +49,7 @@ updates:
       # icl-common-infra is one commit that the workflows and cmake/icl/ must name together, and
       # Dependabot can only change the workflows: its pull request would fail Plan
       # (tools/ci/sync_cmake.py --check) and wait for a person. The maintainer moves the pin
-      # with tools/ci/repin.py (docs/ci.md, "What is pinned").
+      # with tools/ci/repin.py (docs/ci.md, "What CI pins").
       - dependency-name: "iainchesworthlabs/icl-common-infra*"
     groups:
       # Everything below a major lands in one PR. Majors match no group, so
