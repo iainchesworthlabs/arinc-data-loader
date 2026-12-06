@@ -23,7 +23,7 @@ std::string PlanError::describe() const
 }
 
 OperationPlan::OperationPlan(adl::arinc615a::Operation operation, OperationKind kind)
-    : operation_(std::move(operation)), kind_(kind)
+    : operation_(operation), kind_(kind)
 {
 }
 
