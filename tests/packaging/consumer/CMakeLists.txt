@@ -5,7 +5,7 @@
 cmake_minimum_required(VERSION 3.28)
 project(AdlInstallConsumer LANGUAGES CXX)
 
-find_package(adl 0.1 REQUIRED)
+find_package(adl 1.0 REQUIRED)
 
 add_executable(consumer main.cpp)
 target_compile_features(consumer PRIVATE cxx_std_23)
