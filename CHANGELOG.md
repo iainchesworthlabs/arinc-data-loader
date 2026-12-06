@@ -13,14 +13,14 @@ Changes that are waiting for the next release are kept as small files in
 [`changelog.d`](changelog.d/README.md), one per change, and are assembled into this file
 when a release is cut ([docs/releasing.md](docs/releasing.md)).
 
-## [1.0.0-alpha.1] - 2026-12-07
+## [1.0.0] - 2026-12-07
 
 This release adds four command-line programs: `adl_load`, `adl_mock`, `adl_make_set` and `adl_licence`. They do from a
 script, a test rig or a CI job what the programs with windows do by hand. It also adds a way to make the loader and the
 mock target do something wrong on purpose, the record of an operation, and the licence and edition. The development
 package gains the library `adl::loader_core`.
 
-This is a pre-release of 1.0.0 (`v1.0.0-alpha.1`). It does not mean that the programs were checked against real equipment. See *Known limitations*.
+The first pre-release is `v1.0.0-alpha.1`. It does not mean that the programs were checked against real equipment. See *Known limitations*.
 
 ### Known limitations
 
@@ -414,8 +414,8 @@ These differ from the earlier Visual Studio project, whose code is not in this r
   checked against a SHA-256 pinned in the repository before it is unpacked, and the Python package that
   unpacks it is installed from a hash-locked requirements file.
 
-[Unreleased]: https://github.com/iainchesworthlabs/arinc-data-loader/compare/v1.0.0-alpha.1...develop
-[1.0.0-alpha.1]: https://github.com/iainchesworthlabs/arinc-data-loader/compare/v0.1.2...v1.0.0-alpha.1
+[Unreleased]: https://github.com/iainchesworthlabs/arinc-data-loader/compare/v1.0.0...develop
+[1.0.0]: https://github.com/iainchesworthlabs/arinc-data-loader/compare/v0.1.2...v1.0.0
 [0.1.2]: https://github.com/iainchesworthlabs/arinc-data-loader/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/iainchesworthlabs/arinc-data-loader/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/iainchesworthlabs/arinc-data-loader/releases/tag/v0.1.0
