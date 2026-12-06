@@ -1,6 +1,8 @@
 # Command line and exit codes
 
-Five of the programs run from a command line. `adl_write_payloads` writes sample media sets. `adl_mock` is a mock target with no window. `adl_make_set` makes a media set from a description file and says what a media set holds. `adl_load` runs one operation on one target. `adl_licence` shows and manages the licence on the computer. The three programs with windows (`adl_app`, `adl_media_gen` and `adl_mock_target`) take one option and no other option.
+Five of the programs run from a command line. `adl_write_payloads` writes sample media sets. `adl_mock` is a mock target with no window. `adl_make_set` makes a media set from a description file and says what a media set holds. `adl_load` runs one operation on one target. `adl_licence` shows and manages the licence on the computer.
+
+The three programs with windows (`adl_app`, `adl_media_gen` and `adl_mock_target`) take one option and no other option.
 
 ## `adl_write_payloads`
 
@@ -96,17 +98,19 @@ arinc615: cannot write samples\arinc615\member_001: member directory exists and 
 1
 ```
 
-No other loader read the trees that the program writes ([What has been checked](../status.md)).
+No other loader has read the trees that the program writes ([What has been checked](../status.md)).
 
 ## `adl_mock`
 
-It is the mock target ([Run the mock target](mock-target.md) describes the one with a window) as a command, with no window and no Qt, for test rigs and CI jobs: a job starts it, points a data loader at its address and reads what it writes. It is a simulated target, not a real one, and it has not been run against real equipment. It answers the data loader's FIND request, serves the initialization files, and runs the Information, Upload and Download operations the way the window's target does, with the faults that the window has (and two it has no control for: refusing with status 0x1002 and serving an initialization file of an invalid structure). It is in the release packages beside the other programs ([Installing](installing.md#getting-the-programs)).
+It is the mock target as a command, with no window and no Qt. [Run the mock target](mock-target.md) describes the mock target with a window. Test rigs and CI jobs use the command. A job starts it, points a data loader at its address and reads what it writes. It is a simulated target, not a real one. It has not run against real equipment.
+
+It answers the data loader's FIND request and serves the initialization files. It runs the Information, Upload and Download operations the way the window's target does. It has the faults that the window has. It has two more faults that the window has no control for: refusing with status 0x1002 and serving an initialization file of an invalid structure. The release packages hold it beside the other programs ([Installing](installing.md#getting-the-programs)).
 
 ```sh
 adl_mock --storage out/kept --operations 1 --json
 ```
 
-It runs until it has served `--operations` operations, or for `--seconds`, or until it is killed. It handles no signal: killing it abandons what it was doing, and a loader that was in the middle of an operation times out by itself.
+It runs until it has served `--operations` operations, until `--seconds` have passed, or until you kill it. It handles no signal. When you kill it, it abandons what it was doing. A loader that was in the middle of an operation times out by itself.
 
 ```text
 usage: adl_mock [options]
@@ -166,18 +170,18 @@ exit codes: 0 stopped as asked, 1 the run failed, 2 wrong usage, 3 a folder cann
 
 ### The options
 
-Options are written `--name value`. A value is never a list with commas: an option that takes several values (`--part`) is given several times.
+Write an option as `--name value`. A value is never a list with commas. Give an option that takes several values (`--part`) several times.
 
 | Option | Meaning | Default |
 | --- | --- | --- |
-| `--hardware-id <text>`, `--position <text>` | The target's identity. `THW_ID_POS` is the two joined by `_`, and it names the protocol files. Letters, digits, `.`, `_` and `-` only; at most 15 and 8 characters. | `HNPFMS`, `L` |
-| `--type-name <text>`, `--literal-name <text>`, `--manufacturer <text>` | The rest of the FIND answer: at most 8, 20 and 3 characters | `FMS`, `FMS LEFT`, `HNP` |
-| `--part <hardware>:<part number>[:<amendment>[:<designation>]]`, repeatable | The hardware and parts the Information operation reports. The parts of one piece of hardware share its name; the serial numbers are `SN-0001`, `SN-0002` and so on in the order the hardware is first named; a part with no designation is designated by its hardware | The engine's own list |
-| `--holds <folder>` | The files it holds for a download: the files directly in the folder, read once when the program starts | A demonstration file, `DEMO.TXT` |
-| `--storage <folder>` | Where uploads are stored, as `<folder>/<load part number>/<file name>`. The folder is made if it is not there | None: uploads are served and not kept |
+| `--hardware-id <text>`, `--position <text>` | The target's identity. `THW_ID_POS` is the two values joined by `_`. It names the protocol files. Use letters, digits, `.`, `_` and `-` only. The limits are 15 and 8 characters. | `HNPFMS`, `L` |
+| `--type-name <text>`, `--literal-name <text>`, `--manufacturer <text>` | The rest of the FIND answer. The limits are 8, 20 and 3 characters. | `FMS`, `FMS LEFT`, `HNP` |
+| `--part <hardware>:<part number>[:<amendment>[:<designation>]]`, repeatable | The hardware and parts that the Information operation reports. The parts of one piece of hardware share its name. The serial numbers are `SN-0001`, `SN-0002` and so on, in the order in which the hardware is first named. A part with no designation has its hardware as designation. | The engine's own list |
+| `--holds <folder>` | The files it holds for a download. These are the files directly in the folder. The program reads them once, when it starts. | A demonstration file, `DEMO.TXT` |
+| `--storage <folder>` | Where uploads are stored, as `<folder>/<load part number>/<file name>`. The program makes the folder if it is not there. | None: uploads are served and not kept |
 | `--address <ipv4>` | The local address it listens on. `0.0.0.0` is every interface | `127.0.0.1` |
 | `--tftp-port <n>`, `--find-port <n>` | The ports | 59, 1001 |
-| `--think-time-ms <n>`, `--status-period <seconds>` | The pace: 0 to 60000 ms before it starts work, and 0 to 3600 s between status files | 1000, 4 |
+| `--think-time-ms <n>`, `--status-period <seconds>` | The pace. The first is 0 to 60000 ms before it starts work. The second is 0 to 3600 s between status files. | 1000, 4 |
 | `--wait-first <seconds>`, `--wait-every <seconds>` | Answer the first request, or every request, with WAIT for that many seconds (1 to 65535) | Off |
 | `--refuse <operation>` | Refuse that operation: `information`, `upload`, `download-media` or `download-operator` | Off |
 | `--refuse-code <code>` | Refuse with `0x1000` (denied) or `0x1002` (not supported). Needs `--refuse` | `0x1000` |
@@ -186,20 +190,20 @@ Options are written `--name value`. A value is never a list with commas: an opti
 | `--corrupt-served` | Flip a bit in the files it serves | Off |
 | `--wrong-checksum` | Write a wrong check value option | Off |
 | `--abort-after <n>` | Abort (0x1003) after n status files | Off |
-| `--silent` | Say nothing after the first status file, so the loader runs into its 13 second time-out. The operation never ends, so it needs `--seconds` | Off |
-| `--scenario <file>` | Take the faults from a scenario file, which says which fault happens when, in place of the fault options. It cannot be given with one of them. The file is described in [Scenarios for the mock target](mock-scenarios.md). A scenario with a step that goes silent needs `--seconds` | Off |
-| `--scenario-actions` | Print the words that `action` may have in a scenario file, one for each line, and end with exit code 0. It starts nothing and opens nothing. The first of `--help`, `--version` and `--scenario-actions` decides | |
+| `--silent` | Say nothing after the first status file, so the loader reaches its 13 second time-out. The operation never ends, so it needs `--seconds`. | Off |
+| `--scenario <file>` | Take the faults from a scenario file, which says which fault happens when. It replaces the fault options, and you cannot give it with one of them. [Scenarios for the mock target](mock-scenarios.md) describes the file. A scenario with a step that goes silent needs `--seconds`. | Off |
+| `--scenario-actions` | Print the words that `action` can have in a scenario file, one for each line, and end with exit code 0. It starts nothing and opens nothing. The first of `--help`, `--version` and `--scenario-actions` decides. | |
 | `--operations <n>`, `--seconds <n>` | Stop after n operations (a refused one counts), or after n seconds | Run until killed |
 | `--json` | One JSON object a line | One plain line an event |
-| `--help`, `--version` | The usage; `adl_mock <version> events 1` | |
+| `--help`, `--version` | `--help` prints the usage. `--version` prints `adl_mock <version> events 1`. | |
 
-A folder is given in the system's own way of writing it, in any characters the system allows: the program takes its arguments as UTF-8 and does not lose a letter that the system's code page lacks.
+Write a folder in the system's own way, with any characters the system allows. The program takes its arguments as UTF-8. It does not lose a letter that the system's code page lacks.
 
-With no folder given with `--holds`, the one file it holds says: *The mock target serves the files it holds from the folder given with --holds in a download. Put files there and ask for them by name.*
+If you give no folder with `--holds`, the one file it holds says: *The mock target serves the files it holds from the folder given with --holds in a download. Put files there and ask for them by name.*
 
 ### What it writes
 
-Standard output carries the events and nothing else. Standard error carries what is not a result: a usage error, a file that could not be stored, why a run failed. Each event is one line, written and flushed when it happens.
+Standard output carries the events and nothing else. Standard error carries everything that is not a result. These are a usage error, a file that the program failed to store, and the reason that a run failed. The program writes each event as one line and flushes it when the event happens.
 
 By default a line is for a person: the seconds since the program started, the name of the event and `key=value` pairs.
 
@@ -211,22 +215,22 @@ By default a line is for a person: the seconds since the program started, the na
 5.731 stopped reason=operations operations=1
 ```
 
-With `--json` a line is one JSON object, in UTF-8, for a program to read: `"event"` is the first key and `"t"` (the seconds, with three decimals) the second. On Windows the standard output is a text stream and each line ends in a carriage return and a line feed; a reader that splits at the line feed and ignores a carriage return at the end of a line reads both.
+With `--json`, a line is one JSON object in UTF-8, for a program to read. `"event"` is the first key. `"t"` is the second key, the seconds with three decimals. On Windows the standard output is a text stream, and each line ends in a carriage return and a line feed. A reader that splits at the line feed and ignores a carriage return at the end of a line reads both kinds of line.
 
-The events are `started`, `operation_began`, `progress`, `upload_received`, `operation_ended`, `scenario_step` and `scenario_datagram` (only with `--scenario`, see [Scenarios for the mock target](mock-scenarios.md#running-adl_mock-with-a-scenario)) and `stopped`. The keys of each, and what a reader should do with a key or a format number it does not know, are in [The mock target](../mock-target.md#output).
+The events are `started`, `operation_began`, `progress`, `upload_received`, `operation_ended`, `scenario_step` and `scenario_datagram` (only with `--scenario`, see [Scenarios for the mock target](mock-scenarios.md#running-adl_mock-with-a-scenario)) and `stopped`. [The mock target](../mock-target.md#output) lists the keys of each event. It also says how a reader treats a key or a format number that it does not know.
 
 ### Exit codes
 
 | Code | Meaning |
 | --- | --- |
 | 0 | It stopped as asked (`--operations` served, `--seconds` passed), or printed `--help`, `--version` or `--scenario-actions` |
-| 1 | The run failed: the platform would not start, or waiting on the network failed (`stopped` says `error`) |
+| 1 | The run failed: the platform did not start, or waiting on the network failed (`stopped` says `error`) |
 | 2 | Wrong usage. Nothing was started |
 | 3 | A folder cannot be used: `--holds` is not a folder or cannot be read, or `--storage` is not a folder and cannot be made |
 | 4 | A port cannot be opened: it is in use, or needs a privilege |
 | 5 | The scenario file given with `--scenario` cannot be read or is refused. The sentence on standard error says why ([the page of scenarios](mock-scenarios.md#a-file-that-is-refused)) |
 
-On exits 2, 3, 4 and 5 no event is written: the target never started.
+On exits 2, 3, 4 and 5 the program writes no event, because the target never started.
 
 ### Messages
 
@@ -244,8 +248,8 @@ Each message is one line of standard error, after `adl_mock: `. A usage error en
 | `--part takes <hardware>:<part number>[:<amendment>[:<designation>]]` | 2 | Write the part in that form |
 | `the hardware of --part takes 1 to 254 printable ASCII characters` | 2 | Give the hardware a name of that length |
 | `the part number of --part takes 1 to 254 printable ASCII characters` | 2 | The same for the part number |
-| `the amendment of --part takes 0 to 254 printable ASCII characters` | 2 | The same for the amendment, which may be left out |
-| `the designation of --part takes 1 to 254 printable ASCII characters` | 2 | The same for the designation, which if left out is the hardware's name |
+| `the amendment of --part takes 0 to 254 printable ASCII characters` | 2 | The same for the amendment. You can leave it out |
+| `the designation of --part takes 1 to 254 printable ASCII characters` | 2 | The same for the designation. If you leave it out, the designation is the hardware's name |
 | `the parts given with --part do not fit in a configuration list` | 2 | Give fewer parts, or shorter names |
 | `<option> needs a folder` | 2 | `--holds` and `--storage` take a folder, not an empty text |
 | `--address takes an IPv4 address such as 127.0.0.1` | 2 | Write four numbers from 0 to 255 with dots between them |
@@ -253,17 +257,17 @@ Each message is one line of standard error, after `adl_mock: `. A usage error en
 | `--refuse-code takes 0x1000 or 0x1002` | 2 | Use one of the two codes |
 | `--refuse-code needs --refuse` | 2 | Say which operation to refuse |
 | `--wait-first and --wait-every cannot both be given` | 2 | Give one of them |
-| `--silent needs --seconds, because the operation never ends` | 2 | Say how long it should run |
+| `--silent needs --seconds, because the operation never ends` | 2 | Say for how many seconds it runs |
 | `--scenario needs a file` | 2 | `--scenario` takes the path of a file, not an empty text |
 | `--scenario cannot be used with <option>: the scenario sets the faults` | 2 | Take the fault option out, or put the fault in the scenario |
-| `--scenario with a step that goes silent needs --seconds, because the operation never ends` | 2 | Say how long it should run, as `--silent` needs |
+| `--scenario with a step that goes silent needs --seconds, because the operation never ends` | 2 | Say for how many seconds it runs, as `--silent` needs |
 | `--scenario <file>: <sentence>` | 5 | The file cannot be read, or it is not a scenario this version can use. The sentence says which step and what is wrong: [A file that is refused](mock-scenarios.md#a-file-that-is-refused) lists them |
-| `the hardware ID and position make <name>, which is not a name every system can use for a file` | 2 | Choose another `--hardware-id` or `--position`: the protocol files are named after them |
-| `--holds <folder>: <reason>` | 3 | The folder is not there, is not a folder, or cannot be read. The reason is the system's; the program says `not a folder` when it is a file |
+| `the hardware ID and position make <name>, which is not a name every system can use for a file` | 2 | Choose another `--hardware-id` or `--position`. The protocol files take their names from them |
+| `--holds <folder>: <reason>` | 3 | The folder is not there, is not a folder, or cannot be read. The reason is the system's reason. The program says `not a folder` when the path is a file |
 | `--storage <folder>: <reason>` | 3 | The folder cannot be made or is not a folder |
-| `the FIND port could not be bound: <reason>` | 4 | The port is in use, or needs a privilege. The reason is `port <n>: ` and the system's name for the error. When that is `permission denied` it ends `(a port below 1024 may need extra privilege; see Troubleshooting)`: on Linux and macOS give `--find-port` a high port, and the loader the same one |
+| `the FIND port could not be bound: <reason>` | 4 | The port is in use, or needs a privilege. The reason is `port <n>: ` and the system's name for the error. When that name is `permission denied`, the reason ends `(a port below 1024 may need extra privilege; see Troubleshooting)`. On Linux and macOS, give `--find-port` a high port, and give the loader the same port |
 | `the TFTP port could not be bound: <reason>` | 4 | The same, for `--tftp-port` |
-| `the platform could not start (<reason>)` | 1 | The system would not give the program what it needs to run. Report it ([Support](../support.md)) |
+| `the platform could not start (<reason>)` | 1 | The system did not give the program what it needs to run. Report it ([Support](../support.md)) |
 | `waiting on the network failed` | 1 | The run ended in the middle: `stopped` says `error`. Start it again |
 
 These come while it runs, and do not end it:
@@ -279,13 +283,17 @@ These come while it runs, and do not end it:
 
 ### On one computer
 
-FIND is fixed to port 1001. Two programs on one computer sharing that port is not reliable, so a loader on the same computer names the target by its address, as the window's does. On Linux and macOS ports below 1024 (59 and 1001) may need privileges: give `--tftp-port` and `--find-port` high ports and tell the loader the TFTP port. The default address, `127.0.0.1`, listens on this computer only and raises no firewall prompt; a rig that wants the network says `--address 0.0.0.0` (or the address of one interface).
+FIND always uses port 1001. Two programs on one computer cannot share that port reliably. So a loader on the same computer names the target by its address, as the window's loader does. On Linux and macOS, ports below 1024 (59 and 1001) can need privileges. Give `--tftp-port` and `--find-port` high ports, and tell the loader the TFTP port.
 
-Several targets on one computer: the engine writes some of its datagrams from ports of its own, from 40000 up, on the address it listens on, so two targets on one address take those ports from each other. Give each its own address (`127.0.0.2`, `127.0.0.3` and so on; each has port 59 and port 1001). A datagram that cannot be sent because its port is taken is lost, as UDP allows, and the loader's operation then times out.
+The default address, `127.0.0.1`, listens on this computer only. It raises no firewall prompt. A rig that needs the network gives `--address 0.0.0.0` (or the address of one interface).
+
+Several targets can run on one computer. The engine writes some of its datagrams from ports of its own. These ports start at 40000, on the address that the target listens on. So two targets on one address take those ports from each other.
+
+Give each target its own address (`127.0.0.2`, `127.0.0.3` and so on). Each address has port 59 and port 1001. The program loses a datagram that it cannot send because its port is in use. UDP allows this. The loader's operation then times out.
 
 ## `adl_make_set`
 
-`adl_make_set` makes a media set from a description file, with no window, and says what a media set holds. It is for a build or a script that makes the same media set again from a file, and for a program that needs the facts of a set. It is in the release packages beside the other programs ([Installing](installing.md#getting-the-programs)). It has three commands, which are separate on purpose:
+`adl_make_set` makes a media set from a description file, with no window, and says what a media set holds. It is for a build or a script that makes the same media set again from a file. It is also for a program that needs the facts of a set. It is in the release packages beside the other programs ([Installing](installing.md#getting-the-programs)). It has three commands, which are separate on purpose:
 
 ```text
 usage: adl_make_set make <description> --output <folder> [--source-root <folder>] [--json]
@@ -301,11 +309,11 @@ what one holds. With --json the result is JSON on standard output.
 
 | Command | What it does | What it writes |
 | --- | --- | --- |
-| `make <description> --output <folder>` | Reads the description file ([the description](../file-reference.md#the-media-set-description)) and the files it names, builds the set, writes it beside `--output`, reads it back and checks it with the loader's own check, and only then moves it into place | The media set folder |
+| `make <description> --output <folder>` | Reads the description file ([the description](../file-reference.md#the-media-set-description)) and the files it names. Builds the set and writes it beside `--output`. Reads it back and checks it with the loader's own check. Then moves it into place | The media set folder |
 | `verify <folder>` | Runs the loader's own check on a media set folder, the check that the loader runs when you choose a folder | Nothing |
-| `inspect <folder>` | Reads a media set (any set, not only one that `make` wrote) and says everything a comparison or a list of its contents needs ([the inspection](../file-reference.md#the-media-set-inspection)) | Nothing |
+| `inspect <folder>` | Reads a media set. It can be any set, not only one that `make` wrote. Says everything that a comparison or a list of its contents needs ([the inspection](../file-reference.md#the-media-set-inspection)) | Nothing |
 
-It is the media set generator's window without the window: it makes the sets the same way, by the same rules for names and part numbers, and what it makes is read by the loader. The output for a description is the same bytes on every run and every desktop.
+It does what the media set generator's window does, without the window. It makes the sets the same way, by the same rules for names and part numbers. The loader reads what it makes. The output for a description is the same bytes on every run and every desktop.
 
 ### The options
 
@@ -313,59 +321,67 @@ It is the media set generator's window without the window: it makes the sets the
 | --- | --- | --- |
 | `<description>` | `make` | The description file. Give it once |
 | `<folder>` | `verify`, `inspect` | The media set folder: the one that has `member_001` in it. Give it once |
-| `--output <folder>` | `make`, required | The folder that becomes the media set. It is made, with its parents, if it does not exist. If it exists it must be empty (an empty folder is taken over), and a folder with anything in it is refused and not touched. The generator's window adds `_2` to a name that is taken; this command does not, so that a program knows where the set is |
+| `--output <folder>` | `make`, required | The folder that becomes the media set. The program makes it, with its parents, if it does not exist. If it exists, it must be empty. The program takes over an empty folder. It refuses a folder with anything in it and does not touch it. The generator's window adds `_2` to a name that is taken. This command does not, so that a program knows where the set is |
 | `--source-root <folder>` | `make` | The folder that a file's `source` in the description is relative to. The default is the folder that holds the description file |
 | `--json` | all | Write the result as JSON on standard output ([below](#what-adl_make_set-writes)). Without it, a few plain lines |
 | `--help` | | Print the usage and exit with 0 |
 | `--version` | | Print `adl_make_set <version> events 1` and exit with 0 |
 
-A path or a name in an argument can have any characters in it, on Windows as elsewhere (accented letters, Japanese, an emoji): the program takes its arguments as Unicode, and prints a path as UTF-8, which a Windows console shows correctly when it is set to UTF-8 (`chcp 65001`). No command handles a signal: stopping `make` abandons it, and leaves a folder `<output>.writing` beside the output, which you can delete (the next run uses `<output>.writing_2` and so on).
+A path or a name in an argument can have any characters in it, on Windows as elsewhere (accented letters, Japanese, an emoji). The program takes its arguments as Unicode. It prints a path as UTF-8. A Windows console shows UTF-8 correctly when you set it to UTF-8 (`chcp 65001`).
+
+No command handles a signal. If you stop `make`, it abandons its work and leaves a folder `<output>.writing` beside the output. You can delete that folder. The next run uses `<output>.writing_2` and so on.
 
 ### What `make` does
 
-1. It reads the description. The description's limits and every rule are checked before anything is read from the disk. Each thing that is wrong is said, with its place in the file.
-2. It checks that `--output` is free. A folder with anything in it ends the run with exit code 4, before any file is read.
+1. It reads the description. It checks the description's limits and every rule before it reads anything from the disk. It says each thing that is wrong, with its place in the file.
+2. It checks that `--output` is free. A folder with anything in it ends the run with exit code 4. This happens before the program reads any file.
 3. It reads every source file whole, counting the bytes.
 4. It builds each load and the set, and writes the members to `<output>.writing` beside the output.
-5. It reads that folder back and checks it as the loader does: every file, every CRC and every check value. A set that does not read, or is not the one described, is removed and the run ends with exit code 1.
-6. It moves the set into place. A set is in `--output` whole and checked, or not at all. Whatever fails after step 4 removes what was written, and says whether anything is left.
+5. It reads that folder back and checks it as the loader does. It checks every file, every CRC and every check value. If the set does not read, or is not the one described, the program removes it. The run ends with exit code 1.
+6. It moves the set into place. The set is in `--output` whole and checked, or it is not there at all. A failure after step 4 removes what the program wrote. The program says whether anything remains.
 
 ### What `adl_make_set` writes
 
-Without `--json`, `make` and `verify` write one line for the set in the form of `adl_write_payloads`, `<part number>: <n> members, <n> files, <n> loads, <n> batches, <n> findings -> <folder>`, then one indented line for each finding ([Findings of the media set check](findings.md)). A count of one is written `1 member`, `1 file`, `1 load`, `1 batch` or `1 finding`. `inspect` writes that line, then one line for each load, `load <part number> (<header file>, member <n>): <n> data files, <n> support files`, and one for each finding. These lines are for a person and are not a format. A failure is one sentence on the error output, `adl_make_set: ` and the sentence, and nothing on standard output.
+Without `--json`, `make` and `verify` write one line for the set. The line has the form that `adl_write_payloads` uses: `<part number>: <n> members, <n> files, <n> loads, <n> batches, <n> findings -> <folder>`. Then they write one indented line for each finding ([Findings of the media set check](findings.md)). For a count of one, the program writes `1 member`, `1 file`, `1 load`, `1 batch` or `1 finding`.
 
-With `--json`, `make` and `verify` write JSON lines on standard output and nothing else: one object on a line, UTF-8, ended by a line feed (on Windows a carriage return may come before it, and a reader accepts both), each written when it happens. Every event has `event` first and `t` second, the seconds since the program started with milliseconds. A reader ignores a key it does not know. The first event is `started` and the last is `finished`, whose `exit_code` is the program's exit code.
+`inspect` writes that line. Then it writes one line for each load, `load <part number> (<header file>, member <n>): <n> data files, <n> support files`, and one line for each finding. These lines are for a person and are not a format.
+
+A failure is one sentence on the error output: `adl_make_set: ` and the sentence. The program writes nothing on standard output.
+
+With `--json`, `make` and `verify` write JSON lines on standard output and nothing else. Each line is one object in UTF-8, ended by a line feed. The program writes each line when the event happens. On Windows a carriage return can come before the line feed, and a reader accepts both.
+
+Every event has `event` first and `t` second. `t` is the seconds since the program started, with milliseconds. A reader ignores a key that it does not know. The first event is `started` and the last is `finished`. The `exit_code` of `finished` is the program's exit code.
 
 | `event` | Command | When | Keys beside `event` and `t` |
 | --- | --- | --- | --- |
-| `started` | both | First | `program`, `version`, `events` (the number of this format of events, 1: a reader refuses a number it does not know), `command` (`make` or `verify`), and `description` and `output` for `make` or `folder` for `verify`, as they were given |
+| `started` | both | First | `program`, `version`, `events` (the number of this format of events, 1), `command` (`make` or `verify`), `description` and `output` for `make`, or `folder` for `verify`. These three keys are as they were given. A reader refuses an `events` number that it does not know |
 | `description_read` | `make` | The description is valid | `media_set_part_number`, `members`, `loads` (the count), `files` (the count of source files), `batch` (`true` or `false`) |
-| `progress` | `make` | While the source files are read | `percent`: whole percent of the bytes read, at most one event for each value, never going down |
+| `progress` | `make` | While the source files are read | `percent`: whole percent of the bytes read. There is at most one event for each value. The value never goes down |
 | `set_written` | `make` | The members are on disk, before they are checked | `members`, `files` (every file on every member, the lists included), `bytes` (the size of all of them) |
-| `media_set_checked` | both | The loader's check found the set good | `path` (`--output` or the folder given), `part_number`, `members`, `loads` (the count), `batches` (the count), `files` (every file on every member), `findings` (a list of sentences `clause: message`) |
+| `media_set_checked` | both | The loader's check found the set good | `path` (`--output` or the folder given), `part_number`, `members`, `loads` (the count) and `batches` (the count). `files` is every file on every member. `findings` is a list of sentences `clause: message` |
 | `log` | both | Any time | `severity` (`info`, `note`, `warning` or `error`) and `text`. `make` writes a `note` when it takes over an empty output folder, and an `error` for each thing that is wrong in a description |
-| `finished` | both | Last | `result` (`completed` or `failed`), `reason`, `detail` (one English sentence), `exit_code`, and `output` (`make`: the folder when it completed, otherwise `null`), `members`, `files` and `finding_count` (`null` when no set was read) |
+| `finished` | both | Last | `result` (`completed` or `failed`), `reason`, `detail` (one English sentence), `exit_code`, `output`, `members`, `files` and `finding_count`. For `make`, `output` is the folder when it completed, and `null` otherwise. `members`, `files` and `finding_count` are `null` when no set was read |
 
-For `make`, `media_set_checked` is written before the set is moved into place: **the set is in `--output` only when `finished` says `completed`.** Wrong usage writes no events: one sentence and the usage on the error output, and exit code 2.
+For `make`, the program writes `media_set_checked` before it moves the set into place. **The set is in `--output` only when `finished` says `completed`.** Wrong usage writes no events. It writes one sentence and the usage on the error output, and the exit code is 2.
 
-`inspect --json` does not write events. It writes one JSON object on one line, which has its own `format`, `kind`, `result`, `reason` and `exit_code` and holds the facts of the set; a folder that is not a media set gives the same object with the failure in it. [The media set inspection](../file-reference.md#the-media-set-inspection) gives every key.
+`inspect --json` does not write events. It writes one JSON object on one line. The object has its own `format`, `kind`, `result`, `reason` and `exit_code`, and it holds the facts of the set. A folder that is not a media set gives the same object with the failure in it. [The media set inspection](../file-reference.md#the-media-set-inspection) gives every key.
 
 ### Exit codes of `adl_make_set`
 
 | Code | `reason` | Meaning |
 | --- | --- | --- |
 | 0 | `completed` | Done. A finding, a place where the set departs from the standard's recommendations, does not stop it |
-| 1 | `set_invalid` | The set does not read or does not verify: for `make` the set that was just written (nothing is kept), for `verify` and `inspect` the folder given. For these two it is the result they exist to report |
+| 1 | `set_invalid` | The set does not read or does not verify. For `make`, this is the set that the program just wrote, and the program keeps nothing. For `verify` and `inspect`, it is the folder given. For these two commands, this is the result that they exist to report |
 | 2 | `usage` | The command line cannot be used. Nothing was written and there are no events |
 | 3 | `description_invalid`, `source_unreadable`, `folder_unreadable` | An input cannot be used: the description file, a source file that it names, or the folder given to `verify` or `inspect` |
 | 4 | `output_exists` | `--output` is there already and is not an empty folder. Nothing was touched |
-| 5 | `local_error` | The computer ran out of memory, a folder could not be made or written, the disk is full, the set could not be moved into place, or standard output could not be written |
+| 5 | `local_error` | One of these happened. The computer ran out of memory, or the disk is full. The program could not make or write a folder, move the set into place, or write standard output |
 
-`reason` is one word for a program to read; `detail` is the sentence for a person. The exit code that `finished` says is the one the program ends with.
+`reason` is one word for a program to read. `detail` is the sentence for a person. The `exit_code` in `finished` is the exit code that the program ends with.
 
 ### Messages of `adl_make_set`
 
-The program prints a sentence on the error output (or in `detail` and in a `log` event with `--json`) for each of these. `<where>` is a place in the description, written as the reader found it: `loads[1].files[0].source`. The places are `format`, `kind`, `media_set.part_number`, `media_set.members`, `media_set.files_check`, `media_set.files_list_check`, `loads[n].part_number`, `loads[n].header_file`, `loads[n].type`, `loads[n].target_hardware_ids`, `loads[n].check`, `loads[n].files`, `loads[n].files[n].source`, `loads[n].files[n].name`, `loads[n].files[n].kind`, `loads[n].files[n].check`, `batch.part_number`, `batch.file_name`, `batch.comment` and `batch.targets`, with `[n]` for the number of an entry of a list, counted from 0.
+The program prints a sentence on the error output (or in `detail` and in a `log` event with `--json`) for each of these. `<where>` is a place in the description, written as the reader found it: `loads[1].files[0].source`. The places are `format`, `kind`, `media_set.part_number`, `media_set.members`, `media_set.files_check`, `media_set.files_list_check`, `loads[n].part_number`, `loads[n].header_file`, `loads[n].type`, `loads[n].target_hardware_ids`, `loads[n].check`, `loads[n].files`, `loads[n].files[n].source`, `loads[n].files[n].name`, `loads[n].files[n].kind`, `loads[n].files[n].check`, `batch.part_number`, `batch.file_name`, `batch.comment` and `batch.targets`. `[n]` stands for the number of an entry of a list, counted from 0.
 
 **Wrong usage (exit code 2)**
 
@@ -402,15 +418,15 @@ The program prints a sentence on the error output (or in `detail` and in a `log`
 | `format: expected a whole number.` | `format` is not a number. |
 | `kind: expected one of adl-media-set-description.` | The file is not a media set description. |
 | `More than 20000 files in all.` | A description names at most 20000 files. |
-| `<where>: <clause>: <what the standard recommends>` | A name or a part number breaks a rule that the generator's window marks too: the clause of ARINC 665-3 and what it asks, as in [Findings of the media set check](findings.md). |
-| `<where>: this name will not work on every system.` | A name has a character that a folder name cannot hold on every system, ends in a dot or a space, or is a device name such as `CON`. |
+| `<where>: <clause>: <what the standard recommends>` | A name or a part number breaks a rule that the generator's window marks too. The message gives the clause of ARINC 665-3 and what it asks, as in [Findings of the media set check](findings.md). |
+| `<where>: this name will not work on every system.` | A name has a character that a folder name cannot hold on every system. Or it ends in a dot or a space. Or it is a device name such as `CON`. |
 | `<where>: another file of this load has this name.` | Two files of a load have names that differ only in capitals. |
 | `<where>: another load has this part number.` and `<where>: another load has this header file name.` | Two loads have the same part number or header file name. |
 | `<where>: this hardware id is given twice.` | A target hardware ID is repeated in a load. |
 | `<where>: the load has no data file.` | A load has only support files. |
 | `<where>: the media set part number is empty` and the like (`the load part number is empty`, `the header file name is empty`, `the batch part number is empty`, `the batch file name is empty`, `the name is empty`) | A text that has to be given is empty. |
 | `<where>: the number of members is not from 1 to 255.` and `<where>: the set has no load.` | The set is outside what a media set can be. |
-| `<where>: the batch names no target.` and `<where>: the target gets no load.` | A batch has to name a target, and each target a load. |
+| `<where>: the batch names no target.` and `<where>: the target gets no load.` | A batch must name a target, and each target must name a load. |
 | `<where>: no load of the set has this part number.` | A batch target names a load that the description does not have. |
 | `The load could not be built: <reason>.` and `The media set could not be built: <reason>.` | The ARINC 665 library refused what was described, for the reason it gives. |
 
@@ -424,7 +440,7 @@ The program prints a sentence on the error output (or in `detail` and in a `log`
 | `<folder> is there already and is not an empty folder.` | 4 (`output_exists`) | `--output` is taken. Give another folder, or remove what is there. |
 | `The media set could not be written below <folder> (<what the system said>).` | 5 (`local_error`) | A folder could not be made or written, or the disk is full. |
 | `The media set could not be written below <folder>: <reason> (<path>).` | 5 (`local_error`) | A file could not be written. What had been written is removed. |
-| `Too many unfinished sets (<name>.writing...) are beside the output.` | 5 (`local_error`) | There are a hundred folders `<output>.writing` and so on beside the output, left by runs that were stopped. Delete them. |
+| `Too many unfinished sets (<name>.writing...) are beside the output.` | 5 (`local_error`) | There are a hundred folders `<output>.writing` and so on beside the output. Runs that were stopped left them. Delete them. |
 | `The media set could not be put in place at <folder> (<what the system said>).` | 5 (`local_error`) | The finished set could not be moved to `--output`. |
 | `Nothing was kept: what had been written was removed.` | | Said after a failure that came after the writing started: nothing is left of the set. |
 | `What had been written could not be removed, and is still in <folder>.` | | Said instead of the one above when the folder `<output>.writing` could not be removed. Remove it. |
@@ -442,11 +458,11 @@ The program prints a sentence on the error output (or in `detail` and in a `log`
 | `The written media set is not the one described: <what>.` | What was read back is not what the description says (a part number, a number of members or loads or files). Nothing is kept. Report it. |
 | `The media set could not be read: <reason> (<path>).` and `The media set could not be read: <reason>.` | `verify` or `inspect` could not read the folder as a media set, or the set does not verify. The reason is the loader's: the same as when it refuses the folder. |
 
-And the plain lines of success: `Media set <part number> written and verified: <n> members, <n> files, <n> findings.` is the `detail` of a `make` that completed, `Media set <part number> verified: ...` that of `verify`, and `Media set <part number> read: ...` that of `inspect`.
+These are the plain lines of success. `Media set <part number> written and verified: <n> members, <n> files, <n> findings.` is the `detail` of a `make` that completed. `Media set <part number> verified: ...` is the `detail` of `verify`. `Media set <part number> read: ...` is the `detail` of `inspect`.
 
 ### An example
 
-A description and its files are in `sets/`, as in [the description](../file-reference.md#the-media-set-description). On Windows, with the Release build, `make` is run with `--json`, and the same set is then checked and read:
+A description and its files are in `sets/`, as in [the description](../file-reference.md#the-media-set-description). In this example, `make` runs with `--json` on Windows, with the Release build. Then `verify` checks the same set:
 
 ```text
 > adl_make_set make sets\acm.json --output out\ACM-SET-0001 --json
@@ -467,7 +483,7 @@ ACM-SET-0001: 2 members, 13 files, 2 loads, 1 batch, 2 findings -> out\ACM-SET-0
     2.2.3.2: the data file NAVDATA.LUP is not a whole number of 16-bit words
 ```
 
-The two findings are the standard's recommendation that a data file be a whole number of 16-bit words; the two files have 81 and 5 bytes. A finding does not stop anything.
+Both findings come from the standard's recommendation that a data file be a whole number of 16-bit words. The two files have 81 and 5 bytes. A finding does not stop anything.
 
 Running `make` again with the same `--output` ends with exit code 4, because the set is there:
 
@@ -480,7 +496,9 @@ adl_make_set: out\ACM-SET-0001 is there already and is not an empty folder.
 
 ## `adl_load`
 
-It runs one ARINC 615A operation on one target, or looks for targets, with no window, and is for scripts and other programs: what it does is written as lines of JSON that a program can read, and its exit code says how it ended. It does what the loader's window does for one target (an Information operation, an upload, a download, FIND). It is in the release packages beside the other programs ([Installing](installing.md#getting-the-programs)). Its text is English only, in every language. [The command adl_load](../load-command.md) is the page for programmers: every event, every key of the record and how the tests hold them.
+It runs one ARINC 615A operation on one target, or looks for targets, with no window. It is for scripts and other programs. It writes what it does as lines of JSON that a program can read. Its exit code says how the operation ended. It does what the loader's window does for one target (an Information operation, an upload, a download, FIND).
+
+The release packages hold it beside the other programs ([Installing](installing.md#getting-the-programs)). Its text is English only, in every language. [The command adl_load](../load-command.md) is the page for programmers. It lists every event, every key of the record and how the tests hold them.
 
 ```text
 usage:
@@ -539,64 +557,68 @@ The text is English. Killing the program abandons the operation and the target t
 out by itself.
 ```
 
-Options are written `--name value`, with a space. An option that takes several values is given several times. A value that begins with `--` is taken to be the next option, so a folder or a name that begins that way is written `./--name`.
+Write an option as `--name value`, with a space. Give an option that takes several values several times. The program takes a value that begins with `--` as the next option. So write a folder or a name that begins that way as `./--name`.
 
 | Option | What it does |
 | --- | --- |
 | `--target <ipv4>` | The target's address, four numbers of 0 to 255 separated by dots. |
-| `--position <THW_ID_POS>` | The target's `THW_ID_POS` as it names itself, for example `HNPFMS_L`: 1 to 240 characters, none of them a control character, a slash or a backslash. For a download also none that a folder name cannot hold, because the download folder is named after it. |
-| `--media-set <folder>` | An upload: the folder of the media set, as the media set generator writes it. It is read and checked before the target is asked anything. A large set takes a while to read, and nothing is written until it has been read. |
+| `--position <THW_ID_POS>` | The target's `THW_ID_POS` as it names itself, for example `HNPFMS_L`. It has 1 to 240 characters. None of the characters is a control character, a slash or a backslash. For a download, no character is one that a folder name cannot hold. The download folder takes its name from the `THW_ID_POS`. |
+| `--media-set <folder>` | An upload: the folder of the media set, as the media set generator writes it. The program reads and checks it before it asks the target anything. A large set takes a while to read. The program writes nothing until it has read the set. |
 | `--load <part number>` | An upload: a load of the media set, by part number. Give it once for each load. They are sent in the order given. |
 | `--all-loads` | An upload: every load of the media set. |
-| `--into <folder>` | A download: the folder to write into. A folder of its own, `DNLD_DATA_<THW_ID_POS>_<number>`, is made inside it. |
+| `--into <folder>` | A download: the folder to write into. The program makes a folder of its own, `DNLD_DATA_<THW_ID_POS>_<number>`, inside it. |
 | `--file <name>` | A download in which you name the files. Give it once for each file. A name is a plain file name, without a path. |
-| `--pick <name>` | A download in which the target lists the files it holds and the command chooses from its list. Give it once for each file to take. A name the target does not list is a failure, and the files that it does list are still taken. |
+| `--pick <name>` | A download in which the target lists the files it holds, and the command chooses from that list. Give it once for each file to take. A name that the target does not list is a failure. The command still takes the files that the target does list. |
 | `--pick-all` | The same, taking every file the target lists. |
 | `--seconds <n>` | `find`: how long to listen, 1 to 3600 seconds. The default is three, as in the window. |
 | `--local-address <ipv4>` | The interface the sockets use. By default the loopback address for a target on this computer, and every interface otherwise. |
 | `--control-port <n>` | The port the loader listens on for what the target sends, 1 to 65535. The default is 59. A target on this computer holds port 59 itself, so the loader needs another. |
-| `--target-port <n>` | The port the target listens on for the request that starts an operation, 1 to 65535. The default is 59, the standard's, which is where a real target is. Another is for a simulated target that cannot have 59: a system that keeps low ports for privileged programs, or several targets on one address. The loader tells the target its own port in the request whenever either port is not 59, so `--target-port` alone is enough; `--control-port` is only for moving the loader's port. `find` does not have it. |
+| `--target-port <n>` | The port the target listens on for the request that starts an operation, 1 to 65535. The default is 59, the standard's port. A real target uses it. Use another port for a simulated target that cannot have 59. An example is a system that keeps low ports for privileged programs, or several targets on one address. The loader tells the target its own port in the request whenever either port is not 59. So `--target-port` alone is enough. `--control-port` is only for moving the loader's port. `find` does not have it. |
 | `--max-operations <n>` | `serve`: how many operations run at once, 1 to 64. The default is 8. |
 | `--json` | Write one JSON object on a line for each event on the standard output, and nothing else there. Without it each event is one plain line for a person to read. |
-| `--record <file>` | Write the operation record, a JSON file, when the operation ends, whatever the outcome ([Files the programs read and write](../file-reference.md#the-operation-record)). The folder it goes into has to be there. `find` writes no record. |
-| `--scenario <file>` | `information`, `upload` and `download`: the loader does something wrong on purpose, as a scenario file says, so that the way a target reacts can be seen ([the loader's scenario file](../file-reference.md#loader-scenario-file)). The file is read and checked before a port or a folder is opened or an event is written, and a file that cannot be used is exit code 5. `find` and `serve` do not have the option, and a `serve` request does not take it. Without the option the loader does nothing of the kind. |
+| `--record <file>` | Write the operation record, a JSON file, when the operation ends, whatever the outcome ([Files the programs read and write](../file-reference.md#the-operation-record)). The folder it goes into must be there. `find` writes no record. |
+| `--scenario <file>` | `information`, `upload` and `download`: the loader does something wrong on purpose, as a scenario file says. This shows how a target reacts ([the loader's scenario file](../file-reference.md#loader-scenario-file)). The program reads and checks the file before it opens a port or a folder or writes an event. A file that cannot be used gives exit code 5. `find` and `serve` do not have the option, and a `serve` request does not take it. Without the option the loader does nothing of the kind. |
 
 `--help` prints the usage and `--version` prints one line, `adl_load <version> events 1`, and both end with 0.
 
-Every event has `event` first and `t` second, the seconds since the program started. The events are `started` (first), `target_found`, `media_set_checked`, `log`, `configuration`, `progress`, `file_list`, `file_received` and `finished` (last), and with `--scenario` `scenario_step`. `finished` carries the `result` (`completed` or `failed`), the `reason`, the `status_code` the target last reported (or `null`), a `detail` sentence and the `exit_code`. The reasons are `completed`, `target_refused`, `target_aborted`, `load_failed`, `missing_files`, `protocol_error`, `aborted`, `usage`, `media_set_unreadable`, `media_set_changed`, `no_answer` and `local_error`.
+Every event has `event` first and `t` second. `t` is the seconds since the program started. The events are `started` (first), `target_found`, `media_set_checked`, `log`, `configuration`, `progress`, `file_list`, `file_received` and `finished` (last). With `--scenario` there is also `scenario_step`.
 
-Killing `adl_load` abandons the operation, and a target that was in an operation times out by itself. One `adl_load` is one operation on one target, with no retries; [`adl_load serve`](#adl_load-serve-one-loader-several-targets) runs several operations from one process.
+`finished` carries the `result` (`completed` or `failed`), the `reason`, the `status_code` that the target last reported (or `null`), a `detail` sentence and the `exit_code`. The reasons are `completed`, `target_refused`, `target_aborted`, `load_failed`, `missing_files`, `protocol_error`, `aborted`, `usage`, `media_set_unreadable`, `media_set_changed`, `no_answer` and `local_error`.
+
+If you kill `adl_load`, it abandons the operation. A target that was in an operation times out by itself. One `adl_load` is one operation on one target, with no retries. [`adl_load serve`](#adl_load-serve-one-loader-several-targets) runs several operations from one process.
 
 ### `adl_load --scenario`: faults on purpose
 
-A supplier of a target can make the loader misbehave, at the moments the file says and the same way every run, to see how the target reacts. The loader's side of a session is the datagrams it sends, and a scenario file says which of them to lose, repeat, delay, hold back, damage or replace, and when the loader is to stop sending or to abort. [The loader's scenario file](../file-reference.md#loader-scenario-file) describes the file and what each action does. It is the sibling of the file `adl_mock --scenario` reads ([Scenarios for the mock target](mock-scenarios.md)): the same top level, the same moments and the same random numbers.
+A supplier of a target can make the loader misbehave. The loader does this at the moments that the file says, and the same way on every run. This shows how the target reacts.
 
-The commands never say that a target is right or wrong. They say what the loader did and when, and how the operation ended; what a target should have done is for the person who reads them.
+The loader's side of a session is the datagrams that it sends. A scenario file says which datagrams to lose, repeat, delay, hold back, damage or replace. It also says when the loader is to stop sending or to abort. [The loader's scenario file](../file-reference.md#loader-scenario-file) describes the file and what each action does. The file is the sibling of the file that `adl_mock --scenario` reads ([Scenarios for the mock target](mock-scenarios.md)). It has the same top level, the same moments and the same random numbers.
+
+The commands never say that a target is right or wrong. They say what the loader did and when, and how the operation ended. The person who reads them judges what the target did.
 
 With `--scenario` the program reads and checks the file first, and writes these as well:
 
 | Event | What it says |
 | --- | --- |
-| `started` | The keys `scenario` (the file as it was given), `scenario_steps` (how many steps it has) and `scenario_seed` (a number, or `null` when the file has none), after the others. |
-| `scenario_step` | A step of the file acted. `step` is its number in the file, from 1; `trigger` (`request`, `status_file` or `after_ms`) and `at` (the number of the request or status file, or the milliseconds) say what put it in effect; `operation` is `information`, `upload`, `download_media_defined` or `download_operator_defined`; `action` is the step's action; `applied` is `true`. `datagram` (`request`, `option_ack`, `ack`, `data` or `error`), `file`, `block` and `to` (the address and port the datagram was for) say which datagram was acted on, each `null` where it does not apply and all four `null` for `abort` and `silent`. Then the one number the action used, under the key the file has for it: `copies` (duplicate), `ms` (delay), `within_ms` (reorder), `for_ms` (silent, which is `null` for a silence to the end of the operation), `delta` (length), `code` (error), `seconds` (wait) or `status` (abort_message and abort); drop, corrupt and check_value have none. It is written when the step acts, before the events of what follows from it. |
-| `finished` | The key `scenario_unused`: the numbers of the steps that were in effect for this operation and never acted, a list that is empty when every one did. A step for another operation is not in it. A run that did not do what the file says is seen here. |
+| `started` | `scenario` is the file as it was given. `scenario_steps` is how many steps it has. `scenario_seed` is a number, or `null` when the file has none. The program writes these keys after the others. |
+| `scenario_step` | A step of the file acted. `step` is its number in the file, from 1. `trigger` (`request`, `status_file` or `after_ms`) and `at` (the number of the request or status file, or the milliseconds) say what put the step in effect. `operation` is `information`, `upload`, `download_media_defined` or `download_operator_defined`. `action` is the step's action. `applied` is `true`. `datagram` (`request`, `option_ack`, `ack`, `data` or `error`), `file`, `block` and `to` say which datagram the step acted on. `to` is the address and port that the datagram was for. Each of the four is `null` where it does not apply. All four are `null` for `abort` and `silent`. Then the event has the one number that the action used. It is under the key that the file has for it. `copies` is for duplicate. `ms` is for delay. `within_ms` is for reorder. `for_ms` is for silent, and it is `null` for a silence to the end of the operation. `delta` is for length. `code` is for error. `seconds` is for wait. `status` is for abort_message and abort. Drop, corrupt and check_value have none. The program writes the event when the step acts, before the events of what follows from it. |
+| `finished` | The key `scenario_unused` is a list of the numbers of the steps that were in effect for this operation and never acted. The list is empty when every step acted. A step for another operation is not in it. A run that did not do what the file says shows here. |
 
-The same scenario file against the same target gives the same `scenario_step` events from one run to the next (`t` and the port in `to` are the target's and the clock's), for a trigger that counts requests and status files. A trigger in milliseconds is as exact as the clock and the target are.
+For a trigger that counts requests and status files, the same scenario file against the same target gives the same `scenario_step` events on every run. The exceptions are `t` and the port in `to`, which come from the clock and the target. A trigger in milliseconds is as exact as the clock and the target are.
 
 ### Exit codes of `adl_load`
 
 | Code | Reason | Meaning |
 | --- | --- | --- |
-| 0 | `completed` | The operation completed, and for an upload every load did. For `find`: it ran, and it may have found nothing. `--help` and `--version` also end with 0. |
-| 1 | `target_refused`, `target_aborted`, `load_failed`, `missing_files`, `protocol_error`, `aborted` | The operation ran and ended in a failure: the target refused it or ended it, the target failed a load, a download ended with fewer files than were asked for, or what the target sent could not be understood. |
+| 0 | `completed` | The operation completed. For an upload, every load completed. For `find`, the command ran. It can end with 0 when it found no target. `--help` and `--version` also end with 0. |
+| 1 | `target_refused`, `target_aborted`, `load_failed`, `missing_files`, `protocol_error`, `aborted` | The operation ran and ended in a failure. The target refused the operation or ended it. Or the target failed a load, or a download ended with fewer files than were asked for. Or the loader could not understand what the target sent. |
 | 2 | `usage` | The command line could not be used. Nothing was sent and no event was written. The reason is on the error output, with the usage after it. |
 | 3 | `media_set_unreadable`, `media_set_changed` | The media set could not be read or checked, or a file of it changed after it was checked. Not a byte of a changed file is sent. |
 | 4 | `no_answer` | The target did not answer. |
-| 5 | `local_error` | A port could not be opened, a folder could not be made, the record could not be written, or the scenario file could not be read or was refused (the last of these writes no event). |
+| 5 | `local_error` | The program could not open a port, make a folder or write the record. Or the program could not read the scenario file, or refused it. In this last case the program writes no event. |
 
 ### Messages of `adl_load`
 
-What the command line is refused with goes to the error output and ends with code 2. The sentence names the argument that is wrong.
+The program refuses a command line with a sentence on the error output. The exit code is 2. The sentence names the argument that is wrong.
 
 | Message | What to do |
 | --- | --- |
@@ -614,7 +636,7 @@ What the command line is refused with goes to the error output and ends with cod
 | `<option> takes an IPv4 address (four numbers of 0 to 255 separated by dots), not <value>.` | Write four numbers separated by dots. |
 | `--target is missing.`, `--position is missing.`, `--media-set is missing.`, `--into is missing.` | The command needs that option. |
 | `--position <value> is not a THW_ID_POS: 1 to 240 characters, none of them a control character, a slash or a backslash.` | Use the target's `THW_ID_POS`. |
-| `--position <value> is not a THW_ID_POS a download can be made for: 1 to 240 characters, none of them a control character, a slash, a backslash or a character a folder name cannot hold.` | The download folder is named after it, so a colon, an asterisk and the like are not allowed. |
+| `--position <value> is not a THW_ID_POS a download can be made for: 1 to 240 characters, none of them a control character, a slash, a backslash or a character a folder name cannot hold.` | The download folder takes its name from it, so the program does not allow a colon, an asterisk and the like. |
 | `--load and --all-loads cannot be given together.` | Give one of them. |
 | `Name the loads to send with --load, or give --all-loads.` | An upload has to say which loads. |
 | `Name the files to download with --file or --pick, or give --pick-all.` | A download has to say which files. |
@@ -624,7 +646,7 @@ What the command line is refused with goes to the error output and ends with cod
 | `The media set holds no load to send.` | The set has nothing to upload. |
 | `"<name>" is not a safe file name.` | Name the file as the target knows it: a plain name of at most 254 characters, without a path. |
 
-A scenario file that cannot be used is told on the error output with code 5, before anything is opened or written:
+The program tells you about a scenario file that it cannot use on the error output, with code 5. It does this before it opens or writes anything:
 
 | Message | What to do |
 | --- | --- |
@@ -650,13 +672,13 @@ With `--json` the sentences of what happened are in the events. In a `finished` 
 | `The target listed no file to download.` | `missing_files` | `--pick-all` or `--pick` found nothing to take in the target's list. |
 | `The target's protocol version is not supported.` | `protocol_error` | The target's files are not the version this loader speaks. |
 | `What the target sent could not be understood: <how it ended>.` | `protocol_error` | A file of an invalid structure, or one sent out of turn. |
-| `The operation was aborted: <how it ended>.` | `aborted` | Ended from this side, which `adl_load` cannot do; the window can. |
+| `The operation was aborted: <how it ended>.` | `aborted` | Ended from this side. `adl_load` cannot do this, and the window can. |
 | `The target did not answer: a file transfer timed out.` | `no_answer` | A request got no reply. |
 | `The target did not answer: <how it ended>.` | `no_answer` | `data load protocol time-out`, or `the target was silent longer than its exception timer`. |
-| `The media set could not be read: <why>.` | `media_set_unreadable` | The folder is not there, a file of the set is damaged or missing, or a file or folder in a member has a name that a media set cannot hold (anything but printable ASCII), which the sentence names. |
+| `The media set could not be read: <why>.` | `media_set_unreadable` | The folder is not there. Or a file of the set is damaged or missing. Or a file or folder in a member has a name that a media set cannot hold (anything but printable ASCII). The sentence names it. |
 | `The media set changed after it was checked: <file>.` | `media_set_changed` | A file was edited, replaced or removed after the check, before or while it was being sent. |
 | `The download folder could not be used: <why>.` | `local_error` | The folder named is a file, or cannot be made. |
-| `The operation could not run: the request was refused (<why>).` | `local_error` | The loader would not make the request. |
+| `The operation could not run: the request was refused (<why>).` | `local_error` | The loader did not make the request. |
 | `The operation could not run: the loader's port could not be opened (<code>).` | `local_error` | Another program holds the port. Choose another with `--control-port`. |
 | `The operation could not run: waiting for the network failed (<code>).` | `local_error` | The network could not be waited on. |
 | `The loader could not carry out the operation: <how it ended>.` | `local_error` | A file could not be read or written here. |
@@ -665,7 +687,7 @@ With `--json` the sentences of what happened are in the events. In a `finished` 
 | `FIND could not run: the port could not be opened (<code>).` | `local_error` | Another program holds port 1001 without sharing it, or `--local-address` is not an address of this computer. |
 | `FIND could not run: waiting for the network failed (<code>).` | `local_error` | The network could not be waited on. |
 
-The log lines that `adl_load` adds to what the target says (the target's own are in [The log, the receipt and failures](log-and-receipt.md)) are:
+`adl_load` adds log lines to what the target says. The target's own log lines are in [The log, the receipt and failures](log-and-receipt.md). The lines that `adl_load` adds are:
 
 | Message | When |
 | --- | --- |
@@ -674,7 +696,20 @@ The log lines that `adl_load` adds to what the target says (the target's own are
 | `Downloading <n> file(s) from <address> (<THW_ID_POS>)...` | A download in which you name the files starts. |
 | `Asking <address> (<THW_ID_POS>) for the files it can download...` | A download in which the target lists its files starts. |
 | `Nothing was received, so the empty download folder <folder> was removed.` | A download received nothing, so no folder is left. |
-| `Finished: <how it ended>.` | The last line: `completed`; `completed, <n> load(s) failed`; `completed, <n> file(s) missing`; `the target listed no file to download`; `the target did not answer`; `the media set could not be read`; `the media set changed after it was checked`; `the download folder could not be used`; `the operation could not run`; or how the engine ended (`denied by the target`, `aborted by the target`, `a file transfer failed` and so on). |
+| `Finished: <how it ended>.` | The last line. The texts that can follow `Finished: ` are listed below the table. |
+
+The text after `Finished: ` is one of these:
+
+- `completed`
+- `completed, <n> load(s) failed`
+- `completed, <n> file(s) missing`
+- `the target listed no file to download`
+- `the target did not answer`
+- `the media set could not be read`
+- `the media set changed after it was checked`
+- `the download folder could not be used`
+- `the operation could not run`
+- how the engine ended, for example `denied by the target`, `aborted by the target` or `a file transfer failed`
 
 Without `--json` each event is one line, and the words are for a person, not a format to read:
 
@@ -691,56 +726,74 @@ Finished: failed, <reason> (exit code <n>): <detail> [<n> targets] [files in <fo
 Scenario step <n>: <action> <key> <value>, <kind> datagram of <file> block <n> to <address>:<port> (<trigger> <n>, <operation>)
 ```
 
-A line that starts with a word and a colon (`info:`, `note:`, `warning:`, `error:`) is a log line. A control character in what a target sent is shown as `?`. A count of one is written `1 member`, `1 load`, `1 finding`, `1 file`, `1 byte` and `1 target`. A configuration item with no parts says `no parts`.
+A line that starts with a word and a colon (`info:`, `note:`, `warning:`, `error:`) is a log line. The program shows a control character in what a target sent as `?`. For a count of one, the program writes `1 member`, `1 load`, `1 finding`, `1 file`, `1 byte` or `1 target`. A configuration item with no parts says `no parts`.
 
 ### `adl_load serve`: one loader, several targets
 
-Every `adl_load` listens on the loader's port, 59, and two of them on one computer cannot both have it: of three operations started at once, the second and the third end with `The operation could not run: the loader's port could not be opened`. A real target writes to port 59, so a port of its own for each loader helps only with simulated targets. `adl_load serve` holds the port once and runs operations on several targets at once from it. It is for a program to drive: it has no plan, no retries, no schedule and no report. It runs the operations it is asked for and says what happened to each.
+Every `adl_load` listens on the loader's port, 59. Two of them on one computer cannot both have it. Of three operations started at once, the second and the third end with `The operation could not run: the loader's port could not be opened`. A real target writes to port 59. So a port of its own for each loader helps only with simulated targets.
+
+`adl_load serve` holds the port once. It runs operations on several targets at once from that port. It is for a program to drive. It has no plan, no retries, no schedule and no report. It runs the operations that a program asks for and says what happened to each.
 
 ```text
 adl_load serve [--local-address <ipv4>] [--control-port <n>] [--max-operations <n>]
 ```
 
-It opens the control port, writes `started`, and then reads requests from standard input and writes events to standard output. The output is always JSON lines. Operations on targets that are on this computer need `--local-address 127.0.0.1`, because the loader does not know the targets when it opens its port, and without the option it listens on every interface. `--max-operations`, 1 to 64 and 8 by default, is how many operations run at once. `--json` is accepted and changes nothing.
+It opens the control port and writes `started`. Then it reads requests from standard input and writes events to standard output. The output is always JSON lines.
 
-An operation is told from another by the address its datagrams come from, so **one address has one operation at a time**. Several targets on one computer each need an address of their own (`127.0.0.2`, `127.0.0.3`), since a target sends from ports of its own choosing and two on one address collide.
+Operations on targets that are on this computer need `--local-address 127.0.0.1`. The loader does not know the targets when it opens its port. Without the option, it listens on every interface. `--max-operations`, 1 to 64 and 8 by default, is how many operations run at once. The program accepts `--json` and it changes nothing.
 
-**Requests.** One request is one line of UTF-8 ended by a line feed, and a carriage return before the line feed is accepted. Its fields are separated by one tab character. A field is taken as it is, with no quoting, so a path may have spaces; it cannot hold a tab or the end of a line. The bytes are read as they arrive and no code page touches them. A line has at most 1048576 bytes. (On Windows standard input is a text stream, so a byte 0x1A, which UTF-8 text never holds, would end the input.)
+The loader tells one operation from another by the address that its datagrams come from. So **one address has one operation at a time**. Several targets on one computer each need an address of their own (`127.0.0.2`, `127.0.0.3`). A target sends from ports of its own choosing, and two targets on one address collide.
+
+**Requests.** One request is one line of UTF-8, ended by a line feed. The program also accepts a carriage return before the line feed. One tab character separates the fields. The program takes a field as it is, with no quoting. So a path can have spaces, and it cannot hold a tab or the end of a line.
+
+The program reads the bytes as they arrive, and no code page changes them. A line has at most 1048576 bytes. (On Windows standard input is a text stream. A byte 0x1A ends the input there, and UTF-8 text never holds that byte.)
 
 | Request | Fields | What it does |
 | --- | --- | --- |
-| `run` | `run`, an id, a command and its arguments, one argument in a field | Starts the operation. The command is `information`, `upload` or `download`, with the options of the command line above, but not `--local-address`, `--control-port` or `--json`, which belong to the program, and not `--help` or `--version`. `find` is not a request. |
+| `run` | `run`, an id, a command and its arguments, one argument in a field | Starts the operation. The command is `information`, `upload` or `download`, with the options of the command line above. The options `--local-address`, `--control-port` and `--json` belong to the program, so a request does not take them. A request does not take `--help` or `--version`. `find` is not a request. |
 | `cancel` | `cancel`, an id | Aborts that operation from this side. It ends with the reason `aborted`. |
-| `stop` | `stop` | No new operation is taken. The ones that are running finish, and the program ends. The end of the input does the same. After a `stop` a `run` is refused, a `cancel` is still taken (so that a caller that is told to end can end what is running), and a second `stop` changes nothing. |
+| `stop` | `stop` | The program takes no new operation. The operations that are running finish, and the program ends. The end of the input does the same. After a `stop`, the program refuses a `run`. It still takes a `cancel`, so that a caller that must end can end what is running. A second `stop` changes nothing. |
 
-An id is 1 to 64 of the characters `A` to `Z`, `a` to `z`, `0` to `9`, `.`, `_` and `-`. It is the caller's, and it may be used again once its operation has finished. `--record` works as for one operation, with a file for each. An example, with `→` standing for a tab:
+An id is 1 to 64 of the characters `A` to `Z`, `a` to `z`, `0` to `9`, `.`, `_` and `-`. The caller chooses the id. The caller can use it again when its operation has finished. `--record` works as for one operation, with a file for each. In this example, `→` stands for a tab:
 
 ```text
 run→fms-left.1→upload→--target→192.168.10.21→--position→HNPFMS_L→--media-set→E:\sets\FMS STD14→--all-loads→--record→E:\runs\fms-left.1.json
 ```
 
-**Starting an operation does not hold up the ones that are running.** An upload's media set is read and checked by a thread of its own, one request at a time, in the order the requests came, because a set of a gigabyte takes longer to read than a target waits for an answer. Until the set has been read nothing is written for the request's id; the id is in use and its address is taken, and it counts among the operations that run at once. Then its `started` and the rest are written, or, if the choice does not fit the set (a part number it does not hold), the `run` is refused, with the number of the line it was on. A `cancel` for it in that time is taken: the operation starts when its set has been read and at once ends with the reason `aborted`, without the target having been asked anything.
+**Starting an operation does not hold up the ones that are running.** A thread of its own reads and checks an upload's media set. It reads one request at a time, in the order in which the requests came. The program does this because a set of a gigabyte takes longer to read than a target waits for an answer.
+
+Until the program has read the set, it writes nothing for the request's id. The id and its address are in use, and the request counts among the operations that run at once. Then the program writes the `started` event and the rest. Sometimes the choice does not fit the set, for example a part number that the set does not hold. Then the program refuses the `run`. The refusal has the number of the line that the request was on.
+
+The program accepts a `cancel` for it in that time. The operation starts when the program has read its set. It then ends at once with the reason `aborted`, and the program asks the target nothing.
 
 **Events.** Every event has `event` first and `t` second, as above.
 
-- The first is `started`, with `program`, `version`, `events`, `command` (`serve`), `address` (the interface, `0.0.0.0` for every one), `control_port` and `max_operations`. It is written once the port is held, so it means that requests are being taken. The last is `stopped`, with `reason` (`stop`, `end_of_input` or `error`) and `operations`, the count that were started.
-- An event with an `id` belongs to that operation. The events of one id are the events of that command on its own, from `started` to `finished`, each with `id` after `t`. The `exit_code` of a `finished` is the code `adl_load` would have ended with had it run that operation alone. Whole lines are written one at a time and flushed, so events of different operations are never mixed.
-- `request_refused` is a request that was not done. It has `id` (`null` when the line had none that could be read), `request` (`run`, `cancel` or `stop`, or `null` when the line could not be read that far), `line` (the number of the input line, from 1) and `detail`, one sentence. Every `run` has exactly one `finished`, or one `request_refused` whose `request` is `run`; a refused `cancel` is told apart from it by its `request`.
+- The first is `started`, with `program`, `version`, `events`, `command` (`serve`), `address` (the interface, `0.0.0.0` for every one), `control_port` and `max_operations`. The program writes it once it holds the port, so it means that the program is taking requests. The last is `stopped`, with `reason` (`stop`, `end_of_input` or `error`) and `operations`, the count of operations that it started.
+- An event with an `id` belongs to that operation. The events of one id are the events of that command on its own, from `started` to `finished`, each with `id` after `t`. The `exit_code` of a `finished` is the code that `adl_load` ends with when it runs that operation alone. The program writes whole lines one at a time and flushes them, so events of different operations are never mixed.
+- `request_refused` is a request that the program did not do. It has `id`, `request`, `line` and `detail`. `id` is `null` when the line had no id that the program can read. `request` is `run`, `cancel` or `stop`, or `null` when the line has no request that the program can read. `line` is the number of the input line, from 1. `detail` is one sentence. Every `run` has exactly one `finished`, or one `request_refused` whose `request` is `run`. A refused `cancel` has `cancel` in its `request`.
 
-A line is refused when it cannot be read: it is empty, is not UTF-8, names no request, or has a NUL in it, it has more than 1048576 bytes, or it is the last one and the input ends in the middle of it with no line feed, so that a `run` that was cut off never starts. A `run` is refused when its arguments are wrong, when its id is in use, when its target's address is in an operation, when `--max-operations` operations are running, and after `stop`. Wrong usage that only shows once a media set has been read (a part number it does not hold) is a refusal of the `run`, and nothing of that operation is written. A `cancel` for an id that is not running is refused.
+The program refuses a line that it cannot read. The line is empty, is not UTF-8, names no request, has a NUL in it, or has more than 1048576 bytes. Or it is the last line, and the input ends in the middle of it with no line feed. In this case a `run` that was cut off never starts.
 
-**Exit codes of `serve`:** 0 it stopped as asked, whatever happened to the operations, because each one's outcome is in its `finished`. 2 wrong usage. 5 the control port could not be opened, the requests could not be read, or standard output could not be written. A program that finds no `serve` (an `adl_load` from before it answers `adl_load serve` with code 2) can fall back to one `adl_load` for each operation, and run one at a time for each place a loader listens.
+The program refuses a `run` in these cases: its arguments are wrong, its id is in use, or its target's address is in an operation. It also refuses a `run` when `--max-operations` operations are running, and after `stop`. Some wrong usage shows only after the program has read a media set, for example a part number that the set does not hold. The program refuses the `run` in this case too, and it writes nothing of that operation. The program refuses a `cancel` for an id that is not running.
 
-A datagram on the control port from an address that has no operation is dropped, as a loader with one operation drops one that is not from its target.
+**Exit codes of `serve`:**
+
+- 0: it stopped as asked. The exit code is 0 whatever happened to the operations, because the outcome of each operation is in its `finished`.
+- 2: wrong usage.
+- 5: the program failed to open the control port, to read the requests or to write standard output.
+
+A program can find that `serve` does not exist. An `adl_load` from before `serve` answers `adl_load serve` with code 2. Then the program can fall back to one `adl_load` for each operation. It runs one at a time for each place that a loader listens.
+
+The loader drops a datagram on the control port from an address that has no operation. A loader with one operation drops a datagram that is not from its target in the same way.
 
 | Message | Where | What to do |
 | --- | --- | --- |
 | `adl_load: the loader's port could not be opened (<code>).` | Error output, code 5 | Another program holds the port. Choose another with `--control-port`, or an interface with `--local-address`. No event was written. |
-| `Give --local-address <ipv4> to listen on one interface only.` | Error output, after the one above, when the port is in use | Listening on every interface is refused when anything holds the port on any one of them (on Linux, simulated targets on port 59 on this computer do), and listening on one interface is not. |
+| `Give --local-address <ipv4> to listen on one interface only.` | Error output, after the one above, when the port is in use | The system refuses listening on every interface when anything holds the port on any one of them. On Linux, simulated targets on port 59 on this computer do hold it. The system does not refuse listening on one interface. |
 | `adl_load: the media sets could not be prepared (<code>).` | Error output, code 5 | The system could not start the thread that reads media sets. |
 | `adl_load: the requests could not be read (<code>).` | Error output, code 5 | The system could not start the reading of standard input. |
 | `The line is longer than <n> bytes.` | `detail` | The line was skipped. |
-| `The input ended in the middle of a line, which is not a request.` | `detail` | The last line has no line feed, so it was not taken: it may have been cut short. |
+| `The input ended in the middle of a line, which is not a request.` | `detail` | The last line has no line feed, so the program did not take it. The line can be incomplete. |
 | `The line is not valid UTF-8.` | `detail` | Write the request in UTF-8. |
 | `The line has a NUL character in it.` | `detail` | |
 | `The line is empty.`, `The line does not begin with a request: run, cancel or stop.` | `detail` | A request starts with its word. |
@@ -760,14 +813,11 @@ A datagram on the control port from an address that has no operation is dropped,
 | `No operation with this id is running.` | `detail` | A `cancel` for an id that is not running, or has finished. |
 | `The program has been told to stop and starts no more operations.` | `detail` | A `run` after `stop` is refused. |
 
-The wrong usage that an operation would be refused with on a command line of its own (`--position is missing.`, `--target takes an IPv4 address ...`, and the rest of the table above) is the `detail` of the refusal.
+A `run` request with wrong usage gets the same sentence that a command line of its own gets. These are `--position is missing.`, `--target takes an IPv4 address ...`, and the rest of the table above. The sentence is the `detail` of the refusal.
 
 ## `adl_licence`
 
-It shows the licence on this computer, copies a licence file into your licence folder, takes one out again and
-checks a file without keeping it. It has no window, so it is for a computer with no display and for scripts. What
-a licence is, what the editions are and what the windows show of it are on [Your licence and edition](licence.md). It
-is in the release packages beside the other programs ([Installing](installing.md#getting-the-programs)).
+It shows the licence on this computer. It copies a licence file into your licence folder, takes one out again, and checks a file without keeping it. It has no window, so it is for a computer with no display and for scripts. [Your licence and edition](licence.md) says what a licence is, what the editions are and what the windows show of it. The release packages hold it beside the other programs ([Installing](installing.md#getting-the-programs)).
 
 ```text
 usage: adl_licence show
@@ -791,25 +841,17 @@ Exit codes: 0 done, 1 could not be done, 2 the command line is wrong.
 ADL_SETTINGS_DIR moves the licence folders and the clock file, as it moves the settings of the programs.
 ```
 
-It reads and writes the same files, in the same folders, as the three programs with windows ([Where licence
-files go](licence.md#where-licence-files-go)), and `ADL_SETTINGS_DIR` moves them the same way. It uses no network and sends
-nothing. `show` and `verify` change nothing at all. `import` and `remove` change your licence folder, and `import`
-also changes the clock file when the licence it copies carries a clock reset ([The date](licence.md#the-date)). The
-file you import is never changed or removed.
+It reads and writes the same files, in the same folders, as the three programs with windows ([Where licence files go](licence.md#where-licence-files-go)). `ADL_SETTINGS_DIR` moves them the same way. It uses no network and sends nothing.
 
-Every name on the command line can have any characters in it, on Windows as elsewhere (accented letters,
-Japanese, an emoji). The program prints what came from a file or a folder (a name, a licence number, the name of
-the licensee) with each control character, and each character that sets the direction of text, replaced by `?`, so
-that a file cannot change what your terminal shows. It never prints a key, a signature or the contents of a file.
+`show` and `verify` change nothing at all. `import` and `remove` change your licence folder. `import` also changes the clock file when the licence that it copies carries a clock reset ([The date](licence.md#the-date)). The program never changes or removes the file that you import.
 
-The examples below were made with a throwaway key that no release accepts, and with licence files made for the
-tests (`tests/licence/data/licences`), on Windows. A release that carries ARINC Data Loader's own keys prints the
-same lines for a licence made with them.
+Every name on the command line can have any characters in it, on Windows as elsewhere (accented letters, Japanese, an emoji). The program prints what came from a file or a folder (a name, a licence number, the name of the licensee). It replaces each control character, and each character that sets the direction of text, with `?`. So a file cannot change what your terminal shows. The program never prints a key, a signature or the contents of a file.
+
+The examples below use a throwaway key that no release accepts. They also use licence files made for the tests (`tests/licence/data/licences`). They ran on Windows. A release that carries ARINC Data Loader's own keys prints the same lines for a licence made with them.
 
 ### `adl_licence show`
 
-It judges every licence file in your licence folder and in the folder of the computer, and prints the licence that
-the programs use and then the files.
+It judges every licence file in your licence folder and in the folder of the computer. It prints the licence that the programs use, and then the files.
 
 ```text
 > adl_licence show
@@ -837,41 +879,38 @@ Reason: there is no licence
 Files: none
 ```
 
-The words before the colon are the same in every release, so that a script can read them: a line may be added,
-and no line is renamed. Dates are UTC dates, not the computer's local ones.
+The words before the colon are the same in every release, so that a script can read them. A release can add a line. It does not rename a line. Dates are UTC dates, not the computer's local dates.
 
 | Line | What it says |
 | --- | --- |
 | `Edition:` | `community`, `pro` or `enterprise`. A licence that has ended, has not started or is not valid is `community` |
-| `State:` | `none` (no licence file), `valid`, `expiring` (30 days or fewer left, a trial 3 or fewer), `grace`, `expired`, `not_yet_valid`, `clock_suspect` (the date of this computer looks wrong) or `invalid` |
+| `State:` | One of these words: `none` (no licence file), `valid`, `expiring`, `grace`, `expired`, `not_yet_valid`, `clock_suspect` or `invalid`. `expiring` means 30 days or fewer left, or 3 or fewer for a trial. `clock_suspect` means that the date of this computer looks wrong |
 | `Reason:` | Why the state is what it is, in a few words. Not printed when the licence is in force |
-| `Licence:` | The licence number. This line and the ones down to `Computers:` are printed when a licence was read, even one that has ended or was withdrawn |
+| `Licence:` | The licence number. The program prints this line and the lines down to `Computers:` when it read a licence, even one that has ended or was withdrawn |
 | `Kind:` | `trial`, `annual` or `enterprise` |
-| `Licensed to:` | The name of the licensee. The email address and the contact a licence may hold are not printed |
+| `Licensed to:` | The name of the licensee. The program does not print the email address or the contact that a licence can hold |
 | `Term:` | The first and the last day of the licence |
-| `Days left:` | Whole days to the end of the term; 0 is the last day. Printed when the licence is in force and not in its grace period |
+| `Days left:` | Whole days to the end of the term. 0 is the last day. The program prints this line when the licence is in force and not in its grace period |
 | `Grace ends:` | The last day of the grace period, in the state `grace` |
 | `Seats:` | The number of seats, or `site licence` |
 | `Features:` | What the licence includes, such as `support`, or `none` |
-| `Computers:` | The computers the licence names (a name ending in `*` stands for every name that starts so), or `any` |
+| `Computers:` | The computers the licence names, or `any`. A name that ends in `*` stands for every name that starts the same way |
 | `Updates until:` | The end of the version window, when the licence has one |
-| `Files:` | The files found, one on each line below it: the name, whether it is in `user` (your licence folder) or `machine` (the folder of the computer), its state, why when it is `invalid`, and `in use` for the one the programs use. `none` when there is no file |
+| `Files:` | The files found, one on each line below it. Each line has the name and where the file is: `user` (your licence folder) or `machine` (the folder of the computer). It then has the state of the file, and the reason when the state is `invalid`. The file that the programs use has `in use`. The line says `none` when there is no file |
 | `Revocation lists:` | How many signed lists of withdrawn licences were read and accepted, and how many were refused. Printed when there is one |
 | `Note:` | A line that explains something about what was found |
 
-A `Note:` line is printed when there are licence files and this build has no key in its list to check them with (a
-release has ADL's four keys, so it does not print this one), when a
-folder holds more than 64 files (the rest are not read) and when a folder could not be read.
+`show` prints a `Note:` line in three cases. The first is when there are licence files and this build has no key in its list to check them with. A release has ADL's four keys, so it does not print this note. The second is when a folder holds more than 64 files. The program does not read the rest. The third is when the program fails to read a folder.
 
 ### `adl_licence import <file>`
 
-It checks the file as a program would and, if a program would accept it, copies it into your licence folder under
-the licence number (`ADL-2026-900001.adllic`). The file can be a licence file or a signed list of withdrawn licences
-(`.adlrev`). An import never replaces a file: a name that is taken by a different file gets `-2`, `-3` and so on, and
-the same file twice is copied once. A licence that has ended or has not started is accepted, because it is your
-file, and the answer says what state it is in. A licence that was withdrawn, that names other computers or another
-product, that needs a newer version or whose signature does not verify is refused, and nothing is written. A licence
-that carries a clock reset sets the time the program remembers back to the day the licence was issued, once.
+It checks the file as a program does. If a program accepts the file, it copies the file into your licence folder under the licence number (`ADL-2026-900001.adllic`). The file can be a licence file or a signed list of withdrawn licences (`.adlrev`).
+
+An import never replaces a file. A name that a different file already has gets `-2`, `-3` and so on. If you import the same file twice, the program copies it once. The import accepts a licence that has ended or has not started, because it is your file. The answer says what state the licence is in.
+
+The import writes nothing and refuses a licence in these cases. The licence was withdrawn. It names other computers or another product. It needs a newer version. Its signature does not verify.
+
+A licence that carries a clock reset sets the time that the program remembers back to the licence's issue day. This happens once.
 
 ```text
 > adl_licence import C:\licences\valid.adllic
@@ -879,7 +918,7 @@ Imported licence ADL-2026-900001 as ADL-2026-900001.adllic.
 This is now the Pro edition.
 ```
 
-A licence that has ended says so on the second line, and so do the other states:
+The second line of the answer gives the state, for example when a licence has ended:
 
 | Second line of the answer | When |
 | --- | --- |
@@ -891,11 +930,7 @@ A licence that has ended says so on the second line, and so do the other states:
 
 ### `adl_licence verify <file>`
 
-It does what `import` does with the file and stops before it writes anything: it prints what the file amounts to and
-says whether a program would accept it. It takes the signed lists of withdrawn licences in your folders into account
-and says that the folder is full when an import would fail for that. It does not try to write, so it does not find
-a folder that cannot be written. Its exit code is 0 exactly when `import` would copy the file or find it in your
-licence folder already.
+It does what `import` does with the file, and it stops before it writes anything. It prints what the file amounts to and says whether a program accepts it. It takes the signed lists of withdrawn licences in your folders into account. It says that the folder is full when an import fails for that reason. It does not try to write, so it does not find a folder that has no write access. Its exit code is 0 when `import` copies the file or finds it in your licence folder already, and in no other case.
 
 ```text
 > adl_licence verify C:\licences\expired.adllic
@@ -912,10 +947,7 @@ Computers: any
 A program would accept this licence file.
 ```
 
-For a signed list of withdrawn licences it prints `Sequence:` (the number of the list; a program keeps the list with
-the highest number), `Licences withdrawn:` and `Keys withdrawn:`, the numbers of each, and then that a program would
-accept the list. A file that a program would refuse prints what it can say about it, and the reason on the error
-output, with exit code 1:
+For a signed list of withdrawn licences, it prints `Sequence:`, `Licences withdrawn:` and `Keys withdrawn:`. `Sequence:` is the number of the list, and a program keeps the list with the highest number. The other two lines give the numbers of each. Then it prints that a program accepts the list. For a file that a program refuses, it prints what it can say about the file, and it prints the reason on the error output. The exit code is 1:
 
 ```text
 > adl_licence verify C:\licences\machines.adllic
@@ -934,10 +966,9 @@ verify: This licence is for other computers. This computer is OFFICE-PC. Ask you
 
 ### `adl_licence remove <name>`
 
-It removes one file from your licence folder. Give the name that `show` prints. A name is the name of a file and
-nothing more: a folder, a path and a file that is not a licence file or a list are refused. The folder of the
-computer is not yours to change: a file there is left alone, and the answer says so. The file the licence was
-imported from is not touched, so the licence can be imported again.
+It removes one file from your licence folder. Give the name that `show` prints. A name is the name of a file and nothing more. The program refuses a folder, a path, and a file that is not a licence file or a list.
+
+The folder of the computer is not yours to change. The program leaves a file there alone, and the answer says so. The program does not touch the file that you imported, so you can import the licence again.
 
 ```text
 > adl_licence remove ADL-2026-900001.adllic
@@ -946,20 +977,19 @@ Removed ADL-2026-900001.adllic from your licence folder. The file it was importe
 
 ### `adl_licence --version`
 
-It prints one line, the program's name and the version it was built from (`adl_licence v0.1.2`).
+It prints one line with the program's name and its version (`adl_licence v0.1.2`).
 
 ### Exit codes
 
 | Code | Meaning |
 | --- | --- |
-| 0 | It was done. `show` could look, whatever it found, and that includes no licence at all. `import` copied the file, or found it in your licence folder already. `remove` removed the file. `verify` says a program would accept the file. `--help` and `--version` also end with 0 |
-| 1 | It could not be done. `show` could not judge, because the clock of this computer cannot be read or the computer has no licence folder. `import` copied nothing. `remove` removed nothing. `verify` says a program would refuse the file. The reason is printed on the error output, after the name of the command |
+| 0 | It was done. `show` looked, whatever it found, and that includes no licence at all. `import` copied the file, or found it in your licence folder already. `remove` removed the file. `verify` says that a program accepts the file. `--help` and `--version` also end with 0 |
+| 1 | It could not be done. `show` did not judge, because the clock of this computer cannot be read or the computer has no licence folder. `import` copied nothing. `remove` removed nothing. `verify` says that a program refuses the file. The reason is printed on the error output, after the name of the command |
 | 2 | The command line could not be used. Nothing was done. The reason and then the usage text are printed on the error output |
 
 ### Messages
 
-Errors are printed on the error output as `<command>: <sentence>`; a command line that cannot be used as
-`adl_licence: <sentence>`, followed by the usage text. The report is printed on the standard output.
+The program prints errors on the error output as `<command>: <sentence>`. For a command line that it cannot use, it prints `adl_licence: <sentence>`, followed by the usage text. It prints the report on the standard output.
 
 | Message | Exit code | What to do |
 | --- | --- | --- |
@@ -987,7 +1017,7 @@ Errors are printed on the error output as `<command>: <sentence>`; a command lin
 | *name* is in the licence folder of this computer, which only an administrator can change. | 1 | Ask the administrator, or leave it |
 | there is no file called *name* in your licence folder; show prints the names | 1 | Use a name that `show` prints, with `user` after it |
 | *name* is not the name of a licence file: give a name as show prints it, with no folder | 1 | Give a name and not a path |
-| the file *name* could not be removed | 1 | The file is in use or you may not remove it |
+| the file *name* could not be removed | 1 | The file is in use, or you are not allowed to remove it |
 | unexpected failure: *reason* | 1 | A defect in the program: report it ([Support](../support.md)) |
 
 What a command prints when it works:
