@@ -84,7 +84,7 @@ The workflow stops, and says why, when:
 | --- | --- |
 | the tag is `vMAJOR.MINOR.PATCH[-suffix]` and the commit is on `develop` | the packages and the programs must say what the tag says |
 | `CMakeLists.txt` and `vcpkg.json` carry the version before the suffix | they are changed together |
-| `CHANGELOG.md` has a `## [x.y.z]` section (a pre-release may use the fragments still in `changelog.d`) | the release has notes |
+| `CHANGELOG.md` has a `## [x.y.z]` section (a pre-release may use the fragments still in `changelog.d`). A pre-release looks for the section of its version without the suffix: `v1.0.0-alpha.1` needs `## [1.0.0]` | the release has notes |
 
 ## Cutting a release
 
