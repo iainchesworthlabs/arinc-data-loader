@@ -37,10 +37,10 @@ description: The Media Set Generator turns your data and support files into an A
 <div class="adl-row">
 <div>
 <h2>Mistakes are caught on the form</h2>
-<p>The form shows each mistake where it is, before the generator writes anything. A mistake can be a part number in the wrong form, a file that the generator cannot read, or a name that the standard does not allow.</p>
+<p>The form shows each mistake where it is, before the generator writes anything. A mistake can be a part number in the wrong form. It can be a file that the generator cannot read. It can also be a name that the standard does not allow.</p>
 <p><a href="../../guide/make-a-media-set/">Every field, and its rules</a></p>
 </div>
-<figure class="adl-shot"><img src="../../images/gen-errors.png" width="1280" height="1200" loading="lazy" alt="The Media Set Generator showing errors next to the fields that have them."><figcaption>Errors are shown next to their fields.</figcaption></figure>
+<figure class="adl-shot"><img src="../../images/gen-errors.png" width="1280" height="1200" loading="lazy" alt="The Media Set Generator showing errors next to the fields that have them."><figcaption>The generator shows errors next to their fields.</figcaption></figure>
 </div>
 </div></section>
 

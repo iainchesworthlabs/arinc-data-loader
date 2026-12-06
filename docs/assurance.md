@@ -14,7 +14,7 @@ description: How ARINC Data Loader is verified, what evidence is kept with the c
 
 <section class="icl-section icl-section--tint"><div class="icl-wrap">
 <ul class="adl-stats">
-<li><strong>550+</strong><span>test cases in unit, integration and system tiers, and a test suite that drives the windows</span></li>
+<li><strong>550+</strong><span>test cases in unit, integration and system tiers, and a test suite that operates the program windows</span></li>
 <li><strong>16</strong><span>fuzz harnesses on every function that reads bytes from outside</span></li>
 <li><strong>90% / 80%</strong><span>line and branch coverage of the portable code, or the build fails</span></li>
 <li><strong>69</strong><span>faults put in on purpose. A test catches each fault that changes behaviour.</span></li>
@@ -34,7 +34,7 @@ description: How ARINC Data Loader is verified, what evidence is kept with the c
 <li><h3>On RTOS simulators</h3><p>The platform conformance suite and the engine tests run on FreeRTOS and Zephyr simulators, and on QEMU with the Zephyr SDK's own toolchain.</p></li>
 <li><h3>By breaking the code</h3><p>We broke the ARINC 665 library, the codec and the engine on purpose, one change at a time. We added a test for every break that no test found at first.</p></li>
 </ul>
-<p class="icl-muted">Interoperability is next on the roadmap. It covers target equipment and other vendors' loaders and media sets. <a href="../guide/what-has-been-checked/">What has been checked</a> shows every component against every level.</p>
+<p class="icl-muted">Interoperability is next on the roadmap. It covers target equipment and other vendors' loaders and media sets. For every component against every level, see <a href="../guide/what-has-been-checked/">What has been checked</a>.</p>
 </div></section>
 
 <section class="icl-section icl-section--tint"><div class="icl-wrap">
@@ -61,7 +61,7 @@ description: How ARINC Data Loader is verified, what evidence is kept with the c
 <div class="adl-two">
 <div>
 <h2>For certification projects</h2>
-<p>If a project under DO-178C uses a tool to prepare, check or load software, the project decides if the tool needs qualification under DO-330. The project also decides the tool qualification level. The evidence for this qualification is about the tool. The <a href="../qualification-kit/">qualification kit</a> of the Enterprise edition collects that evidence for each supported version. Much of the evidence comes from the records above.</p>
+<p>If a project under DO-178C uses a tool to prepare, check or load software, the project decides whether the tool needs qualification under DO-330. The project also decides the tool qualification level. The evidence for this qualification is about the tool. The <a href="../qualification-kit/">qualification kit</a> of the Enterprise edition collects that evidence for each supported version. Much of the evidence comes from the records above.</p>
 <p>The qualification itself belongs to your project. It includes your plan, your assessment of the tool in your environment, and the acceptance by your authority. The kit supports that work. It does not replace the work.</p>
 </div>
 <div>

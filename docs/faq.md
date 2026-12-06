@@ -34,7 +34,7 @@ Short answers. Each one links to the page that has more. The guide has [a longer
     Testing against target equipment and other vendors' tools is next on the roadmap. [What has been checked](status.md) has the detail.
 
 **Can I use it in a certification project?**
-: Your project decides if a tool needs qualification, and at what level. The [qualification kit](qualification-kit.md) of the Enterprise edition is the evidence for that. Its generator is built. The items that people write are templates. [Assurance](assurance.md) says how we verify the tools.
+: Your project decides whether a tool needs qualification, and at what level. The [qualification kit](qualification-kit.md) of the Enterprise edition is the evidence for that. We built its generator. The items that people write are templates. [Assurance](assurance.md) says how we verify the tools.
 
 ## Using it
 

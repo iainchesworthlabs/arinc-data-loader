@@ -25,7 +25,7 @@ description: The Mock Target answers an ARINC 615A loader over real network sock
 <div class="adl-row adl-row--flip">
 <div>
 <h2>Faults on request</h2>
-<p>Each fault shows what a loading process does when a target does not behave well. The window shows how many faults are armed. One button turns all of them off.</p>
+<p>Each fault shows what a loading process does when a target does not behave well. The window shows the number of armed faults. One button turns all of them off.</p>
 <ul class="adl-ticks">
 <li>Answer WAIT, once or on every request.</li>
 <li>Refuse Information, Upload or either Download.</li>

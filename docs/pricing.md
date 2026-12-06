@@ -5,15 +5,16 @@ title_tag: "Pricing and editions: ARINC Data Loader"
 description: Community is free and open source, for the bench. Pro is for the rig, with support and tools for unattended loading and records. Enterprise is for the programme, with the qualification kit. Compare the editions.
 ---
 <!-- OWNER DECISION: the editions and what each includes follow docs/plan/editions.md, docs/plan/licensing.md and docs/plan/pro-features.md.
-     Prices, the definition of a seat (pro-features decision B), the support channel and response times, the supported versions, the update
-     policy, trials, which Pro packs come first (decision I), the warranty and liability wording, and the kit's terms are not decided. The Pro
-     tools, the conformance kit, the qualification kit generator and the platform pack are built. They have been run against the free programs
-     only, not against real equipment, and nothing is delivered yet: that needs a public release with the commands, a tag and real terms. The
+     We have not decided the prices, the definition of a seat (pro-features decision B), the support channel and response times, and the supported versions.
+     We have not decided the update policy, trials, or which Pro packs come first (decision I). We have not decided the warranty and liability wording,
+     or the kit's terms. We built the Pro
+     tools, the conformance kit, the qualification kit generator and the platform pack. We ran them against the free programs
+     only, not against real equipment. We have delivered nothing yet. A delivery needs a public release with the commands, a tag and real terms. The
      items of the qualification kit that people write are templates that nobody has written. Settle all of it before this page reaches main. -->
 <section class="adl-head"><div class="icl-wrap">
 <p class="icl-eyebrow">Pricing</p>
 <h1>The bench, the rig and the programme</h1>
-<p class="icl-lead">Community has everything for one engineer at a bench. It is free and open source. Pro is for the rig. It is for many targets, unattended, with the record kept. Enterprise is for the programme. It covers the whole site and gives the evidence for certification work.</p>
+<p class="icl-lead">Community has everything for one engineer at a bench. It is free and open source. Pro is for the rig. It is for many targets, unattended, and it keeps the record. Enterprise is for the programme. It covers the whole site and gives the evidence for certification work.</p>
 </div></section>
 
 <section class="icl-section icl-section--tint"><div class="icl-wrap">
@@ -57,14 +58,15 @@ description: Community is free and open source, for the bench. Pro is for the ri
 <li>Everything in Pro, for the whole site</li>
 <li>The qualification kit for each supported version</li>
 <li><a href="../conformance-kit/">A conformance kit</a> to exercise your target or your loader</li>
-<li>A version kept supported for as long as a kit relies on it</li>
-<li>A platform pack for each of your platforms: a tool that checks a port and runs the platform suite on your own toolchain, with a report</li>
+<li>We support a version for as long as a kit relies on it</li>
+<li>A platform pack for each of your platforms. It is a tool that checks a port and runs the platform suite on your own toolchain, with a report</li>
 <li>Platform and target-side work, by agreement</li>
 </ul>
 <a class="icl-button icl-button--ghost" href="../support/#talk-to-us">Contact sales</a>
 </li>
 </ul>
-<p class="icl-muted">The Pro tools and the Enterprise kits are built. CI tests them on Windows and Linux, and they run against the free Data Loader and Mock Target. <a href="../guide/what-has-been-checked/">What has been checked</a> has the detail. We quote Pro and Enterprise on request. Every edition stays under the GNU General Public License. The Community programs do the same with or without a licence. A paid edition takes nothing away. <a href="../licensing/">Licensing</a> has the detail.</p>
+<p class="icl-muted">We built the Pro tools and the Enterprise kits. CI tests them on Windows and Linux, and they run against the free Data Loader and Mock Target. For the detail, see <a href="../guide/what-has-been-checked/">What has been checked</a>. We quote Pro and Enterprise on request.</p>
+<p class="icl-muted">Every edition stays under the GNU General Public License. The Community programs do the same with or without a licence. A paid edition takes nothing away. For the detail, see <a href="../licensing/">Licensing</a>.</p>
 </div></section>
 
 <section class="icl-section"><div class="icl-wrap">
@@ -82,13 +84,13 @@ description: Community is free and open source, for the bench. Pro is for the ri
 <tr><th scope="row">Results as JUnit XML and a readable report</th><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr><th scope="row">pytest and Robot Framework adapters</th><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr class="adl-group"><th scope="colgroup" colspan="4">Records</th></tr>
-<tr><th scope="row">Every operation's record kept in an archive, signed with your site's key</th><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
+<tr><th scope="row">An archive of every operation's record, signed with your site's key</th><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr><th scope="row">Configuration audit: what each target holds, against a baseline</th><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr class="adl-group"><th scope="colgroup" colspan="4">Simulation and media sets</th></tr>
 <tr><th scope="row">A rack of simulated targets and repeatable fault scenarios</th><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr><th scope="row">Media set batches, comparison and manifests</th><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr class="adl-group"><th scope="colgroup" colspan="4">Assurance</th></tr>
-<tr><th scope="row">The published evidence: tests, coverage pages, what has been checked</th><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
+<tr><th scope="row">The published evidence: tests, coverage pages, what we have checked</th><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr><th scope="row">The qualification kit for each supported version</th><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr><th scope="row"><a href="../conformance-kit/">A conformance kit</a> to exercise your target or loader</th><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr class="adl-group"><th scope="colgroup" colspan="4">Licence and support</th></tr>
@@ -105,7 +107,7 @@ description: Community is free and open source, for the bench. Pro is for the ri
 <h2>Questions about the editions</h2>
 <div class="icl-faq">
 <details><summary>Does a licence change what the Community programs do?</summary><p>No. The Community programs do the same with or without a licence. They do not lock or hide anything. The Pro tools are separate programs, in a Pro package. They drive the same public commands that anyone can use.</p></details>
-<details><summary>Can I use the Community edition at work?</summary><p>Yes. The GNU General Public License lets anyone use, change and share the code. If you distribute a program that includes the library, the licence's terms apply to that program too. <a href="../licensing/">Licensing</a> has the detail. Get your own advice about your case.</p></details>
+<details><summary>Can I use the Community edition at work?</summary><p>Yes. The GNU General Public License lets anyone use, change and share the code. If you distribute a program that includes the library, the licence's terms apply to that program too. For the detail, see <a href="../licensing/">Licensing</a>. Get your own advice about your case.</p></details>
 <details><summary>What is a seat?</summary><p>The terms of Pro define a seat. Your licence file shows how many seats you have. An Enterprise site licence has no seat count.</p></details>
 <!-- OWNER DECISION: the definition of a seat (pro-features decision B: one computer is recommended), and the trial terms (14 days on request, as in Virtual Serial Studio, is the plan). -->
 <details><summary>Can I try Pro first?</summary><p>Yes. Ask us for a trial licence. The Community edition has every program and library. Because of this, you can try the software itself now.</p></details>

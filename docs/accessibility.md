@@ -36,7 +36,7 @@ A test checks that the text of each status has a contrast of at least 4.5 to 1 a
 ## What has not been checked, or does not exist
 
 - The project did not try a screen reader: not NVDA, JAWS, Narrator, VoiceOver or Orca. The tests read the names in the program. They do not read what the system's accessibility service passes to a screen reader.
-- The programs do not announce changes. We do not know if a screen reader speaks a banner when the banner appears.
+- The programs do not announce changes. We do not know whether a screen reader speaks a banner when the banner appears.
 - The programs have no high-contrast mode. They use fixed colours.
 - The programs do not use the system's text size setting.
 - The project used the programs by hand only on Windows. On Linux and macOS, continuous integration built and tested the programs. Nobody used the windows by hand.
