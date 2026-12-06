@@ -374,7 +374,7 @@ and why). To make the packages, use a Release build of the applications:
 cmake --preset linux-gcc-release            # or windows-msvc-release, macos-clang-release
 cmake --build --preset linux-gcc-release
 cd build/linux-gcc-release && cpack -B packages
-pwsh ../../tools/release/Test-Package.ps1 -Package packages/arinc-data-loader-1.0.0-linux-x86_64.tar.gz
+pwsh ../../tools/release/Test-Package.ps1 -Package packages/arinc-data-loader-1.0.0-alpha.1-linux-x86_64.tar.gz
 ```
 
 `cpack` writes 2 packages for this system. The runtime package has the three applications, `adl_mock`,

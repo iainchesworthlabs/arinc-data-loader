@@ -27,7 +27,7 @@ The package is a zip (Windows) or a tar.gz (Linux, macOS) with the name
 `arinc-data-loader-<version>-<system>-<arch>`. Give this directory to CMake:
 
 ```sh
-cmake -S . -B build -DCMAKE_PREFIX_PATH=/path/to/arinc-data-loader-1.0.0-linux-x86_64
+cmake -S . -B build -DCMAKE_PREFIX_PATH=/path/to/arinc-data-loader-1.0.0-alpha.1-linux-x86_64
 ```
 
 ```cmake

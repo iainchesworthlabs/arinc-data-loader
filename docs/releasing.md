@@ -176,7 +176,8 @@ they carry `SHA256SUMS`, not `SHA512SUMS`.
 The repository variable `SIGN_WINDOWS` is `false` (the default), `test` or `production`. The Release
 workflow signs the four programs in place before CPack packs them:
 
-- `false`: nothing is signed; the Windows runtime package is named `...-windows-x86_64-unsigned.zip`.
+- `false`: nothing is signed; the Windows runtime package is named `...-windows-x86_64-unsigned.zip`. A run that Dependabot started always
+  uses this, because Dependabot has no access to the signing secrets.
 - `test`: signed with the organisation's test certificate (`WIN_TESTSIGN_PFX_BASE64` and
   `WIN_TESTSIGN_PFX_PASSWORD`); the package is `...-testsigned.zip`. Windows trusts it only on a machine
   that has installed the test CA ([the test-signing page of `icl-common-infra`](https://github.com/iainchesworthlabs/icl-common-infra/blob/develop/docs/test-signing.md)).
