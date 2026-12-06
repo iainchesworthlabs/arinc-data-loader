@@ -11,10 +11,10 @@ This page lists what changed in each release, in short. The dates are the dates 
 
 ## 0.1.2 (19 November 2026)
 
-A maintenance release. The programs and the libraries are unchanged, and so is how they load and read data.
+A maintenance release. The programs and the libraries do not change. They load and read data in the same way.
 
 - The documentation is now part of the company site, at {{ site_url }}. The addresses of the first site forward to the new ones.
-- The guide's first pages are rewritten, with new reference pages for every message the programs show, the findings of the media set check and the files the programs read and write.
+- We rewrote the first pages of the guide. There are new reference pages for every message that the programs show and for the findings of the media set check. There is also a new reference page for the files that the programs read and write.
 - The site describes the library, the tools, the platforms they run on and the editions. Its Support page has a form that sends a question to the maintainer privately.
 
 ## 0.1.1 (24 October 2026)

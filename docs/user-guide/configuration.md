@@ -32,7 +32,7 @@ The programs write every change at once.
 | `window/x`, `window/y`, `window/width`, `window/height` | The position and size of the window, written when it closes |
 | `window/maximized`, `window/placed` | Whether the window was maximised, and whether the program placed the window |
 | `language/code` | The language you chose |
-| `licence/dismissed` | The licence notice you put away: the licence number and its state, such as `ADL-2026-000123\|expiring` |
+| `licence/dismissed` | The licence notice that you dismissed: the licence number and its state, such as `ADL-2026-000123\|expiring` |
 | `licence/remindAfter` | The day on which you chose **Remind me tomorrow** for a licence in its grace period |
 
 ## What the data loader also keeps
@@ -58,8 +58,7 @@ The generator and the mock target keep only the window and the language. You set
 
 ## Licence files
 
-The licence folders, the clock file and the limits on them (64 files from each folder, 64 KiB for a file) are on
-[Your licence and edition](licence.md#where-licence-files-go). A licence is never read from anywhere else.
+[Your licence and edition](licence.md#where-licence-files-go) describes the licence folders, the clock file and the limits on them. The limits are 64 files from each folder and 64 KiB for a file. The programs never read a licence from anywhere else.
 
 ## Environment variables
 

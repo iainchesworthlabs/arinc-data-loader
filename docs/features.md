@@ -13,7 +13,7 @@ description: What the Data Loader, the Media Set Generator, the Mock Target and 
 <div class="adl-row">
 <div>
 <h2>Check a media set before anything is sent</h2>
-<p>The loader opens a media set as a folder. The loader reads the set to check it. If the loader cannot read the set, it cannot upload the set. If the set does not follow the standard's recommendations, the loader shows a warning and continues. If a file changes on disk after the check, the loader refuses to upload the set until it is checked again.</p>
+<p>The loader opens a media set as a folder. The loader reads the set to check it. If the loader cannot read the set, it cannot upload the set. If the set does not follow the standard's recommendations, the loader shows a warning and continues. If a file changes on disk after the check, the loader refuses to upload the set until it checks the set again.</p>
 <p><a href="../guide/choose-a-media-set/">Choose and check a media set</a> in the guide.</p>
 </div>
 <figure class="adl-shot"><img src="../images/app-media-set-properties.png" width="1280" height="900" loading="lazy" alt="The properties of a media set in the loader: its part number, its load and its files."><figcaption>The properties of a media set, as the loader read it.</figcaption></figure>
@@ -58,7 +58,7 @@ description: What the Data Loader, the Media Set Generator, the Mock Target and 
 <div class="adl-row">
 <div>
 <h2>A target that misbehaves on request</h2>
-<p>The mock target answers FIND, Information, Upload and both Downloads over real UDP sockets. It keeps what you upload on disk. You can make it ask the loader to wait, refuse an operation, drop status files, send a wrong checksum, abort or go silent. Then you can watch what the loader does.</p>
+<p>The mock target answers FIND, Information, Upload and both Downloads over real UDP sockets. It keeps what you upload on disk. You can make it ask the loader to wait, refuse an operation, drop status files, send a wrong check value, abort or go silent. Then you can watch what the loader does.</p>
 <p>Scenario files make the same faults happen again at the same moments. <a href="../conformance-kit/">The Enterprise conformance kit</a> drives the scenario files of <code>adl_mock</code> and <code>adl_load</code>. <a href="../guide/mock-target/">Run the mock target</a> in the guide.</p>
 </div>
 <figure class="adl-shot"><img src="../images/mock-faults.png" width="1280" height="1320" loading="lazy" alt="The mock target with one fault switched on: Refuse Upload."><figcaption>The mock target with a fault switched on.</figcaption></figure>

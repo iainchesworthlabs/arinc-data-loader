@@ -22,8 +22,8 @@ line above says what will happen: "Upload 1 load to HNPFMS_L".
 
 ![Ready to upload](../images/app-workbench-ready.png)
 
-Below the tiles, the **payload** lists the ticked loads. For each load, it gives the part number, the contents (header
-file name, number of data and support files, the hardware that the load is for) and the status (**TICKED**).
+Below the tiles, the **payload** lists the ticked loads. For each load, it gives the part number, the contents and the status (**TICKED**). The contents are the header
+file name, the number of data and support files, and the hardware that the load is for.
 
 ## While it runs
 
@@ -49,7 +49,7 @@ The header says **COMPLETE** or **FAILED**, and a **receipt** appears under the 
 - the outcome, for example "completed", "completed, 1 load failed" or "aborted by the operator"
 - the detail, for example "The target read 3 files." (and whether the target confirmed an abort)
 - a last line with the date and time that the operation ended, the target, the media set and the number of loads that
-  were ticked
+  you ticked
 
 The outcome "completed, 1 load failed" means that the target accepted the operation but stopped work on a load. The
 loader shows this outcome as a failure. A failure also opens a dialog once. See

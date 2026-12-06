@@ -106,7 +106,7 @@ description: A C++23 library for the ARINC 615A loading protocol and ARINC 665 m
 </ul>
 <ul class="adl-ticks">
 <li>A table lists each section of ARINC 665-3 and ARINC 615A-3 with the tests that cover it. It also lists the places where the standard is unclear and the choice that the project made.</li>
-<li>We compare the files that the library writes, byte for byte, with the files of a second implementation that was written separately.</li>
+<li>We compare the files that the library writes, byte for byte, with the files of a second implementation that we wrote separately.</li>
 <li>Every release has a signature, checksums, build attestations and a software bill of materials.</li>
 </ul>
 <ul class="adl-links"><li><a href="assurance/">How it is verified</a></li><li><a href="qualification-kit/">The qualification kit</a></li></ul>
@@ -115,12 +115,12 @@ description: A C++23 library for the ARINC 615A loading protocol and ARINC 665 m
 <section class="icl-section"><div class="icl-wrap">
 <div class="adl-intro">
 <h2>Editions</h2>
-<p>Community is the bench. It is free and open source. Pro is the rig. It is for many targets, unattended, with the record kept. Enterprise is the programme. It covers the site and includes the evidence for certification work.</p>
+<p>Community is the bench. It is free and open source. Pro is the rig. It is for many targets, unattended, and it keeps the record. Enterprise is the programme. It covers the site and includes the evidence for certification work.</p>
 </div>
 <ul class="adl-plans">
 <li class="adl-plan"><p class="adl-kicker">The bench</p><h3>Community</h3><p class="adl-plan__price">Free</p><p class="adl-plan__for">The library and the tools under the GPL, for an engineer at a bench. Help comes from the community.</p><a class="icl-button icl-button--ghost" href="downloads/">Download</a></li>
 <li class="adl-plan adl-plan--featured"><p class="adl-kicker">The rig</p><h3>Pro</h3><p class="adl-plan__price">On request</p><p class="adl-plan__for">For test labs, rigs and production lines. It includes support, supported versions, and tools to load many targets unattended and to keep the record.</p><a class="icl-button" href="pricing/">See Pro</a></li>
-<li class="adl-plan"><p class="adl-kicker">The programme</p><h3>Enterprise</h3><p class="adl-plan__price">On request</p><p class="adl-plan__for">For programmes and companies. It includes everything in Pro for the site, the qualification kit for each supported version, a conformance kit, a platform pack, and platform work by agreement.</p><a class="icl-button icl-button--ghost" href="pricing/">See Enterprise</a></li>
+<li class="adl-plan"><p class="adl-kicker">The programme</p><h3>Enterprise</h3><p class="adl-plan__price">On request</p><p class="adl-plan__for">For programmes and companies. It includes everything in Pro for the site. It also includes the qualification kit for each supported version, a conformance kit, a platform pack, and platform work by agreement.</p><a class="icl-button icl-button--ghost" href="pricing/">See Enterprise</a></li>
 </ul>
 </div></section>
 

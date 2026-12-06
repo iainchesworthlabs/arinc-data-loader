@@ -20,7 +20,7 @@ This guide is for the person who prepares loads and puts them into equipment. Th
 ## Start here
 
 1. [Getting started](getting-started.md) says what you need, how to get the programs, how to check them and how to start.
-2. [What ARINC 615A and ARINC 665 are](concepts.md) has a paragraph for each standard, the data model and the words this guide uses.
+2. [What ARINC 615A and ARINC 665 are](concepts.md) explains each standard, the data model and the words this guide uses.
 3. [The demonstration](demonstration.md) shows the whole job on one computer in about ten minutes. It has a picture of every screen. If you read only one page, read this page.
 
 ## By task

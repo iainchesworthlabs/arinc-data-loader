@@ -5,9 +5,8 @@ title_tag: "Qualification kit: ARINC Data Loader for DO-178C projects"
 description: The qualification kit of the Enterprise edition is the evidence a DO-178C project needs to assess ARINC Data Loader as a tool under DO-330, for each supported version.
 ---
 <!-- OWNER DECISION: the generator is built (adl_qualkit, in the private repository; docs/plan/assurance-data-pack.md). The items for people
-     are templates that nobody has written. Nothing in the kit has been shown to an assessor, and the plan's statements about the standards
-     are not checked against the documents. The levels the kit is made for, the price, how it is delivered, who writes and reviews the items
-     and what independence is offered are not decided. This page never claims certification, qualification, compliance or approval of the tool: the project that uses it qualifies it,
+     are templates that nobody has written. We have shown nothing in the kit to an assessor. We have not checked the plan's statements about the standards
+     against the documents. We have not decided the levels, the price, the delivery, the authors and reviewers of the items, and the independence that we offer. This page never claims certification, qualification, compliance or approval of the tool: the project that uses it qualifies it,
      for its own use. -->
 <section class="adl-head"><div class="icl-wrap">
 <p class="icl-eyebrow">Enterprise edition</p>
@@ -40,7 +39,7 @@ description: The qualification kit of the Enterprise edition is the evidence a D
 <tr><th scope="row">Intended use and operating environment</th><td><p>It says what each program and library function is for. It also gives the platforms and versions, the inputs and outputs, and what is out of scope. A project can adopt or narrow this statement.</p></td><td><p>A template for people to write</p></td></tr>
 <tr><th scope="row">Error analysis</th><td><p>For each function, how it can insert or miss an error, what detects the error, and the evidence.</p></td><td><p>A template for people to write</p></td></tr>
 <tr><th scope="row">Tool qualification plan</th><td><p>A plan for the qualification at your level. It gives what the qualification claims, the process, and who does what. It is a template that your project completes.</p></td><td><p>A template for people to write</p></td></tr>
-<tr><th scope="row">Tool operational requirements</th><td><p>What the tool must do when you use it as intended. The requirements are numbered, and each one is testable.</p></td><td><p>A template for people to write</p></td></tr>
+<tr><th scope="row">Tool operational requirements</th><td><p>What the tool must do when you use it as intended. Each requirement has a number, and a test can check each one.</p></td><td><p>A template for people to write</p></td></tr>
 <tr><th scope="row">Verification cases and procedures</th><td><p>The tests, how each test runs and what it shows. A table sets the sections of ARINC 665-3 and ARINC 615A-3 beside the tests that the coverage pages name, with the results.</p></td><td><p>Made by the generator, from the coverage pages and the test suite</p></td></tr>
 <tr><th scope="row">Verification results</th><td><p>The results of the tests for the kit's version, the commit they are for, and what the build was.</p></td><td><p>Made by the generator, from the test results that you give it</p></td></tr>
 <tr><th scope="row">Configuration index</th><td><p>The baseline: the commit and tag, the hash of every file, the compiler and tool versions, and the bill of materials.</p></td><td><p>Made by the generator, from the checkout and the release records</p></td></tr>
@@ -55,8 +54,8 @@ description: The qualification kit of the Enterprise edition is the evidence a D
 <div class="adl-two">
 <div>
 <h2>A pack, made once</h2>
-<p>We built one pack with the generator, from the public tag <code>v0.1.2</code>, to see what it makes. It took the results of the 551 tests of the command-line build on Windows, and all 551 passed. The pack has 30 files. The generator wrote the baseline, the verification cases, the traceability table, the results, the configuration index, the problem reports and the change history. It left the seven items for people as templates, each marked <code>To be written by people.</code></p>
-<p>The pack is signed. We made the key for this trial, so it is not a key that we publish. The check of the whole pack prints one line and exits with 0:</p>
+<p>We built one pack with the generator, from the public tag <code>v0.1.2</code>, to see what it makes. It took the results of the 551 tests of the command-line build on Windows, and all 551 passed. The pack has 30 files. The generator wrote the baseline, the verification cases, the traceability table, the results, the configuration index, the problem reports and the change history. The seven items for people stay as templates. Each has the mark <code>To be written by people.</code></p>
+<p>We signed the pack. We made the key for this trial, and we do not publish it. The check of the whole pack prints one line and exits with 0:</p>
 <pre class="adl-code"><code>valid: signed by site-2026-a at 2026-12-05T04:09:05Z, 28 files</code></pre>
 <p>The signed list names 28 files. The other two are the list and its signature.</p>
 </div>
@@ -70,7 +69,7 @@ description: The qualification kit of the Enterprise edition is the evidence a D
 05-verification/                cases, traceability.csv, results/
 06-configuration-management/    index, change history, problem reports
 07-quality-assurance/           template
-08-accomplishment-summary/      generated facts; template; sign-off
+08-accomplishment-summary/      generated facts, template, sign-off
 MANIFEST.json, MANIFEST.adlrec  the SHA-512 of each file, signed</code></pre>
 </div>
 </div>
@@ -80,7 +79,8 @@ MANIFEST.json, MANIFEST.adlrec  the SHA-512 of each file, signed</code></pre>
 <div class="adl-two">
 <div>
 <h2>Built from the records the project already keeps</h2>
-<p>Much of a kit comes from what every release already has. This is the tests and their results, the coverage pages, the signed and attested release files, the bill of materials and the change history. The coverage pages put each section of the standards next to its tests. A generator puts these records into the kit for a version. It takes a checkout at the release tag, the results of that build's tests, the bill of materials files, an export of the issues and a list of supported versions. It needs no network. Because of this, the evidence matches the code that it describes.</p>
+<p>Much of a kit comes from what every release already has. These are the tests and their results, the coverage pages, the signed and attested release files, the bill of materials and the change history. The coverage pages put each section of the standards next to its tests.</p>
+<p>A generator puts these records into the kit for a version. It takes a checkout at the release tag and the results of that build's tests. It also takes the bill of materials files, an export of the issues and a list of supported versions. It needs no network. Because of this, the evidence matches the code that it describes.</p>
 <ul class="adl-ticks">
 <li>More than 550 test cases, golden files from a second implementation, and 16 fuzz harnesses.</li>
 <li>Coverage held at 90 percent of lines and 80 percent of branches.</li>
@@ -90,7 +90,7 @@ MANIFEST.json, MANIFEST.adlrec  the SHA-512 of each file, signed</code></pre>
 </div>
 <div>
 <h2>Who does what</h2>
-<p><strong>We supply</strong> the evidence about the tool, for the version you use. We sign the kit with a key. The signature shows that the kit is unchanged since it was signed.</p>
+<p><strong>We supply</strong> the evidence about the tool, for the version you use. We sign the kit with a key. The signature shows that the kit has not changed since we signed it.</p>
 <p><strong>Your project</strong> decides where the project's plan uses the tool. It decides the software level of what the tool touches, and so the tool qualification level. It decides whether to qualify the tool at all. It verifies the tool in its own environment. It keeps its own checks that do not rely on the tool. It works with its authority.</p>
 <p>Tool qualification belongs to a project and its own use of the tool. The authority of the project accepts the qualification. The kit is evidence for that work. The kit does not replace your plan, your reviews or the acceptance by your authority.</p>
 </div>

@@ -12,8 +12,8 @@ At the top, the header has the **ADL** mark and the name, a **readiness chip**, 
 **NOT READY** or **READY**. It says **RUNNING** while a job runs. After the job, it says **COMPLETE** or **FAILED** until
 the next job starts. The status bar at the bottom says the same.
 
-Under the header, a [licence notice](licence.md#the-notice-under-the-header) shows when a licence ends soon, when a
-licence is in its grace period, when a licence ended, or when the date of the computer looks wrong. The notice is never a
+Under the header, a [licence notice](licence.md#the-notice-under-the-header) can show. It shows when a licence ends soon
+or is in its grace period. It also shows when a licence has ended, or when the date of the computer looks wrong. The notice is never a
 dialog. At the right of the status bar, the **edition chip** says which edition this is (**Community**, **Pro** or
 **Enterprise**). When you press the chip, it opens the [Licence window](licence.md).
 
@@ -69,12 +69,12 @@ information**. **Clear** empties the log. **Hide** / **Show** collapses and expa
 
 ## The action bar (bottom)
 
-The action bar is always visible. On the left, it shows what the loader does now or what is missing. An example is "Upload needs a
-checked media set, at least one ticked load and a target." It also shows a progress bar with a percentage while a job
-runs. On the right, it has these buttons:
+The action bar is always visible. On the left, it shows what the loader does now or what is missing. It also shows a progress bar with a percentage while a job
+runs. An example of the text is "Upload needs a
+checked media set, at least one ticked load and a target." On the right, it has these buttons:
 
 - **Read information** (Upload view only) asks the target what it holds.
-- The main button, **Upload** or **Download**, is dimmed until everything that the job needs is in place.
+- The main button, **Upload** or **Download**, stays dimmed until the loader has everything that the job needs.
 - **Abort** is available only while an operation runs (not during a FIND or a media set check).
 
 ## The footer

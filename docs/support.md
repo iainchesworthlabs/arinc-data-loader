@@ -34,7 +34,7 @@ Report it privately, not as a public issue. On the repository's Security tab, ch
 
 ## Talk to us
 
-For Pro and Enterprise, you can ask for a quote, a trial, the qualification kit, the conformance kit, the platform pack or a port to your platform. Tell us what you load, onto what, how many seats and which versions you use.
+For Pro and Enterprise, you can ask for a quote or a trial. You can also ask for the qualification kit, the conformance kit, the platform pack or a port to your platform. Tell us what you load, onto what, how many seats and which versions you use.
 
 The form goes to one person and to no one else. We do not publish anything that you write. There is no automatic reply, but we answer by email, from our own address. Put nothing confidential in the form. Do not paste a load, a media set or a capture from a real aircraft or a customer's equipment. <a href="/privacy/#contact-form">What the form keeps, and for how long</a>.
 
@@ -96,15 +96,15 @@ If a Pro or Enterprise tool stops with exit code 5, the licence is the reason. T
 | the licence does not name this computer | The licence is for other computers. Tell us the name of this one |
 | the licence needs a newer version | This is the licence library's sentence for a file that another key signed or that a newer version made. Check that the file came from us and is whole |
 
-**With a support request for a Pro or Enterprise tool, send** the output of `adl_licence show` (it has no key and no secret), the output of `<tool> --version`, and the file `VERSION.json` from the folder of the package. `VERSION.json` says the commit, the compiler and where the licence came from.
+**With a support request for a Pro or Enterprise tool, send** the output of `adl_licence show` and the output of `<tool> --version`. Also send the file `VERSION.json` from the folder of the package. The output of `adl_licence show` has no key and no secret. `VERSION.json` gives the commit, the compiler and where the licence came from.
 
 ## What support each edition includes
 
 | Edition | Support |
 | --- | --- |
-| Community | Help from the community on the GitHub issues page. The project is maintained by one person, so there is no guaranteed response time and no promised schedule for a fix. Until version 1.0, only the latest release receives fixes. |
+| Community | Help from the community on the GitHub issues page. One person maintains the project, so there is no guaranteed response time and no promised schedule for a fix. Until version 1.0, only the latest release receives fixes. |
 | Pro | A private support channel with response targets, help with use and integration, supported versions with security fixes, and an update policy. |
-| Enterprise | A support agreement for the site, the [qualification kit](qualification-kit.md) for each supported version, and support for a version for as long as a kit relies on that version. |
+| Enterprise | A support agreement for the site, and the [qualification kit](qualification-kit.md) for each supported version. We support a version for as long as a kit relies on it. |
 
 <!-- OWNER DECISION: the support channel, hours, response times, supported versions and update policy for the paid editions. -->
 

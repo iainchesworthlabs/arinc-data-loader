@@ -20,12 +20,12 @@ description: Where the ADL Library and the tools run, what has run on each platf
 <tr><th scope="row">macOS (Apple silicon)</th><td><span class="adl-chip adl-chip--ok">Supported</span></td><td><p>The library and the tools, macOS 14.4 or later. CI builds every change with AppleClang and tests it under AddressSanitizer and UBSan. CI tests and packages the release build.</p></td></tr>
 <tr><th scope="row">FreeRTOS</th><td><span class="adl-chip adl-chip--exp">Experimental</span></td><td><p>The library, on FreeRTOS-Kernel V11.2.0 with lwIP 2.2.1 and littlefs. The platform conformance suite and the ARINC 615A engine tests, 227 test cases, run in CI on the kernel's POSIX simulator port.</p></td></tr>
 <tr><th scope="row">Zephyr</th><td><span class="adl-chip adl-chip--exp">Experimental</span></td><td><p>The library, on Zephyr 4.4.2 with its own network stack and littlefs. The same 227 test cases run in CI on <code>native_sim</code>. They also run on a Cortex-A9 in QEMU, with the Zephyr SDK's own toolchain. A smoke program runs on a Cortex-M3 with no exceptions or RTTI.</p></td></tr>
-<tr><th scope="row">QNX Neutrino</th><td><span class="adl-chip adl-chip--port">Port written</span></td><td><p>The platform layer is written. It reuses the POSIX code. Its first build is not done yet.</p></td></tr>
-<tr><th scope="row">Green Hills INTEGRITY 5.0.8</th><td><span class="adl-chip adl-chip--port">Port written</span></td><td><p>The platform layer is written. Its first build with a Green Hills toolchain is not done yet.</p></td></tr>
-<tr><th scope="row">Green Hills INTEGRITY-178B</th><td><span class="adl-chip adl-chip--port">Port written</span></td><td><p>The platform layer is written for the 178B profile. It leaves out, on purpose, the start of a thread at run time and the file system. Its first build is not done yet.</p></td></tr>
+<tr><th scope="row">QNX Neutrino</th><td><span class="adl-chip adl-chip--port">Port written</span></td><td><p>We wrote the platform layer. It reuses the POSIX code. We have not done its first build yet.</p></td></tr>
+<tr><th scope="row">Green Hills INTEGRITY 5.0.8</th><td><span class="adl-chip adl-chip--port">Port written</span></td><td><p>We wrote the platform layer. We have not done its first build with a Green Hills toolchain yet.</p></td></tr>
+<tr><th scope="row">Green Hills INTEGRITY-178B</th><td><span class="adl-chip adl-chip--port">Port written</span></td><td><p>We wrote the platform layer for the 178B profile. It leaves out two things on purpose: the start of a thread at run time, and the file system. We have not done its first build yet.</p></td></tr>
 <tr><th scope="row">VxWorks</th><td><span class="adl-chip adl-chip--plan">Planned</span></td><td><p>A design. The build refuses it and gives an explanation.</p></td></tr>
 </tbody></table></div>
-<p class="icl-muted"><strong>Supported:</strong> CI builds and tests every change, and the port is released. <strong>Experimental:</strong> CI builds the port, and the test suite passes on a simulator. <strong>Port written:</strong> the code is not compiled yet, and the build refuses it unless you ask for it. <strong>Planned:</strong> there is no code yet. A port moves up only when the step before it is done. <a href="../guide/what-has-been-checked/#operating-systems-and-rtos-ports">What has been checked</a> has the detail.</p>
+<p class="icl-muted"><strong>Supported:</strong> CI builds and tests every change, and we release the port. <strong>Experimental:</strong> CI builds the port, and the test suite passes on a simulator. <strong>Port written:</strong> the code is not compiled yet, and the build refuses it unless you ask for it. <strong>Planned:</strong> there is no code yet. A port moves up only when it completes the step before. For the detail, see <a href="../guide/what-has-been-checked/#operating-systems-and-rtos-ports">What has been checked</a>.</p>
 </div></section>
 
 <section class="icl-section"><div class="icl-wrap">
@@ -46,7 +46,7 @@ description: Where the ADL Library and the tools run, what has run on each platf
 <ol class="adl-steps">
 <li><h3>Write it</h3><p>Implement the interfaces in a new folder. If the system is POSIX, reuse the POSIX code.</p></li>
 <li><h3>Run the suite</h3><p>Build the conformance suite and the engine tests for the system. Run them on a simulator or a board. The Enterprise platform pack has a tool, <code>adl_platform</code>, for this step. It builds the suite for your port with your toolchain, runs it with a run-prefix that you give, and writes a report of what ran.</p></li>
-<li><h3>Raise its status</h3><p>The status is Experimental after CI runs the suite on a simulator. The status is Supported after the suite runs on the target.</p></li>
+<li><h3>Raise its status</h3><p>After CI runs the suite on a simulator, the status changes to Experimental. After the suite runs on the target, the status changes to Supported.</p></li>
 </ol>
 </div>
 </div>
@@ -57,8 +57,8 @@ description: Where the ADL Library and the tools run, what has run on each platf
 <div class="adl-two">
 <div>
 <h2>The platform pack</h2>
-<p>The Enterprise platform pack is a tool, <code>adl_platform</code>, for the work around a port. <code>check</code> reads your port folder against a checkout of this repository and says what the build will refuse. <code>new</code> writes the start of a port outside the checkout. <code>run</code> configures, builds and runs the platform suite for your port with your toolchain, through a run-prefix if the tests must run on a board or in a simulator, and writes a report.</p>
-<p>This is a run on the Windows platform of this repository, at commit <code>3de348d</code>, on Windows 11 with MSVC 19.51, Ninja and CMake 4.4, in a Debug build. <code>check</code> found 0 errors and 0 warnings. <code>run</code> exited with 0 and the suite passed 79 of 79. It took 78.8 seconds in all. The run folder has <code>report.txt</code>, <code>report.json</code>, <code>summary.json</code>, <code>junit.xml</code>, <code>events.jsonl</code>, the CTest list and results, and a log for each stage. A run with no run-prefix, as this one, runs the tests on the computer that built them.</p>
+<p>The Enterprise platform pack is a tool, <code>adl_platform</code>, for the work around a port. <code>check</code> reads your port folder against a checkout of this repository and says what the build will refuse. <code>new</code> writes the start of a port outside the checkout. <code>run</code> configures, builds and runs the platform suite for your port with your toolchain, and writes a report. If the tests must run on a board or in a simulator, <code>run</code> uses a run-prefix.</p>
+<p>This is one run on the Windows platform of this repository. It used commit <code>3de348d</code>, Windows 11, MSVC 19.51, Ninja and CMake 4.4, in a Debug build. <code>check</code> found 0 errors and 0 warnings. <code>run</code> exited with 0 and the suite passed 79 of 79. It took 78.8 seconds in all. The run folder has <code>report.txt</code>, <code>report.json</code>, <code>summary.json</code>, <code>junit.xml</code>, <code>events.jsonl</code>, the CTest list and results, and a log for each stage. A run with no run-prefix, as this one, runs the tests on the computer that built them.</p>
 </div>
 <div>
 <pre class="adl-code"><code>Tests: 79 selected: 79 passed, 0 failed,
@@ -70,7 +70,7 @@ configure  ok           35.071
 build      ok           11.738
 list       ok           1.066
 test       ok           29.998</code></pre>
-<p>The report lists what was configured, built and run, and what each test did on that system and toolchain. A test that is skipped is named as skipped.</p>
+<p>The report lists the configure, build and run steps, and what each test did on that system and toolchain. The report names a skipped test as skipped.</p>
 <ul class="adl-links"><li><a href="../pricing/">Compare editions</a></li><li><a href="../developers/building/">Building a port from another directory</a></li></ul>
 </div>
 </div>

@@ -2,7 +2,7 @@
 
 This page is for engineers and technicians who prepare and load software, and for programmers who evaluate the code. It lists the terms that the documents use. It says what each term means here and links to the page that explains it in full.
 
-The documents use the terms of the standards in the sense of two reports. The reports are ARINC Report 665-3 (*Loadable Software Standards*, published 12 August 2005) and ARINC Report 615A-3 (*Software Data Loader Using Ethernet Interface*, published 30 June 2007). A term that is the project's own, such as *finding* or *receipt*, says so. The project makes no claim about any other edition of either standard.
+The documents use the terms of the standards in the sense of two reports. One report is ARINC Report 665-3 (*Loadable Software Standards*, published 12 August 2005). The other is ARINC Report 615A-3 (*Software Data Loader Using Ethernet Interface*, published 30 June 2007). A term that is the project's own, such as *finding* or *receipt*, says so. The project makes no claim about any other edition of either standard.
 
 - **Abort.** The operator's request to stop an operation. The loader tells the target. The operation ends when the target confirms, or after 13 seconds of silence from the target. See [Upload](user-guide/upload.md#while-it-runs).
 
@@ -24,7 +24,7 @@ The documents use the terms of the standards in the sense of two reports. The re
 
 - **Conformance suite.** The tests that run the same checks on the fake platform and on the real host of each platform. They show that the two behave alike. See [Testing](testing.md#the-fake-and-the-conformance-suite). (This project's own term, not the standard's.)
 
-- **Control port.** UDP port 59 in the standard. The target takes the loader's requests on it. The loader also has a control port of its own (set in Preferences, 59 unless you change it), and the target contacts the loader on that port. A loader and a target on one computer need different numbers. See [What ARINC 615A and 665 are](user-guide/concepts.md#words-this-guide-uses) and [Preferences](user-guide/preferences.md).
+- **Control port.** UDP port 59 in the standard. The target takes the loader's requests on it. The loader also has a control port of its own. You set it in Preferences, and it is 59 unless you change it. The target contacts the loader on that port. A loader and a target on one computer need different numbers. See [What ARINC 615A and 665 are](user-guide/concepts.md#words-this-guide-uses) and [Preferences](user-guide/preferences.md).
 
 - **CRC.** A check value of 8, 16 or 32 bits. ARINC 665 fixes the calculation. Every file listed in `FILES.LUM` has a 16-bit CRC, even if the operator chooses another check value. See [Check values and CRCs](file-reference.md#check-values-and-crcs).
 
@@ -38,7 +38,7 @@ The documents use the terms of the standards in the sense of two reports. The re
 
 - **Download.** The operation that fetches files from a target. In the media defined mode, the operator names the files. In the operator defined mode, the target lists what it can give and the operator picks. See [Download](user-guide/download.md).
 
-- **Fake platform.** An in-memory stand-in for `adl::platform`, It has a clock that moves only when the test tells it, a network and files. Because of it, the tests need no socket and no real second. See [Platform abstraction](platform-abstraction.md#the-fake-platform). (This project's own term, not the standard's.)
+- **Fake platform.** An in-memory stand-in for `adl::platform`. It has a clock that moves only when the test tells it, a network and files. Because of it, the tests need no socket and no real second. See [Platform abstraction](platform-abstraction.md#the-fake-platform). (This project's own term, not the standard's.)
 
 - **`FILES.LUM`.** The list file of every file on the media set except itself. For each file it has the name, folder, member and 16-bit CRC. It also has a check value, if the operator chose one. `FILES.LUM` has a check value of its own. See [The list files](file-reference.md#the-list-files).
 
@@ -48,7 +48,7 @@ The documents use the terms of the standards in the sense of two reports. The re
 
 - **Golden payloads.** Files that Python scripts in `tests/golden` write from the standard's tables. The scripts share no code with the library. The tests compare the output of the library with the files, byte for byte. This finds a mistake in the C++ but not a misreading that both share. See [Testing](testing.md#golden-payloads). (This project's own term, not the standard's.)
 
-- **Header file (`.LUH`).** The file that describes a load. It has the part number of the load, the equipment that the load is for, and each other file of the load with a check value. Its name starts with a manufacturer's code and ends in `.LUH`. See [What ARINC 615A and 665 are](user-guide/concepts.md#arinc-665-how-a-load-is-packaged).
+- **Header file (`.LUH`).** The file that describes a load. It has the part number of the load and the equipment that the load is for. It also has each other file of the load, with a check value. Its name starts with a manufacturer's code and ends in `.LUH`. See [What ARINC 615A and 665 are](user-guide/concepts.md#arinc-665-how-a-load-is-packaged).
 
 - **Host.** In `adl::platform`, one object (`Host`) that gives a program the services of the platform: clock, memory, files, threads, network and message queues. `make_host()` returns the real host. The fake platform is the other host. See [Platform abstraction](platform-abstraction.md#the-shape).
 

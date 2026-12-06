@@ -10,7 +10,7 @@ remembers its own choice.
 
 On the first start, the loader uses the system's language if it is one of these. If it is not, the loader
 uses English. If the system language is Traditional Chinese, the loader starts in English, because the
-Chinese here is simplified.
+only Chinese in the programs is Simplified Chinese.
 
 **What is and is not translated.** The three programs have a translation of every piece of text into
 the seven languages. The translations are a **machine-drafted first version that no native speaker
@@ -32,7 +32,7 @@ A change of language also changes this text that is already on screen:
 - the log
 - a failure that the window shows
 
-**Hebrew and Yiddish** are written right to left, and the whole window changes to this direction. The
+**Hebrew and Yiddish** run right to left. The whole window changes to this direction. The
 context column moves to the right. The buttons of the header, and a choice between segments, swap
 sides. Check boxes are on the right of their labels. A progress bar fills from the right.
 
