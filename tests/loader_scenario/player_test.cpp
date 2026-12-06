@@ -15,6 +15,7 @@
 #include <chrono>
 #include <cstring>
 #include <functional>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -132,7 +133,8 @@ class Driver
 {
 public:
     explicit Driver(std::vector<Step> steps, std::uint64_t seed = 1, OperationName operation = OperationName::any)
-        : player(Scenario{"test", "", seed, std::move(steps)}, operation, &events)
+        : owned_(std::make_unique<Player>(Scenario{"test", "", seed, std::move(steps)}, operation, &events)),
+          player(*owned_)
     {
     }
 
@@ -172,8 +174,15 @@ public:
     }
 
     Events events;
-    Player player;
-    std::array<Command, 64> out{};
+
+private:
+    // On the heap: the player and the commands are about 11 KB each, and a test with two or three drivers on the stack
+    // is over the 16 KB that MSVC's analyser allows a function (C6262).
+    std::unique_ptr<Player> owned_;
+
+public:
+    Player& player;
+    std::vector<Command> out = std::vector<Command>(64);
 };
 
 } // namespace

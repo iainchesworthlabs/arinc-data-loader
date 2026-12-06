@@ -104,7 +104,7 @@ fs::path path_from_text(std::string_view text)
         }
         index += length;
     }
-    return fs::path{std::move(utf8)};
+    return fs::path{utf8};
 }
 
 // The last name of `path` as text, if every character of it is printable ASCII, the only characters a
