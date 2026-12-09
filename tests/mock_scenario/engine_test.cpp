@@ -564,7 +564,7 @@ TEST_CASE("mock scenario engine: a check value that does not match is reported b
         LoaderServices services;
         services.sink = &sink;
         services.listener = &recorder;
-        const std::vector<FileRequest> files = {FileRequest{"F1.BIN", {}}};
+        const std::vector<FileRequest> files = {FileRequest{"F1.BIN"}};
         session.run("download", MediaDownloadOperation{DownloadRequest{files}}, services);
     };
 

@@ -273,7 +273,7 @@ TEST_CASE("a request that cannot be made is refused when the operation starts", 
         }
         for (const std::string& name : names)
         {
-            files.push_back(FileRequest{name, {}});
+            files.push_back(FileRequest{name});
         }
         LoaderConfig config;
         config.max_protocol_file_bytes = 64 * 1024;
@@ -284,7 +284,7 @@ TEST_CASE("a request that cannot be made is refused when the operation starts", 
     }
     SECTION("a list too large for a protocol file")
     {
-        std::vector<FileRequest> files(300, FileRequest{"A_FAIRLY_LONG_NAME_FOR_A_FILE.BIN", {}});
+        std::vector<FileRequest> files(300, FileRequest{"A_FAIRLY_LONG_NAME_FOR_A_FILE.BIN"});
         LoaderConfig config;
         config.max_protocol_file_bytes = 1024;
         Harness harness(config);

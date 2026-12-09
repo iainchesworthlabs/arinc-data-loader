@@ -211,8 +211,8 @@ TEST_CASE("a media defined download gives the files asked for and says which it 
     TargetRig rig;
     rig.held = std::make_unique<MediaSource>(held_files());
     REQUIRE(rig.start_target());
-    const std::array<FileRequest, 3> wanted{FileRequest{"FAULTS.LOG", {}}, FileRequest{"MISSING.BIN", {}},
-                                            FileRequest{"CONFIG.DAT", {}}};
+    const std::array<FileRequest, 3> wanted{FileRequest{"FAULTS.LOG"}, FileRequest{"MISSING.BIN"},
+                                            FileRequest{"CONFIG.DAT"}};
 
     const auto outcome = rig.run(MediaDownloadOperation{DownloadRequest{wanted}});
 
@@ -256,7 +256,7 @@ TEST_CASE("a downloaded file that overtakes the acknowledgement of the list is a
     REQUIRE(rig.start_target());
     bool dropped = false;
     lose_acknowledgement_of_list(rig, dropped);
-    const std::array<FileRequest, 1> wanted{FileRequest{"CONFIG.DAT", {}}};
+    const std::array<FileRequest, 1> wanted{FileRequest{"CONFIG.DAT"}};
 
     const auto outcome = rig.run(MediaDownloadOperation{DownloadRequest{wanted}});
 

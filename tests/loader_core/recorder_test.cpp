@@ -341,7 +341,7 @@ TEST_CASE("a media defined download leaves the files it received, with their siz
     std::vector<adl::arinc615a::FileRequest> storage;
     for (const DownloadItem& file : plan.files)
     {
-        storage.push_back(adl::arinc615a::FileRequest{file.name, {}});
+        storage.push_back(adl::arinc615a::FileRequest{file.name});
     }
     const auto outcome = rig.run(MediaDownloadOperation{adl::arinc615a::DownloadRequest{storage}});
     REQUIRE(outcome);

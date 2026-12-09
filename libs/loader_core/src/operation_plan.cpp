@@ -80,7 +80,7 @@ std::expected<OperationPlan, PlanError> OperationPlan::download_media(std::span<
     plan.files_.reserve(plan.strings_.size());
     for (const std::string& name : plan.strings_)
     {
-        plan.files_.push_back(adl::arinc615a::FileRequest{name, {}});
+        plan.files_.push_back(adl::arinc615a::FileRequest{name});
     }
     plan.operation_ = adl::arinc615a::MediaDownloadOperation{adl::arinc615a::DownloadRequest{plan.files_}};
     return plan;

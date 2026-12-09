@@ -262,7 +262,7 @@ TEST_CASE("a media defined Download writes the held files", "[mock][download]")
                     HeldFile{"F2.BIN", pattern(300, 12), "file two"}};
     MockTarget target(config);
     MemorySink sink;
-    const std::vector<FileRequest> files = {FileRequest{"F1.BIN", {}}, FileRequest{"F2.BIN", {}}};
+    const std::vector<FileRequest> files = {FileRequest{"F1.BIN"}, FileRequest{"F2.BIN"}};
     LoaderRecorder recorder;
     LoaderServices services;
     services.sink = &sink;
@@ -437,7 +437,7 @@ TEST_CASE("a wrong checksum option on a download is reported and kept", "[mock][
     config.wrong_checksum = true;
     MockTarget target(config);
     MemorySink sink;
-    const std::vector<FileRequest> files = {FileRequest{"F1.BIN", {}}};
+    const std::vector<FileRequest> files = {FileRequest{"F1.BIN"}};
     LoaderRecorder recorder;
     LoaderServices services;
     services.sink = &sink;

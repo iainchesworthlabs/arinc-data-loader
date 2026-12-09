@@ -89,7 +89,7 @@ DownloadRequest request_for(const std::vector<DownloadItem>& files, std::vector<
     storage.clear();
     for (const DownloadItem& file : files)
     {
-        storage.push_back(FileRequest{file.name, {}});
+        storage.push_back(FileRequest{file.name});
     }
     return DownloadRequest{storage};
 }
@@ -402,7 +402,7 @@ TEST_CASE("files missing at the end are reported", "[engine][operation][download
     // The loader asks for four files; the target only has three.
     std::vector<FileRequest> storage;
     DownloadRequest request = request_for(plan.files, storage);
-    storage.push_back(FileRequest{"D.BIN", {}});
+    storage.push_back(FileRequest{"D.BIN"});
     request = DownloadRequest{storage};
     const auto outcome = rig.run(MediaDownloadOperation{request});
     REQUIRE(outcome);

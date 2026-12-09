@@ -170,23 +170,25 @@ struct UploadStatus
 
 // ---- .LNR ------------------------------------------------------------------------------
 
-// A file to download, and up to 255 bytes the target wants kept with it (section 6.4.6).
+// A file to download (section 6.4.6).
 struct FileRequest
 {
     std::string_view file_name;
-    std::span<const std::byte> user_defined_data;
 
-    [[nodiscard]] friend bool operator==(const FileRequest& a, const FileRequest& b) noexcept
-    {
-        return a.file_name == b.file_name && std::ranges::equal(a.user_defined_data, b.user_defined_data);
-    }
+    friend bool operator==(const FileRequest&, const FileRequest&) = default;
 };
 
+// The files to download, and up to 255 bytes for the target. Table 6.4.6-1 repeats the file
+// name's two fields for each file; the user defined data comes once, after the last name.
 struct DownloadRequest
 {
     List<FileRequest> files;
+    std::span<const std::byte> user_defined_data{};
 
-    friend bool operator==(const DownloadRequest&, const DownloadRequest&) = default;
+    [[nodiscard]] friend bool operator==(const DownloadRequest& a, const DownloadRequest& b) noexcept
+    {
+        return a.files == b.files && std::ranges::equal(a.user_defined_data, b.user_defined_data);
+    }
 };
 
 // ---- .LNS ------------------------------------------------------------------------------

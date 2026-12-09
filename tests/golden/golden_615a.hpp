@@ -73,7 +73,7 @@ inline constexpr std::string_view upload_status_hex =
 inline constexpr std::string_view upload_status_start_hex = "0000001441340001000000000000002020300000";
 
 inline constexpr std::string_view download_request_hex =
-    "0000002241340002094c4f47312e42494e0004deadbeef094c4f47322e42494e0000";
+    "0000002141340002094c4f47312e42494e00094c4f47322e42494e0004deadbeef";
 
 inline constexpr std::string_view download_status_hex =
     "000000394134000200012c0005003c2035300002094c4f47312e42494e00000300094c4f47322e42494e0010070b"

@@ -144,7 +144,7 @@ Protocol Version (the two ASCII bytes `A4`). All numbers are big endian.
 | `.LCS` | 6.4.3 | `ConfigurationStatus` | none | `*_configuration_status` |
 | `.LUR` | 6.4.4 | `UploadRequest` | `LoadReference` | `*_upload_request` |
 | `.LUS` | 6.4.5 | `UploadStatus` | `LoadProgress` | `*_upload_status` |
-| `.LNR` | 6.4.6 | `DownloadRequest` | `FileRequest` | `*_download_request` |
+| `.LNR` | 6.4.6 | `DownloadRequest` | `FileRequest`, then one block of user defined data | `*_download_request` |
 | `.LNS` | 6.4.7 | `DownloadStatus` | `FileProgress` | `*_download_status` |
 | `.LNL` | 6.4.8 | `DownloadList` | `FileListing` | `*_download_list` |
 | `.LNA` | 6.4.9 | `DownloadAnswer` | file names | `*_download_answer` |
@@ -193,10 +193,13 @@ reason to check the codec against a real target or loader. The independent write
    because the standard says only "8-bit ASCII".
 4. **The tables as printed.** The text of the PDF mixes up the field sizes of Tables 6.4.1-1 and
    6.4.6-1. The project uses an 8-bit Status Description Length in
-   6.4.1. In 6.4.6 it uses an 8-bit name length, an 8-bit user data length and the data per file.
+   6.4.1. In 6.4.6 it uses an 8-bit name length and an 8-bit user data length.
 
    The sizes come from the cells of the table itself and from the field descriptions under the
-   table. The user defined data of an entry in `.LNR` is up to 255 bytes, not text.
+   table. In Table 6.4.6-1 only the two fields of a file name are marked as repeated for each
+   file, so the user defined data comes once, after the last name. It is up to 255 bytes, not
+   text. Until this was checked against another implementation, the project repeated the user
+   data after every name; with one file the two layouts are the same bytes.
 5. **The status codes.** Table 6.4.10-1 lists 10 codes: 0x0001 to 0x0004, 0x1000, 0x1002 to
    0x1005 and 0x1007. The codes 0x1001 and 0x1006 are not defined. The code 0x1007 has two texts.
    In a `.LUS` entry it is "load of a header file failed". In a `.LNS` entry it is "download of a file failed". It
