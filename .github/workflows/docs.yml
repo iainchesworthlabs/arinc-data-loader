@@ -4,10 +4,12 @@ name: Docs
 #
 #  - The site is the /adl/ section of the company site. A push to the branch `site` deploys it. Two things move that
 #    branch, both with the release bot's App token (a push made with an App token starts workflows, one made with
-#    GITHUB_TOKEN does not): a final release (the job `site` of release.yml, to the tag) and publish-site.yml, which the
-#    owner runs by hand to publish between releases (to the tip of develop). `site` holds the source commit that is built
-#    here, not built pages. A pull request that changes the documentation
-#    gets a preview at /_preview/adl/pr-<number>/, commented on the pull request and removed when it closes. The deploy
+#    GITHUB_TOKEN does not): a final release (the job `site` of release.yml, to the tag) and publish-site.yml, which runs
+#    when a change to the site files reaches develop and waits for the owner's approval (docs/ci.md, "Publishing the site
+#    between releases"). That one adds a commit that holds site files only. The job `guard` checks every push to `site`: the
+#    deploy runs only when each file that the push changed is a site path (tools/docs/site_paths.json), or the push is the
+#    move of a release. `site` holds the source that is built here, not built pages. A pull request that changes the
+#    documentation gets a preview at /_preview/adl/pr-<number>/, commented on the pull request and removed when it closes. The deploy
 #    is the shared reusable workflow of icl-common-infra: it assumes a role by OIDC that may write this section only,
 #    from four repository secrets that the owner sets. A run that does not have them skips the deploy with a warning and
 #    does not fail, so this workflow is safe before the company site has the role for this repository.
@@ -45,6 +47,28 @@ concurrency:
 permissions: {}
 
 jobs:
+  # A push to `site` may change site files and nothing else, unless it moves the branch to a release. A push that does anything
+  # else is not deployed (docs/ci.md, "Publishing the site between releases"). The job is skipped for every other event.
+  guard:
+    name: Check what the push to site changed
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/site' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check out, with the tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - name: Check the changed files
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: python3 tools/docs/publish_site.py guard --before "$BEFORE" --after "$AFTER"
+
   build:
     name: Build the site and the old-address pages
     if: ${{ github.event.action != 'closed' }}
@@ -81,13 +105,17 @@ jobs:
         with:
           path: old-addresses
 
-  # Production: only on a push to site. The reusable workflow refuses any other ref, and the company site's role trusts a
-  # push to this branch and nothing else (not a run by hand, not main), so this condition keeps those runs from showing a
-  # red job. To publish the same commit again, re-run the run of that push.
+  # Production: only on a push to site, and only when the guard passed. The reusable workflow refuses any other ref, and the
+  # company site's role trusts a push to this branch and nothing else (not a run by hand, not main), so this condition keeps
+  # those runs from showing a red job. To publish the same commit again, re-run the run of that push.
   deploy:
     name: Deploy the site
-    needs: build
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/site' }}
+    needs: [build, guard]
+    # The guard is skipped for every event but a push to `site`, and a job that needs a skipped job is skipped too, so the
+    # condition names the results.
+    if: >-
+      ${{ always() && needs.build.result == 'success' && needs.guard.result == 'success'
+      && github.event_name == 'push' && github.ref == 'refs/heads/site' }}
     permissions:
       contents: read
       id-token: write

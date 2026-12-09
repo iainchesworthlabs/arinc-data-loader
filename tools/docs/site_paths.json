@@ -1,0 +1,14 @@
+{
+  "comment": "The paths that make up the documentation site, and nothing else. tools/docs/publish_site.py copies only files that match one of these from develop to the branch `site`, and refuses a push to `site` that changes any other file (docs/ci.md, 'Publishing the site between releases'). A pattern is relative to the repository root: `*` matches within one folder name, `**` matches across folders. The `paths:` of .github/workflows/publish-site.yml has to be this same list, and each pattern has to be in the `docs` list of .github/ci/plan.json; tools/ci/test_publish_site.py checks both. The application code, the build files, the workflows, README.md, CMakeLists.txt, CHANGELOG.md and the changelog fragments are not site paths, so they reach `site` only with a release. check_claims.py, check_messages.py and check_traceability.py are not site paths either: they read those other files, so .github/actions/docs-site skips them on the branch `site`.",
+  "paths": [
+    "docs/**",
+    "mkdocs.yml",
+    ".github/requirements/docs.*",
+    "tools/docs/**",
+    ".github/actions/docs-site/**",
+    "tools/ci/site_*.py",
+    "tools/ci/check_site_*.py",
+    "tools/ci/test_site_*.py",
+    "tools/ci/test_publish_site.py"
+  ]
+}

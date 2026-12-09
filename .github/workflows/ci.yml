@@ -222,6 +222,13 @@ jobs:
 
       - uses: ./.github/actions/docs-site
 
+      # The tests of the site's checks and of publishing it between releases. CTest runs them as ci.site_checks and
+      # ci.publish_site, but a change to site files alone (.github/ci/plan.json, `docs`) plans no build and so no CTest.
+      - name: Test the checks of the site and its publishing
+        run: |
+          python3 -I tools/ci/test_site_checks.py
+          python3 -I tools/ci/test_publish_site.py
+
       # The two checks CTest runs as docs.links and docs.paths, here as well: the site covers docs/
       # but not README.md, CONTRIBUTING.md and the changelog fragments, and a change to documentation
       # alone runs no CTest. pwsh ships on every hosted image.

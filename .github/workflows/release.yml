@@ -403,8 +403,9 @@ jobs:
 
   # The documentation site follows a final release: once main is at the tag, the branch `site` is moved to it too, and
   # the push publishes the site (docs.yml; docs/ci.md, "Publishing"). A pre-release does not publish it. publish-site.yml
-  # publishes between releases, so `site` may already be at the tag or ahead of it, and then nothing moves. The push is
-  # made with the release bot's App token, because a push made with GITHUB_TOKEN does not start workflows.
+  # publishes the site files between releases (docs/ci.md, "Publishing the site between releases"), so `site` may have
+  # commits that the tag does not have, or may be at the tag already. The push is made with the release bot's App token,
+  # because a push made with GITHUB_TOKEN does not start workflows.
   site:
     name: Publish the documentation
     needs: [version, publish]
@@ -426,27 +427,39 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          if ! gh api "repos/$REPO/git/ref/heads/site" >/dev/null 2>&1; then
+          # force=false on every move: the branch only ever moves forward.
+          if ! site_sha="$(gh api "repos/$REPO/git/ref/heads/site" --jq .object.sha 2>/dev/null)"; then
             gh api --method POST "repos/$REPO/git/refs" -f ref="refs/heads/site" -f sha="$GITHUB_SHA"
             echo "The site branch was created at $GITHUB_SHA. The Docs workflow publishes it." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          # How site stands against the tagged commit: behind (move it), identical or ahead (publish-site.yml already
-          # published this commit or a later one), or diverged (not possible while only the bot moves it, and not moved).
-          status="$(gh api "repos/$REPO/compare/$GITHUB_SHA...site" --jq .status)"
+          # How the tagged commit stands against site: ahead or identical (move site to it), behind (site is already past
+          # the tag), or diverged (publish-site.yml put site-only commits on site that the tag does not have).
+          status="$(gh api "repos/$REPO/compare/$site_sha...$GITHUB_SHA" --jq .status)"
           case "$status" in
-            behind)
-              # force=false: the move must be a fast-forward.
+            ahead | identical)
+              # The tagged commit has everything that site has: move site to it.
               gh api --method PATCH "repos/$REPO/git/refs/heads/site" -f sha="$GITHUB_SHA" -F force=false
               echo "The site branch is now at $GITHUB_SHA. The Docs workflow publishes it." >> "$GITHUB_STEP_SUMMARY"
               ;;
-            identical | ahead)
-              echo "The site branch is already at this release or past it ($status), so nothing was moved." >> "$GITHUB_STEP_SUMMARY"
+            behind)
+              # The tagged commit is already in the history of site, so site is past this tag (a re-run of an old tag).
+              # A merge that has the tag's tree would put older files over newer ones.
+              echo "::warning::The site branch ($site_sha) is already past $TAG, so it was not moved."
+              echo "The site branch is at $site_sha, which already contains $TAG, so it was not moved." >> "$GITHUB_STEP_SUMMARY"
               ;;
             *)
-              echo "::error::The site branch is $status against $GITHUB_SHA, so it was not moved."
-              exit 1
+              # Site has commits that the tag does not have: site files published between releases. The new commit has the
+              # tag's tree, and site and the tag as its parents, so the move from site to it is a fast-forward. The site files
+              # that were published are in the tag already, because they came from develop.
+              tree="$(gh api "repos/$REPO/git/commits/$GITHUB_SHA" --jq .tree.sha)"
+              merge="$(gh api --method POST "repos/$REPO/git/commits" \
+                -f message="Publish the site from $TAG" -f tree="$tree" \
+                -f "parents[]=$site_sha" -f "parents[]=$GITHUB_SHA" --jq .sha)"
+              gh api --method PATCH "repos/$REPO/git/refs/heads/site" -f sha="$merge" -F force=false
+              echo "The site branch had commits that $TAG does not have (status $status). It is now at the merge commit $merge, which has the tree of $TAG. The Docs workflow publishes it." >> "$GITHUB_STEP_SUMMARY"
               ;;
           esac

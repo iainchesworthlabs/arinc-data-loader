@@ -132,17 +132,21 @@ patch version is.
 
 The documentation site, at {{ site_url }}, is published from the branch `site`. A final release moves `site` to the tag (the job
 `Publish the documentation` of `release.yml`, after `main` moves), so the site follows each release, and a pre-release leaves it alone.
-A change to the pages can also go up on its own, between releases. To publish what `develop` holds:
+A change to the pages can also go up on its own, between releases. Nothing needs to be done for that:
 
-```sh
-gh workflow run publish-site.yml --ref develop
-```
+- A change to a site file that reaches `develop` starts `publish-site.yml`. The job `plan` lists the files that would change in its
+  summary. The job `release` then waits for you to approve it in the environment `site-release`.
+- After you approve, the workflow adds one commit to `site` that holds the site files only. The push starts `docs.yml`, which builds
+  and deploys it. The application code, the build files, the workflows and `CHANGELOG.md` on `site` stay at the last release.
+- To publish the site files of the tip of `develop` at any time, run `gh workflow run publish-site.yml --ref develop`. You can also use
+  the Actions page (*Publish site*, *Run workflow*, branch `develop`).
+- A final release still moves `site` to the tag. When `site` has commits from between releases, the release job adds a merge commit that
+  has the tree of the tag. A pre-release leaves `site` alone.
 
-The workflow moves `site` to the tip of `develop`, and the push starts `docs.yml`, which builds and deploys it. It can be run from the
-Actions page too (*Publish site*, *Run workflow*, branch `develop`). No other CI runs for it, and a pull request that changes only pages
-ran no build to get to `develop` ([CI](ci.md#the-planner-and-documentation-only-changes)). Build the site first (`mkdocs serve`) and read
-the pages that changed. If `site` is already ahead of a release tag when the release is made, the release leaves it where it is.
-([Publishing](ci.md#publishing) has the details and the one-off setup.)
+No application CI runs for a publish, and a pull request that changes only site files ran no build to get to `develop`
+([CI](ci.md#the-planner-and-documentation-only-changes)). Read the pages that changed (`mkdocs serve`) before you approve.
+[Publishing the site between releases](ci.md#publishing-the-site-between-releases) has the details, the one-off setup of the environment
+and what to do when a publish is wrong.
 
 ## Setup
 
@@ -158,8 +162,9 @@ belong to this repository:
 
 The secrets are the organisation's `REPO_GPG_PRIVATE_KEY` and `REPO_GPG_PASSPHRASE` (the signing key) and
 `RELEASE_BOT_APP_ID` and `RELEASE_BOT_PRIVATE_KEY` (the bot that moves `main` and `site`). The shared
-publish job reads them, in the `release` environment. `publish-site.yml` reads the bot's two, with no
-environment, to move `site`, and only on `develop`.
+publish job reads them, in the `release` environment. `publish-site.yml` reads the bot's two, in the
+environment `site-release`, to add a commit to `site`, and only on `develop`. You make that environment once, with yourself as its
+reviewer ([CI](ci.md#publishing-the-site-between-releases)).
 
 ### The signing key
 
