@@ -127,6 +127,7 @@ target_link_libraries(adl_platform PRIVATE adl_freertos_kernel adl_lwip adl_litt
 # ---- the loader's platform-free libraries -------------------------------------------------------
 add_subdirectory("${ADL_REPO_ROOT}/libs/arinc665" adl_arinc665)
 add_subdirectory("${ADL_REPO_ROOT}/libs/arinc615a" adl_arinc615a)
+add_subdirectory("${ADL_REPO_ROOT}/libs/arinc615a_target" adl_arinc615a_target)
 add_subdirectory("${ADL_REPO_ROOT}/libs/arinc615a_runner" adl_arinc615a_runner)
 add_subdirectory("${ADL_REPO_ROOT}/libs/arinc615a_mini" adl_arinc615a_mini)
 add_subdirectory("${ADL_REPO_ROOT}/libs/samples" adl_samples)

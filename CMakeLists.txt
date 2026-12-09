@@ -122,7 +122,10 @@ add_subdirectory(libs/arinc615a)
 # standard and not against itself. Platform-free: it uses only the codec.
 add_subdirectory(libs/arinc615a_mini)
 
-# The 615A runner: opens the sockets the engine asks for and drives its state machines over
+# The target's side of 615A: the equipment that is loaded. Platform-free, like the engine.
+add_subdirectory(libs/arinc615a_target)
+
+# The 615A runner: opens the sockets the engines ask for and drives their state machines over
 # adl::platform. The only 615A code that calls the platform.
 add_subdirectory(libs/arinc615a_runner)
 
@@ -195,6 +198,13 @@ endif()
 # adl_load: one ARINC 615A operation on one target, with no window and no Qt, for programs and scripts
 # (docs/load-command.md). A thin main over the static library adl_load_cli.
 add_subdirectory(apps/load)
+
+# The reference equipment for the target engine, and adl_target, the target as a command
+# (docs/target-command.md).
+add_subdirectory(libs/target_reference)
+if(ADL_PLATFORM_DESKTOP)
+    add_subdirectory(apps/target)
+endif()
 
 # adl_licence: shows, imports, removes and checks the licence on this computer, from a command line.
 if(ADL_PLATFORM_DESKTOP)

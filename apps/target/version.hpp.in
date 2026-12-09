@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+
+// Made by CMake from the project's version (apps/target/CMakeLists.txt).
+
+namespace adl::target_cli
+{
+
+inline constexpr char version[] = "@PROJECT_VERSION@";
+
+} // namespace adl::target_cli

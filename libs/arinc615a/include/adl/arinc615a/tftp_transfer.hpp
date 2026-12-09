@@ -129,6 +129,10 @@ struct TransferSettings
     Duration timeout = tftp_timeout;
     unsigned retries = tftp_retries;
     Duration dally = tftp_dally;
+    // A server taking a read request echoes its "port" option in the OACK, which says the port
+    // was taken (5.3.2.3.8.6). Only a target does this: the option is on the request for an
+    // initialization file.
+    bool acknowledge_port = false;
 };
 
 // The options our own request carries.
@@ -137,6 +141,7 @@ struct ClientOptions
     std::size_t block_size = 0;                 // 0: do not ask
     std::optional<std::uint64_t> transfer_size; // a write: the size; a read: 0 asks for it
     std::optional<std::uint16_t> port;          // the "port" option (initialization requests)
+    std::optional<ChecksumOption> checksum;     // "checksum_<n>": a target's reads and writes
 };
 
 // A datagram waiting to be sent: where to, and the bytes, which are in the
@@ -220,6 +225,11 @@ public:
     [[nodiscard]] bool lingering() const noexcept
     {
         return state_ == State::lingering;
+    }
+    // A sender whose last block has gone out and waits only to hear that it arrived.
+    [[nodiscard]] bool awaiting_last_ack() const noexcept
+    {
+        return state_ == State::sending && last_block_sent_;
     }
     [[nodiscard]] const TransferResult& result() const noexcept
     {

@@ -87,18 +87,10 @@ The 615A work still has these items:
 - **A CI job that builds the library with `-fno-exceptions -fno-rtti` on a desktop compiler.** The project wrote the
   library for these options. The `Zephyr (QEMU, SDK toolchain)` job already builds it in this way for a
   Cortex-M3.
-- **A target-side application.** The libraries build for the target's platform. The 615A engine is sans-I/O,
-  and the platform layer has a fragment for each platform. But no program answers `.LCI` and writes the status
-  files. `adl_mock_target` does this only as a desktop demonstration ([docs/mock-target.md](mock-target.md)).
-
-    The shape is a fourth build output next to the source-side tools, with these parts:
-
-    - an `ADL_BUILD_TARGET` option
-    - a `src/target_app`, built in the same way as `apps/app`
-    - presets for the embedded platforms that select it
-    - the codec and the protocol-file writers in `adl::arinc615a`, shared with the other programs
-
-    [Building](building.md#what-cmake-builds) lists what exists today.
+- **A target on a board.** The target side is built: `adl::arinc615a_target`, the command
+  `adl_target` and a Zephyr example ([the ARINC 615A target](arinc615a-target.md)). It has run on a
+  desktop and in Zephyr's `native_sim` simulator, against this project's own data loader. It has not
+  run on a board.
 
 Stage 1 still has the embedded ports. They are unbuilt or are designs (section 6).
 

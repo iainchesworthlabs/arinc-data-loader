@@ -343,6 +343,35 @@ adl_deploy_sanitizer_runtime(adl_engine_tests)
 
 catch_discover_tests(adl_engine_tests PROPERTIES LABELS "integration")
 
+# The target's engine (libs/arinc615a_target) against the data loader's engine, both on the fake
+# platform.
+add_executable(adl_target_tests
+    target/target_test.cpp)
+
+target_include_directories(adl_target_tests PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/target"
+    "${CMAKE_CURRENT_SOURCE_DIR}/engine"
+    "${CMAKE_CURRENT_SOURCE_DIR}/support")
+
+target_link_libraries(adl_target_tests
+    PRIVATE
+        adl_fake_platform
+        adl_sim_target
+        adl::arinc615a
+        adl::arinc615a_target
+        adl::arinc615a_runner
+        adl::arinc665
+        adl::platform
+        adl::samples
+        adl::warnings
+        adl::sanitizers
+        adl::coverage
+        Catch2::Catch2WithMain)
+
+adl_deploy_sanitizer_runtime(adl_target_tests)
+
+catch_discover_tests(adl_target_tests PROPERTIES LABELS "integration")
+
 # Faults on purpose in the loader's engine (libs/loader_scenario): the scenario player, the reader of its file,
 # and the engine run against the simulated target with the fault hook in place.
 if(TARGET adl::loader_scenario)

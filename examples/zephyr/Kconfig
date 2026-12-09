@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Who the target says it is. Set these for your equipment.
+
+mainmenu "ARINC 615A target"
+
+config ADL_TARGET_THW_ID_POS
+	string "THW_ID_POS: the name the protocol files are named by"
+	default "HNPFMS_L"
+
+config ADL_TARGET_HARDWARE_ID
+	string "FIND: target hardware identifier"
+	default "HNPFMS"
+
+config ADL_TARGET_TYPE_NAME
+	string "FIND: type name"
+	default "FMS"
+
+config ADL_TARGET_POSITION
+	string "FIND: position"
+	default "L"
+
+config ADL_TARGET_LITERAL_NAME
+	string "FIND and Information: literal name"
+	default "FMS LEFT"
+
+config ADL_TARGET_MANUFACTURER
+	string "FIND: manufacturer code"
+	default "HNP"
+
+config ADL_TARGET_SERIAL_NUMBER
+	string "Information: serial number"
+	default "SN-0001"
+
+source "Kconfig.zephyr"

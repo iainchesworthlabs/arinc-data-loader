@@ -1,0 +1,19 @@
+/* The flash the target keeps its loads in. native_sim's own is 2 MB with a 16 KB storage
+ * partition; this makes it 8 MB with a 4 MB partition. */
+
+/delete-node/ &storage_partition;
+
+&flashcontroller0 {
+	reg = <0x00000000 DT_SIZE_M(8)>;
+};
+
+&flash0 {
+	reg = <0x00000000 DT_SIZE_M(8)>;
+
+	partitions {
+		storage_partition: partition@200000 {
+			label = "storage";
+			reg = <0x00200000 DT_SIZE_M(4)>;
+		};
+	};
+};

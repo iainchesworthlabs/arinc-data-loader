@@ -159,6 +159,13 @@ Result<void> TftpTransfer::start_read(Instant now, const Endpoint& server, std::
             return std::unexpected(added.error());
         }
     }
+    if (options.checksum)
+    {
+        if (auto added = builder.add_checksum(*options.checksum); !added)
+        {
+            return std::unexpected(added.error());
+        }
+    }
     const auto size = encode_request(TftpRequest{TftpRequest::Kind::read, file_name, builder.list()}, tx_);
     if (!size)
     {
@@ -201,6 +208,13 @@ Result<void> TftpTransfer::start_write(Instant now, const Endpoint& server, std:
     if (options.port)
     {
         if (auto added = builder.add_port(*options.port); !added)
+        {
+            return std::unexpected(added.error());
+        }
+    }
+    if (options.checksum)
+    {
+        if (auto added = builder.add_checksum(*options.checksum); !added)
         {
             return std::unexpected(added.error());
         }
@@ -306,6 +320,10 @@ void TftpTransfer::accept_read(Instant now, const Endpoint& client, const TftpRe
     {
         timeout_ = whole_seconds(*options->timeout);
         refused = refused || !oack.add_timeout(*options->timeout);
+    }
+    if (options->port && settings_.acknowledge_port)
+    {
+        refused = refused || !oack.add_port(*options->port);
     }
     // The checksum of a read request is how the target picks one of two files of a name; the
     // source was handed it when it opened the file. It is acknowledged when it is the 16-bit
