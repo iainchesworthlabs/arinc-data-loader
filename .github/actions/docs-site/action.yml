@@ -5,9 +5,10 @@ description: >-
   produced. The strictness is more than MkDocs' default: mkdocs.yml turns a link that points nowhere,
   a heading anchor that is not there and a page that is not in the navigation into errors. The checks
   of the company kit and palette, of the site's address, of its layout and of its pages (docs/ci.md,
-  "Documentation site") run after it. The job must have checked the repository out. Used by docs.yml
-  (pull requests and main), by ci.yml and by release.yml, so they cannot disagree about what a good
-  build is.
+  "Documentation site") run after it. The job must have checked the repository out. The checks of
+  the messages, the claims and the traceability, which read the code and the tests, run everywhere but
+  on the branch `site`. Used by docs.yml (pull requests, main and site), by ci.yml and by release.yml,
+  so they cannot disagree about what a good build is.
 
 runs:
   using: composite
@@ -69,6 +70,17 @@ runs:
         python3 tools/ci/check_site_address.py
         python3 tools/ci/check_site_layout.py --site site
         python3 tools/ci/check_site_pages.py --site site
+
+    # These three read files that are not site files: the code, the tests, README.md, CHANGELOG.md and the changelog
+    # fragments (tools/docs/site_paths.json). On the branch `site` those files are at the last release while the pages
+    # are newer, so the three would fail on a page that is right. They have passed for the same pages on every pull
+    # request, and they run again on a release, so they are skipped for a build of `site` only (docs/ci.md, "Publishing the
+    # site between releases").
+    - name: Check the pages against the code and the tests
+      if: ${{ github.ref != 'refs/heads/site' }}
+      shell: bash
+      run: |
+        set -euo pipefail
         python3 tools/ci/check_messages.py
         python3 tools/ci/check_claims.py
         python3 tools/ci/check_traceability.py

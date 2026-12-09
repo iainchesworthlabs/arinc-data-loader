@@ -19,9 +19,10 @@ in the settings pages, so the files are the record.
 merge queue. `main` holds published releases: the release workflow moves it to the tagged commit with
 the release bot, so `main` is always an ancestor of `develop`. Nobody opens a pull request into `main`.
 
-`site` is the third long-lived branch. It holds the commit of `develop` that the documentation site was last
-built from, and the release bot moves it, when a final release is made and when the maintainer runs
-`publish-site.yml` ([Publishing](ci.md#publishing)). It is always an ancestor of `develop` too, and nobody opens a pull request into it.
+`site` is the third long-lived branch. It holds the source that the documentation site is built from. The release bot
+moves it: to the tag when a final release is made, and with one commit of site files when `publish-site.yml` publishes
+between releases ([Publishing](ci.md#publishing)). Between releases it can have commits that `develop` does not have.
+Nobody opens a pull request into it.
 
 ## The rulesets
 
@@ -62,6 +63,7 @@ with `gh api repos/iainchesworthlabs/arinc-data-loader/rulesets`.
 | --- | --- | --- | --- |
 | `release` | nothing; the shared signing secrets are organisation secrets | jobs on `v*` tags only | the maintainer's approval |
 | `github-pages` | nothing | jobs on `main` only (`Publish the site` in `docs.yml`) | nothing |
+| `site-release` | nothing; the release bot's two secrets are organisation secrets | the job `release` of `publish-site.yml`, which runs for `develop` only | the maintainer's approval. The maintainer makes the environment and adds the reviewer ([CI](ci.md#publishing-the-site-between-releases)); `apply.sh` does not |
 
 [Releasing](releasing.md) has the release secrets and variables (`SIGN_WINDOWS`, `SIGN_MACOS`). The
 Dependabot secret `MERGE_QUEUE_TOKEN` lets the auto-merge workflow put a Dependabot pull request in the
