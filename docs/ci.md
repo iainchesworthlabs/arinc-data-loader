@@ -35,7 +35,7 @@ work only.
 | `fuzz.yml` | Fuzzes each target for 60 seconds on a push to `develop` and for ten minutes each night, the nightly run in three shards of its own; a crash fails the run and the nightly one opens an issue ([Fuzzing](fuzzing.md)) | yes |
 | `clusterfuzzlite.yml` | Fuzzes the code a pull request changes for ten minutes with ClusterFuzzLite; not a required check ([Fuzzing](fuzzing.md#in-ci)) | yes |
 | `docs.yml` | Builds the site and deploys it to the company site when the branch `site` moves, previews a pull request that changes the documentation, and publishes the pages that forward the old GitHub Pages addresses when `main` moves ([Documentation site](#documentation-site)) | yes |
-| `publish-site.yml` | Run by hand on `develop`: moves the branch `site` to the tip of `develop`, which publishes the documentation without a release ([Publishing](#publishing)) | no - manual only |
+| `publish-site.yml` | On a push to `develop` that changes a site file, and by hand: lists what would change, waits for the owner's approval, then adds one commit of site files to the branch `site`, which publishes the documentation without a release ([Publishing the site between releases](#publishing-the-site-between-releases)) | yes - it stops at the first job when there is no `site` branch |
 | `codeql.yml` | CodeQL static analysis of the C++, Python and workflows, nightly and on a ready pull request that changes them; not a required check | no - skipped |
 | `release.yml` | The Release build on the three systems, packages, SBOM, signing, attestations and the draft release; a rehearsal on manual runs and on packaging pull requests ([Releasing](releasing.md)) | yes |
 | `static-analysis.yml` | The nightly clang-tidy, MSVC Code Analysis, Clang ASan/UBSan and optional SonarQube runs | yes |
@@ -225,7 +225,10 @@ gives an app's icon (`/adl/icon.svg`).
 `.github/actions/docs-site` installs MkDocs from the hash-locked `.github/requirements/docs.txt`
 (`uv pip install --require-hashes --no-build`), builds strictly, and checks the result: the home page and the user's guide exist, no PDF,
 a minimum number of pages, and then the four checks of this section (`check_site_kit.py`, `check_site_address.py`, `check_site_layout.py`,
-`check_site_pages.py`). Three workflows use it, so they cannot disagree:
+`check_site_pages.py`). It then runs the three checks of the pages against the code and the tests (`check_messages.py`, `check_claims.py`
+and `check_traceability.py`), except on the branch `site`: those three read files that the site does not hold, and on `site` those files
+are at the last release ([Publishing the site between releases](#publishing-the-site-between-releases)). Three workflows use it, so they
+cannot disagree:
 
 - `ci.yml`, job `Docs build (strict)`: on every pull request and queue entry. It has no path filter, because
   a required check that does not run blocks the pull request. After the build it runs
@@ -234,13 +237,14 @@ a minimum number of pages, and then the four checks of this section (`check_site
   which runs no CTest ([above](#the-planner-and-documentation-only-changes)), is still checked for links,
   anchors and paths, and so is `README.md`, which the site does not contain.
 - `docs.yml`: it builds the site again with the same checks and keeps it as an artifact, and then (below) deploys it when the branch `site`
-  moves (`publish-site.yml` moves it), deploys a preview for a pull request that changes the documentation, and publishes the
+  moves (a release and `publish-site.yml` move it), deploys a preview for a pull request that changes the documentation, and publishes the
   pages that forward the old addresses to GitHub Pages when `main` moves (the release bot's fast-forward after a release).
 - `release.yml`, job `Docs (strict)`: the first job after *Prepare*, ahead of the three builds, so a release
   with a broken page stops in a minute and not after an hour.
 
 The checks' own tests are the CTest test `ci.site_checks` (`tools/ci/test_site_checks.py`): each check passes a good tree and fails, with a
-reason, on a bad one.
+reason, on a bad one. The test of publishing the site is `ci.publish_site` (`tools/ci/test_publish_site.py`). The job `Docs build (strict)`
+also runs both files, because a change to site files alone plans no build and so no CTest.
 
 ### Publishing
 
@@ -259,16 +263,15 @@ reason, on a bad one.
   (the preview is public to anyone with the link, carries `noindex`, runs no script, and so has no search); a closed pull request removes
   its preview. A pull request from a fork gets no secrets and no preview. A run that lacks a secret skips the deploy with a warning and does
   not fail.
-- **The `site` branch: publishing without a release.** `site` holds the commit of `develop` that the site was last built from: source, not
-  built pages (this is not a `gh-pages` branch). Run `gh workflow run publish-site.yml --ref develop`, or *Run workflow* on the Actions page
-  with `develop` chosen, and `publish-site.yml` fast-forwards `site` to the tip of `develop` (it creates the branch the first time) with
-  the release bot's App token. The push starts `docs.yml`, which deploys it. Nothing is forced, so `site` only moves forward along `develop`,
-  and a run on any other branch does nothing. A final release moves `site` too: the job `Publish the documentation` of `release.yml` moves it
-  to the tag once `main` is there, unless `site` is already at the tag or ahead of it because a run of `publish-site.yml` published a later
-  commit, and a pre-release moves nothing ([Releasing](releasing.md#publish-the-documentation)). To publish the commit that `site` already holds again, re-run the
-  last `Docs` run of the push to `site`; a run started by hand cannot deploy, because the company site's role trusts a push to `site` and
-  nothing else. Two rules in `.github/rulesets/` keep it that way: `branch-names` lets the name `site` exist, and `site-publish-only` lets
-  only the release bot create, move or delete it ([Repository settings](repository-settings.md#the-rulesets)).
+- **The `site` branch.** `site` holds the source that the site is built from, not built pages (this is not a `gh-pages` branch). Two
+  things move it, both with the release bot's App token, and each push starts `docs.yml`, which deploys it. A final release moves it to the
+  tag: the job `Publish the documentation` of `release.yml` does that once `main` is there, and a pre-release moves nothing
+  ([Releasing](releasing.md#publish-the-documentation)). Between releases, `publish-site.yml` adds one commit that holds site files only
+  ([Publishing the site between releases](#publishing-the-site-between-releases)). Nothing is forced. To publish the commit that `site`
+  already holds again, re-run the last `Docs` run of the push to `site`; a run started by hand cannot deploy, because the company site's
+  role trusts a push to `site` and nothing else. Two rules in `.github/rulesets/` keep it that way: `branch-names` lets the name `site`
+  exist, and `site-publish-only` lets only the release bot create, move or delete it
+  ([Repository settings](repository-settings.md#the-rulesets)).
 - **What the owner does before it can run** (none of it is in this repository, and none is done by the agents that work on it):
     1. Apply the rulesets: `admin/apply.sh --only rulesets` of `icl-common-infra` ([Repository settings](repository-settings.md#applying-the-settings)).
        It updates `branch-names` and creates `site-publish-only`.
@@ -278,7 +281,9 @@ reason, on a bad one.
     3. Customise this repository's OIDC subject claim as the company site's README says.
     4. Set four repository secrets, each from an output of that deploy: `DOCS_ROLE_ARN`, `DOCS_PREVIEW_ROLE_ARN`, `DOCS_BUCKET` and
        `DOCS_DISTRIBUTION_ID`.
-    5. Run `publish-site.yml` on `develop` once, and check `https://iainchesworthlabs.com/adl/` and a preview.
+    5. Make the environment `site-release` and add yourself as its reviewer
+       ([the command](#publishing-the-site-between-releases)). Do this before the first change to a site file reaches `develop`.
+    6. Run `publish-site.yml` on `develop` once, approve it, and check `https://iainchesworthlabs.com/adl/` and a preview.
   Until then the site is read locally (`mkdocs serve`) and the strict build is the check.
 
 The pages that forward are built from `main`, so they are the ones of the latest release, while the site is whatever `site` holds. There is
@@ -287,6 +292,113 @@ one version of the site; old releases' pages are in the tag's tree on GitHub.
 **Not used.** Zensical, the successor to Material for MkDocs, reads the same `mkdocs.yml`. It was tried and
 does not run MkDocs hooks, so every link out of `docs/` fails its strict build. MkDocs is held below 2.0,
 which removes hooks and the theme API this configuration uses.
+
+### Publishing the site between releases
+
+A release moves `site`, so a fix to a page would wait for the next release. `publish-site.yml` ("Publish site") puts a change that
+touches site files live without a release. It does not run the application CI, and it needs the owner's approval.
+
+**The site files.** `tools/docs/site_paths.json` is the one list of what the site is made of:
+
+- `docs/**` and `mkdocs.yml`;
+- `.github/requirements/docs.*`, the hash-locked MkDocs install;
+- `tools/docs/**`: the hooks, the theme, the company kit copy, the layout table and the claims exceptions;
+- `.github/actions/docs-site/**`, the action that builds the site;
+- the site's own checks and their tests in `tools/ci/`: `site_*.py`, `check_site_*.py`, `test_site_*.py` and `test_publish_site.py`.
+
+A pattern is relative to the root of the repository. `*` stays within one folder name and `**` crosses folders. The `paths:` of the push
+trigger in `publish-site.yml` is the same list, and each pattern is in the `docs` list of `.github/ci/plan.json`.
+`tools/ci/test_publish_site.py` fails when any of the three differ.
+
+How the list was decided: it is what the build of `docs.yml` reads, and nothing else.
+
+- The build reads `docs/`, `mkdocs.yml`, the hooks and the theme in `tools/docs/`, and the pinned MkDocs install. The action
+  `docs-site` and the four `check_site_*.py` checks run after it. They read the same files.
+- `check_messages.py`, `check_claims.py` and `check_traceability.py` are not site files. They read the code, the tests, `README.md`,
+  `CHANGELOG.md` and the changelog fragments. On `site` those files are at the last release, and a page that is right can fail a check
+  against old code. So `docs-site` skips these three checks on a build of the branch `site` only. They run for the same pages on every pull
+  request and on a release.
+- The build also reads three files that are not site files: `CMakeLists.txt` for the version, `packaging/linux/icons/adl_app.svg` for
+  the icon, and the files that the pages link to outside `docs/`. They stay at the last release, so the version on the site is the
+  version of the last release.
+- The workflows, the build files, `README.md`, `CHANGELOG.md` and the application are not site files. They reach `site` with a release.
+
+A page that depends on a code or build change (a new command, a new option) goes out with the release that has the change. When a
+page links to a file outside `docs/` that exists only on `develop`, the build of `site` fails and nothing deploys (see "When a publish is
+wrong" below).
+
+**What the workflow does.** A push to `develop` that changes a site file starts it. A run by hand from `develop` (`gh workflow run
+publish-site.yml --ref develop`) publishes the site files of the tip of `develop`. A run from any other branch does nothing.
+
+1. `plan` compares the site files of the pushed commit with the site files of `site`. It writes the files that would change into the
+   job summary: A is added, M is changed and D is deleted. When nothing differs, it says so and the run ends. When `site` already
+   contains the commit, or the branch does not exist yet, it says that and ends. The first release creates the branch.
+2. `release` runs in the environment `site-release`. When the environment has a required reviewer, the job waits for that person.
+   Then it runs `tools/docs/publish_site.py build`. That makes one commit: the tree of `site`, with each site file replaced by its
+   version in the pushed commit. A site file that the pushed commit no longer has is deleted. `site` is the only parent. Nothing outside
+   the site files is touched. The job pushes the commit to `site` with the release bot's App token (`RELEASE_BOT_APP_ID` and
+   `RELEASE_BOT_PRIVATE_KEY`, the secrets that `release.yml` uses). The push is never forced, so it is a fast-forward or it fails. The
+   token reaches git through the environment and is masked, so it is on no command line. The job summary lists the commit and the files.
+3. The push starts `docs.yml`. It builds the site and deploys it, as it does for a release.
+
+Runs go one at a time, in the order of the pushes (`concurrency: publish-site`). A run that waits for approval is not cancelled by a
+later run. A run that is queued behind it is replaced by a newer queued run. Each run publishes the site files of the commit that
+started it, so approve the newest run when more than one is waiting. A run whose commit is already in the history of `site` (a release
+was cut after it) publishes nothing.
+
+**The guard.** The rulesets decide who may push to `site`. `docs.yml` also checks every push to it before it deploys. The job `guard`
+runs `tools/docs/publish_site.py guard --before <sha> --after <sha>`. The push passes when every file it changed is a site file. It also
+passes when the tree of the new tip is the tree of a tag that matches `v*`. That is the move of a release: a fast-forward to the tag, or
+the merge commit described below. A push that creates the branch passes. Any other push fails the job and lists the files that are not
+site files. The `deploy` job needs the guard, so it does not run.
+
+A push to `site` runs the copy of `docs.yml` that `site` holds, and that copy is the last release's. The guard therefore works on
+`site` from the first release that has it. Until then the rulesets are the only check, and only the release bot may push.
+
+**The environment `site-release`.** The workflow names the environment, and the owner makes it, because a pull request does not change
+repository settings. With a required reviewer on it, the `release` job waits for that person. Without a reviewer the environment does
+not wait. GitHub also makes an environment with no reviewer when a workflow names one that does not exist. So make the environment
+before the first change to a site file reaches `develop`. This command, in PowerShell, makes it with the owner as the reviewer:
+
+```powershell
+$id = gh api user --jq .id
+$body = ConvertTo-Json -Compress -Depth 5 -InputObject @{ reviewers = @(@{ type = "User"; id = [int]$id }); deployment_branch_policy = $null }
+$file = Join-Path $env:TEMP "site-release.json"
+[System.IO.File]::WriteAllText($file, $body, (New-Object System.Text.UTF8Encoding($false)))
+gh api --method PUT repos/iainchesworthlabs/arinc-data-loader/environments/site-release --input $file
+Remove-Item $file
+```
+
+The release bot must be allowed to push to `site`. The `site-publish-only` ruleset already lets it
+([Repository settings](repository-settings.md#the-rulesets)).
+
+**How a release still moves `site`.** The job `Publish the documentation` of `release.yml` runs for a final release only. It reads where
+`site` is and asks the compare API how the tag stands to it. When the tag is `ahead` or `identical` (nothing was published in between), it
+moves `site` to the tag. When `site` has commits that the tag does not have, it makes a merge commit through the API. The merge commit has
+the tree of the tag, and the current `site` and the tag as parents. Its message is "Publish the site from <tag>". The job moves `site`
+to that commit with `force=false`. The site files that were published in between are in the tag already, because they came from
+`develop`. When the tag is `behind`, `site` is already past it (a re-run of an old release finds it so), and the job leaves `site` alone
+and says so. A pre-release moves nothing. See [Releasing](releasing.md#publish-the-documentation).
+
+**When a publish is wrong.**
+
+- *A page on the live site is wrong.* Fix it on `develop` with a pull request, as for any page. The push to `develop` starts a new run.
+  Approve it. A revert is a pull request too.
+- *You do not want a waiting run to publish.* Open the run and choose *Reject* on the waiting environment. Nothing is pushed. The next
+  change to a site file starts a new run, and a run by hand from `develop` publishes the tip at any time.
+- *`Docs` is red after a publish.* The deploy needs the build, so nothing was deployed and the live site is the one before. Open the
+  `Build site` job. The usual cause is a page that links to a file outside `docs/` that is not on `site` yet, or a check that reads a file
+  that is not a site file. Fix it on `develop`, or remove the link, and publish again. A later publish copies the site files of the newer
+  commit over the bad ones.
+- *The `guard` job is red.* A push to `site` changed a file that is not a site file, and no tag has that tree. Only the release bot can
+  push there, so look at the run that made the push and at `git log site`. Nothing was deployed.
+- *`site` has a commit that you want gone.* Do not force the branch: the ruleset refuses it. Publish a correction on top instead.
+
+The tests in `tools/ci/test_publish_site.py` use small git repositories made in a temporary folder. They check that a change to a site
+file is published and a change to code is not copied, that a deleted site file is deleted, that a file outside the site files is left alone,
+and that nothing to publish exits with 3. They check that the guard lets a site-only push, a release tree and a new branch through and
+refuses a push that changes code. They also check the workflows: the paths, the pins, the permissions and the order of the jobs. They
+cannot run the workflows, which run only on GitHub.
 
 ## The release workflow
 
@@ -419,7 +531,7 @@ the fact instead of re-run.
 
 `Plan` reads the files the pull request or queue entry changes (against the base, or for a queue entry
 the commit it is built on) and `.github/ci/plan.json` sorts them: `docs` (documentation, the site's
-tooling, and the two workflows that publish it, `docs.yml` and `publish-site.yml`), `no_build` (templates, ruleset files, licence files), `build` (the sources, tests, CMake and
+tooling, which includes the site's own checks in `tools/ci/`, and the two workflows that publish it, `docs.yml` and `publish-site.yml`), `no_build` (templates, ruleset files, licence files), `build` (the sources, tests, CMake and
 packaging), `gui` (Qt needed), and `machinery` (the gate's own files: everything runs). A path that none
 of the lists names builds everything, because a false skip is silent and a false build costs minutes.
 
@@ -429,10 +541,12 @@ of the lists names builds everything, because a false skip is silent and a false
 - A push, a manual run and an empty file list plan everything.
 - **A site update runs no build, and publishing it runs no CI.** A change to pages, the theme, `mkdocs.yml`, the company kit copy, or
   `docs.yml` or `publish-site.yml` plans no build, so its pull request and its queue entry run the static jobs, the workflow analysis and
-  `Docs build (strict)` and nothing heavier. Publishing it afterwards ([Publishing](#publishing)) is a push to the branch `site`, and the
-  only workflow that a push to `site` starts is `docs.yml` (`ci.yml` runs for pull requests, the queue and `develop`, and `release.yml`
-  for tags). A change to the application, to `CMakeLists.txt`, to the site's own checks in `tools/ci/` or to the gate itself builds everything
-  first, as before. The site's icon is `packaging/linux/icons/adl_app.svg`, a file of the application, so a change to it builds too.
+  `Docs build (strict)` and nothing heavier. Publishing it afterwards ([Publishing the site between releases](#publishing-the-site-between-releases))
+  is a push to the branch `site`, and the only workflow that a push to `site` starts is `docs.yml` (`ci.yml` runs for pull requests, the
+  queue and `develop`, and `release.yml` for tags). The site files are the paths in `tools/docs/site_paths.json`, and each of them is in the
+  `docs` list of `.github/ci/plan.json`. A change to the application, to `CMakeLists.txt`, to the other files of `tools/ci/` or to the gate
+  itself builds everything first, as before. The site's icon is `packaging/linux/icons/adl_app.svg`, a file of the application, so a change
+  to it builds too.
 
 `Docs build (strict)` runs for every change, because a change to code can break a link to it.
 
