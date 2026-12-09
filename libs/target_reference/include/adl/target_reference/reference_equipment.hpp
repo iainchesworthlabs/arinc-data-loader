@@ -74,7 +74,8 @@ public:
 class ReferenceEquipment final : public adl::arinc615a::TargetApplication
 {
 public:
-    // `files` and `console` must outlive the equipment. `root` is a directory whose parent exists.
+    // `files` and `console` must outlive the equipment. `root` is a directory whose parent exists,
+    // written as the platform's file system takes it, with '/' (adl::platform::to_platform_path).
     ReferenceEquipment(adl::platform::FileSystem& files, std::string_view root, std::string_view literal_name,
                        std::string_view serial_number, Console& console);
 

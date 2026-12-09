@@ -3,7 +3,9 @@
 
 #include "adl/arinc615a/target.hpp"
 #include "adl/arinc615a/target_runner.hpp"
+#include "adl/platform/arguments.hpp"
 #include "adl/platform/host.hpp"
+#include "adl/platform/paths.hpp"
 #include "adl/target_cli/version.hpp"
 #include "adl/target_reference/reference_equipment.hpp"
 
@@ -216,7 +218,9 @@ int run_command(std::span<const std::string_view> arguments, std::ostream& out, 
         return exit_failed;
     }
     StreamConsole console(out);
-    adl::target_reference::ReferenceEquipment equipment((*host)->files(), options.directory, options.literal_name,
+    // The platform's paths are written with '/'; a path typed on Windows has the other one.
+    const std::string directory = adl::platform::to_platform_path(adl::platform::path_from_utf8(options.directory));
+    adl::target_reference::ReferenceEquipment equipment((*host)->files(), directory, options.literal_name,
                                                         options.serial, console);
     if (!equipment.prepare())
     {
