@@ -303,9 +303,10 @@ void DataLoader::release_slot(std::size_t index) noexcept
     push(command);
 }
 
-// The target has acted on our list, so it has all of it: its acknowledgement of the last
-// block is not waited for. The two come on different sockets, and UDP promises no order, so
-// the file the target asks for or sends can be read first, or the acknowledgement can be lost.
+// A target that is sending a file of a download has acted on our list, so it has all of it:
+// its acknowledgement of the last block is not waited for. The two come on different sockets,
+// and UDP promises no order, so the file can be read first, or the acknowledgement can be
+// lost; refusing the file then would leave the download without it.
 void DataLoader::list_has_arrived(Instant now) noexcept
 {
     for (std::size_t i = 0; i < slot_count_; ++i)
@@ -881,7 +882,6 @@ void DataLoader::handle_request(Instant now, const Endpoint& from, const TftpReq
             notice(Notice::request_refused, name, 0);
             return;
         }
-        list_has_arrived(now); // a target reads the files our load list named
         Slot& slot = slots_[index];
         slot.used = true;
         slot.purpose = Purpose::data_out;

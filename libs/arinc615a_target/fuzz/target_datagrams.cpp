@@ -160,7 +160,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
         carry_out(target, sink);
     }
     // The compiler must not drop the reads.
-    static volatile std::uint8_t keep = 0;
-    keep = sink;
+    const volatile std::uint8_t keep = sink;
+    static_cast<void>(keep);
     return 0;
 }

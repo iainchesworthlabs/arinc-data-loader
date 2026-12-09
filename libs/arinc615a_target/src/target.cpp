@@ -480,7 +480,12 @@ void Target::handle_list(Instant now, const Endpoint& from, const TftpRequest& r
     Slot& slot = slots_[index];
     slot.io.mode = SlotIo::Mode::memory_sink;
     slot.io.buffer = list_in_;
-    slot.transfer.accept_write(now, from, request, slot.io, transfer_settings());
+    // If our acknowledgement of the last block is lost, the data loader sends the block again
+    // after its time-out. We stay long enough to answer that: the dally by itself ends just as
+    // the block arrives.
+    TransferSettings settings = transfer_settings();
+    settings.dally = config_.dally + config_.tftp_timeout;
+    slot.transfer.accept_write(now, from, request, slot.io, settings);
     pump(now, index);
 }
 

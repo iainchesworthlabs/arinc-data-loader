@@ -574,8 +574,8 @@ TEST_CASE("mock scenario engine: a check value that does not match is reported b
     run_download(session, sink, recorder);
     CHECK(session.lines() == Lines{
                                  "1001 ms step 1 status_file 1 download_media_defined corrupt_served applied",
-                                 "1006 ms target ended Download (media defined) 0x0003",
-                                 "4006 ms loader download completed",
+                                 "1005 ms target ended Download (media defined) 0x0003",
+                                 "4005 ms loader download completed",
                              });
     CHECK(std::ranges::count(recorder.notices, std::pair{Notice::checksum_mismatch, std::string{"F1.BIN"}}) == 1);
     REQUIRE(sink.files.contains("F1.BIN"));
