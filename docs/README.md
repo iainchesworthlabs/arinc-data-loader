@@ -15,8 +15,8 @@ for Windows, Linux and macOS:
 ## Status
 
 Version 1.0.0-alpha.1 is a preliminary release. The libraries and the three programs work end to end against each
-other on one machine. **Nothing has been checked against a real target, a real loader or another tool's media
-sets.** [What has been checked](status.md) says what has been and what has not.
+other on one machine, and with one other implementation of both standards. **Nothing has been checked against
+real equipment.** [What has been checked](status.md) says what has been and what has not.
 
 ## Get it
 

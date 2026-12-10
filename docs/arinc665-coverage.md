@@ -2,7 +2,7 @@
 
 This page reviews `docs/specs/665-3.pdf` against `adl::arinc665`. It shows what each section asks for, where the library
 does it, and which tests hold it down. It is also the list of places where the standard is unclear. An interoperability
-test against another tool matters most in those places.
+test matters most in those places. [One other implementation](status.md#checked-against-another-implementation) has been tried.
 
 Where a table says **error**, the library refuses the file. In these cases the standard says "must", or the library cannot
 read the layout without the item. Where it says **finding**, the library reads and writes the file and reports the
@@ -110,9 +110,8 @@ another tool.
    The Load Check Value covers the header up to its own fields. So it leaves out the
    Header File CRC and the Load CRC too.
 
-   **The maintainer confirmed this as the intended order** (header, data files, support files). That is a decision about
-   what to build, not a check against another tool's files. So this is still the
-   most likely place to disagree with another tool's files.
+   **The maintainer confirmed this as the intended order** (header, data files, support files), and
+   [another implementation](status.md#checked-against-another-implementation) takes the files in the same order.
 2. **The support file entry.** Table 2.2.3-1 and the field descriptions give a
    support file a 32-bit length in bytes. They also give it a CRC-16 and a check value. Figure C-1
    shows a different entry for support files. It has a 32-bit length followed by the CRC. Then it has a *64-bit*
@@ -143,6 +142,8 @@ another tool.
    the standard get findings.
 9. **FILES.LUM lists LOADS.LUM and BATCHES.LUM once for each member.**
    This is because they differ from member to member. Each entry names its member.
+   Another implementation writes a FILES.LUM on each member that lists only that member's own two files.
+   The library reads such a set, checks each member's files against that member's entries, and reports a finding.
 10. **The library writes Data File Length in Bytes** for every data file, as Figure C-1
     shows it. The notes of Table 2.2.3-1 have garbled text where they say whether it is
     optional.
@@ -163,11 +164,9 @@ The decoders do not refuse any of these:
 
 ## Not yet verified
 
-- **Another tool's files.** `make_golden.py`, the second implementation, comes from the same
-  text, so a misreading that both share does not show. The
-  [unclear places](#places-the-standard-is-unclear) above are where such a misreading is most
-  likely. Two checks can settle it. In the first, the library reads a load and a media set that an established tool wrote.
-  In the second, an established tool reads a load and a media set that the library wrote.
+- **A tool that aircraft programmes use.** The library reads media sets that [another implementation](status.md#checked-against-another-implementation)
+  wrote, and that implementation reads the library's. It agrees on choices 1, 2, 3, 4, 5, 6, 10 and 11 of the
+  [unclear places](#places-the-standard-is-unclear). It is one author's reading, not an established tool's.
 - **The random reference files of Appendix L** (T05 to T09) and the Ethernet
   frame (T10). The publisher posts them, and they are not in the standard, so no test covers their
   CRCs. The tests cover the CRCs of the files that the appendix describes exactly (T01-T04, T11-T13). The tests cover every CRC width for which the appendix gives a result.
@@ -175,7 +174,6 @@ The decoders do not refuse any of these:
 - **The layout of a tree on a disk** is this project's own. It has one directory for each
   member, `member_001` to `member_255`, with the pathnames of section 3.2.3.2.18
   below it. The standard describes media (3.4), not a directory of members. A tool that expects its media in another
-  form needs a copy of the members in that form. No other loader has yet read the members that
-  `adl_write_payloads` wrote.
+  form needs a copy of the members in that form.
 - **Linux and macOS by hand.** The tests run on both in CI ([CI](ci.md)). The project has also run the tests on Linux in a
   container ([testing](testing.md)). Nobody has tried macOS by hand ([building](building.md)).

@@ -98,7 +98,7 @@ arinc615: cannot write samples\arinc615\member_001: member directory exists and 
 1
 ```
 
-No other loader has read the trees that the program writes ([What has been checked](../status.md)).
+Another implementation of ARINC 665 reads the trees that the program writes ([What has been checked](../status.md#checked-against-another-implementation)).
 
 ## `adl_mock`
 

@@ -298,6 +298,10 @@ which removes hooks and the theme API this configuration uses.
 A release moves `site`, so a fix to a page would wait for the next release. `publish-site.yml` ("Publish site") puts a change that
 touches site files live without a release. It does not run the application CI, and it needs the owner's approval.
 
+The work is shared. `publish-site.yml`, `site-guard.yml` and `site-move.yml` of `icl-common-infra` do it for each repository that has a
+site, and [its guide to the shared workflows](https://github.com/iainchesworthlabs/icl-common-infra/blob/develop/docs/using.md) describes
+them. This repository holds the list of site files and the three jobs that call those workflows.
+
 **The site files.** `tools/docs/site_paths.json` is the one list of what the site is made of:
 
 - `docs/**` and `mkdocs.yml`;
@@ -331,11 +335,10 @@ wrong" below).
 publish-site.yml --ref develop`) publishes the site files of the tip of `develop`. A run from any other branch does nothing.
 
 1. `plan` compares the site files of the pushed commit with the site files of `site`. It writes the files that would change into the
-   job summary: A is added, M is changed and D is deleted. When nothing differs, it says so and the run ends. When `site` already
-   contains the commit, or the branch does not exist yet, it says that and ends. The first release creates the branch.
+   job summary: A is added, M is changed and D is deleted. When nothing differs, it says so and the run ends. When the branch does not
+   exist yet, it says that and ends. The first release creates the branch.
 2. `release` runs in the environment `site-release`. When the environment has a required reviewer, the job waits for that person.
-   Then it runs `tools/docs/publish_site.py build`. That makes one commit: the tree of `site`, with each site file replaced by its
-   version in the pushed commit. A site file that the pushed commit no longer has is deleted. `site` is the only parent. Nothing outside
+   Then it makes one commit: the tree of `site`, with each site file replaced by its version in the pushed commit. A site file that the pushed commit no longer has is deleted. `site` is the only parent. Nothing outside
    the site files is touched. The job pushes the commit to `site` with the release bot's App token (`RELEASE_BOT_APP_ID` and
    `RELEASE_BOT_PRIVATE_KEY`, the secrets that `release.yml` uses). The push is never forced, so it is a fast-forward or it fails. The
    token reaches git through the environment and is masked, so it is on no command line. The job summary lists the commit and the files.
@@ -347,8 +350,7 @@ started it, so approve the newest run when more than one is waiting. A run whose
 was cut after it) publishes nothing.
 
 **The guard.** The rulesets decide who may push to `site`. `docs.yml` also checks every push to it before it deploys. The job `guard`
-runs `tools/docs/publish_site.py guard --before <sha> --after <sha>`. The push passes when every file it changed is a site file. It also
-passes when the tree of the new tip is the tree of a tag that matches `v*`. That is the move of a release: a fast-forward to the tag, or
+calls the shared `site-guard.yml`. The push passes when every file it changed is a site file. It also passes when the tree of the new tip is the tree of a tag that matches `v*`. That is the move of a release: a fast-forward to the tag, or
 the merge commit described below. A push that creates the branch passes. Any other push fails the job and lists the files that are not
 site files. The `deploy` job needs the guard, so it does not run.
 
@@ -394,11 +396,10 @@ and says so. A pre-release moves nothing. See [Releasing](releasing.md#publish-t
   push there, so look at the run that made the push and at `git log site`. Nothing was deployed.
 - *`site` has a commit that you want gone.* Do not force the branch: the ruleset refuses it. Publish a correction on top instead.
 
-The tests in `tools/ci/test_publish_site.py` use small git repositories made in a temporary folder. They check that a change to a site
-file is published and a change to code is not copied, that a deleted site file is deleted, that a file outside the site files is left alone,
-and that nothing to publish exits with 3. They check that the guard lets a site-only push, a release tree and a new branch through and
-refuses a push that changes code. They also check the workflows: the paths, the pins, the permissions and the order of the jobs. They
-cannot run the workflows, which run only on GitHub.
+`tools/ci/test_publish_site.py` tests the wiring: the list, the paths of the trigger and `plan.json` agree, the deploy waits for the
+guard, only a final release moves `site`, the build of `site` skips the three checks, and the three calls name the same commit of
+`icl-common-infra`. The tests of what the publish and the guard do with a repository are in `icl-common-infra`. The workflows run only
+on GitHub.
 
 ## The release workflow
 
@@ -444,7 +445,7 @@ find is therefore found once, on the merged tree, and not on every pull request.
 | `Scan dependency diff` | ubuntu-24.04 | The change adds no moderate-or-worse known vulnerability (GitHub Actions and the vcpkg manifest). |
 | `CI Status` | ubuntu-24.04 | Every job above that the plan asked for ran and succeeded. |
 | `Zephyr (native_sim)` | ubuntu-26.04 | The platform layer for Zephyr builds with the project's warning set and, with Zephyr 4.4.2's kernel, IPv4/UDP stack (over its loopback interface) and littlefs on simulated flash running as a host process, passes the platform conformance suite and the 615A engine tests (`tests/platform/zephyr`, through `tools/ci/zephyr_native_sim.sh`). Full tier. **Not in `CI Status`.** |
-| `FreeRTOS (POSIX simulator)` | ubuntu-26.04 | The platform layer for FreeRTOS builds, and with FreeRTOS-Kernel V11.2.0's POSIX simulator port, lwIP 2.2.1's UDP sockets over its loopback interface and littlefs on a RAM block device, passes the same two suites (`tests/platform/freertos`, through `tools/ci/freertos_posix_sim.sh`). Full tier. **Not in `CI Status`.** |
+| `FreeRTOS (POSIX simulator)` | ubuntu-26.04 | The platform layer for FreeRTOS builds, and with FreeRTOS-Kernel V11.2.0's POSIX simulator port, lwIP 2.2.1's UDP sockets over its loopback interface and littlefs on a RAM block device, passes the same two suites (`tests/platform/freertos`, through `tools/ci/freertos_posix_sim.sh`). Then the target example (`examples/freertos`) is built and the data loader of the same commit loads it across a TAP interface (`tools/ci/freertos_target.sh`). Full tier. **Not in `CI Status`.** |
 | `Zephyr (QEMU, SDK toolchain)` | ubuntu-26.04 | The platform layer and the 665/615A libraries build with the Zephyr SDK's own GCC 14 and picolibc, without exceptions, for a Cortex-M3, and a smoke program (`tests/platform/zephyr_smoke`, through `tools/ci/zephyr_qemu_smoke.sh`) runs in QEMU: clock, memory, threads at every priority, a mutex, a queue and UDP over Zephyr's loopback interface. Then the whole test program (Catch2, the platform conformance suite and the 615A engine tests: 227 test cases and 36 288 assertions) is built for the Cortex-A9 board `qemu_cortex_a9` with the same toolchain, with exceptions, and runs in the SDK's QEMU (`tools/ci/zephyr_qemu_suite.sh`). Full tier. **Not in `CI Status`.** |
 
 The three simulator jobs are to join `CI Status` after they have been green for a while. They take
@@ -452,7 +453,7 @@ their tools as the other legs do, with the pins in [What CI pins](#what-ci-pins)
 shared `setup-cmake`, west from `.github/requirements/zephyr.txt`, Zephyr from
 `tests/platform/zephyr/west.yml` (a shallow `west update` of Zephyr and the three modules the program
 needs), and FreeRTOS, lwIP, littlefs and Catch2 fetched by CMake at the versions and hashes in
-`tests/platform/freertos/CMakeLists.txt`. They run on `ubuntu-26.04`; the Zephyr job installs
+`tests/platform/freertos/components.cmake` and, for Catch2, `CMakeLists.txt` beside it. They run on `ubuntu-26.04`; the Zephyr job installs
 `device-tree-compiler` and `gperf` with apt.
 
 What a build leg's ctest contains: the Catch2 suites (unit, engine, platform, and `mock.engine`, `mock.core`, `mock.cli` and `mock.command`), the
@@ -645,7 +646,7 @@ Python packages come from PyPI.
 | clang-tidy (nightly analysis) | `==` in `.github/requirements/static-analysis.txt` | Dependabot (`pip`), weekly |
 | Zephyr (and its modules littlefs, cmsis and cmsis_6) | `revision` in `tests/platform/zephyr/west.yml` (v4.4.2) | By hand |
 | The Zephyr SDK (the Arm toolchain and QEMU of the QEMU job) | File names and SHA-256 in `tools/ci/zephyr_sdk.sha256` (1.0.1, which is what Zephyr v4.4.2's `SDK_VERSION` names; `install_zephyr_sdk.sh` refuses a mismatch) | By hand, with Zephyr |
-| FreeRTOS-Kernel, lwIP, littlefs, Catch2 (the simulator program) | URL and SHA-256 in `tests/platform/freertos/CMakeLists.txt` (V11.2.0, 2.2.1, v2.11.3, v3.15.3) | By hand |
+| FreeRTOS-Kernel, lwIP, littlefs, Catch2 (the simulator programs) | URL and SHA-256 in `tests/platform/freertos/components.cmake` (V11.2.0, 2.2.1, v2.11.3) and `CMakeLists.txt` beside it (Catch2 v3.15.3) | By hand |
 | py7zr and its dependencies (unpack Qt) | `==` with every wheel's SHA-256 in `.github/requirements/qt.txt`, compiled from `qt.in`, installed with `--require-hashes --no-build` | Dependabot (`pip`), weekly |
 | MkDocs, Material and their dependencies (build the documentation site) | `==` with every wheel's SHA-256 in `.github/requirements/docs.txt`, compiled from `docs.in` with a one-week cooldown (`--exclude-newer`; a security fix is exempt, as it is for Dependabot: `certifi` is held at the release that fixes GHSA-6q48-6c7w-9gw2), installed with `--require-hashes --no-build` | Dependabot (`pip`), weekly |
 | The Qt archives | The SHA-256 of each, in `.github/requirements/qt-archives.sha256` | By hand: `install_qt.py lock` |
@@ -739,7 +740,8 @@ When a leg goes red, the usual suspects, in order of likelihood:
 - **Build the libraries without exceptions and RTTI with a desktop compiler.** The
   `Zephyr (QEMU, SDK toolchain)` job builds them that way for a Cortex-M3, and its smoke program does not
   run them; no job does it with MSVC, GCC or AppleClang on a desktop.
-- **Run the program against a real target or another implementation** ([Testing](testing.md#known-gaps)).
+- **Run the program against real equipment or another implementation** ([Testing](testing.md#known-gaps)). CI reads
+  media sets that another implementation wrote.
 
 The Release presets are built, tested and packaged by `release.yml` (see above), and clang-tidy and the rest
 of the static analysis run nightly ([static-analysis.md](static-analysis.md)).

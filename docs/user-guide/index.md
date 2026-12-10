@@ -15,7 +15,7 @@ This guide is for the person who prepares loads and puts them into equipment. Th
 ![The data loader after an upload to the mock target](../images/app-upload-complete.png)
 
 !!! warning
-    This is a preliminary release. The project did not check the programs against real equipment or another vendor's tools. Read [Safety of use](safety-of-use.md) and [Limits and known issues](limits.md) before you rely on the programs for important work.
+    This is a preliminary release. The project did not check the programs against real equipment. Read [Safety of use](safety-of-use.md) and [Limits and known issues](limits.md) before you rely on the programs for important work.
 
 ## Start here
 

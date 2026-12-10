@@ -2,7 +2,7 @@
 
 This page is for engineers and technicians who prepare media sets or look at what the programs leave on disk. It is also for programmers who write or read the same files. It describes the folder tree of a media set, the 12 ARINC 615A protocol files and the folders that the programs create. It also describes the operation record. It shows where the files record each check value or CRC. It also describes the sample writer `adl_write_payloads`.
 
-The standard describes media, not a folder of members. For this reason the folder layout of a media set is this project's own ([ARINC 665-3 coverage](arinc665-coverage.md#not-yet-verified)). No other tool has read a tree that these programs wrote ([what has been checked](status.md#what-is-not-done)).
+The standard describes media, not a folder of members. For this reason the folder layout of a media set is this project's own ([ARINC 665-3 coverage](arinc665-coverage.md#not-yet-verified)). [Another implementation of ARINC 665](status.md#checked-against-another-implementation) reads the trees that these programs write.
 
 ## The media set on disk
 
@@ -331,7 +331,7 @@ A file stores a check value in whole 16-bit words, most significant byte first. 
 | `FILES.LUM`, itself | A check value, and a CRC at the end of the file | Check value: none or any of the five. CRC: 16-bit | The operator (`FILES.LUM` itself) |
 | `LOADS.LUM`, `BATCHES.LUM` and a batch file | A CRC at the end of the file | 16-bit CRC | Fixed by the standard |
 
-The Load check value and the Load CRC cover the whole load. The standard does not say in what order the calculation takes the files. The library takes the header file first, then the data files, then the support files, each in the order that the header file lists them. This is the project's reading. The project did not check it against another tool's files ([ARINC 665-3 coverage](arinc665-coverage.md#places-the-standard-is-unclear)).
+The Load check value and the Load CRC cover the whole load. The standard does not say in what order the calculation takes the files. The library takes the header file first, then the data files, then the support files, each in the order that the header file lists them. This is the project's reading, and [one other implementation](status.md#checked-against-another-implementation) shares it ([ARINC 665-3 coverage](arinc665-coverage.md#places-the-standard-is-unclear)).
 
 In the TFTP exchange, `checksum_<n>` carries the check value of one file as hexadecimal characters:
 
@@ -356,7 +356,7 @@ adl_write_payloads --list
 - The program reads each scenario back from disk and verifies it before it reports it. The report is one line, `<name>: <n> members, <n> files, <n> loads, <n> batches, <n> findings -> <folder>`, followed by one indented line for each finding.
 - The exit status is 0 if the program wrote and verified every scenario. It is 1 if one scenario failed to build, write, read back or verify. It is 2 for a usage error.
 
-The program is in [`main.cpp`](../apps/write_payloads/main.cpp) and the scenarios are in [`scenarios.cpp`](../libs/samples/src/scenarios.cpp). The release packages carry the program. It is beside the other programs in the Windows zip, in `bin/` in the Linux archive, and in `tools/` in the macOS disk image ([Releasing](releasing.md#what-a-release-contains)). [Building](building.md#writing-sample-payloads) shows the commands. No other loader read the trees that it writes.
+The program is in [`main.cpp`](../apps/write_payloads/main.cpp) and the scenarios are in [`scenarios.cpp`](../libs/samples/src/scenarios.cpp). The release packages carry the program. It is beside the other programs in the Windows zip, in `bin/` in the Linux archive, and in `tools/` in the macOS disk image ([Releasing](releasing.md#what-a-release-contains)). [Building](building.md#writing-sample-payloads) shows the commands. [Another implementation](status.md#checked-against-another-implementation) reads the trees that it writes.
 
 ### Scenarios
 

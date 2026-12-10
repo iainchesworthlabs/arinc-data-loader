@@ -4,7 +4,7 @@ This page is for engineers, technicians and programmers. They need to know in on
 
 ## In short
 
-- **The project did not check anything against real equipment, another vendor's loader or target, or another tool's media sets** ([the user's guide](user-guide/limits.md), [the README](../README.md#status)).
+- **The project did not check anything against real equipment** ([the user's guide](user-guide/limits.md), [the README](../README.md#status)). It checked itself against one other implementation of the two standards, in both directions ([below](#checked-against-another-implementation)).
 - The tests are the project's own. A test has two ends: the library, and the simulated or mock target. The project wrote both ends from the same reading of the standards. The tests show that the code does what that reading says. They cannot show that the reading is right.
 - The automated tests run on Windows, Linux and macOS in continuous integration. The project used the programs by hand on Windows only.
 - FreeRTOS and Zephyr ran on simulators only. No board ran them.
@@ -23,7 +23,7 @@ Levels 1 to 6 are checks that the project made itself, with code that it wrote. 
 | 5. Whole programs on Windows | The three programs run together on one Windows machine, and a script drives them through the whole demonstration. The system tests also start each program on all three desktops. Each program must draw its first window and exit with 0 | Linux and macOS by hand. A real target. More than one machine |
 | 6. Simulator | The platform conformance suite and the 615A engine tests run on an RTOS simulator. The simulators are FreeRTOS on its POSIX simulator port, Zephyr on `native_sim`, and Zephyr on QEMU. On QEMU, a Cortex-A9 runs the whole suite and a Cortex-M3 runs a smoke program without exceptions | A board: interrupts, a real link, real flash |
 | 7. Real equipment | An operation that runs against a real target, or a build that runs on a board | Not done |
-| 8. Another tool | One of three things happens. Another tool reads a media set that this project wrote. Or this project reads a media set that another tool wrote. Or the project exchanges the 615A dialogue with another vendor's loader or target | Not done |
+| 8. Another tool | One of three things happens. Another tool reads a media set that this project wrote. Or this project reads a media set that another tool wrote. Or the project exchanges the 615A dialogue with another vendor's loader or target | Done once, against one implementation ([below](#checked-against-another-implementation)) |
 
 ### How the tests were tested
 
@@ -47,18 +47,21 @@ The columns are the levels above. The table uses these entries.
 
 | Component | 1 Unit | 2 Second impl. | 3 Simulated target | 4 Loopback | 5 Windows | 6 Simulator | 7 Real equipment | 8 Another tool |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ARINC 665 library | yes | yes | via engine | via engine | via programs | partly | none | none |
-| 615A codec | yes | yes | via engine | via engine | via programs | via engine | none | none |
-| 615A engine | yes | partly | yes | yes | via programs | yes | none | none |
-| Runner | yes | none | yes | yes | via programs | yes | none | none |
-| Media tree | yes | none | n/a | n/a | via programs | n/a | none | none |
+| ARINC 665 library | yes | yes | via engine | via engine | via programs | partly | none | yes |
+| 615A codec | yes | yes | via engine | via engine | via programs | via engine | none | yes |
+| 615A engine | yes | partly | yes | yes | via programs | yes | none | yes |
+| 615A target | yes | none | yes | yes | none | yes | none | yes |
+| Runner | yes | none | yes | yes | via programs | yes | none | yes |
+| Media tree | yes | none | n/a | n/a | via programs | n/a | none | yes |
 | Loader (`adl_app`) | yes | n/a | yes | via runner | yes | n/a | none | none |
 | Generator (`adl_media_gen`) | yes | n/a | n/a | n/a | yes | n/a | none | none |
-| Mock target (`adl_mock_target`) | yes | n/a | yes | yes | yes | n/a | none | none |
+| Mock target (`adl_mock_target`) | yes | n/a | yes | yes | yes | n/a | none | partly |
 | Platform layer (`adl::platform`) | yes | yes | n/a | yes | via programs | yes | none | none |
 
 ### Where each entry comes from
 
+- **615A target.** Levels 1, 3 and 4: `tests/target` and `tests/loopback/target_command_test.cpp` ([The ARINC 615A target](arinc615a-target.md#what-has-been-run)). Level 6: the examples for Zephyr (`native_sim`) and FreeRTOS (the POSIX simulator), loaded by `adl_load` in CI. Level 8: the other implementation's loader ran every operation against it, on Linux and on Zephyr.
+- **Mock target.** Level 8 is `partly` because the other implementation ran against `adl_mock`, which has the same engine and no window.
 - **ARINC 665 library.**
   - Levels 1 and 2: see [ARINC 665-3 coverage](arinc665-coverage.md#in-short) and [Testing](testing.md#golden-payloads).
   - Level 3: an upload loads a media set that `build_media_set` builds ([ARINC 615A engine](arinc615a-engine.md#what-has-been-checked-and-what-has-not)).
@@ -82,7 +85,7 @@ The columns are the levels above. The table uses these entries.
   - The project did not measure how the time-outs behave on a desktop that can be late.
 - **Media tree.**
   - Level 1: `media_tree_test` ([Testing](testing.md#what-there-is)).
-  - The folder layout is the project's own. No other tool read a tree that the project wrote ([Testing](testing.md#known-gaps)).
+  - The folder layout is the project's own. [One other tool](#checked-against-another-implementation) read the trees that the project wrote.
 - **Loader.**
   - Levels 1 and 3: see [The application](app.md#what-has-and-has-not-been-checked).
   - Level 4: the integration test runs the runner, not the window.
@@ -125,15 +128,43 @@ The columns are the levels above. The table uses these entries.
 
 The release workflow also builds a program against the development package and writes the software bill of materials. On a version tag it signs and attests the files. No other job compiles the Release configuration. The three simulator jobs (`Zephyr (native_sim)`, `FreeRTOS (POSIX simulator)` and `Zephyr (QEMU, SDK toolchain)`) are not required checks. The sources are [CI](ci.md#the-jobs-in-ciyml) and [Releasing](releasing.md).
 
+## Checked against another implementation
+
+On 2026-12-10 the project ran its programs against Thomas Vogt's [ARINC 665](https://git.thomas-vogt.de/avionics/arinc-665) (commit `b2ffa0a`) and [ARINC 615A](https://git.thomas-vogt.de/avionics/arinc-615a) (commit `44f816d`) tool suites, which are open source and written independently of this project. The project built them, with a one-line change so that they compile with GCC 14, and ran them as programs. None of their code is in this project.
+
+| What ran | Result |
+| --- | --- |
+| Their tool reads media sets that `adl_make_set` and `adl_write_payloads` wrote | Passed |
+| This project reads media sets that their tool wrote, including one with two members | Passed |
+| `adl_load` against their example target: FIND, Information, Upload, both kinds of Download | Passed |
+| Their command-line loader against `adl_mock`: the same operations | Passed |
+| Their loader against [the new target](arinc615a-target.md), on Linux and on Zephyr in `native_sim` | Passed |
+| A media set from each side, loaded by the other side's loader | Passed |
+| The `checksum` option with each of its five types, the `port` option, and user defined data in a download list | Passed |
+| Wireshark's ARINC 615A decoder reads the captured traffic, with no malformed packet | Passed |
+
+The first run did not pass everything. It found these faults in this project, which are fixed:
+
+- The list of a media defined download of two or more files was laid out wrongly. Neither side could download more than one file by name from the other.
+- The loader refused a file that arrived before the target's acknowledgement of the loader's list.
+- The mock target read only the first load of an upload of two, and said the upload was complete.
+- The mock target asked for files with the header file's check value, not the 16-bit CRC.
+- The library refused a two-member set that lists its list files member by member. It now reads it, with a finding.
+- A sample media set had a batch that named a load the set did not have.
+
+Where the standards are unclear, the two agree on these choices: the order of the files in the Load CRC (header, data, support), the layout of a support file's entry, that the length of a text in a protocol file counts its terminator, that the first status file is number 0, the form of the checksum option's value and the form of a ratio.
+
+**What this does not show.** It is one other implementation, by one author, and its target is an example program and not a piece of equipment. The runs did not exercise WAIT, abort, refusal, lost datagrams or time-outs, nor Supplements 2 and 4 of ARINC 615A.
+
 ## What is not done
 
 ### Real equipment and other tools
 
-- The project ran no ARINC 615A operation against a real target or another vendor's loader. This includes FIND, Information, Upload and Download ([Testing](testing.md#known-gaps) and [Where files go, and limits](user-guide/files-and-limits.md#what-has-not-been-checked)).
-- No other tool read a media set that the generator or `adl_write_payloads` wrote. The project read no media set from another tool ([Testing](testing.md#known-gaps)).
+- The project ran no ARINC 615A operation against real equipment. This includes FIND, Information, Upload and Download ([Testing](testing.md#known-gaps) and [Where files go, and limits](user-guide/files-and-limits.md#what-has-not-been-checked)).
+- No tool that is used on an aircraft programme read a media set from this project, or wrote one that the project read.
 - The project settled the places where the standards are unclear with its own choices. [ARINC 665-3 coverage](arinc665-coverage.md#places-the-standard-is-unclear), [ARINC 615A codec](arinc615a-codec.md#places-the-standard-is-unclear) and [ARINC 615A-3 coverage](arinc615a-coverage.md#places-the-standard-is-unclear) list the choices. The first choices to confirm against a real device are these:
-  - ARINC 665: the order of the files in the Load CRC.
-  - The codec: the text length of a protocol file, the status codes, the checksum option's value and the FIND manufacturer code.
+  - ARINC 665: the order of the files in the Load CRC, which one other implementation shares.
+  - The codec: the status codes and the FIND manufacturer code. One other implementation shares its text lengths and checksum values.
   - The engine: the time-outs applied to `.LNO`, `.LCL` and `.LNL`.
 - The project did not confirm which check value a real target asks for each file of an upload. It also did not confirm how a real target forms its `THW_ID_POS` ([Where files go, and limits](user-guide/files-and-limits.md#what-has-not-been-checked)).
 - The random reference files of ARINC 665-3 Appendix L (T05 to T10) are not in the standard. The tests do not check their CRCs. The tests check manufacturer's codes for form only ([ARINC 665-3 coverage](arinc665-coverage.md#not-yet-verified)).

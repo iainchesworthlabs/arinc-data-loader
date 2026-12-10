@@ -11,7 +11,7 @@ This page lists what the project built and what it plans, in the order that the 
 - CI and the repository rules: trunk-based development, no attribution in commits or PRs,
   formatting, platform isolation ([CI](ci.md)).
 
-## 2. ARINC 665 (written, not yet checked against another tool)
+## 2. ARINC 665 (written, checked against one other tool)
 
 The data format of `docs/specs/665-3.pdf`, all of it: loads, batch files, media
 sets and their lists, labels, part numbers, CRCs and check values. The code writes,
@@ -30,14 +30,8 @@ They exist for trials with other loaders and for the 615A work to load.
 
 These items remain:
 
-- **Check it against another tool.** The second implementation shares the library's
-  reading of the standard. Because of this, the places where the standard is unclear
-  ([listed here](arinc665-coverage.md#places-the-standard-is-unclear)) need a check with an
-  established tool. The check needs two parts. The library reads a load and a media set from the
-  tool. The tool reads ours.
-
-  The project decided the order in which the Load CRC takes the files
-  (header, data, support). This order is still the first thing to confirm against a real tool.
+- **Check it against a tool in service.** The library reads the media sets of [one other implementation](status.md#checked-against-another-implementation),
+  and that implementation reads ours. A tool that aircraft programmes use has not been tried.
 - The Appendix L reference files that are not described exactly (T05 to T10).
 
 ## 3. ARINC 615A
@@ -62,7 +56,7 @@ in three pull requests, all done:
     The codec writes the packets and files into caller-supplied buffers and reads them back as checked views.
     It does not allocate memory, throw exceptions or use RTTI. The project tested it in the same way as the
     665 formats, against an independent writer. [The codec](arinc615a-codec.md) lists the places where the
-    standard is unclear and what the project chose. It is not checked against another implementation yet.
+    standard is unclear and what the project chose. It is checked against [one other implementation](status.md#checked-against-another-implementation).
 3. **The engine, the runner and the coverage page (done).** This part has three things:
 
     - The sans-I/O core in `adl::arinc615a`. It has a TFTP client and server with the options, WAIT and ABORT,
@@ -75,22 +69,21 @@ in three pull requests, all done:
       and silence, with fixed seeds.
 
     [The engine](arinc615a-engine.md) and [the coverage page](arinc615a-coverage.md) describe this work. It is
-    not checked against another implementation, a loader or a target. Only the loopback test of the
-    application work (section 4, slice 6) runs it over real sockets, against the mock target.
+    checked against [one other implementation](status.md#checked-against-another-implementation), and against no real equipment.
 
 The 615A work still has these items:
 
-- **Check it against a real target or loader.** Both ends of every test use the same reading of the standard.
+- **Check it against a real target or loader.**
   [The coverage page](arinc615a-coverage.md#places-the-standard-is-unclear) and
   [the codec page](arinc615a-codec.md#places-the-standard-is-unclear) list the choices that are most likely
-  to differ. The text length of a protocol file is the first of them.
+  to differ.
 - **A CI job that builds the library with `-fno-exceptions -fno-rtti` on a desktop compiler.** The project wrote the
   library for these options. The `Zephyr (QEMU, SDK toolchain)` job already builds it in this way for a
   Cortex-M3.
 - **A target on a board.** The target side is built: `adl::arinc615a_target`, the command
-  `adl_target` and a Zephyr example ([the ARINC 615A target](arinc615a-target.md)). It has run on a
-  desktop and in Zephyr's `native_sim` simulator, against this project's own data loader. It has not
-  run on a board.
+  `adl_target` and examples for Zephyr and FreeRTOS ([the ARINC 615A target](arinc615a-target.md)). It has
+  run on a desktop and in the two simulators, against this project's own data loader and
+  [one other](status.md#checked-against-another-implementation). It has not run on a board.
 
 Stage 1 still has the embedded ports. They are unbuilt or are designs (section 6).
 
