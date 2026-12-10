@@ -437,7 +437,7 @@ pip install -r <workspace>/zephyr/scripts/requirements-base.txt
 ZEPHYR_BASE=<workspace>/zephyr tools/ci/zephyr_native_sim.sh
 ```
 
-CI runs that script. The script is for Linux or WSL. It needs `west` (pinned in `.github/requirements/zephyr.txt`),
+CI runs that script. A build for `native_sim` also adds the program to CTest, so `ctest --test-dir <build>` runs it. The script is for Linux or WSL. It needs `west` (pinned in `.github/requirements/zephyr.txt`),
 CMake, Ninja, a C++23 `g++` (the host compiler is the toolchain: `ZEPHYR_TOOLCHAIN_VARIANT=host`), the device tree
 compiler (`dtc`) and `gperf`. It builds the program for `native_sim/native/64`, runs the program in a directory of
 its own, and exits with Catch2's status. Pass Catch2's arguments in `ADL_CATCH_ARGS`
