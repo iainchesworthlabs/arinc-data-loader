@@ -255,6 +255,38 @@ TEST_CASE("an Upload delivers every file byte for byte", "[mock][upload]")
     CHECK(recorder.status_codes.back() == StatusCode::completed);
 }
 
+// The mock read the first load of an upload and reported the upload complete: it counted the
+// second as done because it had not yet read the header file that names its files.
+TEST_CASE("an Upload of two loads delivers both", "[mock][upload]")
+{
+    MockTarget target;
+    const adl::arinc665::Load first = make_load(3000, 7);
+    adl::arinc665::LoadSpec spec = adl::samples::sample_load_spec();
+    spec.header_file_name = "SECOND.LUH";
+    spec.part_number = adl::arinc665::PartNumber{"ACM48-5555-6666"};
+    spec.data_files = {
+        {"SECOND.BIN", adl::arinc665::PartNumber{}, pattern(2000, 9), adl::arinc665::CheckValueType::none}};
+    spec.support_files.clear();
+    const adl::arinc665::Load second = std::move(*adl::arinc665::build_load(spec));
+    put_load_files(target.rig.loader_host, first);
+    put_load_files(target.rig.loader_host, second);
+    DirectoryFileSource source(target.rig.loader_host.files(), "/load");
+    const std::vector<LoadReference> references{
+        LoadReference{first.header_file_name, adl::samples::sample_load_part_number},
+        LoadReference{second.header_file_name, "ACM48-5555-6666"}};
+    LoaderServices services;
+    services.source = &source;
+
+    const auto outcome = target.rig.run(UploadOperation{UploadRequest{references}}, services);
+
+    REQUIRE(outcome);
+    CHECK(outcome->code == OutcomeCode::completed);
+    CHECK(outcome->files_served == 1 + first.data_files.size() + first.support_files.size() + 2);
+    CHECK(target.engine.stored().at("SECOND.BIN") == second.data_files[0].bytes);
+    REQUIRE(target.listener.uploads.size() == 2);
+    CHECK(target.listener.uploads[1].files.size() == 2);
+}
+
 TEST_CASE("a media defined Download writes the held files", "[mock][download]")
 {
     Config config;

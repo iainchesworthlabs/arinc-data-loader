@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Made-up input for the ADL interoperability test: one load, one data file, no check values. -->
+<MediaSet
+  xmlns="http://www.thomas-vogt.de/Arinc665MediaSet"
+  PartNumber="ACM-SET-0101" >
+  <Content>
+    <Directory Name="LOAD1" >
+      <File Name="SELFTEST.LUP" SourcePath="SELFTEST.LUP" />
+      <Load Name="ACM47.LUH" PartNumber="ACM47-1234-5678" >
+        <TargetHardware ThwId="HNPFMS" />
+        <DataFile FilePath="SELFTEST.LUP" PartNumber="ACM47-1234-5678" />
+      </Load>
+    </Directory>
+  </Content>
+</MediaSet>

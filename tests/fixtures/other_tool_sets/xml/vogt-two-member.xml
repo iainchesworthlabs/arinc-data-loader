@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Made-up input for the ADL interoperability test: a load whose files are spread over two media.
+     (Their compiler, b2ffa0a, only creates a directory on the directory's own medium, so the files
+     of medium 2 are in a directory of their own.) -->
+<MediaSet
+  xmlns="http://www.thomas-vogt.de/Arinc665MediaSet"
+  PartNumber="ACM-SET-0103"
+  FilesCheckValue="CRC32" >
+  <Content DefaultMedium="1" >
+    <Directory Name="DISK2" DefaultMedium="2" >
+      <File Name="NAVDATA.LUP" SourcePath="NAVDATA.LUP" />
+      <File Name="CONFIG.LDR" SourcePath="CONFIG.LDR" />
+    </Directory>
+    <Directory Name="LOAD1" >
+      <File Name="APPCODE.LUP" SourcePath="APPCODE.LUP" />
+      <Load Name="ACM47.LUH" PartNumber="ACM47-1234-5678" LoadCheckValue="CRC32" >
+        <TargetHardware ThwId="HNPFMS" />
+        <DataFile FilePath="APPCODE.LUP" PartNumber="ACM47-1234-5678" />
+        <DataFile FilePath="/DISK2/NAVDATA.LUP" PartNumber="ACM4C-0100-0200" />
+        <SupportFile FilePath="/DISK2/CONFIG.LDR" PartNumber="ACM4D-0100-0300" />
+      </Load>
+    </Directory>
+  </Content>
+</MediaSet>

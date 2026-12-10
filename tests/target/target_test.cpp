@@ -117,6 +117,35 @@ TEST_CASE("an upload leaves the load's files in the store and installs it", "[ta
     }
 }
 
+TEST_CASE("an upload of two loads installs both", "[target]")
+{
+    const auto first = make_sample_load(4 * 1024);
+    adl::arinc665::LoadSpec spec = adl::samples::sample_load_spec();
+    spec.header_file_name = "SECOND.LUH";
+    spec.part_number = adl::arinc665::PartNumber{"ACM48-5555-6666"};
+    spec.data_files = {
+        {"SECOND.BIN", adl::arinc665::PartNumber{}, pattern(2000, 9), adl::arinc665::CheckValueType::none}};
+    spec.support_files.clear();
+    const adl::arinc665::Load second = std::move(*adl::arinc665::build_load(spec));
+    MediaFiles files = first.files;
+    const auto add = [&files](const std::string& name, const Bytes& bytes)
+    { files.entries.push_back(MediaFiles::Entry{name, "", 1, bytes, crc16_value(bytes)}); };
+    add(second.header_file_name, second.header_bytes);
+    add("SECOND.BIN", second.data_files[0].bytes);
+    TargetRig rig;
+    rig.source = std::make_unique<MediaSource>(files);
+    REQUIRE(rig.start_target());
+    const std::array<LoadReference, 2> references{LoadReference{first.item.header_name, first.item.load_part_number},
+                                                  LoadReference{second.header_file_name, "ACM48-5555-6666"}};
+
+    const auto outcome = rig.run(UploadOperation{UploadRequest{references}});
+
+    REQUIRE(outcome.has_value());
+    CHECK(outcome->code == OutcomeCode::completed);
+    CHECK(rig.equipment.installed == std::vector<std::string>{first.item.load_part_number, "ACM48-5555-6666"});
+    CHECK(rig.store.files.at("SECOND.BIN") == second.data_files[0].bytes);
+}
+
 TEST_CASE("a file that does not match the header file is not installed", "[target]")
 {
     auto load = make_sample_load(8 * 1024);

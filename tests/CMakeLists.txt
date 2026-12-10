@@ -31,6 +31,7 @@ add_executable(adl_unit_tests
     unit/media_set_test.cpp
     unit/media_tree_test.cpp
     unit/naming_test.cpp
+    unit/other_tool_test.cpp
     unit/portable_name_test.cpp
     unit/part_number_test.cpp
     unit/paths_test.cpp
@@ -54,6 +55,10 @@ target_compile_definitions(adl_unit_tests PRIVATE
     ADL_APP_TRANSLATIONS_DIR="${PROJECT_SOURCE_DIR}/apps/app/translations"
     ADL_MEDIA_GEN_TRANSLATIONS_DIR="${PROJECT_SOURCE_DIR}/apps/media_gen/translations"
     ADL_MOCK_TARGET_TRANSLATIONS_DIR="${PROJECT_SOURCE_DIR}/apps/mock_target/translations")
+
+# Media sets another tool wrote, read by tests/unit/other_tool_test.cpp.
+target_compile_definitions(adl_unit_tests PRIVATE
+    ADL_OTHER_TOOL_SETS="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/other_tool_sets")
 
 target_link_libraries(adl_unit_tests
     PRIVATE
