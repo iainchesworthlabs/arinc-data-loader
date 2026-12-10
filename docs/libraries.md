@@ -11,7 +11,8 @@ no operating-system header themselves:
 | --- | --- |
 | `adl::arinc665` | ARINC 665 media sets, loads, batch files and check values |
 | `adl::arinc615a` | The ARINC 615A codec and the data loader's state machines (no sockets, no threads) |
-| `adl::arinc615a_runner` | The runner that drives those state machines over the sockets of `adl::platform`, and a file source and a file sink for a directory |
+| `adl::arinc615a_target` | The target's side of ARINC 615A: the equipment that is loaded ([the target](arinc615a-target.md)) |
+| `adl::arinc615a_runner` | The runner that drives those state machines, and the target's, over the sockets of `adl::platform`, and a file source and a file sink for a directory |
 | `adl::media_tree` | A media set as a directory tree on disk |
 | `adl::loader_core` | What the loader does besides showing a window. It reads a media set on disk and checks it into a report. It also has the index of its files, the folder that a download goes into and a target's address. It makes one operation and runs it against a target. It has the record of an operation, with the recorder that fills it and the writer of the [file that holds it](file-reference.md#the-operation-record) |
 | `adl::platform` | The platform interfaces (files, memory, threads, clock, UDP sockets, queues) and this host's implementation of them |
@@ -116,6 +117,8 @@ the engine through `adl::platform`. `adl::platform::make_host()` gives this mach
 for another system, or a test, can drive the engine itself with no network.
 [ARINC 615A engine](arinc615a-engine.md) describes the interfaces, the memory that the engine needs and the
 choices that the project made where the standard is unclear.
+
+For the other end of the link, `adl::arinc615a_target` is a target: it answers a data loader and checks each load as it arrives. [The ARINC 615A target](arinc615a-target.md) says how to put it in your equipment.
 
 No check of the code against a real target or another implementation of ARINC 615A exists.
 [The user's guide](user-guide/files-and-limits.md#what-has-not-been-checked) says what the project checked and how.

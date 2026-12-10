@@ -1,0 +1,76 @@
+# The ARINC 615A target
+
+`adl::arinc615a_target` (`libs/arinc615a_target`) is the target's side of ARINC 615A-3: the equipment that is loaded. It answers FIND. It carries out the Information, Upload and Download operations, with both download modes. It serves one operation at a time, for as long as it runs.
+
+The data loader's side is [the engine](arinc615a-engine.md). The two are built the same way.
+
+## What it is made of
+
+| Part | Where | What it does |
+| --- | --- | --- |
+| `Target` | `adl/arinc615a/target.hpp` | The protocol. It is given the time and the datagrams that arrive. It answers with the datagrams to send. It has no socket, thread, clock or file system |
+| `TargetApplication` | The same header | Your equipment. It says what it holds, takes or refuses an operation, and installs a load |
+| `serve()` | `adl/arinc615a/target_runner.hpp`, in `adl::arinc615a_runner` | Runs a `Target` over the sockets and clock of [the platform layer](platform-abstraction.md) |
+| `ReferenceEquipment` | `libs/target_reference` | A `TargetApplication` whose flash is a folder. It is an example to start from |
+
+The program [`adl_target`](target-command.md) and the [Zephyr example](https://github.com/iainchesworthlabs/arinc-data-loader/tree/develop/examples/zephyr) are `serve()` with `ReferenceEquipment`.
+
+## What your equipment does
+
+Write a class that derives from `TargetApplication`. Give the `Target` that class, a `FileSink` for the files of an upload and a `FileSource` for the files of a download.
+
+| Call | When | What you return |
+| --- | --- | --- |
+| `on_operation_request` | A data loader asks for an operation | Accept, deny with a reason, not supported, or wait some seconds. The default is accept |
+| `configuration` | An Information operation | The hardware and the parts it holds |
+| `on_upload_request` | The list of loads arrives | Nothing, or a reason to refuse them |
+| `on_load_header` | A load's header file arrives and is sound | Nothing, or a reason to refuse the load. Check here that the load is for your hardware |
+| `install` | Every file of the load arrived and checks | Installed, failed, or pending |
+| `abandon` | A load did not get that far | Nothing. Discard what you stored |
+| `downloadable_files` | An operator defined download | The files you can give |
+| `on_operation_end` | The operation ends | Nothing |
+
+Return from each call quickly. The engine runs on one thread. Writing flash can take longer than the data loader waits (13 seconds). In that case, return `InstallResult::pending` from `install` and do the work somewhere else. The engine keeps sending status files. Call `Target::complete_install` when the work is done.
+
+`Target::abort` gives up the operation that is under way, for example when the equipment is about to lose power.
+
+## What the engine checks
+
+An upload is checked as it arrives, before `install` is called:
+
+1. The header file decodes. Its length, pointers and Header File CRC are right.
+2. Each file has the length, the 16-bit CRC and the check value that the header file records.
+3. The Load CRC and the Load Check Value of the whole load are right.
+
+`adl::arinc665::StreamingLoadVerifier` does these checks without holding the files. The order it takes the files in for the Load CRC is [a choice this project made](arinc665-coverage.md#places-the-standard-is-unclear), because the standard does not say.
+
+The engine does not check who sent a load, and ARINC 615A has no way to say. Treat the network as trusted, or add that check in `on_load_header`.
+
+## How it behaves
+
+- While it works, it sends a status file every 3 seconds, and after each file. The first one says `accepted`.
+- A second data loader that asks while an operation is under way is told to wait 5 seconds.
+- A file that fails to transfer is tried once more (Attachment 4). In an upload, a second failure ends the operation. In a download, the file is reported as failed and the others are sent.
+- An `ABORT` from the data loader stops the work. The target answers with a status file that carries the code.
+- If the data loader stops answering the status files, the target ends the operation and waits for the next.
+
+## Memory
+
+All of the engine's memory is a workspace that you give it. `Target::workspace_bytes` says how large. With the default settings it is about 80 KB. The largest part is the buffer for a header file (32 KB). Make `max_header_file_bytes`, `max_protocol_file_bytes` and `max_block_size` smaller for a small system.
+
+The one allocation is reading a load's header file, which builds the ARINC 665 model of it.
+
+| Limit | Value |
+| --- | --- |
+| Loads in one upload | 16 |
+| Files in one download | 64 |
+| Characters in a text sent to the data loader | 254 |
+
+## What has been run
+
+| Where | What |
+| --- | --- |
+| The fake platform | The target against this project's data loader: each operation, refusals, aborts from both ends, a long installation, and a link that loses, repeats and reorders datagrams (`tests/target`) |
+| Loopback sockets | `adl_load` against `adl_target` on one computer (`tests/loopback/target_command_test.cpp`) |
+
+Both ends of these tests are this project's reading of the standard. [What has been checked](status.md) says what has been run against code that this project did not write.

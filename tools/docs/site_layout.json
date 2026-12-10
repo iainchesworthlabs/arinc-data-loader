@@ -295,6 +295,16 @@
    "old": null,
    "src": "load-command.md",
    "new": "developers/load-command/"
+  },
+  {
+   "old": null,
+   "src": "arinc615a-target.md",
+   "new": "developers/arinc615a-target/"
+  },
+  {
+   "old": null,
+   "src": "target-command.md",
+   "new": "developers/target-command/"
   }
  ]
 }
