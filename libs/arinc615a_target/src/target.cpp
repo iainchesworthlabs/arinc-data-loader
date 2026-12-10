@@ -366,7 +366,8 @@ void Target::handle_request(Instant now, const Endpoint& from, const TftpRequest
 {
     const std::string_view name = request.file_name;
     const auto kind = kind_of_file_name(name);
-    const bool ours = kind && name.size() == config_.thw_id_pos.size() + 4 && name.starts_with(config_.thw_id_pos);
+    const bool ours = kind && name.size() == config_.thw_id_pos.size() + 4 &&
+                      name.substr(0, config_.thw_id_pos.size()) == config_.thw_id_pos;
     if (ours && request.kind == TftpRequest::Kind::read)
     {
         if (const auto operation = operation_of(*kind))

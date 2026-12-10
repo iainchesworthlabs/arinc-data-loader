@@ -588,7 +588,7 @@ Result<ErrorMeaning> interpret_error(const TftpError& error) noexcept
     }
     constexpr std::string_view wait = "WAIT:";
     constexpr std::string_view abort = "ABORT:";
-    if (error.message.starts_with(wait))
+    if (error.message.substr(0, wait.size()) == wait)
     {
         const std::string_view digits = error.message.substr(wait.size());
         const auto seconds = digits.size() <= 5 ? parse_decimal<std::uint32_t>(digits) : std::nullopt;
@@ -598,7 +598,7 @@ Result<ErrorMeaning> interpret_error(const TftpError& error) noexcept
         }
         return WaitMessage{static_cast<std::uint16_t>(*seconds)};
     }
-    if (error.message.starts_with(abort))
+    if (error.message.substr(0, abort.size()) == abort)
     {
         const std::string_view digits = error.message.substr(abort.size());
         if (digits.size() != 4)

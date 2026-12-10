@@ -32,7 +32,9 @@ set(ADL_PLATFORM_SOURCES
 
 # QNX keeps its BSD socket calls in libsocket.
 set(ADL_PLATFORM_LINK_LIBRARIES socket)
-set(ADL_PLATFORM_COMPILE_DEFINITIONS "")
+# The build asks for standard C++ without extensions, and QNX's headers then hide the POSIX
+# declarations. _QNX_SOURCE shows them. (glibc needs no such thing: g++ defines _GNU_SOURCE.)
+set(ADL_PLATFORM_COMPILE_DEFINITIONS _QNX_SOURCE)
 
 # No Qt application on QNX in this project.
 function(adl_platform_configure_app target)

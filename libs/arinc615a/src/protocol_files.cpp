@@ -319,7 +319,7 @@ std::optional<ProtocolFileKind> kind_of_file_name(std::string_view file_name) no
     {
         const std::string_view suffix = extension(candidate);
         // Something must come before the extension: the <THW_ID_POS>.
-        if (file_name.size() > suffix.size() && file_name.ends_with(suffix))
+        if (file_name.size() > suffix.size() && file_name.substr(file_name.size() - suffix.size()) == suffix)
         {
             return candidate;
         }
