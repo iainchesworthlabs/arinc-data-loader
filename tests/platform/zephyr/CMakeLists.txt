@@ -70,3 +70,12 @@ target_link_libraries(app PRIVATE
     adl::arinc665
     adl::arinc615a_mini
     adl::samples)
+
+# So that `ctest` can run the program, as it runs the suites of the other platforms. Only where
+# the image is a program of this computer (native_sim): a board or an emulator has its own way
+# to run one. The simulated flash starts empty and stays in memory.
+if(CONFIG_ARCH_POSIX)
+    enable_testing()
+    add_test(NAME zephyr.platform_and_engine COMMAND "${CMAKE_BINARY_DIR}/zephyr/zephyr.exe" -flash_in_ram)
+    set_tests_properties(zephyr.platform_and_engine PROPERTIES TIMEOUT 900)
+endif()

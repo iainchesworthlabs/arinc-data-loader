@@ -13,8 +13,9 @@ uses, and what is still open. It is not legal advice, and it does not change the
    BSD 2-Clause licence (item 7).
 2. **The third-party code in use is a build tool (vcpkg) and a test framework
    (Catch2, BSL-1.0).** The project does not link either of them into anything that it distributes. At build
-   time, the two RTOS test programs (`tests/platform/zephyr`, `tests/platform/freertos`) fetch these
-   components. They link them into those test programs only. The components are Zephyr (Apache-2.0) and its
+   time, the two RTOS test programs (`tests/platform/zephyr`, `tests/platform/freertos`) and the two
+   target examples (`examples/`) fetch these components. They link them into those programs only,
+   and the project distributes none of them. The components are Zephyr (Apache-2.0) and its
    littlefs module (BSD-3-Clause), FreeRTOS-Kernel (MIT), lwIP (BSD-3-Clause) and littlefs (BSD-3-Clause).
    The project does not copy any of it into this repository.
 

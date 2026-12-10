@@ -81,8 +81,8 @@ The 615A work still has these items:
   library for these options. The `Zephyr (QEMU, SDK toolchain)` job already builds it in this way for a
   Cortex-M3.
 - **A target on a board.** The target side is built: `adl::arinc615a_target`, the command
-  `adl_target` and a Zephyr example ([the ARINC 615A target](arinc615a-target.md)). It has run on a
-  desktop and in Zephyr's `native_sim` simulator, against this project's own data loader and
+  `adl_target` and examples for Zephyr and FreeRTOS ([the ARINC 615A target](arinc615a-target.md)). It has
+  run on a desktop and in the two simulators, against this project's own data loader and
   [one other](status.md#checked-against-another-implementation). It has not run on a board.
 
 Stage 1 still has the embedded ports. They are unbuilt or are designs (section 6).

@@ -437,7 +437,7 @@ pip install -r <workspace>/zephyr/scripts/requirements-base.txt
 ZEPHYR_BASE=<workspace>/zephyr tools/ci/zephyr_native_sim.sh
 ```
 
-CI runs that script. The script is for Linux or WSL. It needs `west` (pinned in `.github/requirements/zephyr.txt`),
+CI runs that script. A build for `native_sim` also adds the program to CTest, so `ctest --test-dir <build>` runs it. The script is for Linux or WSL. It needs `west` (pinned in `.github/requirements/zephyr.txt`),
 CMake, Ninja, a C++23 `g++` (the host compiler is the toolchain: `ZEPHYR_TOOLCHAIN_VARIANT=host`), the device tree
 compiler (`dtc`) and `gperf`. It builds the program for `native_sim/native/64`, runs the program in a directory of
 its own, and exits with Catch2's status. Pass Catch2's arguments in `ADL_CATCH_ARGS`
@@ -496,6 +496,10 @@ them:
 The product tells the platform layer about the file system and the priority of the network task with
 `adl::platform::freertos::set_environment` (`libs/platform/freertos/environment.hpp`). It does this once, before
 `make_host()`. The simulator's `main` is `tests/platform/freertos/sim/main.cpp`.
+
+`examples/freertos` is a whole program that does this: an ARINC 615A target with lwIP on a virtual Ethernet
+interface. Its [README](https://github.com/iainchesworthlabs/arinc-data-loader/tree/develop/examples/freertos)
+says how to run it and what to change for a board.
 
 ## The documentation site
 

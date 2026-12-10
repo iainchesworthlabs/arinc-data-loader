@@ -13,7 +13,7 @@ The data loader's side is [the engine](arinc615a-engine.md). The two are built t
 | `serve()` | `adl/arinc615a/target_runner.hpp`, in `adl::arinc615a_runner` | Runs a `Target` over the sockets and clock of [the platform layer](platform-abstraction.md) |
 | `ReferenceEquipment` | `libs/target_reference` | A `TargetApplication` whose flash is a folder. It is an example to start from |
 
-The program [`adl_target`](target-command.md) and the [Zephyr example](https://github.com/iainchesworthlabs/arinc-data-loader/tree/develop/examples/zephyr) are `serve()` with `ReferenceEquipment`.
+The program [`adl_target`](target-command.md) and the examples for [Zephyr](https://github.com/iainchesworthlabs/arinc-data-loader/tree/develop/examples/zephyr) and [FreeRTOS](https://github.com/iainchesworthlabs/arinc-data-loader/tree/develop/examples/freertos) are `serve()` with `ReferenceEquipment`.
 
 ## What your equipment does
 
@@ -72,5 +72,6 @@ The one allocation is reading a load's header file, which builds the ARINC 665 m
 | --- | --- |
 | The fake platform | The target against this project's data loader: each operation, refusals, aborts from both ends, a long installation, and a link that loses, repeats and reorders datagrams (`tests/target`) |
 | Loopback sockets | `adl_load` against `adl_target` on one computer (`tests/loopback/target_command_test.cpp`) |
+| Zephyr's `native_sim` and the FreeRTOS POSIX simulator | `adl_load` against each example across a virtual Ethernet interface: FIND, three uploads, Information and both kinds of download. CI runs this |
 
 Both ends of these tests are this project's reading of the standard. [What has been checked](status.md) says what has been run against code that this project did not write.
