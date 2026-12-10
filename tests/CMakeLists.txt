@@ -536,10 +536,9 @@ if(Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tools/ci/test_site_checks.py")
     set_tests_properties(ci.site_checks PROPERTIES LABELS "system")
 
-    # Publishing the site between releases (tools/docs/publish_site.py, tools/docs/site_paths.json,
-    # .github/workflows/publish-site.yml, docs/ci.md): what is copied to the branch `site` and what the guard of
-    # docs.yml lets through, tried on small git repositories made for the test, and the workflow's paths held to the
-    # list of site paths. It needs git and no network.
+    # The wiring of publishing the site between releases (tools/docs/site_paths.json, .github/workflows/publish-site.yml,
+    # docs.yml and release.yml, docs/ci.md): the workflow's paths held to the list of site paths, the guard waited for
+    # and the shared workflows of icl-common-infra called. What they do is tested there. No git and no network.
     add_test(NAME ci.publish_site
         COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tools/ci/test_publish_site.py")
     set_tests_properties(ci.publish_site PROPERTIES LABELS "system")

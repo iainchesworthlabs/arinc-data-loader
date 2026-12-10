@@ -298,6 +298,10 @@ which removes hooks and the theme API this configuration uses.
 A release moves `site`, so a fix to a page would wait for the next release. `publish-site.yml` ("Publish site") puts a change that
 touches site files live without a release. It does not run the application CI, and it needs the owner's approval.
 
+The work is shared. `publish-site.yml`, `site-guard.yml` and `site-move.yml` of `icl-common-infra` do it for each repository that has a
+site, and [its guide to the shared workflows](https://github.com/iainchesworthlabs/icl-common-infra/blob/develop/docs/using.md) describes
+them. This repository holds the list of site files and the three jobs that call those workflows.
+
 **The site files.** `tools/docs/site_paths.json` is the one list of what the site is made of:
 
 - `docs/**` and `mkdocs.yml`;
@@ -331,11 +335,10 @@ wrong" below).
 publish-site.yml --ref develop`) publishes the site files of the tip of `develop`. A run from any other branch does nothing.
 
 1. `plan` compares the site files of the pushed commit with the site files of `site`. It writes the files that would change into the
-   job summary: A is added, M is changed and D is deleted. When nothing differs, it says so and the run ends. When `site` already
-   contains the commit, or the branch does not exist yet, it says that and ends. The first release creates the branch.
+   job summary: A is added, M is changed and D is deleted. When nothing differs, it says so and the run ends. When the branch does not
+   exist yet, it says that and ends. The first release creates the branch.
 2. `release` runs in the environment `site-release`. When the environment has a required reviewer, the job waits for that person.
-   Then it runs `tools/docs/publish_site.py build`. That makes one commit: the tree of `site`, with each site file replaced by its
-   version in the pushed commit. A site file that the pushed commit no longer has is deleted. `site` is the only parent. Nothing outside
+   Then it makes one commit: the tree of `site`, with each site file replaced by its version in the pushed commit. A site file that the pushed commit no longer has is deleted. `site` is the only parent. Nothing outside
    the site files is touched. The job pushes the commit to `site` with the release bot's App token (`RELEASE_BOT_APP_ID` and
    `RELEASE_BOT_PRIVATE_KEY`, the secrets that `release.yml` uses). The push is never forced, so it is a fast-forward or it fails. The
    token reaches git through the environment and is masked, so it is on no command line. The job summary lists the commit and the files.
@@ -347,8 +350,7 @@ started it, so approve the newest run when more than one is waiting. A run whose
 was cut after it) publishes nothing.
 
 **The guard.** The rulesets decide who may push to `site`. `docs.yml` also checks every push to it before it deploys. The job `guard`
-runs `tools/docs/publish_site.py guard --before <sha> --after <sha>`. The push passes when every file it changed is a site file. It also
-passes when the tree of the new tip is the tree of a tag that matches `v*`. That is the move of a release: a fast-forward to the tag, or
+calls the shared `site-guard.yml`. The push passes when every file it changed is a site file. It also passes when the tree of the new tip is the tree of a tag that matches `v*`. That is the move of a release: a fast-forward to the tag, or
 the merge commit described below. A push that creates the branch passes. Any other push fails the job and lists the files that are not
 site files. The `deploy` job needs the guard, so it does not run.
 
@@ -394,11 +396,10 @@ and says so. A pre-release moves nothing. See [Releasing](releasing.md#publish-t
   push there, so look at the run that made the push and at `git log site`. Nothing was deployed.
 - *`site` has a commit that you want gone.* Do not force the branch: the ruleset refuses it. Publish a correction on top instead.
 
-The tests in `tools/ci/test_publish_site.py` use small git repositories made in a temporary folder. They check that a change to a site
-file is published and a change to code is not copied, that a deleted site file is deleted, that a file outside the site files is left alone,
-and that nothing to publish exits with 3. They check that the guard lets a site-only push, a release tree and a new branch through and
-refuses a push that changes code. They also check the workflows: the paths, the pins, the permissions and the order of the jobs. They
-cannot run the workflows, which run only on GitHub.
+`tools/ci/test_publish_site.py` tests the wiring: the list, the paths of the trigger and `plan.json` agree, the deploy waits for the
+guard, only a final release moves `site`, the build of `site` skips the three checks, and the three calls name the same commit of
+`icl-common-infra`. The tests of what the publish and the guard do with a repository are in `icl-common-infra`. The workflows run only
+on GitHub.
 
 ## The release workflow
 
