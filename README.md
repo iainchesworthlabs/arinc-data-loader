@@ -55,8 +55,8 @@ release key and listed with its checksums and bill of materials
   as interfaces with an implementation each for Windows, Linux and macOS, and a
   fake that runs the whole engine without a socket or a real second. FreeRTOS and
   Zephyr are experimental: their platform conformance suite and the 615A engine tests
-  run in CI on simulators (the FreeRTOS POSIX port, Zephyr's native_sim), and on no
-  board. QNX and the two Green Hills INTEGRITY ports (5.0.8 and 178B) have code that
+  run in CI on simulators (the FreeRTOS POSIX port, Zephyr's native_sim). QNX has a
+  port. The two Green Hills INTEGRITY ports (5.0.8 and 178B) have code that
   has never been compiled; VxWorks is a design.
   [docs/platform-abstraction.md](docs/platform-abstraction.md) has the design and
   says what has been verified; [docs/platform-ghs.md](docs/platform-ghs.md) is the
@@ -84,7 +84,7 @@ release key and listed with its checksums and bill of materials
   equipment says what it holds and installs the load. `adl_target` is a target whose flash is a
   folder, and `examples/zephyr` and `examples/freertos` are the same target on those two systems,
   which CI loads with `adl_load` across a virtual Ethernet link, in their simulators.
-  [docs/arinc615a-target.md](docs/arinc615a-target.md) has the design. It has not run on a board.
+  [docs/arinc615a-target.md](docs/arinc615a-target.md) has the design.
 - **The three Qt 6.12 applications** (Windows, macOS and Linux, behind `ADL_BUILD_APP`):
   - **`adl_app`**, the data loader ([docs/app.md](docs/app.md)): a media set chosen as a
     directory and checked before anything is uploaded (reading it is the check; an

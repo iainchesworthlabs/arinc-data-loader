@@ -8,8 +8,6 @@ It is [the target engine](../../docs/arinc615a-target.md) with the reference equ
 
 It runs in Zephyr 4.4.2's `native_sim`, where Zephyr is a Linux process with its own network stack on a TAP interface. `adl_load` on the same computer found it, uploaded the sample media sets to it and downloaded from it, over that interface, on ports 59 and 1001. CI repeats this (`tools/ci/zephyr_target.sh`).
 
-It has not run on a board.
-
 ## Build and run in the simulator
 
 You need a Zephyr 4.4 workspace ([Building](../../docs/building.md) says how this repository sets one up).

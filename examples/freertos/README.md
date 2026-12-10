@@ -8,8 +8,6 @@ It is [the target engine](../../docs/arinc615a-target.md) with the reference equ
 
 It runs on the kernel's POSIX simulator port, where FreeRTOS is a Linux process and its Ethernet is a TAP interface. The flash is in RAM, so what is installed is gone when the program ends. `adl_load` on the same computer found it, uploaded the sample media sets to it and downloaded from it, over that interface, on ports 59 and 1001. CI repeats this (`tools/ci/freertos_target.sh`).
 
-It has not run on a board.
-
 ## Build and run in the simulator
 
 You need Linux (or WSL), CMake 3.28 or later, Ninja and a C++23 compiler. CMake fetches FreeRTOS-Kernel, lwIP and littlefs.

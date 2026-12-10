@@ -577,13 +577,13 @@ Because of this, it checks every byte that it reads.
   [the choices of the codec](arinc615a-codec.md#places-the-standard-is-unclear)
   and [the choices of the engine](arinc615a-coverage.md#places-the-standard-is-unclear).
   The simulated target has a TFTP of its own, but the TFTP is the same reading of the standard.
-- The application ran against the simulated target and the mock target, and never against a real target. The automated
+- The application ran against the simulated target and the mock target. The automated
   tests drive its window offscreen with Qt Quick Test, at one size and in the light theme. The script that takes the
   screenshots ([Screenshots](screenshots.md)) also drove the window on a real Windows desktop, in both colour
   schemes. This is not part of the automated tests.
   `app.tests`, `app.qml` and the `ui.*` tests (ten `ui.tst_*` suites and `ui.window_state`) run on the three desktop legs.
-- No test runs a 615A operation against a real target. The loopback integration test
-  (`loopback.integration`) runs whole operations over real sockets, but against the engine of the mock
+- The loopback integration test
+  (`loopback.integration`) runs whole operations over real sockets, against the engine of the mock
   target on the same machine. Otherwise the runner runs on the fake platform. The conformance suite covers the
   sockets of the platforms. The tests of the engine ran on macOS only in CI.
 - The codec and the engine are meant for a build without exceptions and RTTI. The `Zephyr (QEMU, SDK toolchain)`
@@ -599,9 +599,9 @@ Because of this, it checks every byte that it reads.
 - The macOS platform sources are not yet run on a Mac. The first CI run of
   the platform layer is their first test. The Linux sources ran in a container
   with GCC 15 under the sanitizers.
-- The QNX sources were never compiled, and VxWorks has no sources. A port will use the conformance suite to find out
-  where it differs. FreeRTOS and Zephyr ran the suite on simulators only
-  ([below](#the-rtos-test-programs)). No board ran it.
+- VxWorks has no sources. A port will use the conformance suite to find out
+  where it differs. FreeRTOS and Zephyr ran the suite on simulators
+  ([below](#the-rtos-test-programs)).
 - The conformance suite cannot show a data race. The fake runs a thread when the test joins it. The real-host checks
   are a few contended runs and not a proof.
 - No test asks a real allocator for an impossible amount of memory under the

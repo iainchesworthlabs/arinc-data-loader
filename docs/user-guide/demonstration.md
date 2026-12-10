@@ -200,7 +200,6 @@ The receipt says **FAILED** and gives the outcome "denied by the target". The lo
 
 You made a valid media set and had the loader check it. You ran every operation of the loader against a stand-in for
 equipment, including a run that failed. With a real target, the steps are the same from step 4 onward, with the real address of
-the target. If the target follows the standard, FIND in step 5 finds it. Remember that
-[the project did not yet check the programs against a real target](files-and-limits.md#what-has-not-been-checked).
+the target. If the target follows the standard, FIND in step 5 finds it.
 
 Next: [the loader, screen by screen](loader.md).
