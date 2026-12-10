@@ -82,9 +82,9 @@ release key and listed with its checksums and bill of materials
 - **`adl::arinc615a_target`**, the other side of ARINC 615A: a target. It answers FIND, serves the
   three operations and checks each load against its header file and Load CRC as it arrives; your
   equipment says what it holds and installs the load. `adl_target` is a target whose flash is a
-  folder, and `examples/zephyr` is the same target on Zephyr, which CI loads with `adl_load` across
-  a virtual Ethernet link. [docs/arinc615a-target.md](docs/arinc615a-target.md) has the design.
-  It has not run on a board.
+  folder, and `examples/zephyr` and `examples/freertos` are the same target on those two systems,
+  which CI loads with `adl_load` across a virtual Ethernet link, in their simulators.
+  [docs/arinc615a-target.md](docs/arinc615a-target.md) has the design. It has not run on a board.
 - **The three Qt 6.12 applications** (Windows, macOS and Linux, behind `ADL_BUILD_APP`):
   - **`adl_app`**, the data loader ([docs/app.md](docs/app.md)): a media set chosen as a
     directory and checked before anything is uploaded (reading it is the check; an

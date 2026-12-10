@@ -60,7 +60,7 @@ The columns are the levels above. The table uses these entries.
 
 ### Where each entry comes from
 
-- **615A target.** Levels 1, 3 and 4: `tests/target` and `tests/loopback/target_command_test.cpp` ([The ARINC 615A target](arinc615a-target.md#what-has-been-run)). Level 6: the Zephyr example in `native_sim`, loaded by `adl_load` in CI. Level 8: the other implementation's loader ran every operation against it, on Linux and on Zephyr.
+- **615A target.** Levels 1, 3 and 4: `tests/target` and `tests/loopback/target_command_test.cpp` ([The ARINC 615A target](arinc615a-target.md#what-has-been-run)). Level 6: the examples for Zephyr (`native_sim`) and FreeRTOS (the POSIX simulator), loaded by `adl_load` in CI. Level 8: the other implementation's loader ran every operation against it, on Linux and on Zephyr.
 - **Mock target.** Level 8 is `partly` because the other implementation ran against `adl_mock`, which has the same engine and no window.
 - **ARINC 665 library.**
   - Levels 1 and 2: see [ARINC 665-3 coverage](arinc665-coverage.md#in-short) and [Testing](testing.md#golden-payloads).

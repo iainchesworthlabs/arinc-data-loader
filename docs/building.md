@@ -497,6 +497,10 @@ The product tells the platform layer about the file system and the priority of t
 `adl::platform::freertos::set_environment` (`libs/platform/freertos/environment.hpp`). It does this once, before
 `make_host()`. The simulator's `main` is `tests/platform/freertos/sim/main.cpp`.
 
+`examples/freertos` is a whole program that does this: an ARINC 615A target with lwIP on a virtual Ethernet
+interface. Its [README](https://github.com/iainchesworthlabs/arinc-data-loader/tree/develop/examples/freertos)
+says how to run it and what to change for a board.
+
 ## The documentation site
 
 MkDocs builds the pages in `docs/` into a website. Install MkDocs from the hash-locked requirements and build with
