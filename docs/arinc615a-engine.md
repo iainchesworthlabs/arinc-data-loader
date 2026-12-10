@@ -27,7 +27,7 @@ target side. The targets that exist are the simulated target of `tests/engine` a
 | `command.hpp` | `Command`: send these bytes, close that socket. It is what the loader asks of whatever drives it |
 | `fault_hook.hpp` | `FaultHook`: the one place where a fault enters the loader. A test can use it, or a supplier who wants to see how a target reacts to a loader that does something wrong on purpose |
 | `find_client.hpp` | `FindClient`: the broadcast request and the window of 3 seconds |
-| `limits.hpp` | Adds the figures of Attachment 4 and Attachment 3: `tftp_timeout` 2 s, `tftp_retries` 1, `dlp_timeout` 13 s, `dlp_retries` 1, `tftp_dally` 2 s, `find_window` 3 s |
+| `limits.hpp` | Adds the figures of Attachment 4 and Attachment 3: `tftp_timeout` 2 s, `tftp_retries` 1, `dlp_timeout` 13 s, `dlp_retries` 1, `tftp_dally` 2.5 s, `find_window` 3 s |
 | `runner.hpp` (runner library) | `Runner`: sockets, the wait, the clock, `RunController` |
 | `directory_files.hpp` (runner library) | `DirectoryFileSource` and `DirectoryFileSink` over a directory of the platform's files |
 
@@ -135,8 +135,10 @@ transfer:
   the first answer again. It does not start a second transfer. If a block arrives again, the transfer
   acknowledges it again and writes it once.
 - **The dally.** After the last ACK of a file that it received, a receiver stays for
-  the **dally** (2 seconds). The standard calls the dally "optional" in 5.4.3.1. During the dally, the receiver
-  answers a repeat of the last block. After the dally, the loader releases the transfer.
+  the **dally** (2.5 seconds). The standard calls the dally "optional" in 5.4.3.1. During the dally, the receiver
+  answers a repeat of the last block. The sender sends that repeat 2 seconds after the first time, so the dally is
+  longer than that. After the dally, the loader releases the transfer. It releases one sooner when every transfer
+  is taken and a new one is needed.
 - **Datagrams that are not for it.** The transfer ignores a datagram from another host. It ignores a datagram
   from another port than the port that the peer uses. It ignores a datagram with bytes that do not decode. The
   transfer takes these bytes as lost, because a damaged UDP datagram is lost. A block longer than the block size

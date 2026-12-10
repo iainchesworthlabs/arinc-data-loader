@@ -132,8 +132,8 @@ its own separate list of choices ([here](arinc615a-codec.md#places-the-standard-
 8. **Where an error to a refused request comes from**: the control port that received the request. RFC 1350 gives
    it a new transfer ID.
 9. **A stray datagram** (a transfer ID that is not the peer's): the loader ignores it. RFC 1350 recommends an answer with error 5.
-10. **The dally**: the standard says "optional" in 5.4.3.1. The loader does it (two seconds) after the last ACK of a
-    received file.
+10. **The dally**: the standard says "optional" in 5.4.3.1, and its text speaks of two seconds. The loader stays two and a half
+    seconds after the last ACK of a received file, because the sender repeats the block after two.
 11. **The block size** that the loader asks for (1024) and allows (4096): the standard does not set it.
 12. **The `port` option**: the standard says "should" be 49152 or more (the codec takes any port). The loader
     notes a target that does not acknowledge it, and does not fail the operation. The standard has every target on 59.

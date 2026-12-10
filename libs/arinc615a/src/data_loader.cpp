@@ -266,28 +266,63 @@ TransferSettings DataLoader::transfer_settings() const noexcept
 
 std::size_t DataLoader::allocate_slot() noexcept
 {
-    for (std::size_t i = 0; i < slot_count_; ++i)
+    std::size_t index = no_index;
+    for (std::size_t i = 0; i < slot_count_ && index == no_index; ++i)
     {
         if (!slots_[i].used)
         {
-            Slot& slot = slots_[i];
-            slot.transfer.reset();
-            slot.io = SlotIo{};
-            slot.purpose = Purpose::none;
-            slot.used = false;
-            slot.handled = false;
-            slot.suspends = false;
-            slot.retry_pending = false;
-            slot.plain = false;
-            slot.attempts = 0;
-            slot.waits = 0;
-            slot.retry_at = never;
-            slot.expected_index = no_index;
-            slot.name_length = 0;
-            return i;
+            index = i;
         }
     }
-    return no_index;
+    if (index == no_index)
+    {
+        index = release_a_lingering_slot();
+    }
+    if (index == no_index)
+    {
+        return no_index;
+    }
+    Slot& slot = slots_[index];
+    slot.transfer.reset();
+    slot.io = SlotIo{};
+    slot.purpose = Purpose::none;
+    slot.used = false;
+    slot.handled = false;
+    slot.suspends = false;
+    slot.retry_pending = false;
+    slot.plain = false;
+    slot.attempts = 0;
+    slot.waits = 0;
+    slot.retry_at = never;
+    slot.expected_index = no_index;
+    slot.name_length = 0;
+    return index;
+}
+
+// Every slot is taken. One whose file has arrived, and that only stays to answer a repeat of the
+// last block, gives way: the one that has stayed longest. Without this a target that sends small
+// files one after another is refused until the first of them stops lingering.
+std::size_t DataLoader::release_a_lingering_slot() noexcept
+{
+    std::size_t oldest = no_index;
+    for (std::size_t i = 0; i < slot_count_; ++i)
+    {
+        const Slot& slot = slots_[i];
+        // Not one whose last ACK is still among the commands: its bytes are in the slot.
+        const bool ack_waiting =
+            std::ranges::any_of(std::span{commands_}.first(command_count_), [i](const Command& command)
+                                { return command.kind == Command::Kind::send_from_slot && command.slot == i; });
+        if (slot.used && slot.handled && !slot.retry_pending && slot.transfer.lingering() && !ack_waiting &&
+            (oldest == no_index || slot.transfer.next_wake() < slots_[oldest].transfer.next_wake()))
+        {
+            oldest = i;
+        }
+    }
+    if (oldest != no_index)
+    {
+        release_slot(oldest);
+    }
+    return oldest;
 }
 
 void DataLoader::release_slot(std::size_t index) noexcept

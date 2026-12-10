@@ -336,6 +336,25 @@ TEST_CASE("a media defined download brings back the files asked for", "[engine][
     CHECK(rig.recorder.count(Notice::files_missing) == 0);
 }
 
+// A finished transfer stays a while, so a target that sends small files one after another soon
+// has more of those than the loader has slots. They give way to the next file.
+TEST_CASE("a download of many small files brings every one back", "[engine][operation][download]")
+{
+    SimPlan plan;
+    plan.think_time = std::chrono::milliseconds(10);
+    for (unsigned i = 1; i <= 20; ++i)
+    {
+        plan.files.push_back(DownloadItem{"F" + std::to_string(i) + ".BIN", pattern(10, i), "a small one"});
+    }
+    Rig rig(plan);
+    std::vector<FileRequest> storage;
+    const auto outcome = rig.run(MediaDownloadOperation{request_for(plan.files, storage)});
+    REQUIRE(outcome);
+    CHECK(outcome->code == OutcomeCode::completed);
+    CHECK(outcome->files_received == 20);
+    CHECK(rig.sink.files.size() == 20);
+}
+
 TEST_CASE("a wrong checksum is reported and the file is kept all the same", "[engine][operation][download][checksum]")
 {
     SimPlan plan;
