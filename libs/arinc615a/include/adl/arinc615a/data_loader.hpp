@@ -523,6 +523,7 @@ private:
     void pump(Instant now, std::size_t index) noexcept;
     void run_retries(Instant now) noexcept;
     [[nodiscard]] std::size_t allocate_slot() noexcept;
+    [[nodiscard]] std::size_t release_a_lingering_slot() noexcept;
     void release_slot(std::size_t index) noexcept;
     void list_has_arrived(Instant now) noexcept;
     void start_client(Instant now, std::size_t index) noexcept;

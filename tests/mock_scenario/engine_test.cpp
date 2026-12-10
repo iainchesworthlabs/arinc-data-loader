@@ -328,7 +328,7 @@ TEST_CASE("mock scenario engine: a slow start gives the same events every time",
                        "2000 ms step 2 request 2 upload delay applied 300",
                        "2000 ms step 2 delay applied on option_ack HNPFMS_L.LUI",
                        "3331 ms target ended Upload 0x0003",
-                       "6331 ms loader upload completed",
+                       "6831 ms loader upload completed",
                    });
 }
 
@@ -350,7 +350,7 @@ TEST_CASE("mock scenario engine: status files lost by chance are the same for th
                        "3536 ms step 2 status_file 5 upload drop_status_file not applied",
                        "3537 ms step 2 status_file 6 upload drop_status_file applied",
                        "3538 ms target ended Upload 0x0003",
-                       "6538 ms loader upload completed",
+                       "7038 ms loader upload completed",
                    });
 }
 
@@ -365,12 +365,12 @@ TEST_CASE("mock scenario engine: a refusal, an abort and a silence give the same
     CHECK(first == Lines{
                        "0 ms step 1 request 1 information refuse applied 4098",
                        "1 ms target ended Information 0x1002 refused",
-                       "3000 ms loader information not supported by the target",
-                       "5501 ms step 2 after_ms 2500 upload abort applied",
-                       "5502 ms target ended Upload 0x1003",
-                       "6502 ms loader upload 1 aborted by the target",
-                       "7530 ms step 3 status_file 3 upload silent applied",
-                       "21530 ms loader upload 2 data load protocol time-out",
+                       "3500 ms loader information not supported by the target",
+                       "6001 ms step 2 after_ms 2500 upload abort applied",
+                       "6002 ms target ended Upload 0x1003",
+                       "7002 ms loader upload 1 aborted by the target",
+                       "8030 ms step 3 status_file 3 upload silent applied",
+                       "22030 ms loader upload 2 data load protocol time-out",
                    });
 }
 
@@ -419,7 +419,7 @@ TEST_CASE("mock scenario engine: a datagram that is lost is sent again, and the 
           "[mock_scenario][engine][datagram]")
 {
     // With no scenario, the upload ends for the target at 1009 ms and is completed for the loader at 4009 ms.
-    CHECK(run_datagram_upload("") == Lines{"1009 ms target ended Upload 0x0003", "4009 ms loader upload completed"});
+    CHECK(run_datagram_upload("") == Lines{"1009 ms target ended Upload 0x0003", "4509 ms loader upload completed"});
 
     // The acknowledgement of block 2 of APP.LUP is lost: the loader sends the block again after its time-out (2 s), and
     // the upload ends 2 s later than it would have.
@@ -431,7 +431,7 @@ TEST_CASE("mock scenario engine: a datagram that is lost is sent again, and the 
                        "0 ms step 1 request 1 upload drop_datagram applied",
                        "1004 ms step 1 drop_datagram applied on ack APP.LUP block 2",
                        "3009 ms target ended Upload 0x0003",
-                       "6009 ms loader upload completed",
+                       "6509 ms loader upload completed",
                    });
 
     // The first block of the status file is lost: the target sends it again after its own time-out.
@@ -441,7 +441,7 @@ TEST_CASE("mock scenario engine: a datagram that is lost is sent again, and the 
                              "0 ms step 1 request 1 upload drop_datagram applied",
                              "1001 ms step 1 drop_datagram applied on data HNPFMS_L.LUS block 1",
                              "3009 ms target ended Upload 0x0003",
-                             "6009 ms loader upload completed",
+                             "6509 ms loader upload completed",
                          });
 }
 
@@ -457,7 +457,7 @@ TEST_CASE("mock scenario engine: a datagram that is delayed or sent twice does n
                          "1002 ms step 1 delay applied on ack ACM47.LUH block 0",
                          "1043 ms step 1 delay applied on ack ACM47.LUH block 1",
                          "1049 ms target ended Upload 0x0003",
-                         "4049 ms loader upload completed",
+                         "4549 ms loader upload completed",
                      });
 
     // An acknowledgement sent three times: the loader takes it in its stride.
@@ -467,7 +467,7 @@ TEST_CASE("mock scenario engine: a datagram that is delayed or sent twice does n
                        "0 ms step 1 request 1 upload duplicate_datagram applied 3",
                        "1002 ms step 1 duplicate_datagram applied on ack HNPFMS_L.LUR block 1",
                        "1009 ms target ended Upload 0x0003",
-                       "4009 ms loader upload completed",
+                       "4509 ms loader upload completed",
                    });
 }
 
@@ -483,7 +483,7 @@ TEST_CASE("mock scenario engine: a datagram that is held goes after the next one
                       "1001 ms step 1 reorder_datagram applied on data HNPFMS_L.LUS block 1",
                       "1406 ms step 1 reorder_datagram applied on data HNPFMS_L.LUS block 1",
                       "1409 ms target ended Upload 0x0003",
-                      "4409 ms loader upload completed",
+                      "4909 ms loader upload completed",
                   });
 
     // The acknowledgement of the first block of a file, held while the acknowledgements of the next two are sent: they
@@ -546,8 +546,8 @@ TEST_CASE("mock scenario engine: datagrams lost by chance are the same for the s
                                    "0000101000000100000010001001000110000000000000000010001");
     CHECK(chance_pattern(other) == "000000010000000000000000000100100000000000000000000000000100000100000100000"
                                    "0100");
-    CHECK(ending_of(first) == Lines{"35044 ms target ended Upload 0x0003", "38044 ms loader upload completed"});
-    CHECK(ending_of(other) == Lines{"13031 ms target ended Upload 0x0003", "16030 ms loader upload completed"});
+    CHECK(ending_of(first) == Lines{"35044 ms target ended Upload 0x0003", "38544 ms loader upload completed"});
+    CHECK(ending_of(other) == Lines{"13031 ms target ended Upload 0x0003", "16530 ms loader upload completed"});
 }
 
 TEST_CASE("mock scenario engine: a check value that does not match is reported by the loader and the file is kept",
@@ -575,7 +575,7 @@ TEST_CASE("mock scenario engine: a check value that does not match is reported b
     CHECK(session.lines() == Lines{
                                  "1001 ms step 1 status_file 1 download_media_defined corrupt_served applied",
                                  "1005 ms target ended Download (media defined) 0x0003",
-                                 "4005 ms loader download completed",
+                                 "4505 ms loader download completed",
                              });
     CHECK(std::ranges::count(recorder.notices, std::pair{Notice::checksum_mismatch, std::string{"F1.BIN"}}) == 1);
     REQUIRE(sink.files.contains("F1.BIN"));

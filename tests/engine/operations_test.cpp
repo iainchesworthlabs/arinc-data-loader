@@ -689,7 +689,7 @@ TEST_CASE("a protocol version the loader does not know is aborted at the first s
     harness.drain();
     CHECK_FALSE(harness.loader->done());
     CHECK(harness.recorder.initialization.empty());
-    harness.advance(seconds(2) + milliseconds(1));
+    harness.advance(tftp_dally + milliseconds(1));
     harness.drain(); // (the initialization file's transfer has finished lingering)
     harness.to_control(write_request("HNPFMS_L.LCS"));
     const auto sent = harness.drain();
@@ -778,4 +778,23 @@ TEST_CASE("every datagram the loader sends is a packet the codec decodes", "[eng
     harness.to_control(write_request("X"), Endpoint{target_tid.address, 4301});
     harness.advance(seconds(20));
     CHECK(harness.log.size() > 3);
+}
+
+// The receiver of a file stays a while after its last acknowledgement, in case that was lost and
+// the sender repeats the block. The sender repeats it when its own time-out ends, so the
+// receiver has to stay longer than that.
+TEST_CASE("a target that repeats its last block when its time-out ends is still answered", "[engine][loader][timeout]")
+{
+    Harness harness;
+    harness.accept(); // the loader acknowledges the initialization file, and the target never hears it
+    harness.drain();
+    // The target waits its time-out, sends the block again, and that takes a moment to arrive.
+    harness.advance(tftp_timeout + milliseconds(200));
+    harness.drain();
+    harness.to_slot(0, TftpData{1, init_file()});
+    const auto sent = harness.drain();
+    REQUIRE(sent.size() == 1);
+    const auto packet = Harness::decoded(sent[0]);
+    REQUIRE(packet);
+    CHECK(std::holds_alternative<TftpAck>(*packet));
 }
