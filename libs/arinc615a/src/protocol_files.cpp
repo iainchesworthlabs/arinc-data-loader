@@ -174,21 +174,12 @@ FileRequest read_file_request(Reader& reader) noexcept
 {
     FileRequest entry;
     entry.file_name = reader.length_text(true);
-    const std::size_t length = reader.u8();
-    entry.user_defined_data = reader.bytes(length);
     return entry;
 }
 
 void write_file_request(Writer& writer, const FileRequest& entry) noexcept
 {
     writer.length_text(entry.file_name, true);
-    if (entry.user_defined_data.size() > max_user_data_bytes)
-    {
-        writer.fail(Error::field_too_large);
-        return;
-    }
-    writer.u8(static_cast<std::uint8_t>(entry.user_defined_data.size()));
-    writer.bytes(entry.user_defined_data);
 }
 
 FileProgress read_file_progress(Reader& reader) noexcept
@@ -538,6 +529,13 @@ namespace
 void write_download_request(Writer& writer, const DownloadRequest& file) noexcept
 {
     write_counted(writer, file.files, write_file_request);
+    if (file.user_defined_data.size() > max_user_data_bytes)
+    {
+        writer.fail(Error::field_too_large);
+        return;
+    }
+    writer.u8(static_cast<std::uint8_t>(file.user_defined_data.size()));
+    writer.bytes(file.user_defined_data);
 }
 
 } // namespace
@@ -554,8 +552,13 @@ Result<std::size_t> encoded_size(const DownloadRequest& file) noexcept
 
 Result<DownloadRequest> decode_download_request(std::span<const std::byte> bytes) noexcept
 {
-    return decode_file<DownloadRequest>(bytes, [](Reader& reader, DownloadRequest& file) noexcept
-                                        { file.files = read_counted<FileRequest, read_file_request>(reader); });
+    return decode_file<DownloadRequest>(bytes,
+                                        [](Reader& reader, DownloadRequest& file) noexcept
+                                        {
+                                            file.files = read_counted<FileRequest, read_file_request>(reader);
+                                            const std::size_t length = reader.u8();
+                                            file.user_defined_data = reader.bytes(length);
+                                        });
 }
 
 // ---- .LNS ------------------------------------------------------------------------------

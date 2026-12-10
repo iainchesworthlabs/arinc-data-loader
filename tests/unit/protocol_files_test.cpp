@@ -199,7 +199,7 @@ TEST_CASE("each protocol file decodes to what was encoded, and encodes back to t
         CHECK(to_bytes(*decoded) == bytes);
         const auto first = *decoded->files.begin();
         CHECK(first.file_name == "LOG1.BIN");
-        CHECK(std::ranges::equal(first.user_defined_data, from_hex("DEADBEEF")));
+        CHECK(std::ranges::equal(decoded->user_defined_data, from_hex("DEADBEEF")));
     }
     SECTION("download status")
     {
@@ -558,28 +558,52 @@ TEST_CASE("what follows the terminator in a padded field is not examined", "[pro
 TEST_CASE("user defined data is up to 255 bytes after its length", "[protocol-files]")
 {
     const std::vector<std::byte> data(255, std::byte{0x42});
-    const std::array longest = {FileRequest{"f", data}};
-    const auto bytes = to_bytes(DownloadRequest{longest});
+    const std::array files = {FileRequest{"f"}};
+    const auto bytes = to_bytes(DownloadRequest{files, data});
     const auto decoded = decode_download_request(bytes);
     REQUIRE(decoded.has_value());
-    CHECK((*decoded->files.begin()).user_defined_data.size() == 255);
+    CHECK(decoded->user_defined_data.size() == 255);
 
     const std::vector<std::byte> too_long(256, std::byte{0x42});
-    const std::array bad = {FileRequest{"f", too_long}};
-    CHECK(encoded_size(DownloadRequest{bad}).error() == Error::field_too_large);
+    CHECK(encoded_size(DownloadRequest{files, too_long}).error() == Error::field_too_large);
 
     // A length that runs past the end of the file.
     CHECK(decode_download_request(from_hex("0000000e 4134 0001 02 6600 05 0102")).error() == Error::truncated);
 }
 
+// What another implementation's data loader sent for these two files, without and with user
+// defined data: Thomas Vogt's ARINC 615A tool suite, commit 44f816d, captured on 2026-12-10.
+TEST_CASE("a download request from another implementation is read, and written the same", "[protocol-files]")
+{
+    const std::array files = {FileRequest{"SELFTEST.LUP"}, FileRequest{"NOTES.TXT"}};
+    SECTION("with no user defined data")
+    {
+        const auto theirs = from_hex("00000022 4134 0002 0d 53454c46544553542e4c555000 0a 4e4f5445532e54585400 00");
+        const auto decoded = decode_download_request(theirs);
+        REQUIRE(decoded.has_value());
+        CHECK(*decoded == DownloadRequest{files});
+        CHECK(to_bytes(DownloadRequest{files}) == theirs);
+    }
+    SECTION("with user defined data, once, after both names")
+    {
+        const auto theirs =
+            from_hex("0000002a 4134 0002 0d 53454c46544553542e4c555000 0a 4e4f5445532e54585400 08 5553455244415441");
+        const auto data = from_hex("5553455244415441"); // "USERDATA"
+        const auto decoded = decode_download_request(theirs);
+        REQUIRE(decoded.has_value());
+        CHECK(*decoded == DownloadRequest{files, data});
+        CHECK(to_bytes(DownloadRequest{files, data}) == theirs);
+    }
+}
+
 TEST_CASE("user defined data is bytes, not text", "[protocol-files]")
 {
     const std::array odd = {std::byte{0}, std::byte{1}, std::byte{0x10}, std::byte{0xFF}};
-    const std::array files = {FileRequest{"f", odd}};
-    const auto bytes = to_bytes(DownloadRequest{files});
+    const std::array files = {FileRequest{"f"}};
+    const auto bytes = to_bytes(DownloadRequest{files, odd});
     const auto decoded = decode_download_request(bytes);
     REQUIRE(decoded.has_value());
-    CHECK(std::ranges::equal((*decoded->files.begin()).user_defined_data, odd));
+    CHECK(std::ranges::equal(decoded->user_defined_data, odd));
 }
 
 TEST_CASE("a hardware item reports its parts under it", "[protocol-files]")

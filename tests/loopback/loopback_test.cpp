@@ -455,8 +455,7 @@ TEST_CASE("a media defined Download over real sockets writes the held files", "[
     MockTarget target(std::move(config));
     LoaderRig rig;
 
-    const std::vector<FileRequest> files = {FileRequest{"F1.BIN", {}}, FileRequest{"F2.BIN", {}},
-                                            FileRequest{"F3.BIN", {}}};
+    const std::vector<FileRequest> files = {FileRequest{"F1.BIN"}, FileRequest{"F2.BIN"}, FileRequest{"F3.BIN"}};
     const Outcome outcome = must_run(rig, MediaDownloadOperation{DownloadRequest{files}});
     CHECK(outcome.code == OutcomeCode::completed);
     CHECK(outcome.files_requested == 3);

@@ -534,7 +534,7 @@ TEST_CASE("both Downloads serve the files of the folder it holds", "[mock_cli][c
     REQUIRE(program.listening());
 
     LoaderRig media;
-    const std::vector<FileRequest> files = {FileRequest{"F1.BIN", {}}, FileRequest{"F3.BIN", {}}};
+    const std::vector<FileRequest> files = {FileRequest{"F1.BIN"}, FileRequest{"F3.BIN"}};
     CHECK(media.run(MediaDownloadOperation{DownloadRequest{files}}).code == OutcomeCode::completed);
     CHECK(media.recorder.received_names == std::vector<std::string>{"F1.BIN", "F3.BIN"});
     CHECK(read_bytes(media.download_directory.path() / "F1.BIN") == first);
@@ -809,7 +809,7 @@ TEST_CASE("each operation can be refused, and the loader is told it is denied", 
     const adl::arinc665::Load load = make_load(100, 1);
     const std::vector<LoadReference> references = {
         LoadReference{load.header_file_name, adl::samples::sample_load_part_number}};
-    const std::vector<FileRequest> files = {FileRequest{"F1.BIN", {}}};
+    const std::vector<FileRequest> files = {FileRequest{"F1.BIN"}};
     for (const Case& test : {Case{"upload", "upload"}, Case{"download-media", "download_media_defined"},
                              Case{"download-operator", "download_operator_defined"}})
     {
@@ -904,7 +904,7 @@ TEST_CASE("a bit flipped in what it serves is refused by the loader at the first
         {"--corrupt-served", "--holds", utf8_of(holds.path()), "--operations", "1", "--seconds", "30", "--json"});
     REQUIRE(program.listening());
     LoaderRig rig;
-    const std::vector<FileRequest> files = {FileRequest{"F1.BIN", {}}};
+    const std::vector<FileRequest> files = {FileRequest{"F1.BIN"}};
     // The initialization file is the first one it serves, and it is one of those with a bit flipped.
     CHECK(rig.run(MediaDownloadOperation{DownloadRequest{files}}).code == OutcomeCode::unsupported_protocol_version);
     CHECK(rig.recorder.received_names.empty());
@@ -929,7 +929,7 @@ TEST_CASE("a wrong check value option is reported by the loader and the file is 
         {"--wrong-checksum", "--holds", utf8_of(holds.path()), "--operations", "1", "--seconds", "60", "--json"});
     REQUIRE(program.listening());
     LoaderRig rig;
-    const std::vector<FileRequest> files = {FileRequest{"F1.BIN", {}}};
+    const std::vector<FileRequest> files = {FileRequest{"F1.BIN"}};
     CHECK(rig.run(MediaDownloadOperation{DownloadRequest{files}}).code == OutcomeCode::completed);
     CHECK(rig.recorder.count(Notice::checksum_mismatch) == 1);
     CHECK(rig.recorder.notices.front().subject == "F1.BIN");
@@ -1021,7 +1021,7 @@ TEST_CASE("the loader against adl_mock started as a process, with folders of Uni
     CHECK(upload.run(UploadOperation{UploadRequest{references}}).code == OutcomeCode::completed);
 
     LoaderRig download;
-    const std::vector<FileRequest> files = {FileRequest{"F1.BIN", {}}};
+    const std::vector<FileRequest> files = {FileRequest{"F1.BIN"}};
     CHECK(download.run(MediaDownloadOperation{DownloadRequest{files}}).code == OutcomeCode::completed);
     CHECK(download.recorder.received_names == std::vector<std::string>{"F1.BIN"});
     const std::vector<std::byte> got = read_bytes(download.download_directory.path() / "F1.BIN");
