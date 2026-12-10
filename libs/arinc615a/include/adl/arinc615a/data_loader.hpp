@@ -524,6 +524,7 @@ private:
     void run_retries(Instant now) noexcept;
     [[nodiscard]] std::size_t allocate_slot() noexcept;
     void release_slot(std::size_t index) noexcept;
+    void list_has_arrived(Instant now) noexcept;
     void start_client(Instant now, std::size_t index) noexcept;
     void handle_request(Instant now, const Endpoint& from, const TftpRequest& request) noexcept;
     void refuse(const Endpoint& to, TftpErrorCode code, std::string_view text) noexcept;

@@ -298,3 +298,96 @@ TEST_CASE("a load's findings come from its header and its header file name", "[l
     CHECK(mentions(findings, "2.2.2.1")); // the name
     CHECK(mentions(findings, "2.2.3.2")); // the odd-length data file
 }
+
+namespace
+{
+
+// Gives a streaming verifier a load's files in the header's order, `piece` bytes at a time.
+Result<void> stream(StreamingLoadVerifier& verifier, const Load& load, std::size_t piece)
+{
+    for (const auto* files : {&load.data_files, &load.support_files})
+    {
+        for (const FileContent& file : *files)
+        {
+            const std::span<const std::byte> bytes{file.bytes};
+            for (std::size_t at = 0; at < bytes.size(); at += piece)
+            {
+                verifier.update(bytes.subspan(at, std::min(piece, bytes.size() - at)));
+            }
+            if (const auto done = verifier.finish_file(); !done)
+            {
+                return done;
+            }
+        }
+    }
+    return verifier.finish_load();
+}
+
+} // namespace
+
+TEST_CASE("a load verifies as it arrives, whatever the size of the pieces", "[load]")
+{
+    const auto load = adl::test::sample_load();
+    for (const std::size_t piece : {std::size_t{1}, std::size_t{3}, std::size_t{512}})
+    {
+        auto verifier = StreamingLoadVerifier::make(load.header_bytes);
+        REQUIRE(verifier.has_value());
+        CHECK(verifier->header() == load.header);
+        CHECK(verifier->file_count() == 3);
+        CHECK(verifier->file(2).file_name == "CONFIG.LDR");
+        CHECK(stream(*verifier, load, piece).has_value());
+        CHECK(verifier->current_file() == 3);
+    }
+}
+
+TEST_CASE("a changed byte in any file stops the streaming verifier at that file", "[load]")
+{
+    for (std::size_t changed = 0; changed < 3; ++changed)
+    {
+        auto load = adl::test::sample_load();
+        auto& file = changed < 2 ? load.data_files[changed] : load.support_files[0];
+        file.bytes[0] ^= std::byte{1};
+        auto verifier = StreamingLoadVerifier::make(load.header_bytes);
+        REQUIRE(verifier.has_value());
+
+        const auto result = stream(*verifier, load, 7);
+
+        REQUIRE_FALSE(result.has_value());
+        CHECK(result.error() == Error::bad_crc);
+        CHECK(verifier->current_file() == changed);
+    }
+}
+
+TEST_CASE("a file given again after restart_file verifies", "[load]")
+{
+    const auto load = adl::test::sample_load();
+    auto verifier = StreamingLoadVerifier::make(load.header_bytes);
+    REQUIRE(verifier.has_value());
+    verifier->update(std::span<const std::byte>{load.data_files[0].bytes}.first(5));
+
+    verifier->restart_file();
+
+    CHECK(stream(*verifier, load, 16).has_value());
+}
+
+TEST_CASE("the streaming verifier refuses a short file and a load with a file missing", "[load]")
+{
+    const auto load = adl::test::sample_load();
+    auto verifier = StreamingLoadVerifier::make(load.header_bytes);
+    REQUIRE(verifier.has_value());
+    CHECK(verifier->finish_load() == std::unexpected{Error::inconsistent});
+    CHECK(verifier->finish_file() == std::unexpected{Error::bad_length});
+    CHECK(verifier->current_file() == 0);
+}
+
+TEST_CASE("the streaming verifier checks the Load CRC of the whole load", "[load]")
+{
+    auto load = adl::test::sample_load();
+    load.header_bytes.back() ^= std::byte{1}; // the Load CRC: no other check covers it
+    auto verifier = StreamingLoadVerifier::make(load.header_bytes);
+    REQUIRE(verifier.has_value());
+
+    const auto result = stream(*verifier, load, 64);
+
+    CHECK(result == std::unexpected{Error::bad_crc});
+}

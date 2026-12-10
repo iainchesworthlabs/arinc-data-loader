@@ -717,6 +717,32 @@ jobs:
           ZEPHYR_BASE: ${{ github.workspace }}/zephyr
         run: bash arinc-data-loader/tools/ci/zephyr_native_sim.sh
 
+      # The target example (examples/zephyr), with the data loader of this commit against it
+      # across a TAP interface (tools/ci/zephyr_target.sh). The loader needs no test library,
+      # so no vcpkg.
+      - name: Build the data loader's command
+        run: |
+          cmake -S arinc-data-loader -B loader -G Ninja -DCMAKE_BUILD_TYPE=Release -DADL_BUILD_TESTS=OFF -DADL_BUILD_APP=OFF
+          cmake --build loader --target adl_load adl_write_payloads
+
+      - name: Load a Zephyr target
+        env:
+          ZEPHYR_BASE: ${{ github.workspace }}/zephyr
+          ADL_TOOLS_DIR: ${{ github.workspace }}/loader/bin
+          ADL_BUILD_DIR: ${{ github.workspace }}/zephyr-target
+        run: bash arinc-data-loader/tools/ci/zephyr_target.sh
+
+      - name: Keep the packet capture and the target's console
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zephyr-target
+          path: |
+            zephyr-target/run/capture.pcap
+            zephyr-target/run/target.log
+          if-no-files-found: ignore
+          retention-days: 14
+
   # The Zephyr platform built with the Zephyr SDK's own toolchain (GCC, picolibc) and run in QEMU,
   # in two programs: a smoke test for a Cortex-M3 without exceptions (tests/platform/zephyr_smoke,
   # tools/ci/zephyr_qemu_smoke.sh), and the whole test program, Catch2 with the conformance suite

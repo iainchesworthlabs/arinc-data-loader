@@ -15,7 +15,8 @@
 #
 #   adl::arinc665          the ARINC 665 media set, load and check-value library
 #   adl::arinc615a         the ARINC 615A codec and the data loader's state machines
-#   adl::arinc615a_runner  the runner that drives the engine over adl::platform's sockets
+#   adl::arinc615a_target  the target's side of ARINC 615A: the equipment that is loaded
+#   adl::arinc615a_runner  the runner that drives the engines over adl::platform's sockets
 #   adl::media_tree        a media set as a directory tree on disk
 #   adl::loader_core       what the loader does besides showing a window: the media set check, the index of a
 #                          set's files, the download folder, the target's address, running one operation

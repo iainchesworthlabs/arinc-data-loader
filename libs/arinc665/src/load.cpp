@@ -252,6 +252,128 @@ Result<void> verify_load(const Load& load)
     return {};
 }
 
+Result<StreamingLoadVerifier> StreamingLoadVerifier::make(std::span<const std::byte> header_bytes)
+{
+    auto header = decode_header_file(header_bytes);
+    if (!header)
+    {
+        return std::unexpected{header.error()};
+    }
+    StreamingLoadVerifier verifier{std::move(*header)};
+    verifier.whole_.crc.update(header_bytes.first(header_bytes.size() - 4));
+    if (verifier.header_.load_check_value)
+    {
+        // As for a file, a type that cannot be calculated cannot be checked.
+        if (auto checker = IntegrityChecker::make(verifier.header_.load_check_value->type))
+        {
+            checker->update(header_bytes.first(check_value_offset(header_bytes)));
+            verifier.whole_.check = *checker;
+        }
+    }
+    verifier.begin_file();
+    return verifier;
+}
+
+const UserSuppliedFile& StreamingLoadVerifier::file(std::size_t index) const noexcept
+{
+    if (index < header_.data_files.size())
+    {
+        return header_.data_files[index];
+    }
+    return header_.support_files[index - header_.data_files.size()];
+}
+
+std::uint64_t StreamingLoadVerifier::total_file_bytes() const noexcept
+{
+    std::uint64_t total = 0;
+    for (std::size_t i = 0; i < file_count(); ++i)
+    {
+        total += file(i).length;
+    }
+    return total;
+}
+
+void StreamingLoadVerifier::begin_file() noexcept
+{
+    before_file_ = whole_;
+    file_crc_.reset();
+    file_check_.reset();
+    file_length_ = 0;
+    if (current_ < file_count() && file(current_).check_value)
+    {
+        if (auto checker = IntegrityChecker::make(file(current_).check_value->type))
+        {
+            file_check_ = *checker;
+        }
+    }
+}
+
+void StreamingLoadVerifier::update(std::span<const std::byte> data) noexcept
+{
+    if (current_ >= file_count())
+    {
+        return;
+    }
+    file_length_ += data.size();
+    file_crc_.update(data);
+    if (file_check_)
+    {
+        file_check_->update(data);
+    }
+    whole_.crc.update(data);
+    if (whole_.check)
+    {
+        whole_.check->update(data);
+    }
+}
+
+Result<void> StreamingLoadVerifier::finish_file()
+{
+    if (current_ >= file_count())
+    {
+        return std::unexpected{Error::inconsistent};
+    }
+    const UserSuppliedFile& listed = file(current_);
+    if (listed.length != file_length_)
+    {
+        return std::unexpected{Error::bad_length};
+    }
+    if (listed.crc != file_crc_.value())
+    {
+        return std::unexpected{Error::bad_crc};
+    }
+    if (file_check_ && listed.check_value && file_check_->check_value() != *listed.check_value)
+    {
+        return std::unexpected{Error::bad_check_value};
+    }
+    ++current_;
+    begin_file();
+    return {};
+}
+
+void StreamingLoadVerifier::restart_file() noexcept
+{
+    whole_ = before_file_;
+    begin_file();
+}
+
+Result<void> StreamingLoadVerifier::finish_load() const
+{
+    if (current_ != file_count())
+    {
+        return std::unexpected{Error::inconsistent};
+    }
+    if (whole_.check && header_.load_check_value && whole_.check->check_value() != *header_.load_check_value)
+    {
+        return std::unexpected{Error::bad_check_value};
+    }
+    if (whole_.crc.value() != header_.load_crc)
+    {
+        return std::unexpected{Error::bad_crc};
+    }
+    return {};
+}
+
 Findings check_load(const Load& load)
 {
     const adl::profiling::Zone zone{"arinc665: check load"};

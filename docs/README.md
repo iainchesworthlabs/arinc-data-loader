@@ -95,6 +95,8 @@ website has its own home page. The project overview is the [README](../README.md
 | [ARINC 615A codec](arinc615a-codec.md) | The packet and file layouts |
 | [ARINC 615A engine](arinc615a-engine.md) | The protocol state machines and the runner |
 | [ARINC 615A coverage](arinc615a-coverage.md) | The loading protocol standard, section by section |
+| [The ARINC 615A target](arinc615a-target.md) | The equipment's side: the target engine, and how to put it in your equipment |
+| [The command adl_target](target-command.md) | A target with no window, whose flash is a folder |
 | [The application](app.md) | The loader, for developers: threads, models, what it does and does not check |
 | [The media set generator](media-gen.md) | The generator, for developers |
 | [The mock target](mock-target.md) | The mock target, for developers |

@@ -44,6 +44,36 @@ set_tests_properties(loopback.integration PROPERTIES
     RESOURCE_LOCK mock_target_transfer_ports
     LABELS "integration;system")
 
+# adl_load against adl_target, both as the programs' own run functions, over real sockets
+# (tests/loopback/target_command_test.cpp). A desktop test, as adl_target is a desktop program.
+if(ADL_PLATFORM_DESKTOP)
+    add_executable(adl_target_system_test
+        target_command_test.cpp)
+
+    target_include_directories(adl_target_system_test PRIVATE
+        "${PROJECT_SOURCE_DIR}/tests/support")
+
+    target_link_libraries(adl_target_system_test
+        PRIVATE
+            adl_target_cli
+            adl_load_cli
+            adl::arinc665
+            adl::media_tree
+            adl::platform
+            adl::samples
+            Catch2::Catch2WithMain
+            adl::warnings
+            adl::sanitizers
+            adl::coverage)
+
+    adl_deploy_sanitizer_runtime(adl_target_system_test)
+
+    add_test(NAME target.system COMMAND adl_target_system_test)
+    set_tests_properties(target.system PROPERTIES
+        TIMEOUT 300
+        LABELS "system")
+endif()
+
 # adl_load's whole commands over the same sockets (tests/loopback/load_command_test.cpp): the program's run
 # function on the real host against the mock target's engine, on high ports (--target-port, --control-port), so
 # that an unprivileged account runs them too. Only one test holds the sockets at a time: the loopback test has the

@@ -78,6 +78,12 @@ release key and listed with its checksums and bill of materials
   section, with the places it is unclear. The loopback integration test runs whole
   operations over real sockets; nothing has been checked against another
   implementation yet.
+- **`adl::arinc615a_target`**, the other side of ARINC 615A: a target. It answers FIND, serves the
+  three operations and checks each load against its header file and Load CRC as it arrives; your
+  equipment says what it holds and installs the load. `adl_target` is a target whose flash is a
+  folder, and `examples/zephyr` is the same target on Zephyr, which CI loads with `adl_load` across
+  a virtual Ethernet link. [docs/arinc615a-target.md](docs/arinc615a-target.md) has the design.
+  It has not run on a board.
 - **The three Qt 6.12 applications** (Windows, macOS and Linux, behind `ADL_BUILD_APP`):
   - **`adl_app`**, the data loader ([docs/app.md](docs/app.md)): a media set chosen as a
     directory and checked before anything is uploaded (reading it is the check; an
@@ -156,7 +162,9 @@ libs/arinc665/          the ARINC 665 library (platform-free, GUI-free)
 libs/arinc615a/         the ARINC 615A codec and engine: TFTP, FIND, the operations (platform-free)
 libs/arinc615a_mini/    the second, independent TFTP implementation, shared by the tests' simulated
                         target and the mock target application
-libs/arinc615a_runner/  the runner that drives the engine over adl::platform
+libs/arinc615a_runner/  the runner that drives the engines over adl::platform
+libs/arinc615a_target/  the target's side of ARINC 615A (platform-free)
+libs/target_reference/  an example equipment for the target, whose flash is a folder
 libs/media_tree/        media sets on a disk: a directory per member
 libs/samples/           the sample loads and media sets
 libs/platform/          everything that differs between operating systems
@@ -170,6 +178,8 @@ libs/mock_target_core/  the mock target's engine, without Qt (shared by the two 
 apps/write_payloads/    adl_write_payloads, which writes the samples to a directory
 apps/licence/           adl_licence, which shows, imports and removes the licence on a computer
 apps/load/              adl_load, one operation on one target with no window and no Qt
+apps/target/            adl_target, a target with no window
+examples/               the target on Zephyr
 apps/*/tests/           each application's own tests
 tests/                  unit, integration and system tests that span libraries; the fake platform;
                         the Qt Quick Test UI suite
