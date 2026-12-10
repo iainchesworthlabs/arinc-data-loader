@@ -416,7 +416,7 @@ changes on purpose, change both and run `python tests/golden/make_golden_615a.py
 
 The script uses the same choices that
 [the codec page](arinc615a-codec.md#places-the-standard-is-unclear) lists. Because of this, it cannot show
-that they match another implementation. The packet examples of Appendix G are figures with no
+that they match another implementation (a [run against one](status.md#checked-against-another-implementation) did, for most of them). The packet examples of Appendix G are figures with no
 bytes in them. For this reason the standard gives nothing to check the TFTP layouts against, except
 the `WAIT` and FIND examples and the RFCs.
 
@@ -572,8 +572,8 @@ Because of this, it checks every byte that it reads.
 
 ## Known gaps
 
-- No test checks the 615A codec or engine against another implementation of the
-  protocol, a target or a loader. The first things to confirm are
+- No test in CI runs against another implementation. The project ran [one by hand](status.md#checked-against-another-implementation), and keeps media sets that
+  it wrote as fixtures (`tests/fixtures/other_tool_sets`). The first things to confirm against real equipment are
   [the choices of the codec](arinc615a-codec.md#places-the-standard-is-unclear)
   and [the choices of the engine](arinc615a-coverage.md#places-the-standard-is-unclear).
   The simulated target has a TFTP of its own, but the TFTP is the same reading of the standard.

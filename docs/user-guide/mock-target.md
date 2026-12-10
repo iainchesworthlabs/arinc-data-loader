@@ -6,7 +6,7 @@ Download dialogues. It keeps what an upload sends to it. You can tell it to misb
 see how the loader reacts.
 
 It is **for practice, demonstrations and testing. It is not a real target**. It does not load
-anything into anything. No one compared it with any other implementation of the standard.
+anything into anything. [One other implementation](../status.md#checked-against-another-implementation) of a data loader has been run against it.
 
 ![The mock target, stopped](../images/mock-stopped.png)
 

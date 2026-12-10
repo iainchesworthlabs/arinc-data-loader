@@ -120,7 +120,7 @@ choices that the project made where the standard is unclear.
 
 For the other end of the link, `adl::arinc615a_target` is a target: it answers a data loader and checks each load as it arrives. [The ARINC 615A target](arinc615a-target.md) says how to put it in your equipment.
 
-No check of the code against a real target or another implementation of ARINC 615A exists.
+The code has been checked against [one other implementation](status.md#checked-against-another-implementation) of the standards, and against no real equipment.
 [The user's guide](user-guide/files-and-limits.md#what-has-not-been-checked) says what the project checked and how.
 
 ## Zephyr and FreeRTOS

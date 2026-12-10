@@ -648,17 +648,9 @@ std::optional<adl::arinc615a::ChecksumOption> MockEngine::checksum_for(const Byt
 std::optional<adl::arinc615a::ChecksumOption>
 MockEngine::checksum_for_file(const adl::arinc665::UserSuppliedFile& file) const
 {
+    // The header file's own 16-bit CRC of the whole file (2.2.3.1.22): 615A-3 5.3.2.3.8.5 has a
+    // target send this one, and it is what tells two files of one name apart.
     ChecksumOption option;
-    if (file.check_value && file.check_value->type != adl::arinc665::CheckValueType::none &&
-        !file.check_value->bytes.empty())
-    {
-        option.type = file.check_value->type;
-        option.length =
-            static_cast<std::uint8_t>(std::min<std::size_t>(file.check_value->bytes.size(), option.value.size()));
-        std::copy_n(file.check_value->bytes.begin(), option.length, option.value.begin());
-        return option;
-    }
-    // The header file's own 16-bit CRC of the whole file (2.2.3.1.22).
     option.type = adl::arinc665::CheckValueType::crc16;
     option.length = 2;
     option.value[0] = static_cast<std::byte>(file.crc >> 8);
@@ -1245,13 +1237,16 @@ void MockEngine::upload_read_next(std::uint64_t generation)
     {
         return;
     }
-    while (load_index_ < loads_.size() && file_index_ >= loads_[load_index_].files.size())
+    if (load_index_ < loads_.size() && file_index_ >= loads_[load_index_].files.size())
     {
         ++loads_done_;
         ++load_index_;
         file_index_ = 0;
         report_progress();
         post_status(StatusSpec{StatusCode::in_progress, 0, ""});
+        // The next load's files are named by its header file, which has not been read yet.
+        upload_read_header(generation);
+        return;
     }
     if (load_index_ >= loads_.size())
     {

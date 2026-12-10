@@ -35,6 +35,10 @@ tests/make_set/data/** -text
 libs/*/fuzz/corpus/** -text
 libs/*/fuzz/regressions/** -text
 
+# Media sets another tool wrote (tests/unit/other_tool_test.cpp): every byte counts, the check
+# values cover them.
+tests/fixtures/** -text
+
 # The golden files of the operation record are compared byte for byte: a checkout keeps their line feeds.
 tests/loader_core/golden/*.json text eol=lf
 # The same for the records that the tests of adl_load compare.

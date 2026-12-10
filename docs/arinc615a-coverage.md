@@ -39,8 +39,8 @@ The mock target application is for demonstrations.
   - refuses options
   - speaks another protocol version
   - writes a file that was not asked for
-- **Nobody has checked the code against another implementation**, a loader or a target. The only whole operations over real
-  sockets run against the mock target's engine (see [Not yet verified](#not-yet-verified)). The simulated target's TFTP
+- **Nobody has checked the code against real equipment.** It has been checked against [one other implementation](status.md#checked-against-another-implementation)
+  (see [Not yet verified](#not-yet-verified)). The simulated target's TFTP
   (`adl::arinc615a_mini`) is a second implementation. The project wrote it separately from the engine's TFTP. But it uses the codec
   and the figures in `limits.hpp`. These are the time-outs, the retry count and the default block size. So nobody
   checks those figures independently. Both are the project's reading of the standard.
@@ -145,9 +145,9 @@ its own separate list of choices ([here](arinc615a-codec.md#places-the-standard-
 
 ## Not yet verified
 
-- **Against any other implementation of 615A**, a data loader or a target. The project built the simulated target from
-  the same reading of the standard, with its own TFTP code. A real target is likeliest to differ in the choices above.
-  The first to confirm are 1, 2, 4 and the text-length choice of the codec.
+- **Against real equipment.** The project built the simulated target from the same reading of the standard, with its
+  own TFTP code. [One other implementation](status.md#checked-against-another-implementation) agrees on the normal operations, and did not exercise time-outs,
+  WAIT or abort. A real target is likeliest to differ in the choices above. The first to confirm are 1 and 2.
 - **Over a real network.** The tests run the runner on the fake platform against the simulated target. They also run it on
   the real host's sockets in `loopback.integration` (`tests/loopback`). That test runs whole operations on 127.0.0.1 against
   the mock target's engine. The TFTP of that target is the same second implementation. So the test checks the sockets and

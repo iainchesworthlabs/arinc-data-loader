@@ -279,9 +279,9 @@ reason to check the codec against a real target or loader. The independent write
 The independent writer follows the tables. It shares no code with the library, but it shares the choices
 above.
 
-**Not checked:** the codec against any other implementation of 615A, a loader or a target. The first
-choices to confirm against a real device are 1, 5, 9 and 11. The most likely difference is a target that
-decodes a text length in the other way (choice 1).
+**Checked** against [one other implementation](status.md#checked-against-another-implementation), which agrees with choices 1, 7 and 9 and showed that
+the layout of `.LNR` was wrong. **Not checked:** against a real loader or target. The first choices to
+confirm against a real device are 5 and 11.
 
 **Not in the codec:**
 

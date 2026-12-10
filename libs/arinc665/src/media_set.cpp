@@ -440,6 +440,26 @@ Result<std::vector<FileContent>> resolve_files(std::span<const MediaMember> memb
     return contents;
 }
 
+// LOADS.LUM and BATCHES.LUM differ from member to member, and FILES.LUM has an entry for each.
+// Section 3.2.3.2 has every member's FILES.LUM list them alike, an entry for each member. Another
+// tool lists on each member only that member's own, which is read, with a finding.
+bool is_list_file_entry(const FilesListEntry& entry)
+{
+    return entry.file_name == loads_list_file_name || entry.file_name == batches_list_file_name;
+}
+
+bool same_but_for_list_files(const std::vector<FilesListEntry>& a, const std::vector<FilesListEntry>& b)
+{
+    const auto others = [](const std::vector<FilesListEntry>& files)
+    {
+        std::vector<FilesListEntry> kept;
+        std::ranges::copy_if(files, std::back_inserter(kept),
+                             [](const FilesListEntry& entry) { return !is_list_file_entry(entry); });
+        return kept;
+    };
+    return others(a) == others(b);
+}
+
 } // namespace
 
 Result<MediaSet> read_media_set(std::span<const MediaMember> members)
@@ -451,6 +471,7 @@ Result<MediaSet> read_media_set(std::span<const MediaMember> members)
 
     MediaSet set;
     bool first = true;
+    bool lists_differ = false; // the members' FILES.LUM list the list files differently
     std::set<std::uint16_t> sequence_numbers;
     for (const MediaMember& member : members)
     {
@@ -511,6 +532,24 @@ Result<MediaSet> read_media_set(std::span<const MediaMember> members)
             }
         }
 
+        // A member's FILES.LUM has to be right about that member's own list files.
+        for (const FilesListEntry& entry : files_list->files)
+        {
+            if (!is_list_file_entry(entry) || entry.member_sequence_number != member.sequence_number)
+            {
+                continue;
+            }
+            const auto file = fetch(members, entry);
+            if (!file)
+            {
+                return std::unexpected{file.error()};
+            }
+            if (auto result = verify_listed((*file)->bytes, entry.crc, entry.check_value); !result)
+            {
+                return std::unexpected{result.error()};
+            }
+        }
+
         if (first)
         {
             set.loads_list = std::move(*loads_list);
@@ -522,7 +561,7 @@ Result<MediaSet> read_media_set(std::span<const MediaMember> members)
         if (!same_set(set.loads_list.identity, loads_list->identity) ||
             !same_set(set.files_list.identity, files_list->identity) || set.loads_list.loads != loads_list->loads ||
             set.loads_list.user_defined_data != loads_list->user_defined_data ||
-            set.files_list.files != files_list->files ||
+            !same_but_for_list_files(set.files_list.files, files_list->files) ||
             set.files_list.user_defined_data != files_list->user_defined_data ||
             set.batches_list.has_value() != batches_list.has_value() ||
             (batches_list && (!same_set(set.batches_list->identity, batches_list->identity) ||
@@ -530,6 +569,12 @@ Result<MediaSet> read_media_set(std::span<const MediaMember> members)
         {
             return std::unexpected{Error::inconsistent};
         }
+        lists_differ = lists_differ || set.files_list.files != files_list->files;
+    }
+    if (lists_differ)
+    {
+        set.findings.push_back(
+            {"3.2.3.2", "FILES.LUM does not list LOADS.LUM and BATCHES.LUM the same way on every member"});
     }
 
     // Every file FILES.LUM lists on a member we have is there, and is the file.
@@ -651,7 +696,10 @@ Result<MediaSet> read_media_set(std::span<const MediaMember> members)
                                                        entry.pathname == file.pathname &&
                                                        entry.member_sequence_number == member.sequence_number;
                                             });
-            if (!is_files_list && !listed)
+            // Where the members' lists differ, each one's own list files were checked above.
+            const bool own_list_file = lists_differ && file.pathname == root_pathname &&
+                                       (file.name == loads_list_file_name || file.name == batches_list_file_name);
+            if (!is_files_list && !listed && !own_list_file)
             {
                 set.findings.push_back({"3.2.1", "the file " + file.pathname + file.name + " on member " +
                                                      std::to_string(member.sequence_number) +

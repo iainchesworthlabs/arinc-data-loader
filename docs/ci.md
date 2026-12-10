@@ -739,7 +739,8 @@ When a leg goes red, the usual suspects, in order of likelihood:
 - **Build the libraries without exceptions and RTTI with a desktop compiler.** The
   `Zephyr (QEMU, SDK toolchain)` job builds them that way for a Cortex-M3, and its smoke program does not
   run them; no job does it with MSVC, GCC or AppleClang on a desktop.
-- **Run the program against a real target or another implementation** ([Testing](testing.md#known-gaps)).
+- **Run the program against real equipment or another implementation** ([Testing](testing.md#known-gaps)). CI reads
+  media sets that another implementation wrote.
 
 The Release presets are built, tested and packaged by `release.yml` (see above), and clang-tidy and the rest
 of the static analysis run nightly ([static-analysis.md](static-analysis.md)).

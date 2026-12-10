@@ -79,6 +79,7 @@ The library also checks a media label (section 3.3 of the standard). None of the
 | 3.2.3.1.12 | `the load … is listed more than once` |
 | 3.2.3.2.19 | `the file … is on a member the set does not have` |
 | 3.2.3.2.13 | `FILES.LUM lists itself` |
+| 3.2.3.2 | `FILES.LUM does not list LOADS.LUM and BATCHES.LUM the same way on every member` |
 | 3.2.3.3.18 | `the batch … is on a member the set does not have` |
 | 3.2.1 | `the file … on member … is not listed in FILES.LUM` |
 

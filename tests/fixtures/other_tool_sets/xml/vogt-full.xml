@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Made-up input for the ADL interoperability test: two loads, data and support files, every kind of
+     check value, a load type, target positions, user defined data and a batch. -->
+<MediaSet
+  xmlns="http://www.thomas-vogt.de/Arinc665MediaSet"
+  PartNumber="ACM-SET-0102"
+  FilesCheckValue="SHA1"
+  ListOfFilesCheckValue="CRC32"
+  ListOfLoadsCheckValue="CRC16"
+  ListOfBatchesCheckValue="MD5" >
+  <Content>
+    <Directory Name="LOAD1" >
+      <File Name="APPCODE.LUP" SourcePath="APPCODE.LUP" />
+      <File Name="NAVDATA.LUP" SourcePath="NAVDATA.LUP" />
+      <File Name="ODD.LUP" SourcePath="ODD.LUP" />
+      <File Name="CONFIG.LDR" SourcePath="CONFIG.LDR" />
+      <File Name="NOTES.TXT" SourcePath="NOTES.TXT" />
+      <Load Name="ACM47.LUH" PartNumber="ACM47-1234-5678" Type="0x0001" Description="Operational software" LoadCheckValue="SHA1" >
+        <TargetHardware ThwId="HNPFMS" >
+          <Position Pos="L" />
+          <Position Pos="R" />
+        </TargetHardware>
+        <TargetHardware ThwId="ACMEFMS" />
+        <DataFile FilePath="APPCODE.LUP" PartNumber="ACM47-1234-5678" CheckValue="CRC32" />
+        <DataFile FilePath="NAVDATA.LUP" PartNumber="ACM4C-0100-0200" CheckValue="MD5" />
+        <DataFile FilePath="ODD.LUP" PartNumber="ACM4D-0100-0300" CheckValue="CRC16" />
+        <SupportFile FilePath="CONFIG.LDR" PartNumber="ACM47-1234-5678" CheckValue="SHA1" />
+        <SupportFile FilePath="NOTES.TXT" PartNumber="ACM4C-0100-0200" />
+        <UserDefinedData>made up user data!</UserDefinedData>
+      </Load>
+    </Directory>
+    <Directory Name="LOAD2" >
+      <File Name="SELFTEST.LUP" SourcePath="SELFTEST.LUP" />
+      <Load Name="ACM4C.LUH" PartNumber="ACM4C-0100-0200" Type="0x0004" Description="Test software" LoadCheckValue="CRC32" >
+        <TargetHardware ThwId="HNPFMS" />
+        <DataFile FilePath="SELFTEST.LUP" PartNumber="ACM4C-0100-0200" CheckValue="CRC8" />
+      </Load>
+    </Directory>
+    <Batch Name="ACM4D.LUB" PartNumber="ACM4D-0100-0300" Comment="Both loads" >
+      <Target ThwIdPos="HNPFMS_L" >
+        <Load FilePath="/LOAD1/ACM47.LUH" />
+        <Load FilePath="/LOAD2/ACM4C.LUH" />
+      </Target>
+      <Target ThwIdPos="HNPFMS_R" >
+        <Load FilePath="/LOAD1/ACM47.LUH" />
+      </Target>
+      <Target ThwIdPos="ACMEFMS_1" >
+        <Load FilePath="/LOAD1/ACM47.LUH" />
+      </Target>
+    </Batch>
+  </Content>
+</MediaSet>

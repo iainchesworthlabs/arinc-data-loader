@@ -26,8 +26,9 @@ The documentation, with a [user's guide](docs/user-guide/index.md), is published
 
 Version 1.0.0-alpha.1, a preliminary release. The libraries, the data loader and its two companion
 applications work end to end against each other on one machine, and the libraries are tested
-against simulated targets and over loopback sockets. **Nothing has been checked against a real
-target, a real loader, or another tool's media sets**. There is no installer: each
+against simulated targets and over loopback sockets. They have been checked against one other
+implementation of both standards, in both directions ([what that covered](docs/status.md#checked-against-another-implementation)).
+**Nothing has been checked against real equipment.** There is no installer: each
 [release](https://github.com/iainchesworthlabs/arinc-data-loader/releases) carries a portable
 package for Windows (x86-64), Linux (x86-64) and macOS (Apple silicon), signed with the project's
 release key and listed with its checksums and bill of materials
@@ -76,8 +77,8 @@ release key and listed with its checksums and bill of materials
   [docs/arinc615a-engine.md](docs/arinc615a-engine.md) the design and
   [docs/arinc615a-coverage.md](docs/arinc615a-coverage.md) the standard section by
   section, with the places it is unclear. The loopback integration test runs whole
-  operations over real sockets; nothing has been checked against another
-  implementation yet.
+  operations over real sockets, and the loader and the mock target have run against
+  [one other implementation](docs/status.md#checked-against-another-implementation).
 - **`adl::arinc615a_target`**, the other side of ARINC 615A: a target. It answers FIND, serves the
   three operations and checks each load against its header file and Load CRC as it arrives; your
   equipment says what it holds and installs the load. `adl_target` is a target whose flash is a
@@ -128,8 +129,7 @@ release key and listed with its checksums and bill of materials
   sanitizers) is described in
   [docs/static-analysis.md](docs/static-analysis.md).
 
-What is planned is in [docs/roadmap.md](docs/roadmap.md): testing the format
-against another tool's files and ARINC 615A against a real target, review of the
+What is planned is in [docs/roadmap.md](docs/roadmap.md): testing against real equipment, review of the
 machine-drafted translations by speakers, profiling a large upload over a real network, and a build of
 the loader library for an embedded target (the Green Hills INTEGRITY ports are written and
 unbuilt; VxWorks is a design).

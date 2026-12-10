@@ -22,4 +22,4 @@ A licence file is at most 64 KiB. The programs read 64 files from each licence f
 
 ## What has not been checked
 
-This is an early release. The project did not check the programs against real equipment, another vendor's loader or target, or another tool's media sets. [What has been checked](../status.md) says what the project checked at each level. [Limits and known issues](limits.md#not-checked) lists what the project did not check, with the choices where the standards are unclear. [Safety of use](safety-of-use.md) says what you must not rely on the programs for.
+This is an early release. The project did not check the programs against real equipment. It checked them against [one other implementation](../status.md#checked-against-another-implementation) of the two standards. [What has been checked](../status.md) says what the project checked at each level. [Limits and known issues](limits.md#not-checked) lists what the project did not check, with the choices where the standards are unclear. [Safety of use](safety-of-use.md) says what you must not rely on the programs for.

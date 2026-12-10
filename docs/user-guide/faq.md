@@ -6,9 +6,9 @@ This page is for engineers and technicians who start to use these programs, and 
 
 ### Has it been used with real equipment?
 
-No. The programs work together. The project tested them against simulated and mock targets. The project did not check them against real equipment or another vendor's tools.
+No. The programs work together. The project tested them against simulated and mock targets, and against [one other implementation](../status.md#checked-against-another-implementation) of the standards. The project did not check them against real equipment.
 
-The programs did not exchange the ARINC 615A dialogues with a real target or a third-party loader. No other tool read the media sets that the generator writes. See [What has been checked](../status.md) and [Where files go, and limits](files-and-limits.md#what-has-not-been-checked).
+The programs did not exchange the ARINC 615A dialogues with a real target. See [What has been checked](../status.md) and [Where files go, and limits](files-and-limits.md#what-has-not-been-checked).
 
 ### Is there a program that runs on the equipment being loaded?
 

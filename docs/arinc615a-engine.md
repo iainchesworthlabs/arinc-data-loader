@@ -411,7 +411,8 @@ is deterministic from a seed.
 
 **Not checked:**
 
-- The engine against any other implementation of 615A (a loader or a target).
+- The engine against real equipment. [One other implementation](status.md#checked-against-another-implementation) ran the normal operations against it,
+  and none of the time-out, WAIT or abort paths.
 - The engine on a real network or against a device. `loopback.integration` (`tests/loopback`) runs whole
   operations through the runner and the real host's sockets on 127.0.0.1. It runs them against the engine of the
   mock target, and the TFTP of that engine is `adl::arinc615a_mini` (the same reading of the standard). Because of
