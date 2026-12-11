@@ -35,7 +35,7 @@ work only.
 | `fuzz.yml` | Fuzzes each target for 60 seconds on a push to `develop` and for ten minutes each night, the nightly run in three shards of its own; a crash fails the run and the nightly one opens an issue ([Fuzzing](fuzzing.md)) | yes |
 | `clusterfuzzlite.yml` | Fuzzes the code a pull request changes for ten minutes with ClusterFuzzLite; not a required check ([Fuzzing](fuzzing.md#in-ci)) | yes |
 | `docs.yml` | Builds the site and deploys it to the company site when the branch `site` moves, previews a pull request that changes the documentation, and publishes the pages that forward the old GitHub Pages addresses when `main` moves ([Documentation site](#documentation-site)) | yes |
-| `publish-site.yml` | On a push to `develop` that changes a site file, and by hand: lists what would change, waits for the owner's approval, then adds one commit of site files to the branch `site`, which publishes the documentation without a release ([Publishing the site between releases](#publishing-the-site-between-releases)) | yes - it stops at the first job when there is no `site` branch |
+| `publish-site.yml` | On a push to `develop` that changes a site file, and by hand: lists what would change, then adds one commit of site files to the branch `site`, which publishes the documentation without a release ([Publishing the site between releases](#publishing-the-site-between-releases)) | yes - it stops at the first job when there is no `site` branch |
 | `codeql.yml` | CodeQL static analysis of the C++, Python and workflows, nightly and on a ready pull request that changes them; not a required check | no - skipped |
 | `release.yml` | The Release build on the three systems, packages, SBOM, signing, attestations and the draft release; a rehearsal on manual runs and on packaging pull requests ([Releasing](releasing.md)) | yes |
 | `static-analysis.yml` | The nightly clang-tidy, MSVC Code Analysis, Clang ASan/UBSan and optional SonarQube runs | yes |
@@ -281,9 +281,7 @@ also runs both files, because a change to site files alone plans no build and so
     3. Customise this repository's OIDC subject claim as the company site's README says.
     4. Set four repository secrets, each from an output of that deploy: `DOCS_ROLE_ARN`, `DOCS_PREVIEW_ROLE_ARN`, `DOCS_BUCKET` and
        `DOCS_DISTRIBUTION_ID`.
-    5. Make the environment `site-release` and add yourself as its reviewer
-       ([the command](#publishing-the-site-between-releases)). Do this before the first change to a site file reaches `develop`.
-    6. Run `publish-site.yml` on `develop` once, approve it, and check `https://iainchesworthlabs.com/adl/` and a preview.
+    5. Run `publish-site.yml` on `develop` once, and check `https://iainchesworthlabs.com/adl/` and a preview.
   Until then the site is read locally (`mkdocs serve`) and the strict build is the check.
 
 The pages that forward are built from `main`, so they are the ones of the latest release, while the site is whatever `site` holds. There is
@@ -296,7 +294,8 @@ which removes hooks and the theme API this configuration uses.
 ### Publishing the site between releases
 
 A release moves `site`, so a fix to a page would wait for the next release. `publish-site.yml` ("Publish site") puts a change that
-touches site files live without a release. It does not run the application CI, and it needs the owner's approval.
+touches site files live without a release. It does not run the application CI, and it does not wait for an approval: the
+pull request that brought the change to `develop` is the review.
 
 The work is shared. `publish-site.yml`, `site-guard.yml` and `site-move.yml` of `icl-common-infra` do it for each repository that has a
 site, and [its guide to the shared workflows](https://github.com/iainchesworthlabs/icl-common-infra/blob/develop/docs/using.md) describes
@@ -337,16 +336,16 @@ publish-site.yml --ref develop`) publishes the site files of the tip of `develop
 1. `plan` compares the site files of the pushed commit with the site files of `site`. It writes the files that would change into the
    job summary: A is added, M is changed and D is deleted. When nothing differs, it says so and the run ends. When the branch does not
    exist yet, it says that and ends. The first release creates the branch.
-2. `release` runs in the environment `site-release`. When the environment has a required reviewer, the job waits for that person.
-   Then it makes one commit: the tree of `site`, with each site file replaced by its version in the pushed commit. A site file that the pushed commit no longer has is deleted. `site` is the only parent. Nothing outside
+2. `release` runs in the environment `site-release`, which has no required reviewer, so the job starts at once.
+   It makes one commit: the tree of `site`, with each site file replaced by its version in the pushed commit. A site file that the pushed commit no longer has is deleted. `site` is the only parent. Nothing outside
    the site files is touched. The job pushes the commit to `site` with the release bot's App token (`RELEASE_BOT_APP_ID` and
    `RELEASE_BOT_PRIVATE_KEY`, the secrets that `release.yml` uses). The push is never forced, so it is a fast-forward or it fails. The
    token reaches git through the environment and is masked, so it is on no command line. The job summary lists the commit and the files.
 3. The push starts `docs.yml`. It builds the site and deploys it, as it does for a release.
 
-Runs go one at a time, in the order of the pushes (`concurrency: publish-site`). A run that waits for approval is not cancelled by a
+Runs go one at a time, in the order of the pushes (`concurrency: publish-site`). A run in progress is not cancelled by a
 later run. A run that is queued behind it is replaced by a newer queued run. Each run publishes the site files of the commit that
-started it, so approve the newest run when more than one is waiting. A run whose commit is already in the history of `site` (a release
+started it. A run whose commit is already in the history of `site` (a release
 was cut after it) publishes nothing.
 
 **The guard.** The rulesets decide who may push to `site`. `docs.yml` also checks every push to it before it deploys. The job `guard`
@@ -357,19 +356,10 @@ site files. The `deploy` job needs the guard, so it does not run.
 A push to `site` runs the copy of `docs.yml` that `site` holds, and that copy is the last release's. The guard therefore works on
 `site` from the first release that has it. Until then the rulesets are the only check, and only the release bot may push.
 
-**The environment `site-release`.** The workflow names the environment, and the owner makes it, because a pull request does not change
-repository settings. With a required reviewer on it, the `release` job waits for that person. Without a reviewer the environment does
-not wait. GitHub also makes an environment with no reviewer when a workflow names one that does not exist. So make the environment
-before the first change to a site file reaches `develop`. This command, in PowerShell, makes it with the owner as the reviewer:
-
-```powershell
-$id = gh api user --jq .id
-$body = ConvertTo-Json -Compress -Depth 5 -InputObject @{ reviewers = @(@{ type = "User"; id = [int]$id }); deployment_branch_policy = $null }
-$file = Join-Path $env:TEMP "site-release.json"
-[System.IO.File]::WriteAllText($file, $body, (New-Object System.Text.UTF8Encoding($false)))
-gh api --method PUT repos/iainchesworthlabs/arinc-data-loader/environments/site-release --input $file
-Remove-Item $file
-```
+**The environment `site-release`.** The workflow names the environment. It has no required reviewer and no wait timer, so the
+`release` job does not wait: a publish needs no approval. GitHub makes an environment with no reviewer when a workflow names one
+that does not exist, so there is nothing to set up. A required reviewer added to the environment in **Settings, Environments**
+would make each publish wait for that person; the owner decided against one.
 
 The release bot must be allowed to push to `site`. The `site-publish-only` ruleset already lets it
 ([Repository settings](repository-settings.md#the-rulesets)).
@@ -384,10 +374,11 @@ and says so. A pre-release moves nothing. See [Releasing](releasing.md#publish-t
 
 **When a publish is wrong.**
 
-- *A page on the live site is wrong.* Fix it on `develop` with a pull request, as for any page. The push to `develop` starts a new run.
-  Approve it. A revert is a pull request too.
-- *You do not want a waiting run to publish.* Open the run and choose *Reject* on the waiting environment. Nothing is pushed. The next
-  change to a site file starts a new run, and a run by hand from `develop` publishes the tip at any time.
+- *A page on the live site is wrong.* Fix it on `develop` with a pull request, as for any page. The push to `develop` starts a new run,
+  which publishes the fix. A revert is a pull request too.
+- *You do not want a change to publish.* Nothing holds a run once the change is on `develop`, so stop it before that: keep the pull
+  request a draft, or out of the queue, until the pages are right. A run that has started can be cancelled on its page in Actions
+  before the `release` job pushes; after that, publish a correction.
 - *`Docs` is red after a publish.* The deploy needs the build, so nothing was deployed and the live site is the one before. Open the
   `Build site` job. The usual cause is a page that links to a file outside `docs/` that is not on `site` yet, or a check that reads a file
   that is not a site file. Fix it on `develop`, or remove the link, and publish again. A later publish copies the site files of the newer
@@ -412,8 +403,8 @@ on GitHub.
   writes the SBOM on the three systems, and has no secrets. It is the only place the Release
   configuration is compiled, and the only place `system.install_consumer` runs, before a release.
 - On a version tag it also signs, attests and verifies, in the shared `release-publish.yml` of
-  `icl-common-infra`. That job runs in the environment `release`, which waits for the maintainer and
-  holds the signing key.
+  `icl-common-infra`. That job runs in the environment `release`, which takes `v*` tags only and
+  has no required reviewer, so it does not wait.
 - Every action in it is pinned like the others, `permissions: {}` is the workflow's default and each job
   names what it needs, and nothing in it runs on `pull_request_target`.
 
