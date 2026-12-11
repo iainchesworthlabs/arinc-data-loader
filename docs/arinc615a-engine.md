@@ -10,10 +10,12 @@ what they do not check.
 [The coverage page](arinc615a-coverage.md) maps the standard onto the engine, section by section.
 Section numbers are those of 615A-3. 615A-3 is not in the repository ([docs/specs](specs/README.md)).
 
-The engine is the loader's half of the protocol. It is for a ground tool or for embedding. The library has no
-target side. The targets that exist are the simulated target of `tests/engine` and the mock target application
-([the mock target](mock-target.md)). Both are for tests and demonstrations. The Qt application,
+The engine is the loader's half of the protocol. It is for a ground tool or for embedding. The Qt application,
 [the application](app.md), is a window over this engine.
+
+The target's half is another library, [`adl::arinc615a_target`](arinc615a-target.md). The repository also has two
+targets for tests and demonstrations. They are the simulated target of `tests/engine` and the mock target
+application ([the mock target](mock-target.md)).
 
 ## Shape
 
@@ -391,7 +393,8 @@ to the loader.
 7. **What the engine does not do**: The engine does not read a header file. It does not know which files belong to
    a load. The `FileSource` does know. It does not create the `DNLD_DATA_<THW_ID_POS>_<number>` directory of 5.4.4.3.
    That is the job of the application, with the sink. It does not run FIND before each operation. The application
-   can do that. It does not show the display texts of Table 6.4.10-1. It has no target side.
+   can do that. It does not show the display texts of Table 6.4.10-1. It does not do the target's side, which
+   is [another library](arinc615a-target.md).
 
 ## What has been checked, and what has not
 
@@ -411,10 +414,19 @@ repeats and reorders datagrams. In them, the target asks to wait, goes silent, a
 timer, loses and repeats status files, or sends a wrong checksum. In one test, the operator aborts. Every history
 is deterministic from a seed.
 
+The engine also runs against the target library:
+
+- `tests/target` runs the two on the fake platform.
+- `tests/loopback/target_command_test.cpp` runs `adl_load` against `adl_target` over loopback sockets.
+- CI runs `adl_load` against the target examples on the Zephyr and FreeRTOS simulators.
+
+The project also ran the engine by hand against [one other implementation](status.md#checked-against-another-implementation).
+`adl_load` did FIND, Information, Upload and both kinds of Download with its example target.
+
 **Not checked:**
 
-- The engine against real equipment. [One other implementation](status.md#checked-against-another-implementation) ran the normal operations against it,
-  and none of the time-out, WAIT or abort paths.
+- The engine against real equipment. The run against the other implementation did not exercise time-outs, WAIT or
+  abort.
 - The engine on a real network or against a device. `loopback.integration` (`tests/loopback`) runs whole
   operations through the runner and the real host's sockets on 127.0.0.1. It runs them against the engine of the
   mock target, and the TFTP of that engine is `adl::arinc615a_mini` (the same reading of the standard). Because of

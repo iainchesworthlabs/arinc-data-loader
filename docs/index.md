@@ -2,7 +2,7 @@
 template: marketing.html
 title: ARINC Data Loader
 title_tag: "ARINC Data Loader: ARINC 615A and ARINC 665 library and tools"
-description: A C++23 library for the ARINC 615A loading protocol and ARINC 665 media sets, and the tools built on it, for your own ground tools, loader hardware and test benches.
+description: A C++23 library for the ARINC 615A loading protocol and ARINC 665 media sets, and the tools built on it, for your ground tools, loader hardware, equipment and test benches.
 ---
 <!-- OWNER DECISION: the editions, their names and what each includes come from docs/plan/editions.md and docs/plan/licensing.md.
      Pro and Enterprise are not on sale yet. Settle the terms before this page reaches main. -->
@@ -10,7 +10,7 @@ description: A C++23 library for the ARINC 615A loading protocol and ARINC 665 m
 <div>
 <p class="icl-eyebrow">ARINC 615A-3 and ARINC 665-3</p>
 <h1>Build data loading into your own tools</h1>
-<p class="icl-lead">ARINC Data Loader is a C++23 library for the ARINC 615A loading protocol and ARINC 665 media sets, and the tools that use it. Put the library in your ground support equipment and loader hardware. Use the tools to package loads, load targets and test on the bench.</p>
+<p class="icl-lead">ARINC Data Loader is a C++23 library for the ARINC 615A loading protocol and ARINC 665 media sets, and the tools that use it. Put the library in your ground support equipment, your loader hardware or the equipment that you load. Use the tools to package loads, load targets and test on the bench.</p>
 <div class="icl-actions"><a class="icl-button" href="downloads/">Download</a><a class="icl-button icl-button--ghost" href="pricing/">Compare editions</a></div>
 <ul class="icl-tags"><li>C++23 and CMake</li><li>Windows, Linux, macOS</li><li>FreeRTOS and Zephyr</li><li>Signed releases with a bill of materials</li></ul>
 </div>
@@ -23,7 +23,7 @@ description: A C++23 library for the ARINC 615A loading protocol and ARINC 665 m
 <p>The library does the work. The tools use the library, so you test on the bench the same code that you ship in your own product.</p>
 </div>
 <ul class="icl-grid adl-grid-4">
-<li><article class="icl-card"><p class="adl-kicker">For developers</p><h3><a href="products/library/">ADL Library</a></h3><p>The ARINC 615A protocol engine, the ARINC 665 media set code and a platform layer. They come as static libraries and a CMake package.</p><span class="icl-card__tag">Embed it</span></article></li>
+<li><article class="icl-card"><p class="adl-kicker">For developers</p><h3><a href="products/library/">ADL Library</a></h3><p>The ARINC 615A engines for the data loader and for the target, the ARINC 665 media set code and a platform layer. They are static libraries with a CMake package.</p><span class="icl-card__tag">Embed it</span></article></li>
 <li><article class="icl-card"><p class="adl-kicker">Desktop tool</p><h3><a href="products/data-loader/">Data Loader</a></h3><p>Find targets on the network, read what they hold, upload loads and download files. Each operation has a log and a receipt.</p><span class="icl-card__tag">Load targets</span></article></li>
 <li><article class="icl-card"><p class="adl-kicker">Desktop tool</p><h3><a href="products/media-set-generator/">Media Set Generator</a></h3><p>Turn your files into an ARINC 665 load and media set with its lists and check values. The generator reads the set back to verify it.</p><span class="icl-card__tag">Package loads</span></article></li>
 <li><article class="icl-card"><p class="adl-kicker">Desktop tool</p><h3><a href="products/mock-target/">Mock Target</a></h3><p>A software target that answers a loader over real network sockets. It waits, refuses, aborts or goes silent when you ask it to.</p><span class="icl-card__tag">Test without hardware</span></article></li>
@@ -39,12 +39,13 @@ description: A C++23 library for the ARINC 615A loading protocol and ARINC 665 m
 <li>CMake chooses the operating system. The code uses one platform layer to reach it. The code has no <code>#ifdef</code>.</li>
 <li>A fake platform runs whole loading operations with no network and no real time. This makes your own tests repeatable.</li>
 <li>Every error is a value (<code>std::expected</code>). Nothing throws across a library boundary.</li>
+<li>The library has the target side too. Put it in your equipment, and a data loader can load it. The source has example targets for Zephyr and FreeRTOS.</li>
 </ul>
-<ul class="adl-links"><li><a href="products/library/">The library</a></li><li><a href="developers/architecture/">Architecture</a></li></ul>
+<ul class="adl-links"><li><a href="products/library/">The library</a></li><li><a href="developers/arinc615a-target/">The ARINC 615A target</a></li><li><a href="developers/architecture/">Architecture</a></li></ul>
 </div>
 <ol class="adl-stack" aria-label="How the products are layered, from the tools at the top to the operating systems at the bottom">
-<li><span class="adl-stack__name">Tools</span><ul class="adl-stack__row"><li>Data Loader</li><li>Media Set Generator</li><li>Mock Target</li><li class="adl-stack__yours">Your loader or tool</li></ul></li>
-<li class="adl-stack--libs"><span class="adl-stack__name">ADL Library</span><ul class="adl-stack__row"><li>ARINC 615A<small>codec, engine, runner</small></li><li>ARINC 665<small>loads, media sets, check values</small></li><li>Media tree<small>media sets on disk</small></li></ul></li>
+<li><span class="adl-stack__name">Tools</span><ul class="adl-stack__row"><li>Data Loader</li><li>Media Set Generator</li><li>Mock Target</li><li class="adl-stack__yours">Your loader or tool</li><li class="adl-stack__yours">Your equipment</li></ul></li>
+<li class="adl-stack--libs"><span class="adl-stack__name">ADL Library</span><ul class="adl-stack__row"><li>ARINC 615A<small>loader, target, runner</small></li><li>ARINC 665<small>loads, media sets, check values</small></li><li>Media tree<small>media sets on disk</small></li></ul></li>
 <li><span class="adl-stack__name">Platform layer</span><ul class="adl-stack__row"><li>Files</li><li>Memory</li><li>Threads and clock</li><li>UDP and queues</li></ul></li>
 <li><span class="adl-stack__name">Operating systems</span><ul class="adl-stack__row"><li>Windows</li><li>Linux</li><li>macOS</li><li>FreeRTOS</li><li>Zephyr</li><li class="adl-stack__yours">Your RTOS</li></ul></li>
 </ol>
@@ -83,7 +84,7 @@ description: A C++23 library for the ARINC 615A loading protocol and ARINC 665 m
 <section class="icl-section"><div class="icl-wrap">
 <div class="adl-intro">
 <h2>Where it fits</h2>
-<p>Teams use it in 4 ways.</p>
+<p>You can use it in 4 ways.</p>
 </div>
 <ul class="icl-grid adl-grid-4">
 <li><article class="icl-card"><h3><a href="solutions/#build-a-data-loader">Build a data loader</a></h3><p>Put the ARINC 615A engine in your ground support equipment or loader hardware, on a desktop system or an RTOS.</p></article></li>
@@ -99,14 +100,15 @@ description: A C++23 library for the ARINC 615A loading protocol and ARINC 665 m
 <p>People look closely at tools that they use on aircraft software. We keep the evidence with the code. We sign every release.</p>
 </div>
 <ul class="adl-stats">
-<li><strong>550+</strong><span>test cases, in unit, integration and system tiers</span></li>
-<li><strong>16</strong><span>fuzz harnesses on the code that reads bytes from outside</span></li>
+<li><strong>1,300+</strong><span>test cases, in unit, integration and system tiers</span></li>
+<li><strong>30+</strong><span>fuzz harnesses on the code that reads bytes from outside</span></li>
 <li><strong>90% / 80%</strong><span>line and branch coverage that the build must keep</span></li>
 <li><strong>69</strong><span>faults that we put into the code on purpose, to test the tests</span></li>
 </ul>
 <ul class="adl-ticks">
 <li>A table lists each section of ARINC 665-3 and ARINC 615A-3 with the tests that cover it. It also lists the places where the standard is unclear and the choice that the project made.</li>
 <li>We compare the files that the library writes, byte for byte, with the files of a second implementation that we wrote separately.</li>
+<li>We ran our programs against an independent open-source implementation of the 2 standards, in both directions. <a href="guide/what-has-been-checked/#checked-against-another-implementation">What we ran, and what we fixed</a>.</li>
 <li>Every release has a signature, checksums, build attestations and a software bill of materials.</li>
 </ul>
 <ul class="adl-links"><li><a href="assurance/">How it is verified</a></li><li><a href="qualification-kit/">The qualification kit</a></li></ul>

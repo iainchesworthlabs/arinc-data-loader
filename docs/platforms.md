@@ -15,11 +15,11 @@ description: Where the ADL Library and the tools run, what has run on each platf
 <caption>Where each part runs</caption>
 <thead><tr><th scope="col">Platform</th><th scope="col">Status</th><th scope="col">What has run</th></tr></thead>
 <tbody>
-<tr><th scope="row">Windows (x86-64)</th><td><span class="adl-chip adl-chip--ok">Supported</span></td><td><p>The library and the tools. CI builds every change with MSVC without warnings and tests it under AddressSanitizer. CI tests the release build, packages it and starts it from its package.</p></td></tr>
-<tr><th scope="row">Linux (x86-64)</th><td><span class="adl-chip adl-chip--ok">Supported</span></td><td><p>The library and the tools. CI builds every change with GCC and tests it under AddressSanitizer and UBSan, with the coverage gate. CI tests and packages the release build.</p></td></tr>
-<tr><th scope="row">macOS (Apple silicon)</th><td><span class="adl-chip adl-chip--ok">Supported</span></td><td><p>The library and the tools, macOS 14.4 or later. CI builds every change with AppleClang and tests it under AddressSanitizer and UBSan. CI tests and packages the release build.</p></td></tr>
-<tr><th scope="row">FreeRTOS</th><td><span class="adl-chip adl-chip--exp">Experimental</span></td><td><p>The library, on FreeRTOS-Kernel V11.2.0 with lwIP 2.2.1 and littlefs. The platform conformance suite and the ARINC 615A engine tests, 227 test cases, run in CI on the kernel's POSIX simulator port.</p></td></tr>
-<tr><th scope="row">Zephyr</th><td><span class="adl-chip adl-chip--exp">Experimental</span></td><td><p>The library, on Zephyr 4.4.2 with its own network stack and littlefs. The same 227 test cases run in CI on <code>native_sim</code>. They also run on a Cortex-A9 in QEMU, with the Zephyr SDK's own toolchain. A smoke program runs on a Cortex-M3 with no exceptions or RTTI.</p></td></tr>
+<tr><th scope="row">Windows (x86-64)</th><td><span class="adl-chip adl-chip--ok">Supported</span></td><td><p>The library and the tools. CI builds every change with MSVC without warnings. It tests the release build and a build with AddressSanitizer. For a release, it also packages the programs and starts them from the package.</p></td></tr>
+<tr><th scope="row">Linux (x86-64)</th><td><span class="adl-chip adl-chip--ok">Supported</span></td><td><p>The library and the tools. CI builds every change with GCC and Clang without warnings. It runs the tests under AddressSanitizer, UBSan and ThreadSanitizer, and it applies the coverage gate. For a release, it also packages the programs.</p></td></tr>
+<tr><th scope="row">macOS (Apple silicon)</th><td><span class="adl-chip adl-chip--ok">Supported</span></td><td><p>The library and the tools, macOS 14.4 or later. CI builds every change with AppleClang without warnings and tests the release build. For a release, it also packages the programs.</p></td></tr>
+<tr><th scope="row">FreeRTOS</th><td><span class="adl-chip adl-chip--exp">Experimental</span></td><td><p>The library and an example ARINC 615A target, on FreeRTOS-Kernel V11.2.0 with lwIP 2.2.1 and littlefs. CI runs the platform conformance suite and the ARINC 615A engine tests, 231 test cases, on the kernel's POSIX simulator port. Then CI builds the example target, and the data loader loads it over a network interface.</p></td></tr>
+<tr><th scope="row">Zephyr</th><td><span class="adl-chip adl-chip--exp">Experimental</span></td><td><p>The library and an example ARINC 615A target, on Zephyr 4.4.2 with its own network stack and littlefs. CI runs the same 231 test cases on <code>native_sim</code> and on a Cortex-A9 in QEMU, with the Zephyr SDK's own toolchain. A smoke program runs on a Cortex-M3 with no exceptions or RTTI. CI also builds the example target, and the data loader loads it. The loader of <a href="../assurance/#independent-implementation">an independent implementation</a> loaded it too.</p></td></tr>
 <tr><th scope="row">QNX Neutrino</th><td><span class="adl-chip adl-chip--port">Port written</span></td><td><p>We wrote the platform layer. It reuses the POSIX code.</p></td></tr>
 <tr><th scope="row">Green Hills INTEGRITY 5.0.8</th><td><span class="adl-chip adl-chip--port">Port written</span></td><td><p>We wrote the platform layer. We have not done its first build with a Green Hills toolchain yet.</p></td></tr>
 <tr><th scope="row">Green Hills INTEGRITY-178B</th><td><span class="adl-chip adl-chip--port">Port written</span></td><td><p>We wrote the platform layer for the 178B profile. It leaves out two things on purpose: the start of a thread at run time, and the file system. We have not done its first build yet.</p></td></tr>
@@ -28,7 +28,21 @@ description: Where the ADL Library and the tools run, what has run on each platf
 <p class="icl-muted"><strong>Supported:</strong> CI builds and tests every change, and we release the port. <strong>Experimental:</strong> CI builds the port, and the test suite passes on a simulator. <strong>Port written:</strong> the code is there, and the build refuses it unless you ask for it. <strong>Planned:</strong> there is no code yet. A port moves up only when it completes the step before. For the detail, see <a href="../guide/what-has-been-checked/#operating-systems-and-rtos-ports">What has been checked</a>.</p>
 </div></section>
 
-<section class="icl-section"><div class="icl-wrap">
+<section class="icl-section" id="example-targets"><div class="icl-wrap">
+<div class="adl-two">
+<div>
+<h2>A target on your RTOS</h2>
+<p>The ADL Library has the equipment side of ARINC 615A too, in <code>adl::arinc615a_target</code>. A target answers FIND and does the Information, Upload and Download operations. It checks each load against its header file and Load CRC while the load arrives. Then it asks your application to install the load.</p>
+</div>
+<div>
+<h2>Two examples to start from</h2>
+<p>The repository has an example target for Zephyr and one for FreeRTOS. Each one is a complete program that you can build and change. CI loads each one with <code>adl_load</code>: FIND, three uploads, Information and both types of download.</p>
+<ul class="adl-links"><li><a href="../developers/arinc615a-target/">The ARINC 615A target</a></li></ul>
+</div>
+</div>
+</div></section>
+
+<section class="icl-section icl-section--tint"><div class="icl-wrap">
 <div class="adl-two">
 <div>
 <h2>What a platform has to give</h2>
@@ -57,7 +71,7 @@ description: Where the ADL Library and the tools run, what has run on each platf
 <div class="adl-two">
 <div>
 <h2>The platform pack</h2>
-<p>The Enterprise platform pack is a tool, <code>adl_platform</code>, for the work around a port. <code>check</code> reads your port folder against a checkout of this repository and says what the build will refuse. <code>new</code> writes the start of a port outside the checkout. <code>run</code> configures, builds and runs the platform suite for your port with your toolchain, and writes a report. If the tests must run on a board or in a simulator, <code>run</code> uses a run-prefix.</p>
+<p>The Enterprise platform pack is a tool, <code>adl_platform</code>, for the work around a port. <code>check</code> reads your port folder against a checkout of this repository and says what the build will refuse. <code>new</code> writes the start of a port outside the checkout. <code>run</code> configures, builds and runs the platform suite for your port with your toolchain, and writes a report. If the tests must run on a board or in a simulator, <code>run</code> uses a run-prefix. FreeRTOS and Zephyr build their tests from a project of their own, and <code>run</code> can build that project.</p>
 <p>This is one run on the Windows platform of this repository. It used commit <code>3de348d</code>, Windows 11, MSVC 19.51, Ninja and CMake 4.4, in a Debug build. <code>check</code> found 0 errors and 0 warnings. <code>run</code> exited with 0 and the suite passed 79 of 79. It took 78.8 seconds in all. The run folder has <code>report.txt</code>, <code>report.json</code>, <code>summary.json</code>, <code>junit.xml</code>, <code>events.jsonl</code>, the CTest list and results, and a log for each stage. A run with no run-prefix, as this one, runs the tests on the computer that built them.</p>
 </div>
 <div>

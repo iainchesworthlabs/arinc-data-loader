@@ -68,7 +68,8 @@ The **Licences** button of About does not show your edition. For your edition, u
 components are:
 
 - Qt (under the LGPL, with the offer of its source)
-- the Archivo typeface (SIL Open Font License)
+- the Archivo and Noto Sans Hebrew typefaces (SIL Open Font License)
+- Monocypher, which checks the signature of a licence file
 - the other runtime files that come with the program
 
 ![The third-party licences](../images/app-licences.png)

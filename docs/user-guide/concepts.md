@@ -83,7 +83,7 @@ answers with its identity (hardware ID, type name, position, literal name, manuf
 | Finding | Something in a media set that differs from what the standard recommends. The loader can still read the media set. The loader shows findings as warnings |
 | Target | The equipment that the loader loads (or the mock target that replaces it) |
 | `THW_ID_POS` | The address of a target in file names. It is the hardware ID, an underscore and the position, for example `HNPFMS_L` for hardware `HNPFMS` at position `L`. For a target with no position, it is the hardware ID only |
-| Control port | A UDP port for the file transfers. The target listens for the requests of the loader on port 59, which is the number in the standard. The mock target calls this port its *TFTP control port*. The loader has its own control port. It is 59 unless you change it in Preferences. During an operation, the target contacts the loader at this port. The loader and the target can share one computer if you change the control port of the loader to another number. The loader always sends its requests to port 59 of the target |
+| Control port | A UDP port for the file transfers. The target listens for the requests of the loader on port 59, which is the number in the standard. The mock target calls this port its *TFTP control port*. The loader has its own control port. It is 59 unless you change it in Preferences. During an operation, the target contacts the loader at this port. The loader and the target can share one computer if you change the control port of the loader to another number. The loader window always sends its requests to port 59 of the target. `adl_load` can use another port, with `--target-port` |
 | FIND port | The UDP port that FIND uses (1001) |
 | Activity log | The loader's list of what the target said and what the loader noticed. Each entry has the time |
 | Receipt | The summary that the loader shows after a transfer |
@@ -91,7 +91,11 @@ answers with its identity (hardware ID, type name, position, literal name, manuf
 ## What these programs are, and are not
 
 The generator and the loader are on the **source side**. They run on the operator's computer. The mock target is a
-**stand-in** for a target. It is for demonstrations and tests. There is not yet a program that runs *on* real
-equipment. See [the limits](files-and-limits.md#what-has-not-been-checked) for what the project did and did not check.
+**stand-in** for a target. It is for demonstrations and tests.
+
+None of the programs in a release runs *on* the equipment. The source code has a library for that side, an example
+command (`adl_target`) and examples for Zephyr and FreeRTOS. No release has them yet. See
+[The ARINC 615A target](../arinc615a-target.md). See [the limits](files-and-limits.md#what-has-not-been-checked)
+for what the project did and did not check.
 
 Next: [installing and starting the programs](installing.md).

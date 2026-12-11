@@ -6,12 +6,14 @@ licence, or with one that has ended, the programs are the **Community** edition.
 
 A licence file does not change the terms that the programs are under ([licensing](../licensing.md)). A licence
 file switches nothing off in a program. The programs show what the licence says. A paid edition adds support,
-supported versions and data packs. These come as a service and as documents, not as functions of the programs.
+supported versions, data packs and paid tools ([Pricing](../pricing.md)). The paid tools are separate programs.
+A paid edition adds no function to the programs that this guide describes.
 
 One licence file on a computer serves all of the windowed programs: the loader, the media set generator
 and the mock target. Each of them shows the edition in the same places. `adl_write_payloads` has no window
 and shows nothing. `adl_licence` has no window either. It is the command line for the same licence files.
-Use it on a computer with no display, and in scripts ([With the command line](#with-the-command-line)).
+Use it on a computer with no display, and in scripts ([With the command line](#with-the-command-line)). The paid
+tools read the same licence files.
 
 ARINC Data Loader checks a licence on this computer and never contacts a server. It sends nothing and counts
 nothing. It reads the name of the computer only to compare it with the computers a licence names.
@@ -78,8 +80,8 @@ seat is, and the programs count nothing.
 
 ### What this edition includes
 
-A licence names the features it carries. The edition alone grants nothing. The window lists the two there are
-and says why one is not available:
+A licence names the features it carries. The edition alone grants nothing. The window lists two features, and
+says why one is not available. Each paid tool needs a feature too, and the window does not list those.
 
 | Feature | Not available because | Sentence |
 | --- | --- | --- |
@@ -121,7 +123,7 @@ the grace period notice for the day.
 | Result | What the window says |
 | --- | --- |
 | A licence in its term | Licence imported. This is now the *edition* edition. |
-| The same file is already there | Licence imported: That licence is already installed. It is not copied twice. |
+| The same file is already there | Licence imported: That licence is already installed. |
 | A licence that has ended | This licence ended on *date*. It was imported, but it includes nothing now. |
 | A licence in its grace period | This licence ended on *date*. It was imported, and its grace period lasts until *date*. |
 | A licence that has not started | This licence starts on *date*. |

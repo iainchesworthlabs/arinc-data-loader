@@ -5,8 +5,8 @@ The suite has three tiers. CTest gives a label to each tier.
 | Tier | Label | What it is |
 | --- | --- | --- |
 | Unit | `unit` | One piece of code against its contract. The pieces are the ARINC 665 library, the 615A codec, the media tree, the samples, and the platform types and the fake. They are also the application's models, settings and plain functions, and the cores of the media set generator and the mock target |
-| Integration | `integration` | Pieces of code together. The 615A engine and runner run against the simulated target on the fake platform and over real loopback sockets. The platform conformance suite runs against the real host. The mock target's engine runs against the loader's engine |
-| System | `system` | What a user runs. These are the three application programs, started as processes. Each must draw its window and exit 0. They also include the windows loaded offscreen and driven through Qt Quick Test, the payload writer and the build checks. The tests of whole operations have both labels, `integration` and `system` |
+| Integration | `integration` | Pieces of code together. The 615A engine and runner run against the simulated target on the fake platform and over real loopback sockets. The platform conformance suite runs against the real host. The target library and the mock target's engine each run against the loader's engine |
+| System | `system` | What a user runs. These are the three application programs, started as processes. Each must draw its window and exit 0. They also include the windows loaded offscreen and driven through Qt Quick Test, the commands (`adl_load` against `adl_target`, for example), the payload writer and the build checks. Some tests of whole operations have both labels, `integration` and `system` |
 
 The tests are Catch2 and QtTest/Qt Quick Test programs, plus checks about the
 build itself and runs of the `adl_write_payloads` program. They run in CI on
@@ -58,9 +58,15 @@ ARINC 665 library, the 615A codec, the media tree and the samples. `adl_platform
 portable types, the fake platform and the conformance suite. `adl_engine_tests` tests the 615A engine, the runner and
 the whole operations against a simulated target on the fake platform.
 
-Some more test programs have no Qt in them. These are `adl_mock_tests` and `adl_mock_core_tests` (the engine, link and
-folders of the mock target), `adl_mock_cli_tests` and `adl_mock_command_test` (the command `adl_mock`), and
-`adl_loopback_test`. With `ADL_BUILD_APP=ON`, more test programs exist. These are `adl_app_tests` and `adl_ui_tests` (the
+Some more test programs have no Qt in them. These are some of them:
+
+- `adl_target_tests` (the target library) and `adl_target_system_test` (`adl_load` against `adl_target`)
+- `adl_load_tests`, `adl_load_command_tests` and `adl_load_system_test` (the command `adl_load`)
+- `adl_mock_tests` and `adl_mock_core_tests` (the engine, link and folders of the mock target)
+- `adl_mock_cli_tests` and `adl_mock_command_test` (the command `adl_mock`)
+- `adl_loopback_test` (the loader against the mock target over real sockets)
+
+With `ADL_BUILD_APP=ON`, more test programs exist. These are `adl_app_tests` and `adl_ui_tests` (the
 application's logic and its window), `adl_window_state_tests`, `adl_mock_model_test` and `adl_gen_tests`. The
 three offscreen QML programs and the system smoke tests in `tests/system` also exist.
 
@@ -81,7 +87,8 @@ The tags are:
 
 - `[crc]`, `[digest]`, `[integrity]`, `[check-value]`, `[part-number]`, `[naming]`, `[header]`, `[load]`, `[batch]`,
   `[media-files]`, `[media-set]`, `[label]`, `[media-tree]`, `[portable-name]`, `[golden]`, `[compatibility]`,
-  `[limits]`, `[robustness]` and `[platform]`.
+  `[interop]`, `[limits]`, `[robustness]` and `[platform]`.
+- The target library's tests add `[target]`.
 - `public_api_test.cpp` adds `[to-string]`, `[generic]` and `[listener]`.
 - The 615A codec adds `[tftp]` (with `[options]`, `[wait]` and `[abort]`), `[find]`, `[protocol-files]` (with
   `[status]`, `[text]` and `[names]`), `[golden615a]` and `[robustness615a]`.
@@ -119,9 +126,12 @@ of the two figures is below the minimum. The options `--exclude-throw-branches` 
 that the compiler proves unreachable.
 
 The gate measures the portable code:
-`libs/arinc665`, `libs/arinc615a`, `libs/arinc615a_mini`, `libs/arinc615a_runner`, `libs/media_tree`,
-`libs/loader_core`, `libs/samples`, `apps/write_payloads`, `apps/load` and `libs/platform/interfaces` with
-`libs/platform/detail`.
+
+- `libs/arinc665`, `libs/arinc615a`, `libs/arinc615a_mini`, `libs/arinc615a_runner` and `libs/arinc615a_target`
+- `libs/media_tree`, `libs/loader_core`, `libs/set_maker` and `libs/samples`
+- `libs/licence`, `libs/licence_platform`, `libs/scenario_base` and `libs/mock_scenario`
+- `apps/write_payloads`, `apps/make_set` and `apps/load`
+- `libs/platform/interfaces` and `libs/platform/detail`
 
 The gate leaves out the OS fragments under `libs/platform`. There are two reasons. Each host builds a different set
 of fragments, and the same gate must mean the same thing on all three. The conformance suite holds the fragments to
@@ -157,7 +167,7 @@ and configures with `-DADL_BUILD_APP=ON`. The option does not change the first p
 | `part_number_test.cpp` | Check characters (the example in Appendix E), building a part number, the checks of sections 2.1.1 and 3.1 |
 | `naming_test.cpp` | File names, extensions and reserved extensions (Table 3.2.2-1), pathnames, target hardware IDs |
 | `header_file_test.cpp` | The layout of Figure C-1 (the fixed part, the pointers, padding, relative pointers) and round trips. Each way in which a header file can be damaged. A later format version that the code reads through its pointers. The recommendations |
-| `load_test.cpp` | Building a load, every check value type for the Load Check Value, the verification of a load and each way in which it can fail |
+| `load_test.cpp` | Building a load, every check value type for the Load Check Value, the verification of a load and each way in which it can fail. The streaming verifier that a target uses: a load in pieces of any size, a changed byte, a short file, a missing file and a file sent again |
 | `batch_file_test.cpp` | The batch file layout, round trips, damage, the recommendations |
 | `media_files_test.cpp` | The three lists: layout, round trips with and without user data, sequence numbers, damage, the recommendations |
 | `media_set_test.cpp` | Media sets that the code builds and reads across members, the lists on each member, and the entries of FILES.LUM. Partial reads, damage to every file, and members of different sets. Files of one name that the code tells apart by directory and CRC (section 3.2.4.2). Findings |
@@ -165,13 +175,14 @@ and configures with `-DADL_BUILD_APP=ON`. The option does not change the first p
 | `media_tree_test.cpp` | Every sample media set, written to a directory tree and read back. The set that the test reads from the disk verifies like the set in memory. The backslash pathnames as native paths, empty files, deep directories and binary content. Names that cannot be files on every platform: device names, reserved characters, trailing dots and non-ASCII characters. Sequence numbers outside 1 to 255, and duplicate names whatever their case. The code writes nothing when anything is invalid. The code never writes over a non-empty member. The code refuses a stray entry or a link in a tree. A set written to a folder and read back from it, when the name of the folder is outside every Western code page. Such a name has an accented letter, Japanese, or a character outside the Basic Multilingual Plane. A file or folder with such a name, or with a name that is not text at all. A name that is not text is half of a surrogate pair on Windows. On Linux it is a byte that is not UTF-8, where the file system takes one. The file or folder is below a member or beside the members. The code refuses the set with the entry's path and does not throw. The code reads the text of a refused name as UTF-8 into the path of the failure. A byte that is not UTF-8 becomes U+FFFD. Damage on the disk that the code finds when it reads the set. `tests/support/temp_dir.hpp` makes the temporary directories. The link case makes a symbolic link. If the account cannot make one (an ordinary Windows account), the case makes a directory junction with `mklink /J`. Any account can make a junction. For this reason the case runs on all three desktops. It is skipped only when neither can be made |
 | `media_label_test.cpp` | The label text, its date format, the required items |
 | `golden_test.cpp` | The library's header file, batch file and list files against files that a script wrote independently ([below](#golden-payloads)) |
+| `tests/unit/other_tool_test.cpp` | The interoperability test of ARINC 665. It reads media sets that another implementation wrote (Thomas Vogt's ARINC 665 tool suite). The sets are in `tests/fixtures/other_tool_sets`, with their input and `PROVENANCE.txt`. A set with one load reads with no finding. A set with two loads, a batch and check values verifies. A set with two members reads, with a finding about its `FILES.LUM`. A fourth case checks that every batch of the sample sets names only loads that are on the set ([ARINC 665 coverage](arinc665-coverage.md#checked-against-another-implementation)) |
 | `compatibility_test.cpp` | The ARINC 615 and Boeing 777 layouts of Appendix F (`adl::samples` builds them, and `adl_write_payloads` writes them out) |
 | `limits_test.cpp` | Each side of the 16-bit field limits, a load of a thousand files, a 3 MB file, a media set of many loads |
 | `robustness_test.cpp` | Every decoder tested with every truncation, every single-bit change, damage with the CRC corrected, and random bytes, under the sanitizers |
 | `tftp_test.cpp` | The TFTP packets of ARINC 615A-3 section 5.3.2. The layout of each, and octet mode in any case and nothing else. Block numbers that wrap from 65535 to 1. A WRQ that the receiver acknowledges with block 0. The largest block (65464). Error and option-acknowledgement packets. An encoder that never writes past the end of a buffer that is too small for it |
 | `tftp_options_test.cpp` | `blksize`, `tsize`, `timeout`, `port` and `checksum_<n>` with each side of their limits and every malformed value. Names in any case. Unknown options that the code ignores, and repeats that the code refuses. The option builder. The WAIT and ABORT messages, with the standard's own `WAIT:50`. All 65536 wait times and all 65536 status codes in a round trip |
 | `find_test.cpp` | The FIND request and answer of Attachment 3. The layout of the example, and 0x10 and NUL terminators. Each field at its limit and one over, empty fields, and the manufacturer code of three |
-| `protocol_files_test.cpp` | The twelve protocol files of section 6.4. Exact layouts and round trips. The file length and version. The status codes that each field can hold. The text length rule and its padding. The ratios, counts, user defined data and nested lists. A buffer too small for every file |
+| `protocol_files_test.cpp` | The twelve protocol files of section 6.4. Exact layouts and round trips. The file length and version. The status codes that each field can hold. The text length rule and its padding. The ratios, counts, user defined data and nested lists. A buffer too small for every file. A download request with the bytes that another implementation's data loader sent, read and written back the same |
 | `arinc615a_golden_test.cpp` | The codec's packets and files against the ones that a script wrote independently ([below](#golden-payloads)) |
 | `arinc615a_robustness_test.cpp` | Every 615A decoder tested with every truncation, bit and byte change, and several changes at once. Also inserted and removed bytes, random bytes, and random bytes behind a valid beginning, under the sanitizers. Each input that a decoder accepts must encode back to bytes that decode to the same thing |
 | `public_api_test.cpp` | The small public vocabulary that both libraries share. Every `to_string` for the 615A and 665 errors, status codes, notices, transfer outcomes, checksum verdicts and check value types. The Table 5.1 lengths. Which status fields can carry each code. The saturating arithmetic of the engine clock. The generic CRC that the test feeds whole and in pieces. The default `OperationListener`: every callback is harmless, and if there is no override, a download choice is cancelled |
@@ -181,6 +192,11 @@ and configures with `-DADL_BUILD_APP=ON`. The option does not change the first p
 | `tests/engine/find_client_test.cpp` | `FindClient` covers the request bytes, the 3 second window to the nanosecond, and what the client ignores. It also covers repeats, a concentrator's second identity and 64 targets. `Runner::find` on the fake network covers several targets, one that answers twice, and one that answers too late. It also covers addresses given for AFDX, a lossy network and a port that is taken |
 | `tests/engine/directory_files_test.cpp` | `DirectoryFileSource` and `DirectoryFileSink` on the fake file system. Names that are safe, and reading in blocks. Names refused (paths, `..`, separators). The limit on open files. A file that appears only when complete. Nothing left for a failed transfer. No overwriting of a file. A full disk |
 | `tests/engine/sim_target.cpp`, `sim_target.hpp`, `rig.hpp`, `transfer_pair.hpp` | Not tests. These files hold the simulated target and the helpers that the tests above use ([below](#the-simulated-target)). The simulated target uses `adl::arinc615a_mini` (`libs/arinc615a_mini/src/mini_tftp.cpp`), its own TFTP, which shares no code with the engine |
+| `tests/target/target_test.cpp` (`adl_target_tests`, `integration`) | The [target library](arinc615a-target.md) against the data loader's engine, both on the fake platform. FIND, Information, an upload of one load and of two, and both kinds of download. A file that does not match the header file, and a load that the equipment refuses. An installation that takes time, and one that fails. A denied or unsupported operation, and WAIT. An abort from each end. One operation after another. A lost acknowledgement, and a link that loses, repeats and reorders datagrams ([the list](arinc615a-coverage.md#the-targets-side)) |
+| `tests/loopback/target_command_test.cpp` (`target.system`, `system`) | `adl_load` against `adl_target` over real sockets on 127.0.0.1. An upload, an Information operation and a download. Also a load that has two files of one name, which the target keeps both |
+| `tools/ci/load_a_target.sh` (CI, with `zephyr_target.sh` and `freertos_target.sh`) | Not a CTest test. `adl_load` runs against the target examples (`examples/zephyr`, `examples/freertos`) on their simulators, across a virtual Ethernet interface. FIND, three uploads, Information and both kinds of download |
+| `tests/load/*_test.cpp` (`adl_load_tests`, `unit`, and `adl_load_command_tests`, `integration`) | The command `adl_load`: its options, events and reasons, and whole commands against the simulated target ([the tests of the command](load-command.md#tests)) |
+| `data_locations_test.cpp` | The rules that give the folders for a user's data and an administrator's files (`libs/platform/detail/data_locations.hpp`). They read no environment, so every host tests them |
 | `paths_test.cpp` | `adl::platform::executable_path` names the test program that runs |
 | `arguments_test.cpp` | A program's arguments as UTF-8 (`adl::platform::arguments`, `path_from_utf8`). Functions of the text split and convert the Windows command line (`libs/platform/detail/command_line.hpp`). For this reason every case runs on every host. The cases are the documented quoting examples, an empty argument, spaces and quotes, and a trailing backslash. They also have an accented letter, Japanese, and a character outside the Basic Multilingual Plane. They also have half of a surrogate pair (U+FFFD) and bytes that are not UTF-8. The last case is a path made from such text that a directory then holds under that name |
 | `memory_test.cpp` | `Arena`, `BlockPool` and `StaticStorage`. Alignment. Exhaustion that gives a null result and never a write past the end. Marks and rewinding. Blocks that do not overlap and come back in any order. A block that is not the pool's, which the pool refuses |
@@ -261,7 +277,7 @@ and configures with `-DADL_BUILD_APP=ON`. The option does not change the first p
 | `tools/ci/test_publish_site.py` | `ci.publish_site`: the wiring of publishing the site between releases ([CI](ci.md#publishing-the-site-between-releases)). It holds `publish-site.yml`, `docs.yml`, `release.yml`, the `docs-site` action and `plan.json` to the list in `tools/docs/site_paths.json`. The publishing itself is in `icl-common-infra`, with its tests. It needs no `git` and no network. The job `Docs build (strict)` runs it too |
 | `tools/checks/check_doc_paths.ps1` | `docs.paths`: every repository path that a Markdown file names in a code span is a file or folder that the repository has. An example of a path is `apps/app/core` or `tools/ci/sync_cmake.py`. The case is the same. The check does not read fenced blocks. It does not check placeholders (`<name>`, `*`, `$HOME`), and it does not check a path that does not start at the repository root. It skips `deps/` and a short allow-list in the script. The allow-list holds a standard that is not in the repository, a planned folder and a file inside a package, each with its reason. Fix a stale path in the page. Use the allow-list for a path that is meant not to exist. The check needs `pwsh` |
 | `tests/system/check_notices.cmake` | `system.notices`: `NOTICES.txt` and `LICENSE.txt` are in the same folder as the executables. `NOTICES.txt` names what the build ships (Qt at the version that the build used, the typefaces, the publisher of the standards). It has the text of the terms (the LGPL and the OFL) and what the platform adds. It has no `{{placeholder}}` left. `LICENSE.txt` is the GPL |
-| `tests/packaging/check_install.cmake` | `system.install_consumer`: the development package ([Releasing](releasing.md#the-development-package)). The test installs its component into a scratch prefix. The headers, the CMake package and `LICENSE.txt` are there. The exported targets do not name the source tree, the build tree or a build-only target (`adl_warnings`, `adl_sanitizers`, `adl_coverage`, `adl_tracy`). A small program that the test builds against the package with `find_package(adl)` runs. The build registers the test only for an optimised build. The libraries of a Debug build carry the sanitizers, and a program that uses them must also be built with the sanitizers. Because of this, the test runs in `release.yml` and not on the Debug legs |
+| `tests/packaging/check_install.cmake` | `system.install_consumer`: the development package ([Releasing](releasing.md#the-development-package)). The test installs its component into a scratch prefix. The headers, the CMake package and `LICENSE.txt` are there. The exported targets do not name the source tree, the build tree or a build-only target (`adl_warnings`, `adl_sanitizers`, `adl_coverage`, `adl_tracy`). A small program that the test builds against the package with `find_package(adl)` runs. The build registers the test only for an optimised build. The libraries of a Debug build carry the sanitizers, and a program that uses them must also be built with the sanitizers. Because of this, the test runs on the Release builds of CI and in `release.yml` |
 | `tools/release/check_sbom_libraries.py` | `release.sbom_libraries`: the libraries that `tools/release/make_sbom.py` lists in the bill of materials are the ones that the development package installs, no more and no fewer. The package installs every `adl_install_library` under `libs` |
 
 ## The UI suite
@@ -353,7 +369,7 @@ of the port and against the fake. It also has everything that `adl_engine_tests`
 operations against a simulated target on the fake platform. Each program has two test cases of its own
 (`stack_storage_test.cpp`: a thread on a stack that the caller made, which only an RTOS port has).
 
-The last line of the Zephyr program is `All tests passed (36288 assertions in 227 test cases)`, on `native_sim` and in
+The last line of the Zephyr program is `All tests passed (36355 assertions in 231 test cases)`, on `native_sim` and in
 QEMU. The host under test is different: the port, on `native_sim` of Zephyr or on the FreeRTOS POSIX simulator. If you
 add a test to the lists of `tests/CMakeLists.txt`, add it to that file also. If you do not, the RTOS programs will not
 run it.
@@ -371,11 +387,15 @@ build/freertos-posix-sim/bin/adl_freertos_tests "[conformance]"           # Free
 `tests/platform/zephyr_smoke` is not part of this suite. It has a few checks (clock, memory, threads, a mutex, a queue,
 UDP) that run on a Cortex-M3 in QEMU. The toolchain of the Zephyr SDK builds it, with no exceptions
 (`tools/ci/zephyr_qemu_smoke.sh`). The Zephyr test program itself also runs on a Cortex-A9 in QEMU with that toolchain
-(`tools/ci/zephyr_qemu_suite.sh`). It runs the same 227 test cases.
+(`tools/ci/zephyr_qemu_suite.sh`). It runs the same 231 test cases.
 
 The RTOS programs do not run these tests. They are the codec and ARINC 665 unit tests (`adl_unit_tests`), the tests of the
-application, and the loopback integration test. The unit tests test code that the desktops already run. The loopback
-integration test runs the engine of the mock target over real sockets.
+target library (`adl_target_tests`), the tests of the application, and the loopback integration test. The unit tests
+test code that the desktops already run. The loopback integration test runs the engine of the mock target over real
+sockets.
+
+The target library runs on the RTOS simulators in another way. CI builds the examples `examples/zephyr` and
+`examples/freertos`, and `adl_load` loads each one (`tools/ci/zephyr_target.sh`, `tools/ci/freertos_target.sh`).
 [Platform abstraction](platform-abstraction.md#the-freertos-and-zephyr-ports) lists what the simulators leave open.
 
 ## Golden payloads
@@ -416,9 +436,29 @@ changes on purpose, change both and run `python tests/golden/make_golden_615a.py
 
 The script uses the same choices that
 [the codec page](arinc615a-codec.md#places-the-standard-is-unclear) lists. Because of this, it cannot show
-that they match another implementation (a [run against one](status.md#checked-against-another-implementation) did, for most of them). The packet examples of Appendix G are figures with no
+that they match another implementation. The [interoperability test](#interoperability-with-another-implementation)
+does that for some of them. The packet examples of Appendix G are figures with no
 bytes in them. For this reason the standard gives nothing to check the TFTP layouts against, except
 the `WAIT` and FIND examples and the RFCs.
+
+## Interoperability with another implementation
+
+The golden payloads come from this project's reading of the standards. These tests use data that code from someone
+else made. The other implementation is Thomas Vogt's open-source ARINC 665 and ARINC 615A tool suites.
+
+CI runs two checks with that data:
+
+- `tests/unit/other_tool_test.cpp` reads the media sets in `tests/fixtures/other_tool_sets`. The other tool wrote
+  them from input that this project invented for the test. `PROVENANCE.txt` records the version of the tool and the
+  command.
+- A case in `tests/unit/protocol_files_test.cpp` holds the codec to the bytes of a download request that the other
+  data loader sent.
+
+To make the fixtures again, follow `PROVENANCE.txt`. The tool is not part of this repository.
+
+The project also ran the programs against the two suites by hand, in both directions. CI does not do that run.
+[What has been checked](status.md#checked-against-another-implementation) lists what ran, what passed, the faults that
+the run found and what it did not exercise.
 
 ## Breaking the code on purpose
 
@@ -572,16 +612,17 @@ Because of this, it checks every byte that it reads.
 
 ## Known gaps
 
-- No test in CI runs against another implementation. The project ran [one by hand](status.md#checked-against-another-implementation), and keeps media sets that
-  it wrote as fixtures (`tests/fixtures/other_tool_sets`). The first things to confirm against real equipment are
-  [the choices of the codec](arinc615a-codec.md#places-the-standard-is-unclear)
+- No test in CI runs a live 615A operation against another implementation. CI only reads
+  [data that one made](#interoperability-with-another-implementation). The first things to confirm against real
+  equipment are [the choices of the codec](arinc615a-codec.md#places-the-standard-is-unclear)
   and [the choices of the engine](arinc615a-coverage.md#places-the-standard-is-unclear).
   The simulated target has a TFTP of its own, but the TFTP is the same reading of the standard.
 - The application ran against the simulated target and the mock target. The automated
   tests drive its window offscreen with Qt Quick Test, at one size and in the light theme. The script that takes the
   screenshots ([Screenshots](screenshots.md)) also drove the window on a real Windows desktop, in both colour
   schemes. This is not part of the automated tests.
-  `app.tests`, `app.qml` and the `ui.*` tests (ten `ui.tst_*` suites and `ui.window_state`) run on the three desktop legs.
+  `app.tests`, `app.qml` and the `ui.*` tests (eleven `ui.tst_*` suites, `ui.window_state` and `ui.licence_model`)
+  run on the three desktop legs.
 - The loopback integration test
   (`loopback.integration`) runs whole operations over real sockets, against the engine of the mock
   target on the same machine. Otherwise the runner runs on the fake platform. The conformance suite covers the
@@ -590,15 +631,12 @@ Because of this, it checks every byte that it reads.
   job builds them in this way for a Cortex-M3 (the `prj.conf` of the smoke program turns both off). That program
   does not run them. No job builds them in this way with the desktop compilers. They compile in this way under
   g++ 15 with `-fno-exceptions -fno-rtti`. The project checked this once by hand.
-- The golden payloads come from the same reading of the standard as the library.
-  No test yet checks anything against a load or a media set that another
-  tool wrote.
+- The golden payloads come from the same reading of the standard as the library. The fixtures from the other tool
+  cover only some of the formats and choices.
 - The random reference files and the Ethernet frame of Appendix L are not in the
   standard.
-- No tool other than this one read the trees that `adl_write_payloads` writes.
-- The macOS platform sources are not yet run on a Mac. The first CI run of
-  the platform layer is their first test. The Linux sources ran in a container
-  with GCC 15 under the sanitizers.
+- Nobody ran the macOS platform sources on a Mac by hand. CI builds and tests them on its macOS leg. The Linux
+  sources also ran in a container with GCC 15 under the sanitizers.
 - VxWorks has no sources. A port will use the conformance suite to find out
   where it differs. FreeRTOS and Zephyr ran the suite on simulators
   ([below](#the-rtos-test-programs)).

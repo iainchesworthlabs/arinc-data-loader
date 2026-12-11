@@ -1,7 +1,8 @@
 # Licensing
 
 This page is an engineering inventory. It lists the licence that applies to the project, what the project
-uses, and what is still open. It is not legal advice, and it does not change the licence.
+uses, and what is still open. It is not legal advice, and it does not change the licence. It covers this
+repository only. The paid tools of Pro and Enterprise are not in this repository, and they have their own terms.
 
 ## Summary
 
@@ -9,8 +10,8 @@ uses, and what is still open. It is not legal advice, and it does not change the
    (C++, QML, CMake, Python, shell and PowerShell) carry a one-line SPDX comment that names
    GPL-3.0-or-later. `REUSE.toml` gives every other file the same licence and the copyright
    holder, and it gives the fonts their own licence. `reuse lint` checks this.
-   The licence texts are in `LICENSES/`. The project also offers one part, the licence library, under the
-   BSD 2-Clause licence (item 7).
+   The licence texts are in `LICENSES/`. The project also offers two parts, the licence library and the owner's
+   licence tool, under the BSD 2-Clause licence (item 7).
 2. **The third-party code in use is a build tool (vcpkg) and a test framework
    (Catch2, BSL-1.0).** The project does not link either of them into anything that it distributes. At build
    time, the two RTOS test programs (`tests/platform/zephyr`, `tests/platform/freertos`) and the two
@@ -25,8 +26,9 @@ uses, and what is still open. It is not legal advice, and it does not change the
 
    The project copies one library into this repository: Monocypher 4.0.2 (`third_party/monocypher`), unmodified.
    It is under the BSD 2-Clause licence or CC0 1.0, at your choice (`REUSE.toml` and `LICENSES/` name both). It does
-   the Ed25519 signature check of a licence file in `libs/licence`. The three applications link `libs/licence`.
-   Because of this, Monocypher is in the notices that they show (`notices/fragments/monocypher.txt`). The vendored
+   the Ed25519 signature check of a licence file in `libs/licence`. The three applications link `libs/licence`,
+   and so do the commands `adl_load`, `adl_mock`, `adl_make_set` and `adl_licence`. Because of this, Monocypher
+   is in the notices that the applications show (`notices/fragments/monocypher.txt`). The vendored
    directory is outside the rule that holds the preprocessor count at zero (`tools/preprocessor-exclude.txt`),
    because the code is C and uses the preprocessor.
 
@@ -57,14 +59,15 @@ uses, and what is still open. It is not legal advice, and it does not change the
    The About dialogs name Archivo and its licence. The Licences dialog
    contains both OFL texts.
 
-7. **The project offers the licence library under two licences.** Its own files carry
-   `GPL-3.0-or-later OR BSD-2-Clause`, and you can use them under either one. The files are:
+7. **The project offers the licence library and the owner's licence tool under two licences.** Their own files
+   carry `GPL-3.0-or-later OR BSD-2-Clause`, and you can use them under either one. The files are:
    - The headers, the sources and the build files of `libs/licence`. The sources are the signed-file
      reader, the strict JSON reader, the Ed25519 wrapper, the licence states and the words.
    - Its tests in `tests/licence`.
    - The golden data its tests compare against. These are `tests/golden/golden_licence.hpp` and the
      script that writes it, `tests/golden/make_golden_licence.py`.
    - The fuzz harness in `libs/licence/fuzz` and its seeds.
+   - [The owner's licence tool](licence-owner-tool.md) in `tools/licence`, with its fuzz harness and seeds.
 
    The texts are `LICENSES/GPL-3.0-or-later.txt` and `LICENSES/BSD-2-Clause.txt`. The reason for two
    licences is this. Software outside this repository, which is not under the GPL, uses the

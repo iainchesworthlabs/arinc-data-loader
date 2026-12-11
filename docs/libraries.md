@@ -4,8 +4,8 @@
 only run the programs need the [user's guide](user-guide/index.md).*
 
 Each release has a **development package** next to the programs. The package contains the headers, the static
-libraries and a CMake package called `adl`. It contains the libraries that do not need Qt. These libraries include
-no operating-system header themselves:
+libraries and a CMake package called `adl`. It contains the libraries that do not need Qt. A program that uses them
+needs no operating-system header:
 
 | Target | What it is |
 | --- | --- |
@@ -16,6 +16,9 @@ no operating-system header themselves:
 | `adl::media_tree` | A media set as a directory tree on disk |
 | `adl::loader_core` | What the loader does besides showing a window. It reads a media set on disk and checks it into a report. It also has the index of its files, the folder that a download goes into and a target's address. It makes one operation and runs it against a target. It has the record of an operation, with the recorder that fills it and the writer of the [file that holds it](file-reference.md#the-operation-record) |
 | `adl::platform` | The platform interfaces (files, memory, threads, clock, UDP sockets, queues) and this host's implementation of them |
+
+The package of release 1.0.0-alpha.1 does not have `adl::arinc615a_target`. The target is newer than that release.
+To use it now, build it from the `develop` branch.
 
 [Releasing](releasing.md#the-development-package) lists what is not in the package, and why. The pages that
 describe the design are [Architecture](architecture.md), [Platform abstraction](platform-abstraction.md),
@@ -118,12 +121,16 @@ for another system, or a test, can drive the engine itself with no network.
 [ARINC 615A engine](arinc615a-engine.md) describes the interfaces, the memory that the engine needs and the
 choices that the project made where the standard is unclear.
 
-For the other end of the link, `adl::arinc615a_target` is a target: it answers a data loader and checks each load as it arrives. [The ARINC 615A target](arinc615a-target.md) says how to put it in your equipment.
+`adl::arinc615a_target` is the other end of the link. It answers a data loader and checks each load as it arrives.
+[The ARINC 615A target](arinc615a-target.md) says how to put it in your equipment.
 
-The code has been checked against [one other implementation](status.md#checked-against-another-implementation) of the standards, and against no real equipment.
+The project checked the code against [one other implementation](status.md#checked-against-another-implementation) of
+the standards, and against no real equipment.
 [The user's guide](user-guide/files-and-limits.md#what-has-not-been-checked) says what the project checked and how.
 
 ## Zephyr and FreeRTOS
 
-The development package is for the three desktops. Projects of their own build the experimental Zephyr and FreeRTOS ports. This package does not build them.
-[Building](building.md#zephyr-and-freertos) says how to build them.
+The development package is for the three desktops. It does not build the experimental Zephyr and FreeRTOS ports.
+Projects of their own build them. [Building](building.md#zephyr-and-freertos) says how.
+
+The folders `examples/zephyr` and `examples/freertos` each hold a complete ARINC 615A target that you can start from.

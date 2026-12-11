@@ -12,7 +12,7 @@ This page is for engineers, technicians and programmers. They need to know in on
 
 ## The evidence levels
 
-Levels 1 to 6 are checks that the project made itself, with code that it wrote. Levels 7 and 8 are checks against something that the project did not write. The levels are not a ranking of the first six.
+Levels 1 to 6 are checks that the project made itself, with code that it wrote. Level 7 is a check against something that the project did not write. The levels are not a ranking of the first six.
 
 | Level | What it means | What it does not show |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ Levels 1 to 6 are checks that the project made itself, with code that it wrote. 
 | 4. Loopback sockets | `loopback.integration` runs the loader's runner over the real host's UDP sockets on 127.0.0.1 against the mock target's engine | Anything between two machines. The mock target's TFTP is the same second implementation. This level checks the sockets and the runner. It does not check the choices that the project made where the standard is unclear |
 | 5. Whole programs on Windows | The three programs run together on one Windows machine, and a script drives them through the whole demonstration. The system tests also start each program on all three desktops. Each program must draw its first window and exit with 0 | Linux and macOS by hand. More than one machine |
 | 6. Simulator | The platform conformance suite and the 615A engine tests run on an RTOS simulator. The simulators are FreeRTOS on its POSIX simulator port, Zephyr on `native_sim`, and Zephyr on QEMU. On QEMU, a Cortex-A9 runs the whole suite and a Cortex-M3 runs a smoke program without exceptions | A board: interrupts, a real link, real flash |
-| 7. Another tool | One of three things happens. Another tool reads a media set that this project wrote. Or this project reads a media set that another tool wrote. Or the project exchanges the 615A dialogue with another vendor's loader or target | Done once, against one implementation ([below](#checked-against-another-implementation)) |
+| 7. Another tool | One of three things happens. Another tool reads a media set that this project wrote. Or this project reads a media set that another tool wrote. Or the project exchanges the 615A dialogue with the loader or target of another author | Behaviour that the run did not exercise. The project did this once, against one implementation ([below](#checked-against-another-implementation)) |
 
 ### How the tests were tested
 
@@ -44,33 +44,33 @@ The columns are the levels above. The table uses these entries.
 - **via X** means that the component runs inside the tests of X and has no tests of its own at this level.
 - **partly** means that the notes below explain the entry.
 
-| Component | 1 Unit | 2 Second impl. | 3 Simulated target | 4 Loopback | 5 Windows | 6 Simulator | 7 Real equipment | 8 Another tool |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ARINC 665 library | yes | yes | via engine | via engine | via programs | partly | none | yes |
-| 615A codec | yes | yes | via engine | via engine | via programs | via engine | none | yes |
-| 615A engine | yes | partly | yes | yes | via programs | yes | none | yes |
-| 615A target | yes | none | yes | yes | none | yes | none | yes |
-| Runner | yes | none | yes | yes | via programs | yes | none | yes |
-| Media tree | yes | none | n/a | n/a | via programs | n/a | none | yes |
-| Loader (`adl_app`) | yes | n/a | yes | via runner | yes | n/a | none | none |
-| Generator (`adl_media_gen`) | yes | n/a | n/a | n/a | yes | n/a | none | none |
-| Mock target (`adl_mock_target`) | yes | n/a | yes | yes | yes | n/a | none | partly |
-| Platform layer (`adl::platform`) | yes | yes | n/a | yes | via programs | yes | none | none |
+| Component | 1 Unit | 2 Second impl. | 3 Simulated target | 4 Loopback | 5 Windows | 6 Simulator | 7 Another tool |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ARINC 665 library | yes | yes | via engine | via engine | via programs | partly | yes |
+| 615A codec | yes | yes | via engine | via engine | via programs | via engine | yes |
+| 615A engine | yes | partly | yes | yes | via programs | yes | yes |
+| 615A target | yes | none | yes | yes | none | yes | yes |
+| Runner | yes | none | yes | yes | via programs | yes | yes |
+| Media tree | yes | none | n/a | n/a | via programs | n/a | yes |
+| Loader (`adl_app`) | yes | n/a | yes | via runner | yes | n/a | none |
+| Generator (`adl_media_gen`) | yes | n/a | n/a | n/a | yes | n/a | none |
+| Mock target (`adl_mock_target`) | yes | n/a | yes | yes | yes | n/a | partly |
+| Platform layer (`adl::platform`) | yes | yes | n/a | yes | via programs | yes | none |
 
 ### Where each entry comes from
 
-- **615A target.** Levels 1, 3 and 4: `tests/target` and `tests/loopback/target_command_test.cpp` ([The ARINC 615A target](arinc615a-target.md#what-has-been-run)). Level 6: the examples for Zephyr (`native_sim`) and FreeRTOS (the POSIX simulator), loaded by `adl_load` in CI. Level 8: the other implementation's loader ran every operation against it, on Linux and on Zephyr.
-- **Mock target.** Level 8 is `partly` because the other implementation ran against `adl_mock`, which has the same engine and no window.
+- **615A target.** Levels 1, 3 and 4: `tests/target` and `tests/loopback/target_command_test.cpp` ([The ARINC 615A target](arinc615a-target.md#what-has-been-run)). Level 6: the examples for Zephyr (`native_sim`) and FreeRTOS (the POSIX simulator), which `adl_load` loads in CI. Level 7: the loader of the other implementation did every operation against it, on Linux and on Zephyr.
+- **Mock target.** Level 7 is `partly` because the other implementation ran against `adl_mock`, which has the same engine and no window.
 - **ARINC 665 library.**
   - Levels 1 and 2: see [ARINC 665-3 coverage](arinc665-coverage.md#in-short) and [Testing](testing.md#golden-payloads).
   - Level 3: an upload loads a media set that `build_media_set` builds ([ARINC 615A engine](arinc615a-engine.md#what-has-been-checked-and-what-has-not)).
   - Level 4: the loopback test builds its load with the library.
   - Level 6: the simulators do not run `adl_unit_tests`, the tests of the codec and of ARINC 665. The library runs on the simulators inside the engine tests ([Testing](testing.md#the-rtos-test-programs)). The Zephyr job on QEMU also compiles the library without exceptions.
-  - Levels 7 and 8: see [ARINC 665-3 coverage](arinc665-coverage.md#not-yet-verified).
+  - Level 7: [the run against another implementation](#checked-against-another-implementation). Its media sets are test fixtures in `tests/fixtures/other_tool_sets`, and `tests/unit/other_tool_test.cpp` reads them.
 - **615A codec.**
   - Levels 1 and 2: see [ARINC 615A codec](arinc615a-codec.md#what-has-been-checked-and-what-has-not).
   - The other levels are those of the engine.
-  - Levels 7 and 8: see the same section ("Not checked: against any other implementation of 615A").
+  - Level 7: [the run against another implementation](#checked-against-another-implementation).
 - **615A engine.**
   - Levels 1 and 3: see [ARINC 615A engine](arinc615a-engine.md#what-has-been-checked-and-what-has-not).
   - Level 2 is "partly". The simulated target's TFTP is a second implementation of the transfer, but the state machines and operations have no second implementation.
@@ -105,11 +105,11 @@ The columns are the levels above. The table uses these entries.
 
 | Platform | Status | What has run |
 | --- | --- | --- |
-| Windows | Supported | CI builds and tests it (MSVC, the Debug preset under AddressSanitizer, on every change). The release workflow builds and tests the Release preset. The project used it by hand |
-| Linux | Supported | CI builds and tests it (GCC, the Debug preset under AddressSanitizer and UBSan). The maintainer ran it in a container (GCC 15, Debug under AddressSanitizer and UBSan, and Release). Nobody drove the windows by hand |
-| macOS | Supported, not tried by hand | CI builds and tests it (AppleClang, the Debug preset under AddressSanitizer and UBSan). Nobody ran it on a Mac by hand |
-| FreeRTOS | Experimental | CI builds it. The conformance suite and the 615A engine tests run on the kernel's POSIX simulator port. The setup is FreeRTOS-Kernel V11.2.0, lwIP 2.2.1 over its loopback interface, and littlefs on a RAM block device. Nobody built it with an embedded toolchain |
-| Zephyr | Experimental | CI builds it. The conformance suite and the 615A engine tests run on `native_sim` (Zephyr 4.4.2, its own IPv4/UDP stack over its loopback interface, littlefs on simulated flash). The whole suite also runs on QEMU as a Cortex-A9 with the Zephyr SDK's own toolchain. A smoke program runs on a Cortex-M3 without exceptions. No board ran it |
+| Windows | Supported | CI builds and tests it with MSVC, in a Release build and in a build with AddressSanitizer. The release workflow builds, tests and packages the Release preset. The project used it by hand |
+| Linux | Supported | CI builds and tests it with GCC (Release and Debug) and with Clang (AddressSanitizer with UBSan, and ThreadSanitizer). The maintainer ran it in a container (GCC 15, Debug under AddressSanitizer and UBSan, and Release). Nobody drove the windows by hand |
+| macOS | Supported, not tried by hand | CI builds and tests it with AppleClang, in a Release build. Nobody ran it on a Mac by hand |
+| FreeRTOS | Experimental | CI builds it. The conformance suite and the 615A engine tests run on the kernel's POSIX simulator port. The setup is FreeRTOS-Kernel V11.2.0, lwIP 2.2.1 over its loopback interface, and littlefs on a RAM block device. CI also builds the example target and loads it with `adl_load`. Nobody built it with an embedded toolchain |
+| Zephyr | Experimental | CI builds it. The conformance suite and the 615A engine tests run on `native_sim` (Zephyr 4.4.2, its own IPv4/UDP stack over its loopback interface, littlefs on simulated flash). The whole suite also runs on QEMU as a Cortex-A9 with the Zephyr SDK's own toolchain. A smoke program runs on a Cortex-M3 without exceptions. CI also builds the example target and loads it with `adl_load`. No board ran it |
 | QNX Neutrino | Port written | Code exists. The selector accepts it only if you give `-DADL_ACCEPT_UNBUILT_PLATFORM=ON` |
 | INTEGRITY 5.0.8 (GHS) | Unbuilt | Code exists. Nobody compiled or ran it. No GHS toolchain exists on the project's machines |
 | INTEGRITY-178B (GHS) | Unbuilt | Code exists. Nobody compiled it. `Threading::spawn` and the `FileSystem` are `unsupported` on purpose |
@@ -119,17 +119,17 @@ The columns are the levels above. The table uses these entries.
 
 ### What CI and the release workflow build and run
 
-| Desktop | CI, on every change | Release workflow |
+| Desktop | CI, before a change merges | Release workflow |
 | --- | --- | --- |
-| Windows | `Windows (MSVC)`: runs on `windows-2025-vs2026`, builds the preset `windows-msvc-debug` warning-free (`/W4 /WX`) with AddressSanitizer, and runs all of ctest | `Windows (MSVC, Release)`: builds `windows-msvc-release` and runs ctest (every tier) on the optimised build. Then it packages the build, unpacks the package and starts the programs with no Qt in the environment |
-| Linux | `Linux (GCC)`: runs on `ubuntu-26.04`, builds `linux-gcc-debug` warning-free with AddressSanitizer and UBSan, and runs all of ctest. `Coverage (Linux, GCC)` also enforces the coverage minimum | `Linux (GCC, Release)`: as above for `linux-gcc-release` |
-| macOS | `macOS (AppleClang)`: runs on `macos-26` (Apple silicon), builds `macos-clang-debug` warning-free with AddressSanitizer and UBSan, and runs all of ctest | `macOS (AppleClang, Release)`: as above for `macos-clang-release` |
+| Windows | `Windows (MSVC, Release)` and `Windows (MSVC, ASan)` on `windows-2025-vs2026`. Both build without warnings (`/W4 /WX`) and run all of ctest | `Windows (MSVC, Release)`: builds `windows-msvc-release` and runs ctest (every tier) on the optimised build. Then it packages the build, unpacks the package and starts the programs with no Qt in the environment |
+| Linux | `Linux (GCC, Release)`, `Linux (GCC, Debug)`, `Linux (Clang, ASan and UBSan)` and `Linux (Clang, TSan)` on `ubuntu-26.04`. All build without warnings and run ctest. The ThreadSanitizer job leaves out the tests that run Qt threads. `Coverage (Linux, GCC)` also enforces the coverage minimum | `Linux (GCC, Release)`: as above for `linux-gcc-release` |
+| macOS | `macOS (AppleClang, Release)` on `macos-26` (Apple silicon). It builds without warnings and runs all of ctest | `macOS (AppleClang, Release)`: as above for `macos-clang-release` |
 
-The release workflow also builds a program against the development package and writes the software bill of materials. On a version tag it signs and attests the files. No other job compiles the Release configuration. The three simulator jobs (`Zephyr (native_sim)`, `FreeRTOS (POSIX simulator)` and `Zephyr (QEMU, SDK toolchain)`) are not required checks. The sources are [CI](ci.md#the-jobs-in-ciyml) and [Releasing](releasing.md).
+A pull request that is ready for review runs only some of these jobs. The merge queue runs all of them. The release workflow also builds a program against the development package and writes the software bill of materials. On a version tag it signs and attests the files. The three simulator jobs (`Zephyr (native_sim)`, `FreeRTOS (POSIX simulator)` and `Zephyr (QEMU, SDK toolchain)`) are not required checks. The sources are [CI](ci.md#the-jobs-in-ciyml) and [Releasing](releasing.md).
 
 ## Checked against another implementation
 
-On 2026-12-10 the project ran its programs against Thomas Vogt's [ARINC 665](https://git.thomas-vogt.de/avionics/arinc-665) (commit `b2ffa0a`) and [ARINC 615A](https://git.thomas-vogt.de/avionics/arinc-615a) (commit `44f816d`) tool suites, which are open source and written independently of this project. The project built them, with a one-line change so that they compile with GCC 14, and ran them as programs. None of their code is in this project.
+On 2026-12-10 the project ran its programs against Thomas Vogt's tool suites for [ARINC 665](https://git.thomas-vogt.de/avionics/arinc-665) (commit `b2ffa0a`) and [ARINC 615A](https://git.thomas-vogt.de/avionics/arinc-615a) (commit `44f816d`). They are open source, and their author wrote them independently of this project. The project made a one-line change so that they compile with GCC 14. Then it ran them as programs. None of their code is in this project.
 
 | What ran | Result |
 | --- | --- |
@@ -142,18 +142,27 @@ On 2026-12-10 the project ran its programs against Thomas Vogt's [ARINC 665](htt
 | The `checksum` option with each of its five types, the `port` option, and user defined data in a download list | Passed |
 | Wireshark's ARINC 615A decoder reads the captured traffic, with no malformed packet | Passed |
 
-The first run did not pass everything. It found these faults in this project, which are fixed:
+The first run did not pass everything. It found these faults in this project. All of them are now corrected.
 
-- The list of a media defined download of two or more files was laid out wrongly. Neither side could download more than one file by name from the other.
+- The list of a media defined download of two or more files was laid out wrongly. Because of this, neither side was able to download more than one file by name from the other.
 - The loader refused a file that arrived before the target's acknowledgement of the loader's list.
 - The mock target read only the first load of an upload of two, and said the upload was complete.
 - The mock target asked for files with the header file's check value, not the 16-bit CRC.
-- The library refused a two-member set that lists its list files member by member. It now reads it, with a finding.
+- The library refused a two-member set in which each member lists only its own list files. It now reads the set and reports a finding.
 - A sample media set had a batch that named a load the set did not have.
 
-Where the standards are unclear, the two agree on these choices: the order of the files in the Load CRC (header, data, support), the layout of a support file's entry, that the length of a text in a protocol file counts its terminator, that the first status file is number 0, the form of the checksum option's value and the form of a ratio.
+Where the standards are unclear, the two implementations agree on these choices:
 
-**What this does not show.** It is one other implementation, by one author, and its target is an example program and not a piece of equipment. The runs did not exercise WAIT, abort, refusal, lost datagrams or time-outs, nor Supplements 2 and 4 of ARINC 615A.
+- the order of the files in the Load CRC (header, data, support)
+- the layout of the entry of a support file
+- the length of a text in a protocol file includes its terminator
+- the first status file has number 0
+- the form of the value of the checksum option
+- the form of a ratio
+
+Media sets that the other tool wrote are now test fixtures in `tests/fixtures/other_tool_sets`. The tests of `tests/unit/other_tool_test.cpp` read them in every CI build. `PROVENANCE.txt` in that folder records how the project made them.
+
+**What this does not show.** It is one other implementation, by one author. Its target is an example program and not a piece of equipment. The runs did not exercise WAIT, abort, refusal, lost datagrams or time-outs. They also did not exercise Supplements 2 and 4 of ARINC 615A.
 
 ## What is not done
 
@@ -176,7 +185,7 @@ The project builds the Pro and Enterprise tools in a private repository. This is
 - **The rig, records, lab and media tools** (`adl_rig`, `adl_records`, `adl_lab` and `adl_media`). Their tests run against stand-ins for the free commands. The project has also been running each of them by hand against the real free commands on Windows, and fixing what it finds.
 - **The conformance kit** (`adl_conformance`). On one Windows computer, on loopback, the kit ran every case on every operation it applies to. It ran them against `adl_mock --scenario` and `adl_load --scenario` of version 0.1.2. That was 131 runs. Of these, 88 ended as expected. 41 only say what happened. 1 ended differently from what the kit expected. For 1 run, the kit was unable to judge the result. The project then ran the whole library again in WSL Debian (GCC 14) on the same computer, with the same counts. The project did not run it on macOS or on a Linux computer that is not WSL. It did not run it against a target other than `adl_mock`, or against a loader other than `adl_load` ([the conformance kit](conformance-kit.md)).
 - **The qualification kit generator** (`adl_qualkit`). It ran once on a checkout of the public `develop` branch, and its author read the result. No assessor has seen the kit. The seven items for people to write are templates that nobody has written ([the qualification kit](qualification-kit.md)).
-- **The platform pack** (`adl_platform`). The project ran the tool on the Windows platform of the public `develop` branch (commit 3de348d, MSVC 19.51, Debug). `check` found 0 errors and 0 warnings. `run` passed 79 of 79 tests of the platform suite in 78.8 seconds. It also passed 79 of 79 on a copy of the Windows platform that sits outside the checkout. The runs on Linux (Debian 13 under WSL2, GCC 14.2) are not yet a pass. 78 of 79 tests passed. Nobody has looked into the one that failed. It did not run with QNX, INTEGRITY, VxWorks, FreeRTOS or Zephyr, with a run-prefix, on a board, or with an embedded toolchain. The tool used for the sample run was a development build, which checks no licence ([the platforms page](platforms.md)).
+- **The platform pack** (`adl_platform`). The project ran the tool on the Windows platform of the public `develop` branch (commit 3de348d, MSVC 19.51, Debug). `check` found 0 errors and 0 warnings. `run` passed 79 of 79 tests of the platform suite in 78.8 seconds. It also passed 79 of 79 on a copy of the Windows platform that sits outside the checkout. The runs on Linux (Debian 13 under WSL2, GCC 14.2) are not yet a pass. 78 of 79 tests passed. Nobody has looked into the one that failed. On Linux, it also built and ran the FreeRTOS test project (POSIX simulator) and the Zephyr test project (`native_sim`), and their tests passed. It did not run with QNX, INTEGRITY or VxWorks, with a run-prefix, on a board, or with an embedded toolchain. The tool used for the sample run was a development build, which checks no licence ([the platforms page](platforms.md)).
 
 ### Conditions not tried
 
@@ -204,7 +213,6 @@ The sources for this group are [Where files go, and limits](user-guide/files-and
   - A FreeRTOS build with an embedded toolchain.
 - Nobody compiled the two INTEGRITY ports. VxWorks has no code.
 - "No allocation after start-up" is a goal and is not a fact. `adl::arinc665` allocates. The platform layer also allocates for each handle ([Platform abstraction](platform-abstraction.md#gaps-and-risks)).
-- There is no program for the target side. The libraries build for the platform of a target. `adl_mock_target` answers on a desktop for demonstrations ([Roadmap](roadmap.md#3-arinc-615a), [Building](building.md#what-cmake-builds)).
 
 ### Packages and profiling
 

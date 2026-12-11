@@ -24,7 +24,9 @@ These pages describe what the code does. The source is open. [How to check this]
 - The loader also answers the target on 2 ports. The first is a port of its own, which is 59 unless you change it in Preferences. The second is a port that the system chooses for each transfer.
 - The loader reads and sends no computer name, user name, operating system, network adapter address or program version. As with any network traffic, the target can see the address and ports that the loader sends from.
 
-**The mock target** listens only after you press Start. It answers FIND and the loader's requests on UDP ports 1001 and 59 (you can change both). It sends fixed sample data and the 5 FIND fields that you set in its window. If you tick "This computer only (127.0.0.1)", it listens on no network.
+**The mock target** listens only after you press Start. It answers FIND and the loader's requests on UDP ports 1001 and 59 (you can change both). It sends sample information and the 5 FIND fields that you set in its window. In a download, it sends the files in the `holds` folder of its storage folder, or a sample file if there are none. If you tick "This computer only (127.0.0.1)", it listens on no network.
+
+**The command-line programs.** `adl_load` sends what the data loader sends. `adl_mock` and `adl_target` answer a data loader on the network, as the mock target does. They keep files in the folders that you name. `adl_make_set`, `adl_write_payloads` and `adl_licence` do not use the network.
 
 **The programs do not encrypt or authenticate any of this.** ARINC 615A over TFTP has neither. So anything on the path between the loader and the target can read or change the data that the loader and the target send. The loader does not decide that a target is genuine.
 
@@ -51,7 +53,7 @@ A profiling build that you make from source with `ADL_ENABLE_TRACY` switched on 
 
 ## This website
 
-The company's own website serves these pages. The site sets no cookies, runs no analytics and loads nothing from other sites. The company's own statement is on its <a href="/privacy/">privacy page</a>. The contact form on the [Support](support.md#talk-to-us) page is the one place where the website collects what you type. <a href="/privacy/#contact-form">The privacy page</a> says what the website keeps and for how long.
+The company's own website serves these pages. The site sets no cookies and runs no analytics. The front pages load nothing from other sites. The pages of the guide and the pages for programmers ask GitHub for facts about the source repository, for example the number of stars. Your browser sends that request, so GitHub sees your network address. The company's own statement is on its <a href="/privacy/">privacy page</a>. The contact form on the [Support](support.md#talk-to-us) page is the one place where the website collects what you type. <a href="/privacy/#contact-form">The privacy page</a> says what the website keeps and for how long.
 
 ## How to check this
 

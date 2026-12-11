@@ -8,9 +8,9 @@ first. These are the packages:
 
 | System | Package | To start |
 | --- | --- | --- |
-| Windows (x86-64) | `arinc-data-loader-<version>-windows-x86_64.zip` | Unpack the folder. Double-click `adl_app.exe` (or `adl_media_gen.exe`, `adl_mock_target.exe`) |
+| Windows (x86-64) | `arinc-data-loader-<version>-windows-x86_64-testsigned.zip` | Unpack the folder. Double-click `adl_app.exe` (or `adl_media_gen.exe`, `adl_mock_target.exe`) |
 | Linux (x86-64) | `arinc-data-loader-<version>-linux-x86_64.tar.gz` | Unpack the archive. Run `bin/adl_app`. The archive also has `.desktop` files and icons for a launcher |
-| macOS 14.4 or later (Apple silicon) | `arinc-data-loader-<version>-macos-arm64.dmg` | Open the disk image. Drag the applications onto the `Applications` link |
+| macOS 14.4 or later (Apple silicon) | `arinc-data-loader-<version>-macos-arm64.dmg` | Open the disk image. Drag the applications onto the `Applications` link. The command-line programs are in the `tools` folder of the image |
 
 The packages are **not signed for any operating system's store**. Windows SmartScreen, macOS Gatekeeper and similar
 checks can warn you the first time a program starts. The reason is that the project has no certificate that they trust.
@@ -24,7 +24,7 @@ commands. For work, use a Release build: `windows-msvc-release` on Windows, `lin
 `macos-clang-release` on a Mac. The Debug builds are for developers. On Windows, the Debug builds cannot open the file
 dialogs of the system (see [Building](../building.md#presets)).
 
-A build puts these programs in `build/<preset>/bin`. A package has the same 7 programs:
+A build puts these programs in `build/<preset>/bin`. A package has the same 8 programs:
 
 | File | Program |
 | --- | --- |
@@ -36,6 +36,9 @@ A build puts these programs in `build/<preset>/bin`. A package has the same 7 pr
 | `adl_make_set` | A command-line tool that makes a media set from a description file. It also checks a media set and says what the set holds |
 | `adl_load` | A command-line program that runs one operation on one target with no window. With `serve`, it runs several operations at once. Scripts and other programs use it |
 | `adl_licence` | A command-line tool that shows the licence on this computer. It also imports or removes a licence file ([Your licence and edition](licence.md#with-the-command-line)) |
+
+A build from the current source also makes `adl_target`, an example of a target. No release package holds it. See
+[The command adl_target](../target-command.md).
 
 On Windows, the build copies the Qt libraries next to the programs. You can start each program from any folder.
 Double-click the program, or run it from a shell. A Linux build finds Qt where the build found it. The Linux package has

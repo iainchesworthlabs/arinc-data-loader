@@ -2,7 +2,7 @@
 template: marketing.html
 title: Licensing
 title_tag: "Licensing: ARINC Data Loader"
-description: Every edition of ARINC Data Loader is free software under the GNU General Public License, version 3 or later. What that gives you, what the paid editions add, and the licences of the parts it carries.
+description: The programs and libraries of ARINC Data Loader are free software under the GNU General Public License, version 3 or later. What that gives you, what the paid editions add, and the licences of the parts it carries.
 layout: prose
 ---
 <!-- OWNER DECISION: the paid editions' terms (seats, support, supported versions, updates, warranty and liability) are not decided.
@@ -13,13 +13,13 @@ layout: prose
 
 # Licensing
 
-Every edition of ARINC Data Loader is free software under the GNU General Public License, version 3 or later. The paid editions add support and evidence. They do not change the licence of the code. They take nothing away from it. [Pricing](pricing.md) compares the editions.
+The programs and libraries of ARINC Data Loader are free software under the GNU General Public License, version 3 or later. This is true in every edition. The paid editions add support, evidence and tools. The paid tools are separate programs, with licence terms of their own. A paid edition takes nothing away from the free software. [Pricing](pricing.md) compares the editions.
 
 ## What the licence gives you
 
-- You can use, study, change and share the programs and the libraries. The licence text is in the file `LICENSE`, in the repository and in every package.
+- You can use, study, change and share the programs and the libraries. The licence text is in the file `LICENSE` in the repository, and in `LICENSE.txt` in every package.
 - If you distribute a program that includes the libraries, or a changed version of them, the licence's terms apply to what you distribute. One term is that you must offer its source under the same licence. Get your own advice for your case.
-- Under the licence, the programs and the libraries have no warranty. The About dialog of each program says this.
+- Under the licence, the programs and the libraries have no warranty. The About dialog of each program with a window says this.
 
 ## The editions
 
@@ -33,7 +33,7 @@ The licence file of a paid edition is a record of what you bought. The Community
 
 ## The parts it carries
 
-The programs include Qt 6.12, which they link dynamically under the GNU Lesser General Public License, version 3. They also include the Archivo and Noto Sans Hebrew typefaces under the SIL Open Font License, version 1.1. Each program lists each part with its terms in About, then Licences. `NOTICES.txt` in every package lists them too.
+The programs with windows include Qt 6.12, which they link dynamically under the GNU Lesser General Public License, version 3. They also include the Archivo and Noto Sans Hebrew typefaces under the SIL Open Font License, version 1.1. To check the signature of a licence file, the programs use Monocypher, under the BSD 2-Clause licence or CC0 1.0. Each program with a window lists each part with its terms in About, then Licences. `NOTICES.txt` in every package lists them too.
 
 ## The standards
 

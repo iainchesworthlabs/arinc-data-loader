@@ -34,8 +34,8 @@ Each check answers a different question. Use the checks that you can:
 
 The public key is [`docs/signing-key.asc`](signing-key.asc) in this repository. The same file is in each
 release as `arinc-data-loader-release-key.pgp`. The project signed release 0.1.0 with an earlier key, `C6B4 AD93 067E B501 F450  5BCF 3FF3 6825 5329 8A53`. That release lists
-`SHA256SUMS`. For that release, use `SHA256SUMS` and `sha256sum` in the steps below. The key is **not** on a
-keyserver.
+`SHA256SUMS`. For that release, use `SHA256SUMS` and `sha256sum` in the steps below. A different workflow made its
+attestation, so leave out `--signer-workflow` in step 3. The key is **not** on a keyserver.
 
 Do not trust a key because it came with the download. Compare the fingerprint above with
 the fingerprint in [SECURITY.md](../SECURITY.md), which is a separate file. Also compare it with the
@@ -50,10 +50,10 @@ gpg --import arinc-data-loader-release-key.pgp     # or docs/signing-key.asc fro
 gpg --fingerprint 8149254C41894DBE       # compare with the table above, character by character
 
 gpg --verify SHA512SUMS.asc SHA512SUMS
-gpg --verify arinc-data-loader-0.1.2-linux-x86_64.tar.gz.asc arinc-data-loader-0.1.2-linux-x86_64.tar.gz
+gpg --verify arinc-data-loader-1.0.0-alpha.1-linux-x86_64.tar.gz.asc arinc-data-loader-1.0.0-alpha.1-linux-x86_64.tar.gz
 ```
 
-A good signature says `Good signature from "ARINC Data Loader Releases <...>"`. gpg also prints
+A good signature says `Good signature from "Iain Chesworth Labs Releases <...>"`. gpg also prints
 `WARNING: This key is not certified with a trusted signature!` unless you have signed the key
 yourself. This warning is normal. The fingerprint comparison above is the check.
 
@@ -66,7 +66,7 @@ shasum -a 512 --check SHA512SUMS                  # macOS
 
 ```powershell
 # Windows: compare by eye with the line in SHA512SUMS
-Get-FileHash -Algorithm SHA512 .\arinc-data-loader-0.1.2-windows-x86_64.zip
+Get-FileHash -Algorithm SHA512 .\arinc-data-loader-1.0.0-alpha.1-windows-x86_64-testsigned.zip
 ```
 
 A signature on `SHA512SUMS` covers every file that it lists. A good signature on `SHA512SUMS` and a matching
@@ -77,12 +77,12 @@ sum are as good as a signature on the file.
 Use the [GitHub CLI](https://cli.github.com/) (`gh`). Run `gh auth login` first. Then run:
 
 ```sh
-gh attestation verify arinc-data-loader-0.1.2-linux-x86_64.tar.gz \
+gh attestation verify arinc-data-loader-1.0.0-alpha.1-linux-x86_64.tar.gz \
     --repo iainchesworthlabs/arinc-data-loader \
     --signer-workflow iainchesworthlabs/icl-common-infra/.github/workflows/release-publish.yml
 ```
 
-It prints the commit and the workflow run that the file came from. The option `--source-ref refs/tags/v0.1.2`
+It prints the commit and the workflow run that the file came from. The option `--source-ref refs/tags/v1.0.0-alpha.1`
 also pins the tag. If you do not have `gh`, find the attestation on the
 [attestations page](https://github.com/iainchesworthlabs/arinc-data-loader/attestations) of the release.
 
@@ -102,7 +102,7 @@ tools/release/verify_release.sh ./downloaded-release docs/signing-key.asc
 
 ## What the packages are, and what they are not
 
-- **The packages are not code-signed by a certificate that operating systems trust.** The four
+- **The packages are not code-signed by a certificate that operating systems trust.** The
   Windows programs have an Authenticode signature from the organisation's test certificate. The name of the package includes
   `-testsigned`. The name of a build without signing includes `-unsigned`. On macOS, there is no Developer ID signature and no notarisation. The PGP signature above is the
   project's own. Expect the system to show a warning the first time:
@@ -114,7 +114,7 @@ tools/release/verify_release.sh ./downloaded-release docs/signing-key.asc
     An Apple-silicon Mac needs an ad hoc signature to run them at all. First verify the disk image. Then
     open the application with a right click and **Open**, or allow it under *System Settings, Privacy &
     Security*. A file that you download with a browser has a quarantine flag. The command `xattr -dr
-    com.apple.quarantine "ARINC Data Loader.app"` removes the flag from a copy that you verified.
+    com.apple.quarantine adl_app.app` removes the flag from a copy that you verified.
   - *Linux*: the system shows no prompt. The tar.gz unpacks into a directory of its own.
 - **Qt is in the packages as separate shared libraries**, under the LGPL. The
   [notices](../notices/README.md) in `NOTICES.txt` say this. `NOTICES.txt` is inside every package, and in

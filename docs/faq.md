@@ -12,7 +12,7 @@ Short answers. Each one links to the page that has more. The guide has [a longer
 ## The product
 
 **What is it?**
-: The [ADL Library](products/library.md) is a C++23 library for the ARINC 615A loading protocol and ARINC 665 media sets. 3 tools use it: the [Data Loader](products/data-loader.md), the [Media Set Generator](products/media-set-generator.md) and the [Mock Target](products/mock-target.md). [Products](products/index.md) shows how they fit.
+: The [ADL Library](products/library.md) is a C++23 library for the ARINC 615A loading protocol and ARINC 665 media sets. It has the data loader side and the target side of the protocol. 3 tools use it: the [Data Loader](products/data-loader.md), the [Media Set Generator](products/media-set-generator.md) and the [Mock Target](products/mock-target.md). [Products](products/index.md) shows how they fit.
 
 **Which standards, and which editions of them?**
 : For media sets, the standard is ARINC Report 665-3, *Loadable Software Standards* (published 12 August 2005). For the loading protocol, the standard is ARINC Report 615A-3, *Software Data Loader Using Ethernet Interface* (published 30 June 2007). TFTP follows RFC 1350 with the options of RFCs 2347 to 2349. The code cites the standards by section. The project wrote the code from these editions. See [Where the standards go](specs/README.md).
@@ -24,14 +24,18 @@ Short answers. Each one links to the page that has more. The guide has [a longer
 : Yes. ARINC is the name of the standards' publisher. Iain Chesworth Labs wrote this project from the standards. The project is not affiliated with the publisher. <!-- OWNER DECISION: confirm the wording about the name ARINC, and whether a trademark line should be added. -->
 
 **Does it include software for the target?**
-: No. ADL is the loader's side of ARINC 615A. The Mock Target stands in for a target on the bench and in tests.
+: Yes. The library `adl::arinc615a_target` is the target side of ARINC 615A. You put it in your equipment. [The command `adl_target`](target-command.md) is an example target on a desktop, and the source has examples for Zephyr and FreeRTOS. All of this is new. No release has it yet, so build it from the source. [The ARINC 615A target](arinc615a-target.md) says how.
+
+    The Mock Target is a different thing. It stands in for a target on the bench and in tests, and it fails when you ask it to.
 
 ## Testing and evidence
 
 **What did the project test it against?**
-: The project tested it against its own test targets. One is a simulated target on a fake platform, and the other is the Mock Target over real sockets on Windows, Linux and macOS. The project also tested the engine on FreeRTOS and Zephyr simulators. The file transfer of the test target is a separate implementation. We compare the files that the library writes with the files of a second implementation.
+: The project tested it against its own test targets. One is a simulated target on a fake platform. The other is the Mock Target, over real sockets on Windows, Linux and macOS. The project also tested the engines on FreeRTOS and Zephyr simulators. We compare the files that the library writes with the files of a second implementation that we wrote.
 
-    Testing against target equipment and other vendors' tools is next on the roadmap. [What has been checked](status.md) has the detail.
+    We also ran our programs against Thomas Vogt's open-source ARINC 665 and ARINC 615A tools, in both directions. The first run found faults in our code. We fixed them, and each operation that we tried then passed. These fixes are not in a release yet.
+
+    A test against real equipment is on the roadmap. [What has been checked](status.md) has the detail.
 
 **Can I use it in a certification project?**
 : Your project decides whether a tool needs qualification, and at what level. The [qualification kit](qualification-kit.md) of the Enterprise edition is the evidence for that. We built its generator. The items that people write are templates. [Assurance](assurance.md) says how we verify the tools.
@@ -56,7 +60,7 @@ Short answers. Each one links to the page that has more. The guide has [a longer
 : Community (the bench) is free and has the programs, the libraries and the source. Pro (the rig) has support, supported versions, and tools to load many targets unattended and to keep the record. Enterprise (the programme) has a site licence, the qualification kit, a conformance kit, a platform pack and platform work. See [Pricing](pricing.md).
 
 **What is the licence?**
-: Every edition uses the GNU General Public License, version 3 or later. See [Licensing](editions.md).
+: The programs and libraries are under the GNU General Public License, version 3 or later, in every edition. The paid tools of Pro and Enterprise are separate programs, with licence terms of their own. See [Licensing](editions.md).
 
 **What does it send on the network?**
 : See [Privacy](privacy.md).

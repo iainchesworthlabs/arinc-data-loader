@@ -70,7 +70,7 @@ save); the CMake option adds `--warnings-as-errors=*`, which is what makes the
 nightly build red.
 
 The version is pinned in `.github/requirements/static-analysis.txt`
-(`clang-tidy==23.1.3`, the PyPI wheel), not taken from the runner image: a newer
+(`clang-tidy==23.1.4`, the PyPI wheel), not taken from the runner image: a newer
 clang-tidy adds checks, and the gate must not change under an unchanged tree.
 
 ### MSVC Code Analysis

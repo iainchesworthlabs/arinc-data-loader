@@ -23,9 +23,9 @@ Check these items in this order:
    target's computer can block UDP port **59**, the target's control port. During an upload or download, the target sends its replies to the loader's own control port.
    A firewall can block that port too. See
    [Installing](installing.md#what-the-firewall-asks).
-5. **Is the target on port 59?** The loader always sends its request to port 59 of the target's address. This
-   version cannot reach a target that listens on another port. The *control port* in Preferences is the loader's
-   own port. It is not the target's port.
+5. **Is the target on port 59?** The loader window always sends its request to port 59 of the target's address. It
+   cannot reach a target that listens on another port. The command `adl_load` can, with `--target-port`. The
+   *control port* in Preferences is the loader's own port. It is not the target's port.
 6. **Did the operation start and then stop answering?** If a target stops writing status files, the loader waits 13
    seconds. Then it reports **data load protocol time-out**. The mock target does this on purpose if you tick *Go
    silent after the first status file*.
@@ -71,8 +71,8 @@ copy of the loader is running, and that no other program holds the control port 
       the system does not ask about it.
     - For a target on the network, run `tools/network-access/windows/adl_firewall.ps1` once. The script is in the
       source tree. The release packages do not contain it.
-- **The loader always sends to port 59 of the target.** If you move the mock target to another TFTP port, the loader
-  cannot reach it. In a demonstration, keep the mock target on port 59. Move the *loader's* control port.
+- **The loader window always sends to port 59 of the target.** If you move the mock target to another TFTP port, the
+  window cannot reach it. In a demonstration, keep the mock target on port 59. Move the *loader's* control port.
 
 ## The media set will not open, or says INVALID
 

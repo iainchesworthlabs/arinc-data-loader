@@ -7,11 +7,14 @@ harness. The harnesses cover these inputs:
 
 - the files of an ARINC 665 media set
 - the packets and protocol files of ARINC 615A
-- a licence file
+- everything that arrives at [a target](arinc615a-target.md)
+- a licence file, the commands of `adl_licence` and what the owner's licence tool reads
 - a scenario file
 - the text of a target's address
 - the description file of `adl_make_set`, and the members of a media set that `adl_make_set` inspects
-- the command line of a program: the platform layer's split of it, its text conversions, and the options of `adl_load`
+- command lines: the platform layer's split and text conversions, the options of `adl_load`, `adl_make_set` and `adl_mock`, and the requests of `adl_load serve`
+
+There are 31 harnesses.
 
 A decoder returns an error for a bad input and never crashes. The purpose of the fuzzers is to find the input for
 which this is not true.
@@ -37,10 +40,13 @@ A harness for a library is in `libs/<lib>/fuzz`. A harness for a tool of the rep
 harness for a command is in `apps/<app>/fuzz`.
 
 Each target has a directory of **seed inputs** (`corpus/<name>/`). The script
-`python3 tools/fuzz/make_seeds.py` writes them from the golden data of the tests (`tests/golden`). There are two
-exceptions. The seeds of `parse_options` are command lines, and a person writes them by hand. The `mock.cli` test also
-replays them under the ordinary compilers. For the text of an address and for the command line of `adl_load`, the seeds
-come from the lists in the script.
+`python3 tools/fuzz/make_seeds.py` writes most of them. It takes them from the golden data of the tests
+(`tests/golden`) and, for text inputs, from lists in the script. The script does not write the seeds of two targets:
+
+- `parse_options`: the seeds are command lines that a person writes by hand. The `mock.cli` test also replays them
+  under the ordinary compilers.
+- `target_datagrams`: the repository holds one seed each for FIND, Information, Upload, Download and an operator's
+  abort.
 
 Each target also has a directory of **regressions** (`regressions/<name>/`). The
 regressions are inputs that crashed the target before.
@@ -85,11 +91,11 @@ they did not crash. The aim is to keep the seed corpus small and readable.
   The workflow keeps the inputs that it finds in the Actions cache between runs. They are not committed.
 
   The nightly run has three **shards**. Each shard is a job of its own. It builds the harnesses and fuzzes
-  every third of them in name order, ten minutes each. This way the run takes about two hours and a half, not five.
+  every third of them in name order, ten minutes each. This way the run takes about two hours, not five.
 
-  There are 27 targets, nine to a shard. That is 90 minutes of fuzzing, and the build. The limit of a shard is 150
-  minutes, which holds 11 targets. To add a shard, add one number to the list `strategy.matrix.shard` of `fuzz.yml`.
-  A hosted job can run for 360 minutes at most.
+  There are 31 targets, 10 or 11 to a shard. That is at most 110 minutes of fuzzing, and the build. The limit of a
+  shard is 150 minutes, which holds 11 targets. To add a shard, add one number to the list `strategy.matrix.shard` of
+  `fuzz.yml`. A hosted job can run for 360 minutes at most.
 
   A push to `develop` and a manual run use one shard. A manual run can ask for three. A shard keeps the inputs of its own
   targets in the Actions cache under a key of its own. A crash fails its shard and uploads the input as the
@@ -100,16 +106,17 @@ they did not crash. The aim is to keep the seed corpus small and readable.
   cancels a shard that reaches its limit, and that counts as a failure there.
 
 - `clusterfuzzlite.yml` runs [ClusterFuzzLite](https://google.github.io/clusterfuzzlite/) on a ready pull
-  request that changes `libs/`, `tools/licence/`, `cmake/` or the files in `.clusterfuzzlite/`. It builds the harnesses
+  request that changes `libs/`, `tools/licence/`, `cmake/`, the top-level `CMakeLists.txt`, the files in
+  `.clusterfuzzlite/` or the workflow. It builds the harnesses
   with AddressSanitizer and fuzzes them for ten minutes in total. It is not a required check.
 
   The build is `.clusterfuzzlite/build.sh` in the image of `.clusterfuzzlite/Dockerfile`. The image is the OSS-Fuzz base
   builder. The project pins it by digest, and Dependabot updates it. Its Clang is older than the Clang that the
   `linux-fuzz` preset uses.
 
-  The script zips the seeds and regressions of each harness from `libs/*/fuzz` and
-  `tools/*/fuzz`. `fuzz.yml` starts from the same directories. Because of this, the workflows build, seed and fuzz a
-  harness in either place. ClusterFuzzLite chooses the sanitizer and passes it in `CFLAGS`, so the build sets
+  The script zips the seeds and regressions of each harness from `libs/*/fuzz`,
+  `tools/*/fuzz` and `apps/*/fuzz`. `fuzz.yml` starts from the same directories. Because of this, the workflows build,
+  seed and fuzz a harness in any of these places. ClusterFuzzLite chooses the sanitizer and passes it in `CFLAGS`, so the build sets
   `ADL_FUZZING_SANITIZERS` to an empty value.
 
   To try it before a push, build the image from a clean copy of

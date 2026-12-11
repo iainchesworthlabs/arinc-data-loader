@@ -24,7 +24,9 @@ description: The user guide, the developer documentation, release notes, downloa
 <h2>Reference</h2>
 <ul class="adl-cards">
 <li><a href="../guide/quick-reference/">Quick reference</a><p>The programs on one page.</p></li>
-<li><a href="../guide/command-line/">Command line and exit codes</a><p>The command-line program and what each program returns.</p></li>
+<li><a href="../guide/command-line/">Command line and exit codes</a><p>The command-line programs and what each program returns.</p></li>
+<li><a href="../developers/load-command/">The command adl_load</a><p>Load a target from a script or a CI job.</p></li>
+<li><a href="../developers/arinc615a-target/">The ARINC 615A target</a><p>The target side of the library, for your equipment.</p></li>
 <li><a href="../guide/messages/">Messages and errors</a><p>Every message that the programs show, and what to do about it.</p></li>
 <li><a href="../guide/file-reference/">Files the programs read and write</a><p>Media sets, protocol files, settings and logs.</p></li>
 <li><a href="../guide/glossary/">Glossary</a><p>The terms of the standards and of the programs.</p></li>

@@ -60,7 +60,7 @@ upload.
 
 ## Sample media sets
 
-`adl_write_payloads` is a command-line program. It is in the same folder as the 3 programs. It writes sample media sets
+`adl_write_payloads` is a command-line program. It comes with the 3 programs. It writes sample media sets
 to a folder. The loader (or another loader) can open these sets. It has 2 forms:
 
 ```text
