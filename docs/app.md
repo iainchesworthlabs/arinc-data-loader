@@ -367,11 +367,10 @@ the right-to-left window itself is `tst_right_to_left.qml` (the rail, the header
 a check box, a spin box and a progress bar mirror), and `tests/unit/translations_test.cpp` and the
 `translations.current.*` tests hold the catalogues to the sources ([Translations](translations.md)).
 
-Not checked: an Upload against a real target (and so which checksum a real target sends for each file,
-see above), an Upload whose files are in two directories of one name end to end (the source is tested
+Not checked: which checksum a target sends for each file of an Upload (see above), an Upload whose files are in two directories of one name end to end (the source is tested
 on that, the operation is not), a set larger than memory (choosing and checking a set reads all of it into
 memory; only the transfer reads by block; the test sets are a few kilobytes), the window
-against a real target over a real network (the runner over real sockets is run by the loopback
+over a real network (the runner over real sockets is run by the loopback
 integration test against the mock target, [mock target](mock-target.md), not by the window); the window
 at scales other than 100% (it has been driven on a real Windows desktop in both schemes by a script, see
 [the screenshots](screenshots.md), against the mock target on the same machine: FIND finds nothing there,

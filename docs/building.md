@@ -320,7 +320,7 @@ not part of the installed `adl` package.
 | `ADL_ENABLE_TRACY` | `OFF` | Links Tracy and gets it from vcpkg. Use a Release build to get useful numbers |
 | `ADL_TARGET_PLATFORM` | empty | Names the platform for a cross build, if the toolchain does not name it (`windows`, `linux`, `macos`, `qnx`, `ghs508`, `ghs178b`, `vxworks`, `freertos`, `zephyr`). A desktop build leaves it empty. `freertos` and `zephyr` are accepted and refused: projects of their own build their images ([below](#zephyr-and-freertos)). See [platform isolation](platform-isolation.md#how-cmake-selects) |
 | `ADL_PLATFORM_DIR` | empty | A directory outside this repository that holds the platform that `ADL_TARGET_PLATFORM` names: its `platform.cmake` and its sources. If you set it, `ADL_TARGET_PLATFORM` is required and can be any name. If it is empty, the platform is the one in `libs/platform/<name>` ([below](#a-platform-from-another-directory)) |
-| `ADL_ACCEPT_UNBUILT_PLATFORM` | `OFF` | Allows the build of a platform whose code was never compiled (QNX and the two INTEGRITY ports). The build refuses a platform with no code at all, whatever this option says |
+| `ADL_ACCEPT_UNBUILT_PLATFORM` | `OFF` | Allows the build of a platform whose status is `unbuilt` (QNX and the two INTEGRITY ports). The build refuses a platform with no code at all, whatever this option says |
 
 The page [docs/platform-ghs.md](platform-ghs.md) reviews the Green Hills INTEGRITY platforms. It says what the
 two source trees provide, how `cmake/FindIntegrity.cmake` and `cmake/FindIntegrity178.cmake` find them, and what is

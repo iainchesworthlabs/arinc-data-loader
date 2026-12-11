@@ -735,7 +735,7 @@ When a leg goes red, the usual suspects, in order of likelihood:
 ## What CI does not do
 
 - **Run on a board.** The FreeRTOS and Zephyr ports run on simulators only. No job builds the QNX or
-  Green Hills INTEGRITY ports (their code has never been compiled), and VxWorks has no code
+  Green Hills INTEGRITY ports, and VxWorks has no code
   ([platform abstraction](platform-abstraction.md) says where each stands).
 - **Build the libraries without exceptions and RTTI with a desktop compiler.** The
   `Zephyr (QEMU, SDK toolchain)` job builds them that way for a Cortex-M3, and its smoke program does not

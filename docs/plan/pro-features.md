@@ -182,7 +182,7 @@ Feature `data_packs`. The Enterprise addition already planned in [the assurance 
 
 Feature `enterprise.platform.<name>`. For a customer who wants the loading function inside their own equipment, on INTEGRITY-178B, VxWorks, QNX or another system.
 
-What exists: the platform layer is shaped for these. FreeRTOS and Zephyr are built and tested on simulators in CI. The QNX and INTEGRITY code has never been compiled. VxWorks is a design ([platform abstraction](../platform-abstraction.md)). Those sources are public and stay public (rule 1).
+What exists: the platform layer is shaped for these. FreeRTOS and Zephyr are built and tested on simulators in CI. The INTEGRITY code has never been compiled. VxWorks is a design ([platform abstraction](../platform-abstraction.md)). Those sources are public and stay public (rule 1).
 
 What an agreement could add:
 

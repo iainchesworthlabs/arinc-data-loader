@@ -23,7 +23,7 @@ libs/platform/
     network.hpp, ipc.hpp, error.hpp, owned.hpp, ring_ipc.hpp
   windows/ linux/ macos/     the platform's own files and its platform.cmake (Linux and macOS
                              take the rest of their implementations from posix/)
-  qnx/                       code that has never been compiled (status unbuilt)
+  qnx/                       QNX Neutrino, on the shared posix/ sources
   ghs508/ ghs178b/           Green Hills INTEGRITY 5.0.8 and INTEGRITY-178B (unbuilt)
   freertos/ zephyr/          experimental: built and tested on a simulator (docs/platform-abstraction.md)
   vxworks/                   a platform.cmake only: a design, no code

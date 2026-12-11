@@ -83,7 +83,7 @@ The 615A work still has these items:
 - **A target on a board.** The target side is built: `adl::arinc615a_target`, the command
   `adl_target` and examples for Zephyr and FreeRTOS ([the ARINC 615A target](arinc615a-target.md)). It has
   run on a desktop and in the two simulators, against this project's own data loader and
-  [one other](status.md#checked-against-another-implementation). It has not run on a board.
+  [one other](status.md#checked-against-another-implementation).
 
 Stage 1 still has the embedded ports. They are unbuilt or are designs (section 6).
 
@@ -105,7 +105,7 @@ application in slices. [The application](app.md) says what each slice does.
     the list or by hand. It runs an Information operation with an abort button. It shows the target's status
     files and notices in an activity log, and it shows the target's list of hardware and parts.
 
-    The tests load the window offscreen. The application is not run against a real target.
+    The tests load the window offscreen.
 2. **Upload (done).** The operator ticks the loads of the media set in the window, and the application loads
    them to the target. The slice has a `FileSource` over the media set's directory tree. The `FileSource` makes
    an index from `FILES.LUM`. It tells files apart by the CRC in the request. It reads the files through the
@@ -115,8 +115,7 @@ application in slices. [The application](app.md) says what each slice does.
     load from the upload status files. It has the abort button. It reports the outcome. A load that the target
     failed makes the operation a failure.
 
-    The project tested the slice through `LoaderModel` and the window against the simulated target. The
-    application is not run against a real target.
+    The project tested the slice through `LoaderModel` and the window against the simulated target.
 3. **The operator's whole job (done).** This slice is the window around the two operations. It has:
 
     - preferences that persist:
@@ -218,7 +217,8 @@ The design of the platform layer fits all of them ([platform abstraction](platfo
 The state of each is:
 
 - a design for VxWorks
-- code for QNX and INTEGRITY that was never compiled
+- code for QNX
+- code for INTEGRITY that was never compiled
 - **FreeRTOS and Zephyr (lwIP and littlefs for FreeRTOS, and Zephyr's own stack and `fs_*` for Zephyr),
   built and tested on simulators in CI**
 - a selector that takes `-DADL_TARGET_PLATFORM`

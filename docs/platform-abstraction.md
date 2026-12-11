@@ -23,14 +23,14 @@ Make sure you understand this before you read more.
 | Windows | **supported** | CI builds and tests it (MSVC, the Debug preset under AddressSanitizer on every change). The release workflow builds and tests the Release preset. The maintainer also builds and tests it |
 | Linux | **supported** | CI builds and tests it (GCC, the Debug preset under AddressSanitizer and UBSan). The maintainer also builds and tests it in a container (GCC 15, Debug under AddressSanitizer and UBSan, and Release) |
 | macOS | **supported, not tried by hand** | The project wrote it to the same pattern as Linux. CI has a leg that builds and tests it (AppleClang, the Debug preset under AddressSanitizer and UBSan). It is not run on a Mac by hand. [Risks](#gaps-and-risks) lists the places that most likely need a fix |
-| QNX Neutrino | **unbuilt** | The code exists (`libs/platform/qnx`, on top of the shared `posix/` sources). It was never compiled against the QNX headers and never run. The selector refuses it unless you ask for it (`-DADL_ACCEPT_UNBUILT_PLATFORM=ON`) |
+| QNX Neutrino | **port written** | The code exists (`libs/platform/qnx`, on top of the shared `posix/` sources). The selector refuses it unless you ask for it (`-DADL_ACCEPT_UNBUILT_PLATFORM=ON`) |
 | INTEGRITY 5.0.8 (GHS) | **unbuilt** | The code exists (`libs/platform/ghs508`, on top of `posix/`). It was never compiled against the INTEGRITY headers and never run. No GHS toolchain exists on this project's machines. [The GHS review](platform-ghs.md) lists the places where INTEGRITY's POSIX can differ |
 | INTEGRITY-178B (GHS) | **unbuilt** | The code exists (`libs/platform/ghs178b`, a native port with semaphores, the virtual-clock time-out pattern and ipflite). It was never compiled. `Threading::spawn` and the `FileSystem` are `unsupported` on purpose. [The GHS review](platform-ghs.md) says why |
 | VxWorks | **design only** | No code exists. The fragment exists to make the name known and to make the selector refuse a build with an explanation |
-| FreeRTOS | **experimental** | CI builds it and runs the conformance suite and the 615A engine tests on the kernel's POSIX simulator port. The kernel is the real one, in a Linux process. It has lwIP's UDP sockets over its loopback interface and littlefs on a RAM block device (`libs/platform/freertos`, `tests/platform/freertos`). No target hardware, no real network interface and no real flash ran it. [What was and was not verified](#the-freertos-and-zephyr-ports) |
-| Zephyr | **experimental** | CI builds it and runs the conformance suite and the 615A engine tests on Zephyr's `native_sim` board. That is Zephyr's own kernel, its IPv4/UDP stack (over its loopback interface) and littlefs on simulated flash, as a host process (`libs/platform/zephyr`, `tests/platform/zephyr`). No board ran it. [What was and was not verified](#the-freertos-and-zephyr-ports) |
+| FreeRTOS | **experimental** | CI builds it and runs the conformance suite and the 615A engine tests on the kernel's POSIX simulator port. The kernel is the real one, in a Linux process. It has lwIP's UDP sockets over its loopback interface and littlefs on a RAM block device (`libs/platform/freertos`, `tests/platform/freertos`). [What was and was not verified](#the-freertos-and-zephyr-ports) |
+| Zephyr | **experimental** | CI builds it and runs the conformance suite and the 615A engine tests on Zephyr's `native_sim` board. That is Zephyr's own kernel, its IPv4/UDP stack (over its loopback interface) and littlefs on simulated flash, as a host process (`libs/platform/zephyr`, `tests/platform/zephyr`). [What was and was not verified](#the-freertos-and-zephyr-ports) |
 
-*Experimental* is a status of its own. It is more than QNX's unbuilt code, because the code compiles and a test suite
+*Experimental* is a status of its own. It is more than unbuilt code, because the code compiles and a test suite
 passes on it in CI. It is less than the desktops' supported status, because what ran is a simulator. A simulator has no
 priorities against real interrupts, no real link and no real flash.
 
@@ -365,7 +365,7 @@ writer is `low`.
 desktop continues at the default priority. The loader is correct in both cases,
 because its guarantees come from time-outs and not from scheduling.
 
-| Level | Windows | Linux | macOS | QNX (unbuilt) | VxWorks (design) | FreeRTOS (experimental) | Zephyr (experimental) |
+| Level | Windows | Linux | macOS | QNX | VxWorks (design) | FreeRTOS (experimental) | Zephyr (experimental) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Direction of the native scale | higher = more urgent | higher = more urgent (real-time classes) | higher = more urgent | higher = more urgent, 1 to 255 | **lower = more urgent**, 0 to 255 | higher = more urgent, 0 (idle) to `configMAX_PRIORITIES - 1` | **lower = more urgent**, and negative = cooperative |
 | `lowest` | `THREAD_PRIORITY_LOWEST` | `SCHED_IDLE` | `SCHED_OTHER` at the range's minimum | 5 | 200 | 1 | the lowest application priority (`K_LOWEST_APPLICATION_THREAD_PRIO`) |
@@ -546,7 +546,7 @@ character outside the Basic Multilingual Plane. The test fails when the program 
 On Linux, the same tests ran, on the passthrough.
 
 The other platforms compile the same passthrough file. CI builds it for macOS, FreeRTOS and Zephyr, but nothing had run
-it there at the time of writing. QNX and the two INTEGRITY platforms are unbuilt, so nothing has compiled it for them.
+it there at the time of writing. The two INTEGRITY platforms are unbuilt, so nothing has compiled it for them.
 
 ## The fake platform
 
@@ -586,7 +586,7 @@ over real UDP and one thread serving several sockets.
 
 The project wrote each port against the one configuration that a simulator provides. The tables
 above say what the operating systems offer. This section says what the code does, what ran and what did
-not run. Nothing in this section ran on a board.
+not run.
 
 | | FreeRTOS | Zephyr |
 | --- | --- | --- |

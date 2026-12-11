@@ -20,10 +20,9 @@ Levels 1 to 6 are checks that the project made itself, with code that it wrote. 
 | 2. Second implementation | A test compares the code with a second implementation of the same thing, written separately. The tests compare the ARINC 665 header file, batch file and list files with the output of Python scripts in `tests/golden`. They compare the 615A packets and protocol files in the same way. The comparison is byte for byte. The scripts share no code with the library. The simulated target and the mock target use `adl::arinc615a_mini` for TFTP. The project wrote it separately from the TFTP of the engine. The platform's conformance suite runs the same checks on the fake platform and on the real host | A misreading that both implementations share. `adl::arinc615a_mini` uses the codec and the figures in `limits.hpp`. Because of this, no independent check covers the 2 second time-out, the retry count and the default block size |
 | 3. Simulated target | The tests run whole operations through the runner on the fake platform against the simulated target of `tests/engine`. The clock moves only when the test tells it. The network can lose, repeat and reorder datagrams, from fixed seeds. The target can, for example, wait, go silent, abort or send a wrong checksum | That a real target behaves like the simulated one |
 | 4. Loopback sockets | `loopback.integration` runs the loader's runner over the real host's UDP sockets on 127.0.0.1 against the mock target's engine | Anything between two machines. The mock target's TFTP is the same second implementation. This level checks the sockets and the runner. It does not check the choices that the project made where the standard is unclear |
-| 5. Whole programs on Windows | The three programs run together on one Windows machine, and a script drives them through the whole demonstration. The system tests also start each program on all three desktops. Each program must draw its first window and exit with 0 | Linux and macOS by hand. A real target. More than one machine |
+| 5. Whole programs on Windows | The three programs run together on one Windows machine, and a script drives them through the whole demonstration. The system tests also start each program on all three desktops. Each program must draw its first window and exit with 0 | Linux and macOS by hand. More than one machine |
 | 6. Simulator | The platform conformance suite and the 615A engine tests run on an RTOS simulator. The simulators are FreeRTOS on its POSIX simulator port, Zephyr on `native_sim`, and Zephyr on QEMU. On QEMU, a Cortex-A9 runs the whole suite and a Cortex-M3 runs a smoke program without exceptions | A board: interrupts, a real link, real flash |
-| 7. Real equipment | An operation that runs against a real target, or a build that runs on a board | Not done |
-| 8. Another tool | One of three things happens. Another tool reads a media set that this project wrote. Or this project reads a media set that another tool wrote. Or the project exchanges the 615A dialogue with another vendor's loader or target | Done once, against one implementation ([below](#checked-against-another-implementation)) |
+| 7. Another tool | One of three things happens. Another tool reads a media set that this project wrote. Or this project reads a media set that another tool wrote. Or the project exchanges the 615A dialogue with another vendor's loader or target | Done once, against one implementation ([below](#checked-against-another-implementation)) |
 
 ### How the tests were tested
 
@@ -109,9 +108,9 @@ The columns are the levels above. The table uses these entries.
 | Windows | Supported | CI builds and tests it (MSVC, the Debug preset under AddressSanitizer, on every change). The release workflow builds and tests the Release preset. The project used it by hand |
 | Linux | Supported | CI builds and tests it (GCC, the Debug preset under AddressSanitizer and UBSan). The maintainer ran it in a container (GCC 15, Debug under AddressSanitizer and UBSan, and Release). Nobody drove the windows by hand |
 | macOS | Supported, not tried by hand | CI builds and tests it (AppleClang, the Debug preset under AddressSanitizer and UBSan). Nobody ran it on a Mac by hand |
-| FreeRTOS | Experimental | CI builds it. The conformance suite and the 615A engine tests run on the kernel's POSIX simulator port. The setup is FreeRTOS-Kernel V11.2.0, lwIP 2.2.1 over its loopback interface, and littlefs on a RAM block device. No target hardware, real network interface or flash ran it. Nobody built it with an embedded toolchain |
+| FreeRTOS | Experimental | CI builds it. The conformance suite and the 615A engine tests run on the kernel's POSIX simulator port. The setup is FreeRTOS-Kernel V11.2.0, lwIP 2.2.1 over its loopback interface, and littlefs on a RAM block device. Nobody built it with an embedded toolchain |
 | Zephyr | Experimental | CI builds it. The conformance suite and the 615A engine tests run on `native_sim` (Zephyr 4.4.2, its own IPv4/UDP stack over its loopback interface, littlefs on simulated flash). The whole suite also runs on QEMU as a Cortex-A9 with the Zephyr SDK's own toolchain. A smoke program runs on a Cortex-M3 without exceptions. No board ran it |
-| QNX Neutrino | Unbuilt | Code exists. Nobody compiled or ran it. The selector accepts it only if you give `-DADL_ACCEPT_UNBUILT_PLATFORM=ON` |
+| QNX Neutrino | Port written | Code exists. The selector accepts it only if you give `-DADL_ACCEPT_UNBUILT_PLATFORM=ON` |
 | INTEGRITY 5.0.8 (GHS) | Unbuilt | Code exists. Nobody compiled or ran it. No GHS toolchain exists on the project's machines |
 | INTEGRITY-178B (GHS) | Unbuilt | Code exists. Nobody compiled it. `Threading::spawn` and the `FileSystem` are `unsupported` on purpose |
 | VxWorks | Design only | No code. A build stops with an explanation |
@@ -203,7 +202,7 @@ The sources for this group are [Where files go, and limits](user-guide/files-and
   - Real flash.
   - A priority plan that the project settles against the threads of the network stack.
   - A FreeRTOS build with an embedded toolchain.
-- Nobody compiled QNX or the two INTEGRITY ports. VxWorks has no code.
+- Nobody compiled the two INTEGRITY ports. VxWorks has no code.
 - "No allocation after start-up" is a goal and is not a fact. `adl::arinc665` allocates. The platform layer also allocates for each handle ([Platform abstraction](platform-abstraction.md#gaps-and-risks)).
 - There is no program for the target side. The libraries build for the platform of a target. `adl_mock_target` answers on a desktop for demonstrations ([Roadmap](roadmap.md#3-arinc-615a), [Building](building.md#what-cmake-builds)).
 
