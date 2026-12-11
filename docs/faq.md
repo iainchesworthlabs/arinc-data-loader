@@ -57,7 +57,7 @@ Short answers. Each one links to the page that has more. The guide has [a longer
 ## Editions and licence
 
 **What does each edition include?**
-: Community (the bench) is free and has the programs, the libraries and the source. Pro (the rig) has support, supported versions, and tools to load many targets unattended and to keep the record. Enterprise (the programme) has a site licence, the qualification kit, a conformance kit, a platform pack and platform work. See [Pricing](pricing.md).
+: Community (the bench) is free and has the programs, the libraries and the source. Pro (the rig) has support, and tools to load many targets unattended and to keep the record. Enterprise (the programme) has a site licence, the qualification kit, a conformance kit, a platform pack and platform work. See [Pricing](pricing.md).
 
 **What is the licence?**
 : The programs and libraries are under the GNU General Public License, version 3 or later, in every edition. The paid tools of Pro and Enterprise are separate programs, with licence terms of their own. See [Licensing](editions.md).
