@@ -5,7 +5,7 @@ name: Docs
 #  - The site is the /adl/ section of the company site. A push to the branch `site` deploys it. Two things move that
 #    branch, both with the release bot's App token (a push made with an App token starts workflows, one made with
 #    GITHUB_TOKEN does not): a final release (the job `site` of release.yml, to the tag) and publish-site.yml, which runs
-#    when a change to the site files reaches develop and waits for the owner's approval (docs/ci.md, "Publishing the site
+#    when a change to the site files reaches develop, with no approval step (docs/ci.md, "Publishing the site
 #    between releases"). That one adds a commit that holds site files only. The job `guard` checks every push to `site`: the
 #    deploy runs only when each file that the push changed is a site path (tools/docs/site_paths.json), or the push is the
 #    move of a release. `site` holds the source that is built here, not built pages. A pull request that changes the

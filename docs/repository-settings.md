@@ -11,7 +11,7 @@ in the settings pages, so the files are the record.
 | --- | --- |
 | `.github/rulesets/*.json` | The six rulesets below |
 | `.github/labels.json` | The label set |
-| `.github/repo-settings.json` | This repository's description, homepage and topics. Everything else comes from the script's defaults: squash merge only, auto-merge on, branch deleted on merge, read-only workflow token, SHA pinning required, secret scanning with push protection, Dependabot security updates, private vulnerability reporting, Pages built by Actions, and the `release` environment with the maintainer as reviewer |
+| `.github/repo-settings.json` | This repository's description, homepage and topics. Everything else comes from the script's defaults: squash merge only, auto-merge on, branch deleted on merge, read-only workflow token, SHA pinning required, secret scanning with push protection, Dependabot security updates, private vulnerability reporting, Pages built by Actions. The script's `environments` step is not used here ([Environments and secrets](#environments-and-secrets)) |
 
 ## The branch model
 
@@ -48,12 +48,14 @@ administration rights for the repository (`gh auth login` is enough):
 
 ```sh
 export OWNER_USER=iainchesworth RELEASE_BOT_APP_ID=<numeric id of the release app>
-../icl-common-infra/admin/apply.sh --repo iainchesworthlabs/arinc-data-loader            # dry run: prints each call
-../icl-common-infra/admin/apply.sh --repo iainchesworthlabs/arinc-data-loader --apply
+steps=settings,actions,security,pages,labels,rulesets,variables                           # every step but `environments`
+../icl-common-infra/admin/apply.sh --repo iainchesworthlabs/arinc-data-loader --only $steps            # dry run: prints each call
+../icl-common-infra/admin/apply.sh --repo iainchesworthlabs/arinc-data-loader --only $steps --apply
 ```
 
 It is idempotent. `--only` limits it to some of `settings,actions,security,pages,environments,labels,
-rulesets,variables`. The script creates and updates; it does not delete. A ruleset that is no longer
+rulesets,variables`; `environments` is left out because it would add a required reviewer
+([Environments and secrets](#environments-and-secrets)). The script creates and updates; it does not delete. A ruleset that is no longer
 in the files, such as the old `main-protection`, is removed in **Settings, Rules**. Check afterwards
 with `gh api repos/iainchesworthlabs/arinc-data-loader/rulesets`.
 
@@ -61,9 +63,15 @@ with `gh api repos/iainchesworthlabs/arinc-data-loader/rulesets`.
 
 | Environment | Holds | Who can reach it | Waits for |
 | --- | --- | --- | --- |
-| `release` | nothing; the shared signing secrets are organisation secrets | jobs on `v*` tags only | the maintainer's approval |
+| `release` | nothing; the shared signing secrets are organisation secrets | jobs on `v*` tags only | nothing |
 | `github-pages` | nothing | jobs on `main` only (`Publish the site` in `docs.yml`) | nothing |
-| `site-release` | nothing; the release bot's two secrets are organisation secrets | the job `release` of `publish-site.yml`, which runs for `develop` only | the maintainer's approval. The maintainer makes the environment and adds the reviewer ([CI](ci.md#publishing-the-site-between-releases)); `apply.sh` does not |
+| `site-release` | nothing; the release bot's two secrets are organisation secrets | the job `release` of `publish-site.yml`, which runs for `develop` only | nothing ([CI](ci.md#publishing-the-site-between-releases)) |
+
+No deployment waits for an approval: the owner decided that neither a release nor a publish of the site needs one. The pull request
+into `develop` is the review of a page, and pushing a `v*` tag, which the `tags` ruleset keeps to the maintainer and the release
+bot, is the decision to release. The `environments` step of `apply.sh` adds the maintainer as the required reviewer of `release`, so
+leave it out here: pass `--only` with the other steps. If it is run by mistake, remove the reviewer again in **Settings,
+Environments, release**.
 
 [Releasing](releasing.md) has the release secrets and variables (`SIGN_WINDOWS`, `SIGN_MACOS`). The
 Dependabot secret `MERGE_QUEUE_TOKEN` lets the auto-merge workflow put a Dependabot pull request in the
