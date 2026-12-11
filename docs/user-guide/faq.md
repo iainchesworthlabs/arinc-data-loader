@@ -137,7 +137,7 @@ The tests check that every message has a translation of the right shape (placeho
 
 The edition chip at the right of the status bar says which edition this is: Community, Pro or Enterprise. A licence file
 records the purchase of a paid edition. It switches nothing off in the programs that this guide describes. Every
-function of these programs works with no licence. A paid edition adds support, supported versions, data packs and
+function of these programs works with no licence. A paid edition adds support, data packs and
 paid tools. The paid tools are separate programs, in a package of their own. See
 [Your licence and edition](licence.md) and [the editions](../editions.md#the-editions).
 
