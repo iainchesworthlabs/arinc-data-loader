@@ -6,7 +6,7 @@ licence, or with one that has ended, the programs are the **Community** edition.
 
 A licence file does not change the terms that the programs are under ([licensing](../licensing.md)). A licence
 file switches nothing off in a program. The programs show what the licence says. A paid edition adds support,
-supported versions, data packs and paid tools ([Pricing](../pricing.md)). The paid tools are separate programs.
+data packs and paid tools ([Pricing](../pricing.md)). The paid tools are separate programs.
 A paid edition adds no function to the programs that this guide describes.
 
 One licence file on a computer serves all of the windowed programs: the loader, the media set generator

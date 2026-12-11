@@ -103,8 +103,8 @@ If a Pro or Enterprise tool stops with exit code 5, the licence is the reason. T
 | Edition | Support |
 | --- | --- |
 | Community | Help from the community on the GitHub issues page. One person maintains the project, so there is no guaranteed response time and no promised schedule for a fix. Only the latest release receives fixes. |
-| Pro | A private support channel with response targets, help with use and integration, supported versions with security fixes, and an update policy. |
-| Enterprise | A support agreement for the site, and the [qualification kit](qualification-kit.md) for each supported version. We support a version for as long as a kit relies on it. |
+| Pro | Your order states the support that you get and the versions that we support. If your order does not state them, we answer questions when we can, with no promised response time, and we correct faults in the latest release only. |
+| Enterprise | Support for the site, on the same terms as Pro, and the [qualification kit](qualification-kit.md) for each supported version. After your licence ends, you can continue to use the versions that we released during its term. |
 
 <!-- OWNER DECISION: the support channel, hours, response times, supported versions and update policy for the paid editions. -->
 

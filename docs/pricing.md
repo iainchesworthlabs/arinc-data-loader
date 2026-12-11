@@ -42,7 +42,7 @@ description: Community is free and open source, for the bench. Pro is for the ri
 <p class="adl-plan__price">On request<small>Per seat, for a year. A trial on request.</small></p>
 <ul>
 <li>Everything in Community</li>
-<li>Support, with response targets, and supported versions</li>
+<li>Support, as your order sets it out</li>
 <li>Rig automation: load plans across many targets, results for your test harness</li>
 <li>Load records and a configuration audit</li>
 <li>A target lab of simulated targets and repeatable fault scenarios</li>
@@ -59,7 +59,7 @@ description: Community is free and open source, for the bench. Pro is for the ri
 <li>Everything in Pro, for the whole site</li>
 <li>The qualification kit for each supported version</li>
 <li><a href="../conformance-kit/">A conformance kit</a> to exercise your target or your loader</li>
-<li>We support a version for as long as a kit relies on it</li>
+<li>After your licence ends, you can continue to use the versions that we released during its term</li>
 <li>A platform pack for each of your platforms. It is a tool that checks a port and runs the platform suite on your own toolchain, with a report</li>
 <li>Platform and target-side work, by agreement</li>
 </ul>
@@ -98,8 +98,8 @@ description: Community is free and open source, for the bench. Pro is for the ri
 <tr class="adl-group"><th scope="colgroup" colspan="4">Licence and support</th></tr>
 <tr><th scope="row">The free programs and libraries, under the GNU General Public License, version 3 or later</th><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr><th scope="row">Licence</th><td>None needed</td><td>Per seat, yearly</td><td>Site licence</td></tr>
-<tr><th scope="row">Support</th><td>Community, on GitHub</td><td>Private, with response targets</td><td>A support agreement</td></tr>
-<tr><th scope="row">Fixes for</th><td>The latest release</td><td>Supported versions</td><td>Supported versions, and the versions a kit covers</td></tr>
+<tr><th scope="row">Support</th><td>Community, on GitHub</td><td>As your order says</td><td>As your order says</td></tr>
+<tr><th scope="row">Fixes for</th><td>The latest release</td><td>The latest release, and other versions that your order names</td><td>The latest release, and other versions that your order names</td></tr>
 <tr><th scope="row">A platform pack: the tool that runs the platform suite on your toolchain</th><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td>By agreement, for each platform</td></tr>
 <tr><th scope="row">Platform and target-side work</th><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td>By agreement</td></tr>
 </tbody></table></div>
@@ -112,6 +112,7 @@ description: Community is free and open source, for the bench. Pro is for the ri
 <details><summary>Can I use the Community edition at work?</summary><p>Yes. The GNU General Public License lets anyone use, change and share the code. If you distribute a program that includes the library, the licence's terms apply to that program too. For the detail, see <a href="../licensing/">Licensing</a>. Get your own advice about your case.</p></details>
 <details><summary>What is a seat?</summary><p>The terms of Pro define a seat. Your licence file shows how many seats you have. An Enterprise site licence has no seat count.</p></details>
 <!-- OWNER DECISION: the definition of a seat (pro-features decision B: one computer is recommended), and the trial terms (14 days on request, as in Virtual Serial Studio, is the plan). -->
+<details><summary>What support do I get with Pro or Enterprise?</summary><p>Your order states the support that you get and the versions that we support. If your order does not state them, we answer questions when we can, with no promised response time. In that case, we correct faults in the latest release only.</p></details>
 <details><summary>Can I try Pro first?</summary><p>Yes. Ask us for a trial licence. The Community programs and libraries are free, so you can try them now.</p></details>
 <details><summary>What happens when a licence ends?</summary><p>You lose nothing that you made. Without a licence, you can read and check a record that Pro wrote. After an Enterprise licence ends, the tools that we released during its term continue to work. This is because a programme that relies on a kit keeps the tool at that version.</p></details>
 <details><summary>Is Enterprise one licence for everything?</summary><p>No. A licence file names the features that it gives. A licence can name the conformance kit and not a platform pack. It can name the platform pack of one platform and not another. Each tool says in one sentence which feature it needs.</p></details>

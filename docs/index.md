@@ -121,7 +121,7 @@ description: A C++23 library for the ARINC 615A loading protocol and ARINC 665 m
 </div>
 <ul class="adl-plans">
 <li class="adl-plan"><p class="adl-kicker">The bench</p><h3>Community</h3><p class="adl-plan__price">Free</p><p class="adl-plan__for">The library and the tools under the GPL, for an engineer at a bench. Help comes from the community.</p><a class="icl-button icl-button--ghost" href="downloads/">Download</a></li>
-<li class="adl-plan adl-plan--featured"><p class="adl-kicker">The rig</p><h3>Pro</h3><p class="adl-plan__price">On request</p><p class="adl-plan__for">For test labs, rigs and production lines. It includes support, supported versions, and tools to load many targets unattended and to keep the record.</p><a class="icl-button" href="pricing/">See Pro</a></li>
+<li class="adl-plan adl-plan--featured"><p class="adl-kicker">The rig</p><h3>Pro</h3><p class="adl-plan__price">On request</p><p class="adl-plan__for">For test labs, rigs and production lines. It includes support, and tools to load many targets unattended and to keep the record.</p><a class="icl-button" href="pricing/">See Pro</a></li>
 <li class="adl-plan"><p class="adl-kicker">The programme</p><h3>Enterprise</h3><p class="adl-plan__price">On request</p><p class="adl-plan__for">For programmes and companies. It includes everything in Pro for the site. It also includes the qualification kit for each supported version, a conformance kit, a platform pack, and platform work by agreement.</p><a class="icl-button icl-button--ghost" href="pricing/">See Enterprise</a></li>
 </ul>
 </div></section>
