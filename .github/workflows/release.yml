@@ -6,8 +6,8 @@ name: Release
 # maintainer to read and publish. The process and the one-time setup are in docs/releasing.md; how a
 # downloader checks the result is docs/verifying-releases.md.
 #
-#   push of a tag vX.Y.Z[-suffix]  a release: everything below. The environment `release` holds the
-#                                  publish job until the maintainer approves it.
+#   push of a tag vX.Y.Z[-suffix]  a release: everything below. The publish job runs in the environment
+#                                  `release`, which takes `v*` tags only and does not wait for anyone.
 #   workflow_dispatch              a rehearsal on the branch it is run on (`gh workflow run release.yml
 #                                  --ref <branch>`): builds, tests, packages and writes the SBOM, and
 #                                  publishes nothing.

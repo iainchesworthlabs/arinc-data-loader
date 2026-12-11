@@ -112,14 +112,14 @@ The workflow stops, and says why, when:
    git push origin v0.1.1
    ```
 
-4. **Approve.** After the build the run waits at *Sign and publish* for your approval (the `release`
-   environment). The job signs, checks the signatures against `docs/signing-key.asc`, runs
+4. **Watch the run.** After the build, *Sign and publish* starts without waiting for an approval (the
+   `release` environment has no required reviewer). The job signs, checks the signatures against `docs/signing-key.asc`, runs
    `tools/release/verify_release.sh` over the signed files and drafts the release with the notes from
    `CHANGELOG.md`. For a final release it then moves `main` to the tag, which publishes the pages that
    forward the old documentation addresses ([Documentation site](ci.md#documentation-site)), and moves the
    branch `site` to the tag, which publishes the documentation site ([below](#publish-the-documentation)).
    The site is the documentation of the release, so build it (`mkdocs serve`) and read the pages that
-   changed before you approve.
+   changed before you push the tag.
 5. **Publish the draft** on the Releases page after reading it.
 
 A hotfix is the same, with its own fragment, tagged from `develop`.
@@ -135,8 +135,8 @@ The documentation site, at {{ site_url }}, is published from the branch `site`. 
 A change to the pages can also go up on its own, between releases. Nothing needs to be done for that:
 
 - A change to a site file that reaches `develop` starts `publish-site.yml`. The job `plan` lists the files that would change in its
-  summary. The job `release` then waits for you to approve it in the environment `site-release`.
-- After you approve, the workflow adds one commit to `site` that holds the site files only. The push starts `docs.yml`, which builds
+  summary. The job `release` follows at once, in the environment `site-release`; there is no approval step.
+- The workflow adds one commit to `site` that holds the site files only. The push starts `docs.yml`, which builds
   and deploys it. The application code, the build files, the workflows and `CHANGELOG.md` on `site` stay at the last release.
 - To publish the site files of the tip of `develop` at any time, run `gh workflow run publish-site.yml --ref develop`. You can also use
   the Actions page (*Publish site*, *Run workflow*, branch `develop`).
@@ -144,9 +144,10 @@ A change to the pages can also go up on its own, between releases. Nothing needs
   has the tree of the tag. A pre-release leaves `site` alone.
 
 No application CI runs for a publish, and a pull request that changes only site files ran no build to get to `develop`
-([CI](ci.md#the-planner-and-documentation-only-changes)). Read the pages that changed (`mkdocs serve`) before you approve.
-[Publishing the site between releases](ci.md#publishing-the-site-between-releases) has the details, the one-off setup of the environment
-and what to do when a publish is wrong.
+([CI](ci.md#the-planner-and-documentation-only-changes)). Read the pages that changed (`mkdocs serve`, or the preview on the pull
+request) before the pull request is merged: once it is on `develop` it is published.
+[Publishing the site between releases](ci.md#publishing-the-site-between-releases) has the details and what to do when a publish is
+wrong.
 
 ## Setup
 
@@ -163,8 +164,8 @@ belong to this repository:
 The secrets are the organisation's `REPO_GPG_PRIVATE_KEY` and `REPO_GPG_PASSPHRASE` (the signing key) and
 `RELEASE_BOT_APP_ID` and `RELEASE_BOT_PRIVATE_KEY` (the bot that moves `main` and `site`). The shared
 publish job reads them, in the `release` environment. `publish-site.yml` reads the bot's two, in the
-environment `site-release`, to add a commit to `site`, and only on `develop`. You make that environment once, with yourself as its
-reviewer ([CI](ci.md#publishing-the-site-between-releases)).
+environment `site-release`, to add a commit to `site`, and only on `develop`. Neither environment has a required reviewer
+([Repository settings](repository-settings.md#environments-and-secrets)).
 
 ### The signing key
 
