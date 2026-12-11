@@ -27,8 +27,9 @@ description: Community is free and open source, for the bench. Pro is for the ri
 <p class="adl-plan__price">Free<small>GPL-3.0-or-later</small></p>
 <ul>
 <li>The Data Loader, the Media Set Generator and the Mock Target</li>
+<li>Command-line programs for scripts, test rigs and CI jobs</li>
 <li>The ADL Library and its CMake package</li>
-<li>The source, including the RTOS ports</li>
+<li>The source, with the RTOS ports and an ARINC 615A target</li>
 <li>Signed releases with a bill of materials</li>
 <li>Help from the community on GitHub</li>
 </ul>
@@ -65,8 +66,8 @@ description: Community is free and open source, for the bench. Pro is for the ri
 <a class="icl-button icl-button--ghost" href="../support/#talk-to-us">Contact sales</a>
 </li>
 </ul>
-<p class="icl-muted">We built the Pro tools and the Enterprise kits. CI tests them on Windows and Linux, and they run against the free Data Loader and Mock Target. For the detail, see <a href="../guide/what-has-been-checked/">What has been checked</a>. We quote Pro and Enterprise on request.</p>
-<p class="icl-muted">Every edition stays under the GNU General Public License. The Community programs do the same with or without a licence. A paid edition takes nothing away. For the detail, see <a href="../licensing/">Licensing</a>.</p>
+<p class="icl-muted">We built the Pro tools and the Enterprise kits. CI tests them on Windows and Linux. The tools that talk to a target use the free commands <code>adl_load</code> and <code>adl_mock</code>. For the detail, see <a href="../guide/what-has-been-checked/">What has been checked</a>. We quote Pro and Enterprise on request.</p>
+<p class="icl-muted">The free programs and libraries stay under the GNU General Public License in every edition. The paid tools are separate programs, with licence terms of their own. The Community programs do the same with or without a licence. A paid edition takes nothing away. For the detail, see <a href="../licensing/">Licensing</a>.</p>
 </div></section>
 
 <section class="icl-section"><div class="icl-wrap">
@@ -76,15 +77,16 @@ description: Community is free and open source, for the bench. Pro is for the ri
 <tbody>
 <tr class="adl-group"><th scope="colgroup" colspan="4">The software</th></tr>
 <tr><th scope="row">Data Loader, Media Set Generator, Mock Target</th><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
+<tr><th scope="row">Command-line programs: <code>adl_load</code>, <code>adl_mock</code>, <code>adl_make_set</code>, <code>adl_licence</code></th><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr><th scope="row">The ADL Library and its CMake package</th><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
-<tr><th scope="row">The source, and the RTOS ports</th><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
+<tr><th scope="row">The source, the RTOS ports and the ARINC 615A target</th><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr><th scope="row">Signed releases, attestations and a bill of materials</th><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr class="adl-group"><th scope="colgroup" colspan="4">Rig automation</th></tr>
 <tr><th scope="row">Load plans across many targets, with retries and resume</th><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr><th scope="row">Results as JUnit XML and a readable report</th><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr><th scope="row">pytest and Robot Framework adapters</th><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr class="adl-group"><th scope="colgroup" colspan="4">Records</th></tr>
-<tr><th scope="row">An archive of every operation's record, signed with your site's key</th><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
+<tr><th scope="row">An archive of operation records, signed with your site's key</th><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr><th scope="row">Configuration audit: what each target holds, against a baseline</th><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr class="adl-group"><th scope="colgroup" colspan="4">Simulation and media sets</th></tr>
 <tr><th scope="row">A rack of simulated targets and repeatable fault scenarios</th><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
@@ -94,7 +96,7 @@ description: Community is free and open source, for the bench. Pro is for the ri
 <tr><th scope="row">The qualification kit for each supported version</th><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr><th scope="row"><a href="../conformance-kit/">A conformance kit</a> to exercise your target or loader</th><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-no"><span class="icl-sr">Not included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr class="adl-group"><th scope="colgroup" colspan="4">Licence and support</th></tr>
-<tr><th scope="row">GNU General Public License, version 3 or later</th><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
+<tr><th scope="row">The free programs and libraries, under the GNU General Public License, version 3 or later</th><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td><td><span class="adl-yes"><span class="icl-sr">Included</span></span></td></tr>
 <tr><th scope="row">Licence</th><td>None needed</td><td>Per seat, yearly</td><td>Site licence</td></tr>
 <tr><th scope="row">Support</th><td>Community, on GitHub</td><td>Private, with response targets</td><td>A support agreement</td></tr>
 <tr><th scope="row">Fixes for</th><td>The latest release</td><td>Supported versions</td><td>Supported versions, and the versions a kit covers</td></tr>
@@ -110,7 +112,7 @@ description: Community is free and open source, for the bench. Pro is for the ri
 <details><summary>Can I use the Community edition at work?</summary><p>Yes. The GNU General Public License lets anyone use, change and share the code. If you distribute a program that includes the library, the licence's terms apply to that program too. For the detail, see <a href="../licensing/">Licensing</a>. Get your own advice about your case.</p></details>
 <details><summary>What is a seat?</summary><p>The terms of Pro define a seat. Your licence file shows how many seats you have. An Enterprise site licence has no seat count.</p></details>
 <!-- OWNER DECISION: the definition of a seat (pro-features decision B: one computer is recommended), and the trial terms (14 days on request, as in Virtual Serial Studio, is the plan). -->
-<details><summary>Can I try Pro first?</summary><p>Yes. Ask us for a trial licence. The Community edition has every program and library. Because of this, you can try the software itself now.</p></details>
+<details><summary>Can I try Pro first?</summary><p>Yes. Ask us for a trial licence. The Community programs and libraries are free, so you can try them now.</p></details>
 <details><summary>What happens when a licence ends?</summary><p>You lose nothing that you made. Without a licence, you can read and check a record that Pro wrote. After an Enterprise licence ends, the tools that we released during its term continue to work. This is because a programme that relies on a kit keeps the tool at that version.</p></details>
 <details><summary>Is Enterprise one licence for everything?</summary><p>No. A licence file names the features that it gives. A licence can name the conformance kit and not a platform pack. It can name the platform pack of one platform and not another. Each tool says in one sentence which feature it needs.</p></details>
 <details><summary>Does the qualification kit qualify the tool for my project?</summary><p>Your project qualifies a tool for its own use of the tool. Your authority accepts the qualification. The kit is the evidence about the tool. <a href="../qualification-kit/">The qualification kit</a> says what is in the kit and who does what.</p></details>
@@ -120,6 +122,6 @@ description: Community is free and open source, for the bench. Pro is for the ri
 
 <section class="icl-section icl-cta"><div class="icl-wrap">
 <h2>Start with Community</h2>
-<p class="icl-lead">Every program and library is free, on Windows, Linux and macOS.</p>
+<p class="icl-lead">The Community programs and libraries are free, on Windows, Linux and macOS.</p>
 <div class="icl-actions"><a class="icl-button" href="../downloads/">Download</a><a href="../support/#talk-to-us">Contact sales</a></div>
 </div></section>

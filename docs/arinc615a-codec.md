@@ -5,7 +5,8 @@ ARINC 615A-3 into bytes and back. These are the TFTP packets with their options,
 12 protocol files of section 6.4. The codec does not send, receive or keep time.
 
 The protocol engine uses the codec. The engine (the operations, the state machines, the time-outs) is in the
-same library, under other headers. [The next page](arinc615a-engine.md#shape) describes the engine. This page
+same library, under other headers. [The next page](arinc615a-engine.md#shape) describes the engine.
+[The target library](arinc615a-target.md) uses the same codec. This page
 says what the codec does, where the standard is unclear and what the project chose. It also says what the tests
 check and what they do not check.
 
@@ -279,9 +280,12 @@ reason to check the codec against a real target or loader. The independent write
 The independent writer follows the tables. It shares no code with the library, but it shares the choices
 above.
 
-**Checked** against [one other implementation](status.md#checked-against-another-implementation), which agrees with choices 1, 7 and 9 and showed that
-the layout of `.LNR` was wrong. **Not checked:** against a real loader or target. The first choices to
-confirm against a real device are 5 and 11.
+**Checked** against [one other implementation](status.md#checked-against-another-implementation). It agrees with choices 1, 7 and 9.
+The run showed that the project's layout of `.LNR` was wrong, and the project corrected it. A test holds the codec to
+the bytes of a `.LNR` from that implementation (`tests/unit/protocol_files_test.cpp`). Wireshark's ARINC 615A
+decoder also read the captured traffic and found no malformed packet.
+
+**Not checked:** against a real loader or target. The first choices to confirm against a real device are 5 and 11.
 
 **Not in the codec:**
 

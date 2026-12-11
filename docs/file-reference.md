@@ -93,11 +93,13 @@ The loader does not assume the generator's layout. It finds each file through `F
 
 The copies on different members are the same, except for the member number and the CRC. `FILES.LUM` lists the `LOADS.LUM` and `BATCHES.LUM` of every member, each with its member. It records the CRC of those two files as 0x0000.
 
+This is what these programs write. Another tool can list on each member only the `LOADS.LUM` and `BATCHES.LUM` of that member. The code reads such a set and reports a finding.
+
 ### What reading a tree requires
 
 - The folder holds only `member_NNN` folders. Below a member there are only folders and ordinary files. The code refuses a link or any other kind of entry.
 - Every file and folder name passes the portable name test ([File names](#file-names)).
-- Each member has `LOADS.LUM` and `FILES.LUM`, and the lists agree between members.
+- Each member has `LOADS.LUM` and `FILES.LUM`, and the lists agree between members. The one exception is the entries of `FILES.LUM` for `LOADS.LUM` and `BATCHES.LUM`. A difference there is a finding.
 - Each file that `FILES.LUM` lists is there, with the CRC and check value that `FILES.LUM` records.
 - The code finds each load in `LOADS.LUM` through `FILES.LUM` and verifies it from end to end. It verifies the header file, data files, support files, Load check value and Load CRC.
 - If the standard says "must" and the set departs from it, the departure is an error and the code does not read the set. If the standard says "should" and the set departs from it, the departure is a finding and the code reads the set.
@@ -117,7 +119,7 @@ The loader and the target exchange these files by TFTP during an operation. They
 | `.LUR` | 6.4.4 | Upload | The loader | The loader writes it to the target | Load uploading request: the loads to upload, each by header file name and load part number (at least one) |
 | `.LUS` | 6.4.5 | Upload | The target | The target writes it to the loader | Load uploading status: the progress of the operation and of each load |
 | `.LND` | 6.4.1 | Download, media defined | The target | The loader reads it from the target | Load downloading initialization: as `.LCI` |
-| `.LNR` | 6.4.6 | Download, media defined | The loader | The loader writes it to the target | Load downloading request: the files to fetch |
+| `.LNR` | 6.4.6 | Download, media defined | The loader | The loader writes it to the target | Load downloading request: the names of the files to fetch, then user defined data (up to 255 bytes) |
 | `.LNO` | 6.4.1 | Download, operator defined | The target | The loader reads it from the target | Load downloading initialization: as `.LCI` |
 | `.LNL` | 6.4.8 | Download, operator defined | The target | The target writes it to the loader | Load downloading list: the files that the target can give |
 | `.LNA` | 6.4.9 | Download, operator defined | The loader | The loader writes it to the target | Load downloading answer: the files that the operator chose |
@@ -280,7 +282,7 @@ The program that ran the operation sets `result`, `reason` and `detail`. The lib
 | `load_failed` | `failed` | The upload ended and the target failed at least one load |
 | `missing_files` | `failed` | The download ended with fewer files than were asked for, or a file failed |
 | `protocol_error` | `failed` | The loader could not understand what the target sent, or the protocol version of the target is not supported |
-| `aborted` | `failed` | This side aborted the operation. A window can do that. A command with no window cannot |
+| `aborted` | `failed` | This side aborted the operation. The loader window can do that. `adl_load` does it for a `cancel` request to `serve`, or for an `abort` step of a scenario file |
 | `media_set_unreadable` | `failed` | The media set could not be read or checked |
 | `media_set_changed` | `failed` | A file of the media set changed after the set was checked |
 | `no_answer` | `failed` | The target did not answer |
@@ -342,7 +344,7 @@ The project did not check which check value a real target asks for in an upload 
 
 ## `adl_write_payloads`
 
-`adl_write_payloads` writes sample media sets to a folder. The samples are for trying other loaders. It is a command-line program. The other three programs open a window.
+`adl_write_payloads` writes sample media sets to a folder. The samples are for trying other loaders. It is a command-line program.
 
 ```text
 adl_write_payloads [--scenario <name>]... <output-directory>
@@ -606,7 +608,7 @@ This is the set of the example above, made by `adl_make_set make` and read by `a
 {
   "format": 1,
   "kind": "adl-media-set-inspection",
-  "program": { "name": "adl_make_set", "version": "0.1.2" },
+  "program": { "name": "adl_make_set", "version": "1.0.0" },
   "result": "completed",
   "reason": "completed",
   "detail": "Media set ACM-SET-0001 read: 2 members, 13 files, 2 findings.",
@@ -697,7 +699,7 @@ This is the set of the example above, made by `adl_make_set make` and read by `a
 The second load, the second batch target and the other files are cut from this copy. A folder that is not a media set gives the same keys with the failure in them:
 
 ```json
-{"format":1,"kind":"adl-media-set-inspection","program":{"name":"adl_make_set","version":"0.1.2"},"result":"failed","reason":"folder_unreadable","detail":"nothing is not a folder, or cannot be read.","exit_code":3,"folder":"nothing","media_set":null,"loads":[],"batches":[],"files":[],"unlisted_files":[],"findings":[]}
+{"format":1,"kind":"adl-media-set-inspection","program":{"name":"adl_make_set","version":"1.0.0"},"result":"failed","reason":"folder_unreadable","detail":"nothing is not a folder, or cannot be read.","exit_code":3,"folder":"nothing","media_set":null,"loads":[],"batches":[],"files":[],"unlisted_files":[],"findings":[]}
 ```
 
 ## Loader scenario file

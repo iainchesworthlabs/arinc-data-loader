@@ -48,9 +48,10 @@ description: The Media Set Generator turns your data and support files into an A
 <div class="adl-two">
 <div>
 <h2>In your own build</h2>
-<p>The generator is a user interface to the <a href="../library/">ADL Library</a>. A build pipeline can make the same media sets with no window. <code>build_media_set</code> takes a description of the loads and returns the members. The media tree writes the members to a folder.</p>
-<p>Every package has the command-line program <code>adl_write_payloads</code>. It writes sample media sets. These include the ARINC 615 and Boeing 777 layouts of the standard's Appendix F. Use the sets to try other loaders.</p>
-<ul class="adl-links"><li><a href="../../developers/libraries/">Using the libraries</a></li><li><a href="../../guide/command-line/">The command line</a></li></ul>
+<p>The generator is a user interface to the <a href="../library/">ADL Library</a>. A build pipeline can make the same media sets with no window. The command <code>adl_make_set</code> makes a set from a description file and reads it back to check it.</p>
+<p>A program of your own can use the library. <code>build_media_set</code> takes a description of the loads and returns the members. The media tree writes the members to a folder.</p>
+<p>The package also has the command-line program <code>adl_write_payloads</code>. It writes sample media sets. These include the ARINC 615 and Boeing 777 layouts of the standard's Appendix F. Use the sets to try other loaders.</p>
+<ul class="adl-links"><li><a href="../../developers/libraries/">Using the libraries</a></li><li><a href="../../guide/command-line/#adl_make_set">The command adl_make_set</a></li></ul>
 </div>
 <div>
 <h2>Details</h2>

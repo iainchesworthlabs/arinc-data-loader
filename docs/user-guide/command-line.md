@@ -2,6 +2,8 @@
 
 Five of the programs run from a command line. `adl_write_payloads` writes sample media sets. `adl_mock` is a mock target with no window. `adl_make_set` makes a media set from a description file and says what a media set holds. `adl_load` runs one operation on one target. `adl_licence` shows and manages the licence on the computer.
 
+A build from the current source also has `adl_target`, an example of a target. No release package holds it. [The command adl_target](../target-command.md) describes it.
+
 The three programs with windows (`adl_app`, `adl_media_gen` and `adl_mock_target`) take one option and no other option.
 
 ## `adl_write_payloads`
@@ -208,7 +210,7 @@ Standard output carries the events and nothing else. Standard error carries ever
 By default a line is for a person: the seconds since the program started, the name of the event and `key=value` pairs.
 
 ```text
-0.003 started program=adl_mock version=0.1.2 events=1 thw_id_pos=HNPFMS_L address=127.0.0.1 find_port=1001 tftp_port=59 faults=none scenario_features=wait,refuse,invalid_init_file,drop_status_file,abort,silent,corrupt_served,wrong_checksum,delay,drop_datagram,duplicate_datagram,reorder_datagram
+0.003 started program=adl_mock version=1.0.0 events=1 thw_id_pos=HNPFMS_L address=127.0.0.1 find_port=1001 tftp_port=59 faults=none scenario_features=wait,refuse,invalid_init_file,drop_status_file,abort,silent,corrupt_served,wrong_checksum,delay,drop_datagram,duplicate_datagram,reorder_datagram
 1.210 operation_began operation=information
 1.211 progress operation=information percent=0
 5.730 operation_ended operation=information status=3 status_name=completed refused=false
@@ -466,7 +468,7 @@ A description and its files are in `sets/`, as in [the description](../file-refe
 
 ```text
 > adl_make_set make sets\acm.json --output out\ACM-SET-0001 --json
-{"event":"started","t":0.000,"program":"adl_make_set","version":"0.1.2","events":1,"command":"make","description":"sets\\acm.json","output":"out\\ACM-SET-0001"}
+{"event":"started","t":0.000,"program":"adl_make_set","version":"1.0.0","events":1,"command":"make","description":"sets\\acm.json","output":"out\\ACM-SET-0001"}
 {"event":"description_read","t":0.010,"media_set_part_number":"ACM-SET-0001","members":2,"loads":2,"files":4,"batch":true}
 {"event":"progress","t":0.014,"percent":82}
 {"event":"progress","t":0.014,"percent":87}
@@ -672,7 +674,7 @@ With `--json` the sentences of what happened are in the events. In a `finished` 
 | `The target listed no file to download.` | `missing_files` | `--pick-all` or `--pick` found nothing to take in the target's list. |
 | `The target's protocol version is not supported.` | `protocol_error` | The target's files are not the version this loader speaks. |
 | `What the target sent could not be understood: <how it ended>.` | `protocol_error` | A file of an invalid structure, or one sent out of turn. |
-| `The operation was aborted: <how it ended>.` | `aborted` | Ended from this side. `adl_load` cannot do this, and the window can. |
+| `The operation was aborted: <how it ended>.` | `aborted` | Ended from this side: by a `cancel` request to `serve`, or by an `abort` step of a scenario file. |
 | `The target did not answer: a file transfer timed out.` | `no_answer` | A request got no reply. |
 | `The target did not answer: <how it ended>.` | `no_answer` | `data load protocol time-out`, or `the target was silent longer than its exception timer`. |
 | `The media set could not be read: <why>.` | `media_set_unreadable` | The folder is not there. Or a file of the set is damaged or missing. Or a file or folder in a member has a name that a media set cannot hold (anything but printable ASCII). The sentence names it. |
@@ -977,7 +979,7 @@ Removed ADL-2026-900001.adllic from your licence folder. The file it was importe
 
 ### `adl_licence --version`
 
-It prints one line with the program's name and its version (`adl_licence v0.1.2`).
+It prints one line with the program's name and its version (`adl_licence v1.0.0-alpha.1`).
 
 ### Exit codes
 

@@ -20,9 +20,9 @@ Make sure you understand this before you read more.
 
 | Platform | Status | What that means |
 | --- | --- | --- |
-| Windows | **supported** | CI builds and tests it (MSVC, the Debug preset under AddressSanitizer on every change). The release workflow builds and tests the Release preset. The maintainer also builds and tests it |
-| Linux | **supported** | CI builds and tests it (GCC, the Debug preset under AddressSanitizer and UBSan). The maintainer also builds and tests it in a container (GCC 15, Debug under AddressSanitizer and UBSan, and Release) |
-| macOS | **supported, not tried by hand** | The project wrote it to the same pattern as Linux. CI has a leg that builds and tests it (AppleClang, the Debug preset under AddressSanitizer and UBSan). It is not run on a Mac by hand. [Risks](#gaps-and-risks) lists the places that most likely need a fix |
+| Windows | **supported** | CI builds and tests it with MSVC: a Release build, and a build under AddressSanitizer. The release workflow builds and tests the Release preset. The maintainer also builds and tests it |
+| Linux | **supported** | CI builds and tests it with GCC (Debug and Release). It also tests Clang builds under AddressSanitizer with UBSan, and under ThreadSanitizer. The maintainer also builds and tests it in a container (GCC 15, Debug under AddressSanitizer and UBSan, and Release) |
+| macOS | **supported, not tried by hand** | The project wrote it to the same pattern as Linux. CI has a leg that builds and tests it (AppleClang, Release). It is not run on a Mac by hand. [Risks](#gaps-and-risks) lists the places that most likely need a fix |
 | QNX Neutrino | **port written** | The code exists (`libs/platform/qnx`, on top of the shared `posix/` sources). The selector refuses it unless you ask for it (`-DADL_ACCEPT_UNBUILT_PLATFORM=ON`) |
 | INTEGRITY 5.0.8 (GHS) | **unbuilt** | The code exists (`libs/platform/ghs508`, on top of `posix/`). It was never compiled against the INTEGRITY headers and never run. No GHS toolchain exists on this project's machines. [The GHS review](platform-ghs.md) lists the places where INTEGRITY's POSIX can differ |
 | INTEGRITY-178B (GHS) | **unbuilt** | The code exists (`libs/platform/ghs178b`, a native port with semaphores, the virtual-clock time-out pattern and ipflite). It was never compiled. `Threading::spawn` and the `FileSystem` are `unsupported` on purpose. [The GHS review](platform-ghs.md) says why |
@@ -40,7 +40,7 @@ builds nothing for it from the top-level project. A project of its own builds th
 
 The project builds and tests only the three desktops on their own hardware. FreeRTOS and Zephyr run on
 simulators. For QNX, VxWorks and the INTEGRITY ports, this page says what the operating system offers. The page gives
-this as the project understands it from the documentation. The project did not build against these operating systems.
+this as the project understands it from the documentation.
 [The GHS review](platform-ghs.md) reviews the two INTEGRITY ports against the supplied source trees.
 
 Every such statement is a claim. Check each claim against the vendor's headers when you compile a port. The tables mark
@@ -300,6 +300,9 @@ The loader serves a header file as bytes. It does not need to decode the file to
 allocation is the value of a checksum, which `adl::arinc665::IntegrityChecker`
 returns in a `std::vector`.
 
+The [target](arinc615a-target.md#memory) is different, because it checks each load. It reads the load's header file
+into the `adl::arinc665` model, and that allocates.
+
 | | Windows | Linux, macOS | QNX | VxWorks | FreeRTOS | Zephyr |
 | --- | --- | --- | --- | --- | --- | --- |
 | `general` | `VirtualAlloc` (zeroed pages) | `posix_memalign` + `memset` | as POSIX | `memPartAlloc` from a partition that the program makes at start-up on a static array. In an ARINC 653 partition, the partition's memory | `pvPortMalloc` (heap_4/5) or a static array | `k_heap_aligned_alloc` on a `K_HEAP_DEFINE` heap, or a static array |
@@ -545,8 +548,9 @@ character outside the Basic Multilingual Plane. The test fails when the program 
 
 On Linux, the same tests ran, on the passthrough.
 
-The other platforms compile the same passthrough file. CI builds it for macOS, FreeRTOS and Zephyr, but nothing had run
-it there at the time of writing. The two INTEGRITY platforms are unbuilt, so nothing has compiled it for them.
+The other platforms compile the same passthrough file. CI also runs these tests on macOS. CI builds the file for
+FreeRTOS and Zephyr, but their test programs do not include these tests. The two INTEGRITY platforms are unbuilt, so
+nothing has compiled it for them.
 
 ## The fake platform
 
@@ -602,8 +606,8 @@ not run.
 **What the project verified.** Both test programs build with the project's warning set (`-Wall -Wextra -Wpedantic
 -Werror` and the rest, on the platform layer's own sources). They run the whole platform layer suite and
 the 615A engine tests. These are the same Catch2 sources that the desktops run (`tests/conformance`, the fake and the
-engine tests, described in [testing](testing.md)). They also run a test of a thread on a stack that the caller made. There are 227
-test cases and about 36 300 assertions, and all pass.
+engine tests, described in [testing](testing.md)). They also run a test of a thread on a stack that the caller made. There are 231
+test cases and about 36 400 assertions, and all pass.
 
 The conformance cases run against the real host of the port and against the fake. So the project held the fake and the
 port to each other, as on the desktops. Each program ran ten times in a row without a failure. CMake 4.2 and 4.4 both
@@ -619,7 +623,7 @@ picolibc and the SDK's libstdc++). The project ran it in QEMU, in two programs:
   `applied`) and a 1400 byte datagram through Zephyr's stack over its loopback interface.
 - The whole test program (`tests/platform/zephyr`, `tools/ci/zephyr_qemu_suite.sh`) runs on a Cortex-A9
   (`qemu_cortex_a9`, the SDK's `qemu-system-xilinx-aarch64`). It contains Catch2, the conformance suite and the 615A
-  engine tests. It ran **227 test cases and 36 288 assertions. All passed, and the counts are the same as on
+  engine tests. It runs **231 test cases and 36 355 assertions. All pass, and the counts are the same as on
   native_sim.** Ten runs of one build in a row ran without a failure, and each run took about five seconds of QEMU. CI job
   `Zephyr (QEMU, SDK toolchain)` runs both programs.
 
@@ -644,6 +648,11 @@ interrupt behaviour are those of an emulator. The network is Zephyr's loopback, 
 (AArch64) does not link Catch2. The SDK's aarch64 libstdc++ lacks `basic_streambuf<char>::seekoff(long long, ...)` in
 the form that Catch2 asks for. That is a problem of the SDK and not of this project. Only the smoke program runs with
 exceptions off, because Catch2 needs exceptions.
+
+**A target on each port.** `examples/zephyr` and `examples/freertos` are each an
+[ARINC 615A target](arinc615a-target.md). CI starts each one on its simulator, with a virtual Ethernet interface (TAP)
+and the stack of the port. Then `adl_load` on the Linux host does FIND, three uploads, Information and both kinds of
+download.
 
 **Where the code differs from the proposals in the tables above.** Each of these differences is something that the
 first run of the suite, or a reading of the headers, found:
@@ -728,8 +737,8 @@ Zephyr, the stack's receive and transmit threads have priorities of their own
 
 - Any board: interrupt latency, the MPU or userspace, the cooperative or tickless configurations and SMP. The port uses
   `stack_storage` as the caller made it, and the caller must align it for the architecture.
-- A real link. Both runs use the loopback interface only. So FIND's broadcast did not leave a machine. ARP and a
-  link-layer MTU were not in the way. A 65 KB datagram was never fragmented on the wire.
+- A real link. The test programs use the loopback interface only, and the example targets use a virtual Ethernet
+  interface. No run sent a 65 KB datagram in fragments on a wire.
 
     The loopback has a 65535 byte MTU (Zephyr). On both ports, the pools of the stack hold twice the amount that
     one such datagram in flight needs. A product's `blksize` must be a size that its stack can carry (RFC 2348). No
@@ -744,8 +753,7 @@ Zephyr, the stack's receive and transmit threads have priorities of their own
   needs a C++23 standard library with `<expected>` and `<span>`. The SDK's GCC 14 has them.
 - No allocation after start-up. The platform layer allocates a handle for each object, as on the desktops
   ([Area 2](#area-2-memory-memoryhpp)). The two ports do not yet take the handles from fixed slots.
-- A loader against a target through the real stacks. The loopback integration test needs the Qt-based
-  mock target, and the mock target does not run on either port.
+- The data loader on either port. In the example runs, the loader is on the Linux host and the port is the target.
 - The other network stacks and file systems of the design (FreeRTOS+TCP, FAT and FatFs). A port to
   one of them is a new `network_` or `files_` source and not a change to the rest.
 
@@ -899,7 +907,7 @@ These gaps and risks matter most. They are in the order in which they are likely
 1. **macOS is not run by hand.** CI runs it. It shares the POSIX sources with Linux. It differs in
    `macos/os_macos.cpp`: the condition-variable wait, `F_FULLFSYNC`, the priority
    range and thread naming. The code works around the UDP datagram limit (9216 bytes by default)
-   with `SO_SNDBUF`. This workaround is not yet shown to work.
+   with `SO_SNDBUF`. The conformance suite sends a datagram of 65468 bytes over loopback on the macOS leg of CI.
 2. **The embedded targets are unproven.** FreeRTOS and Zephyr ran on simulators and on nothing
    else ([what that leaves open](#the-freertos-and-zephyr-ports)). VxWorks 178C is a
    certifiable profile. Its available API subset (sockets? a file system?

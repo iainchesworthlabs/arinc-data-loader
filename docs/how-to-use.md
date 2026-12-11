@@ -57,5 +57,7 @@ description: Three steps take a media set from files on your disk to an upload a
 <li><a href="../guide/troubleshooting/">Troubleshooting</a><p>When the target does not answer, or a port is in use.</p></li>
 <li><a href="../guide/what-has-been-checked/">What has been checked</a><p>Read it before you rely on the programs for important work.</p></li>
 <li><a href="../developers/libraries/">The libraries</a><p>To use the code in a program of your own.</p></li>
+<li><a href="../developers/load-command/">The command adl_load</a><p>To load a target from a script or a CI job.</p></li>
+<li><a href="../developers/arinc615a-target/">The ARINC 615A target</a><p>To make equipment of your own that a data loader can load.</p></li>
 </ul>
 </div></section>

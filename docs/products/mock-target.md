@@ -34,6 +34,7 @@ description: The Mock Target answers an ARINC 615A loader over real network sock
 <li>Abort after N status files.</li>
 <li>Go silent after the first status file.</li>
 </ul>
+<p>The command <code>adl_mock</code> is the same target with no window, for a CI job. A scenario file says which fault happens when, so a run happens in the same way again. <a href="../../guide/mock-scenarios/">Scenarios for the mock target</a>.</p>
 </div>
 <figure class="adl-shot"><img src="../../images/mock-faults.png" width="1280" height="1320" loading="lazy" alt="The Mock Target with one fault switched on: Refuse Upload."><figcaption>A fault switched on.</figcaption></figure>
 </div>
@@ -49,5 +50,6 @@ description: The Mock Target answers an ARINC 615A loader over real network sock
 <li><h3>Your own loader</h3><p>Point the loader that you develop at the Mock Target. Watch each failure path.</p></li>
 <li><h3>Demonstrations</h3><p>Show the whole loading process on one computer, from a media set to a receipt, in about ten minutes.</p></li>
 </ul>
+<p>The Mock Target is not code for your equipment. For that, the library has <a href="../library/#the-target-side">the target side</a>.</p>
 <ul class="adl-links"><li><a href="../../solutions/#test-benches-and-ci">Test benches and CI</a></li><li><a href="../data-loader/">Data Loader</a></li></ul>
 </div></section>

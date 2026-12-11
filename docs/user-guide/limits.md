@@ -1,6 +1,6 @@
 # Limits and known issues
 
-This page lists the limits of the programs and the known problems. The project reviewed it on 19 November 2026 against the version at the top of the page. If a limit comes from a standard, the page names the standard. [What has been checked](../status.md) says what the project tried and what it did not try. [Safety of use](safety-of-use.md) says what you must not rely on.
+This page lists the limits of the programs and the known problems. The project reviewed it on 11 December 2026 against the version at the top of the page. If a limit comes from a standard, the page names the standard. [What has been checked](../status.md) says what the project tried and what it did not try. [Safety of use](safety-of-use.md) says what you must not rely on.
 
 ## Limits
 
@@ -33,7 +33,8 @@ The project reviewed this page. It checked the numbers in the 8, 64, 240, 256, F
 
 ## What the programs cannot do
 
-- They do not run on the equipment. There is no program for the target side. The mock target is not a target.
+- They do not run on the equipment. The mock target is not a real target. The source code has a library and an example
+  program for the equipment side, but no release has them yet ([The ARINC 615A target](../arinc615a-target.md)).
 - FIND does not reach a target on the same computer. It does not cross routers. It cannot work on a network with no broadcast, such as AFDX. A firewall can block it. If FIND does not work, type the address ([Find a target](find-a-target.md)).
 - They do not authenticate a target or encrypt anything. ARINC 615A over TFTP has neither.
 - They use IPv4 and UDP only.
@@ -49,7 +50,6 @@ Each problem has a way to avoid it. The dates are the dates of the source, not t
 | On Linux, the mock target's ports (59 and 1001) and the loader's default control port (59) are below 1024. The system does not give them to an ordinary program. | Set the loader's control port to 5900 in Preferences. Or give the program the capability. Or lower `net.ipv4.ip_unprivileged_port_start` ([Installing](installing.md#linux)). | The 0.1.0 changelog (22 October 2026) |
 | No speaker read 7 of the 8 translations. They are machine drafts. The ARINC 665 findings, the platform's error codes, what a target itself sends and the mock target's protocol log lines stay in English. Chinese and Japanese use the system's fonts. A system without those fonts shows empty boxes. | Use English, or report the wording that is wrong ([Languages and colour](languages-and-colour.md)). | The 0.1.0 changelog (22 October 2026) |
 | The loader reads a batch file and counts it. It does nothing more with it. | Tick the loads to send. | [Where files go, and limits](files-and-limits.md#limits) |
-| A nightly CodeQL run for the C++ code did not build or did not complete on 14 November 2026. This is an analysis run. It is not a fault in a program. | You do not need one to use the programs. | The project's issue 77 on GitHub |
 
 ## Not checked
 

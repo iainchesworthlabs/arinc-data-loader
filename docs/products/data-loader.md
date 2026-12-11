@@ -61,6 +61,7 @@ description: The Data Loader checks an ARINC 665 media set, finds ARINC 615A tar
 <tbody>
 <tr><th scope="row">Standards</th><td><p>ARINC 615A-3 for the loading protocol, over TFTP (RFC 1350, with the options of RFCs 2347 to 2349). ARINC 665-3 for the media set.</p></td></tr>
 <tr><th scope="row">Operations</th><td><p>FIND, Information, Upload, and Download media defined and operator defined, each with an abort.</p></td></tr>
+<tr><th scope="row">Without a window</th><td><p>The command <code>adl_load</code> runs the same operations from a script or a CI job. It is in the same package. <a href="../../developers/load-command/">The command adl_load</a>.</p></td></tr>
 <tr><th scope="row">Network</th><td><p>UDP over IPv4. Requests go to port 59 of the target. FIND uses port 1001.</p></td></tr>
 <tr><th scope="row">Systems</th><td><p>Windows (x86-64), Linux (x86-64), macOS 14.4 or later (Apple silicon). Each system has a portable package. There is no installer.</p></td></tr>
 <tr><th scope="row">Languages</th><td><p>English, French, Spanish, German, Yiddish, Hebrew, Simplified Chinese and Japanese. Hebrew and Yiddish mirror the whole window.</p></td></tr>

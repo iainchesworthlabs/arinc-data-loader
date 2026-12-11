@@ -71,7 +71,7 @@ is an error that lists the names that the selector knows. The rest of the build 
 isolation check has nothing to find.
 
 Then the selector reads `ADL_PLATFORM_STATUS` of the fragment. It refuses a platform that is only a design. It also
-refuses a platform whose code was never compiled, unless you give `-DADL_ACCEPT_UNBUILT_PLATFORM=ON`.
+refuses a platform whose status is `unbuilt`, unless you give `-DADL_ACCEPT_UNBUILT_PLATFORM=ON`.
 
 A platform can have an image that a project of its own builds. An RTOS is such a platform (Zephyr's
 `find_package(Zephyr)`, a FreeRTOS kernel port and `main`). The fragment of such a platform gives the place of the
@@ -90,7 +90,7 @@ The contract:
 | Whether this is a desktop (installers, the Qt applications and notices exist) | `ADL_PLATFORM_DESKTOP` | `CMakeLists.txt`, which looks for Qt and builds the applications by default only on a desktop. The contract checks it |
 | For a desktop only: the notice fragments that the platform adds. Also one sentence on where the programs get Qt, and the strings that the generated notices must contain | `ADL_PLATFORM_NOTICE_FRAGMENTS`, `ADL_PLATFORM_NOTICE_QT_DEPLOYMENT`, `ADL_PLATFORM_NOTICE_EXPECTED` | `cmake/AdlUi.cmake`, `tests/system/check_notices.cmake` |
 | Optional: a vendor package the platform needs, whether it was found, its name and a hint | `ADL_PLATFORM_PACKAGE_FOUND`, `ADL_PLATFORM_PACKAGE_NAME`, `ADL_PLATFORM_PACKAGE_HINT` | `cmake/Platform.cmake`, which fails the configure by name when the package is missing (the INTEGRITY platforms) |
-| The status of the platform. `supported`: there is code to build and CI runs it. `experimental`: CI runs it on a simulator only. `unbuilt`: the code was never compiled. `design-only`: there is only a design | `ADL_PLATFORM_STATUS` | `cmake/Platform.cmake`, which refuses a build for `design-only`, and for `unbuilt` unless `ADL_ACCEPT_UNBUILT_PLATFORM` is on |
+| The status of the platform. `supported`: there is code to build and CI runs it. `experimental`: CI runs it on a simulator only. `unbuilt`: there is code, and CI does not build it. `design-only`: there is only a design | `ADL_PLATFORM_STATUS` | `cmake/Platform.cmake`, which refuses a build for `design-only`, and for `unbuilt` unless `ADL_ACCEPT_UNBUILT_PLATFORM` is on |
 | Optional: where the platform's image is built, for a platform that the top-level project does not build | `ADL_PLATFORM_PROJECT` | `cmake/Platform.cmake`, which refuses to configure and says where to go |
 | Where an installed Qt is | `ADL_PLATFORM_QT_SEARCH_ROOTS`, `ADL_PLATFORM_QT_ARCH_DIRS` | `cmake/FindQt6.cmake` |
 | For a desktop only: where the programs and the documents go, and which CPack generators make the runtime and the development package. Also the hooks that install a program and configure packaging | `ADL_PLATFORM_INSTALL_BINDIR`, `ADL_PLATFORM_INSTALL_DOCDIR`, `ADL_PLATFORM_PACKAGE_RUNTIME_GENERATORS`, `ADL_PLATFORM_PACKAGE_DEVELOPMENT_GENERATORS`, `adl_platform_install_app(<target> <qml_dir>)`, `adl_platform_configure_packaging()` | `cmake/AdlInstall.cmake` and `cmake/AdlPackage.cmake`. `cmake/PlatformContract.cmake` checks them |

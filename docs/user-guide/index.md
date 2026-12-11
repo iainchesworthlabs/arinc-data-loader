@@ -8,6 +8,7 @@ This guide is for the person who prepares loads and puts them into equipment. Th
 | **ARINC Mock Target** (`adl_mock_target`) | Replaces a piece of equipment. You can practise, demonstrate and test without hardware. You can make it behave wrongly. | [Run the mock target](mock-target.md) |
 | **ARINC Data Loader** (`adl_app`) | Finds a target on the network and reads what the target holds. Sends a load to the target (*upload*) and fetches files from the target (*download*). | [The loader, screen by screen](loader.md) |
 | `adl_write_payloads` | Writes sample media sets to a folder. You run it from a command line. | [Command line and exit codes](command-line.md) |
+| `adl_mock` | A mock target with no window, for test rigs and CI jobs. You run it from a command line. | [Command line and exit codes](command-line.md#adl_mock) |
 | `adl_make_set` | Makes a media set from a description file. Checks a media set and says what it holds. You run it from a command line. | [Command line and exit codes](command-line.md#adl_make_set) |
 | `adl_load` | Runs one operation on one target with no window. With `serve`, it runs several operations on several targets at once. Scripts and other programs use it. It writes what happens as lines of JSON. | [Command line and exit codes](command-line.md#adl_load) |
 | `adl_licence` | Shows the licence on this computer. Imports and removes a licence file. You run it from a command line. | [Command line and exit codes](command-line.md#adl_licence) |

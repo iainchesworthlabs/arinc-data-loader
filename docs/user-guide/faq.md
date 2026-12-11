@@ -12,9 +12,15 @@ See [What has been checked](../status.md) and [Where files go, and limits](files
 
 ### Is there a program that runs on the equipment being loaded?
 
-No. The loader, the generator, `adl_write_payloads` and `adl_licence` are for the operator's computer, the source side. `adl_mock_target` acts as a target in demonstrations and tests. It is not a real target.
+The source code has one, as an example to start from. It has these parts:
 
-The libraries build for a target's platform. No program answers a loader and writes status files on real equipment. See [What these programs are, and are not](concepts.md#what-these-programs-are-and-are-not) and [Building](../building.md#what-cmake-builds).
+- The library `adl::arinc615a_target`, which is the equipment side of ARINC 615A.
+- The command `adl_target`, an example target whose flash is a folder.
+- Examples of that target for Zephyr and FreeRTOS. CI loads them with `adl_load` in their simulators.
+
+No release has these parts yet. Build them from the source. See [The ARINC 615A target](../arinc615a-target.md).
+
+The programs in a release are for the operator's computer, the source side. `adl_mock_target` and `adl_mock` act as a target in demonstrations and tests. They are not real targets. See [What these programs are, and are not](concepts.md#what-these-programs-are-and-are-not).
 
 ### Which standards does it follow, and are they needed to use it?
 
@@ -68,13 +74,13 @@ Every release has `SHA512SUMS`, a PGP signature for every file, and a GitHub bui
 
 The programs use UDP. The first time a program listens on a network interface, the operating system can ask whether to allow it. The programs do not change a firewall setting. The mock target listens on UDP 1001 (FIND) and on port 59 (the loader's requests). For each transfer, it also listens on a port from 40000 up.
 
-The loader listens on port 1001 during a FIND. It also listens on its own control port (59 unless you change it in Preferences). For each transfer, it listens on a port that the system picks. The loader always sends its requests to port 59 of the target. The generator listens on nothing.
+The loader listens on port 1001 during a FIND. It also listens on its own control port (59 unless you change it in Preferences). For each transfer, it listens on a port that the system picks. The loader window always sends its requests to port 59 of the target. The generator listens on nothing.
 
 If the loader and the mock target run on one computer, tick "This computer only (127.0.0.1)" in the mock target. Use 127.0.0.1 as the target's address. Then nothing listens on the network, and Windows does not ask. On Linux, ports below 1024 need extra privilege. See [What the firewall asks](installing.md#what-the-firewall-asks) and [A port is in use, or not allowed](troubleshooting.md#a-port-is-in-use-or-not-allowed).
 
 ### How does the loader find a target, and what if FIND finds nothing?
 
-FIND broadcasts one request on UDP port 1001. It listens for 3 seconds. It lists every target that answers, with its identity.
+FIND broadcasts one request on UDP port 1001. It listens for 3 seconds. It lists the targets that answer, 64 at most, with their identity.
 
 Click a target to fill in its address and `THW_ID_POS`. If nothing answers, type the address and `THW_ID_POS` by hand. This reaches a target that does not answer FIND. The target must listen on UDP port 59. The identifier must be the one that the target expects.
 
@@ -88,21 +94,23 @@ The mock target keeps an upload in its storage folder. It serves downloads from 
 
 ### Is there a command-line version of the loader?
 
-The documents describe none. The loader, the generator and the mock target each open a window. `adl_write_payloads` is a command-line program that writes sample media sets, and `adl_licence` is one that shows and manages the licence. A program that needs the protocol without a window can use the libraries. See [Installing](installing.md#getting-the-programs), [`adl_write_payloads`](../file-reference.md#adl_write_payloads) and [Using the libraries](../libraries.md).
+Yes. `adl_load` runs one operation on one target with no window: Information, Upload or Download. It can also run FIND. With `serve`, it runs several operations at once. It writes lines of JSON for a script or another program.
+
+The release packages also hold `adl_make_set`, which makes and checks a media set, and `adl_mock`, a mock target with no window. See [Installing](installing.md#getting-the-programs) and [`adl_load`](command-line.md#adl_load).
 
 ## The libraries and the ports
 
 ### Can the libraries be used in another program?
 
-Yes. Each release has a development package. It has the headers, static libraries and a CMake package called `adl`. The CMake package holds `adl::arinc665`, `adl::arinc615a`, `adl::arinc615a_runner`, `adl::media_tree` and `adl::platform`. The code is C++23.
+Yes. Each release has a development package. It has the headers, static libraries and a CMake package called `adl`. In release 1.0.0-alpha.1, the CMake package holds `adl::arinc665`, `adl::arinc615a`, `adl::arinc615a_runner`, `adl::media_tree`, `adl::loader_core` and `adl::platform`. A build from the current source also has `adl::arinc615a_target`. The code is C++23.
 
-Before 1.0, the interfaces are not stable. `find_package(adl 0.1 ...)` accepts the same minor version only. The ARINC 615A codec and engine hold no socket, thread, clock or file system. A program can drive them with its own transport. See [Using the libraries](../libraries.md) and [ARINC 615A engine](../arinc615a-engine.md#sans-io).
+The interfaces are not yet stable. `find_package(adl 1.0 ...)` accepts the same minor version only. The ARINC 615A codec and engine hold no socket, thread, clock or file system. A program can drive them with its own transport. See [Using the libraries](../libraries.md) and [ARINC 615A engine](../arinc615a-engine.md#sans-io).
 
 ### What are the Zephyr and FreeRTOS ports?
 
 They are ports of `adl::platform` (files, memory, threads, clock, UDP and queues) to those two operating systems. They are experimental. CI builds them. The platform conformance suite and the 615A engine tests run on simulators (FreeRTOS's POSIX simulator port, Zephyr's `native_sim`, and Zephyr on QEMU).
 
-A project of its own builds each port. The top-level build and the development package do not build them.
+A project of its own builds each port. The top-level build and the development package do not build them. Each of the two systems also has an example target ([The ARINC 615A target](../arinc615a-target.md)).
 
 QNX, the two Green Hills INTEGRITY ports and VxWorks are at an earlier stage. See [Operating systems and RTOS ports](../status.md#operating-systems-and-rtos-ports), [The FreeRTOS and Zephyr ports](../platform-abstraction.md#the-freertos-and-zephyr-ports) and [Building](../building.md#zephyr-and-freertos).
 
@@ -110,10 +118,11 @@ QNX, the two Green Hills INTEGRITY ports and VxWorks are at an earlier stage. Se
 
 ### What is the licence?
 
-The project is GPL-3.0-or-later (`LICENSE`, `vcpkg.json`). The project states no separate licence for the libraries. The programs also carry these parts:
+The project is GPL-3.0-or-later (`LICENSE`, `vcpkg.json`). This includes the libraries. One part, the licence library (`libs/licence`), is also available under the BSD 2-Clause licence. The programs also carry these parts:
 
 - Qt 6.12, linked dynamically under the LGPL 3. The GPL 3 covers one module that the deployment places.
 - The Archivo and Noto Sans Hebrew typefaces, under the SIL Open Font License 1.1.
+- Monocypher, under the BSD 2-Clause licence or CC0 1.0.
 - On Windows, the runtime files that Qt's deployment tool places beside Qt.
 
 About, Licences and `NOTICES.txt` list each part with its terms. The project does not link Catch2 (a test framework) or vcpkg (a build tool) into anything that it distributes. The standards are not under this licence. The licensing page is an inventory. It is not legal advice. See [Licensing](../licensing.md) and the [LICENSE](../../LICENSE).
@@ -127,9 +136,10 @@ The tests check that every message has a translation of the right shape (placeho
 ### Which edition do I have, and does a licence change what the programs do?
 
 The edition chip at the right of the status bar says which edition this is: Community, Pro or Enterprise. A licence file
-records the purchase of a paid edition. It switches nothing off in a program, and every function works with no
-licence. A paid edition adds support, supported versions and data packs, which are a service and documents. See
-[Your licence and edition](licence.md).
+records the purchase of a paid edition. It switches nothing off in the programs that this guide describes. Every
+function of these programs works with no licence. A paid edition adds support, supported versions, data packs and
+paid tools. The paid tools are separate programs, in a package of their own. See
+[Your licence and edition](licence.md) and [the editions](../editions.md#the-editions).
 
 ### Where do I report a bug?
 
