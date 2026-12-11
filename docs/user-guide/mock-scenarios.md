@@ -247,7 +247,7 @@ A `scenario_datagram` has these keys beside `event` and `t`:
 | `size` | The size of the datagram in bytes |
 
 ```text
-{"event":"started","t":0.003,"program":"adl_mock","version":"0.1.2","events":1,"thw_id_pos":"HNPFMS_L","address":"127.0.0.1","find_port":1001,"tftp_port":59,"faults":["--scenario"],"scenario_features":["wait","refuse","invalid_init_file","drop_status_file","abort","silent","corrupt_served","wrong_checksum","delay","drop_datagram","duplicate_datagram","reorder_datagram"],"scenario":"slow-start.json","scenario_steps":4,"scenario_seed":20261120}
+{"event":"started","t":0.003,"program":"adl_mock","version":"1.0.0","events":1,"thw_id_pos":"HNPFMS_L","address":"127.0.0.1","find_port":1001,"tftp_port":59,"faults":["--scenario"],"scenario_features":["wait","refuse","invalid_init_file","drop_status_file","abort","silent","corrupt_served","wrong_checksum","delay","drop_datagram","duplicate_datagram","reorder_datagram"],"scenario":"slow-start.json","scenario_steps":4,"scenario_seed":20261120}
 {"event":"scenario_step","t":1.204,"step":1,"trigger":"request","at":1,"operation":"upload","action":"wait","applied":true,"seconds":2}
 {"event":"scenario_step","t":3.211,"step":2,"trigger":"request","at":2,"operation":"upload","action":"delay","applied":true,"ms":495,"count":1}
 {"event":"scenario_datagram","t":3.211,"step":2,"action":"delay","applied":true,"datagram":"option_ack","file":"HNPFMS_L.LUI","block":null,"to":"127.0.0.1:50321","size":34}

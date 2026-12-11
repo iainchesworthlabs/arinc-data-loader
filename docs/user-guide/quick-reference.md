@@ -10,6 +10,7 @@ This page has the numbers and names that the guide uses. Each section says where
 | ARINC Media Set Generator | `adl_media_gen` | Make a media set from files, and check it |
 | ARINC Mock Target | `adl_mock_target` | Stand in for a target, and misbehave on request |
 | (command line) | `adl_write_payloads` | Write sample media sets ([Command line](command-line.md)) |
+| (command line) | `adl_mock` | Stand in for a target with no window ([Command line](command-line.md#adl_mock)) |
 | (command line) | `adl_make_set` | Make a media set from a description file, check one, say what it holds ([Command line](command-line.md#adl_make_set)) |
 | (command line) | `adl_load` | Run one operation on one target with no window ([Command line](command-line.md#adl_load)) |
 | (command line) | `adl_licence` | Show, import and remove a licence ([Command line](command-line.md#adl_licence)) |
@@ -20,7 +21,7 @@ All ports use UDP over IPv4.
 
 | Port | Who listens | For |
 | --- | --- | --- |
-| 59 | The target. The mock target's *TFTP control port*, which you can change. | The loader's requests. The loader always sends its requests to port 59 of the target. |
+| 59 | The target. The mock target's *TFTP control port*, which you can change. | The loader's requests. The loader window always sends them to port 59. `adl_load` can use another port, with `--target-port`. |
 | 1001 | The target (the mock target's *FIND port*, which you can change). The loader, while a FIND runs. | FIND |
 | 59, unless you change it (Preferences, *Control port*) | The loader, during an operation | The target comes back to this port with status files and lists, and with the files in a download. Change the port if the target is on the same computer. |
 | Chosen by the system | The loader, one for each transfer | The files of one transfer |
@@ -102,6 +103,12 @@ Each file has the name `<THW_ID_POS>` and an extension, for example `HNPFMS_L.LC
 | `adl_write_payloads` | 0 | Everything was written and verified |
 | | 1 | The program failed to build, write, read back or verify a scenario |
 | | 2 | The program cannot use the command line |
+| `adl_mock` | 0 | It stopped as asked |
+| | 1 | The run failed |
+| | 2 | The program cannot use the command line |
+| | 3 | The program cannot use a folder |
+| | 4 | The program cannot open a port |
+| | 5 | The program cannot use the scenario file |
 | `adl_make_set` | 0 | Done: the program made and verified the set, or checked it, or read it |
 | | 1 | The program cannot read the set, or the set does not verify |
 | | 2 | The program cannot use the command line |
@@ -113,7 +120,7 @@ Each file has the name `<THW_ID_POS>` and an extension, for example `HNPFMS_L.LC
 | | 2 | The program cannot use the command line |
 | | 3 | The program cannot read the media set, or the media set changed after the program checked it |
 | | 4 | The target did not answer |
-| | 5 | The program cannot use a port, a folder or the record file |
+| | 5 | The program cannot use a port, a folder, the record file or the scenario file |
 | `adl_licence` | 0 | Done: `show` looked, the program imported a file or the file was there already, the program removed a file, or a program accepts the file |
 | | 1 | The program cannot do it, or a program refuses the file |
 | | 2 | The program cannot use the command line |

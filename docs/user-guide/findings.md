@@ -2,11 +2,12 @@
 
 A *finding* is a place where a load or a media set departs from what ARINC 665-3 recommends. The standard says "must" for some things and "should" for others. If the standard says "must", the loader refuses the file. If the standard says "should", the loader reads the file and reports the departure as a finding. A finding is a warning that does not stop the loader from reading a set or from uploading it. *Finding* is this project's own word.
 
-You see findings in three places:
+You see findings in four places:
 
 - The loader shows them as the warnings of a media set. It shows the count in the check line (`; %n warning(s) against the standard's recommendations`) and the list in **Properties...** ([Choose and check a media set](choose-a-media-set.md)).
 - The generator shows them as marks on the fields and the rows of the form ([Make a media set](make-a-media-set.md)).
 - `adl_write_payloads` prints them as an indented line after each scenario ([Command line and exit codes](command-line.md#an-example)).
+- `adl_make_set` and `adl_load` write them when they check a media set ([Command line and exit codes](command-line.md#adl_make_set)).
 
 Each finding has two parts: the number of the section of ARINC 665-3 that it is about, and a sentence. This page shows a value that the program fills in as `…`. The sentences are in English in every language. This page lists every sentence that the library `adl::arinc665` can produce when it checks a load, a media set, a name or a part number. It gives the section that the project took each sentence from. This page does not copy the standard's own words.
 

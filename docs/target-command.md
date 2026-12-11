@@ -2,7 +2,7 @@
 
 `adl_target` is an ARINC 615A target with no window. It is [the target engine](arinc615a-target.md) with an example equipment whose flash is a folder.
 
-Use it to try a data loader, and as the starting point for a target of your own. It is built from source and is not in the release packages. To try a data loader against faults on purpose, use [the mock target](mock-target.md).
+Use it to try a data loader, and as the starting point for a target of your own. It is not in the release packages. Build it from the source on the `develop` branch. To try a data loader against faults on purpose, use [the mock target](mock-target.md).
 
 ## Build
 

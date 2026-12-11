@@ -61,7 +61,8 @@ description: The qualification kit of the Enterprise edition is the evidence a D
 </div>
 <div>
 <h2>What the folders hold</h2>
-<pre class="adl-code"><code>00-baseline/                    baseline.json, file-hashes.csv, SBOM files
+<pre class="adl-code"><code>README.txt                      what the pack is and is not
+00-baseline/                    baseline.json, file-hashes.csv, SBOM files
 01-intended-use/                template
 02-failure-analysis/            template
 03-requirements/                template
@@ -82,8 +83,8 @@ MANIFEST.json, MANIFEST.adlrec  the SHA-512 of each file, signed</code></pre>
 <p>Much of a kit comes from what every release already has. These are the tests and their results, the coverage pages, the signed and attested release files, the bill of materials and the change history. The coverage pages put each section of the standards next to its tests.</p>
 <p>A generator puts these records into the kit for a version. It takes a checkout at the release tag and the results of that build's tests. It also takes the bill of materials files, an export of the issues and a list of supported versions. It needs no network. Because of this, the evidence matches the code that it describes.</p>
 <ul class="adl-ticks">
-<li>More than 550 test cases, golden files from a second implementation, and 16 fuzz harnesses.</li>
-<li>Coverage held at 90 percent of lines and 80 percent of branches.</li>
+<li>More than 1,300 test cases, golden files from a second implementation, and more than 30 fuzz harnesses.</li>
+<li>Coverage of the libraries held at a minimum of 90 percent of lines and 80 percent of branches.</li>
 <li>Releases signed, with checksums, attestations and a bill of materials.</li>
 </ul>
 <ul class="adl-links"><li><a href="../assurance/">How it is verified</a></li></ul>

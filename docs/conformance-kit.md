@@ -22,8 +22,8 @@ description: The conformance kit of the Enterprise edition runs scripted ARINC 6
 <p>A loader and a target that work on a good day tell you little. The faults show on the other days. A datagram goes missing, a target answers WAIT, one side aborts the operation, or a partner goes quiet. The kit makes each of these happen, the same way each time, and writes down what your side did.</p>
 </div>
 <ul class="icl-points">
-<li><h3>Your target</h3><p>You write the loading function of a target. The kit plays a loader against it. It loses an acknowledgement, repeats a block, holds a datagram back, aborts and goes silent. The kit uses the free Data Loader for this.</p></li>
-<li><h3>Your loader</h3><p>You write a loader of your own. The kit starts the free Mock Target with a fault and then starts your loader against it. The target refuses, waits, aborts, serves a bad file or says nothing.</p></li>
+<li><h3>Your target</h3><p>You write the loading function of a target. The kit plays a loader against it. It loses an acknowledgement, repeats a block, holds a datagram back, aborts and goes silent. The kit uses the free command <code>adl_load</code> for this.</p></li>
+<li><h3>Your loader</h3><p>You write a loader of your own. The kit starts the free command <code>adl_mock</code> as a target with a fault. Then it starts your loader against it. The target refuses, waits, aborts, serves a bad file or says nothing.</p></li>
 <li><h3>Your own cases</h3><p>A plan can add a case from a scenario file that you write. You give the two sentences that the report shows: what the case does, and what you expect.</p></li>
 </ul>
 </div></section>
@@ -35,7 +35,7 @@ description: The conformance kit of the Enterprise edition runs scripted ARINC 6
 </div>
 <ol class="adl-steps">
 <li><h3>Write a plan</h3><p>A short file names the target (its address and position) or the loader (the command for each operation). It lists the operations to try and the cases to run. It also sets the time that each case can take. <code>adl_conformance check</code> reads it and says what is wrong, with the line and column.</p></li>
-<li><h3>Run the cases</h3><p>Each case is one session with one fault, run for each operation in the plan: information, upload, and the two downloads. The first case of every operation is a control with no fault. It shows that the address, the ports and the plan are right, before you read the result of any fault.</p></li>
+<li><h3>Run the cases</h3><p>Each case is one session with one fault. The kit runs it for each operation in your plan that it applies to: information, upload and the two downloads. The first case of every operation is a control with no fault. It shows that the address, the ports and the plan are right, before you read the result of any fault.</p></li>
 <li><h3>Read the report</h3><p>The run folder has three reports: text for a person, JSON for a tool and JUnit for a test harness. It also has the events of every command. If you stop a run, the report holds the cases that finished.</p></li>
 </ol>
 </div></section>
@@ -43,7 +43,7 @@ description: The conformance kit of the Enterprise edition runs scripted ARINC 6
 <section class="icl-section icl-section--tint"><div class="icl-wrap">
 <div class="adl-intro">
 <h2>The cases</h2>
-<p>There are 21 cases for a target and 16 for a loader. Every case has two sentences. One says what the kit does. The other says what to expect. It cites the section of ARINC 615A-3 that the expectation comes from. <code>adl_conformance list</code> prints all of them as text, so you can read a case before you run it.</p>
+<p>There are 21 cases for a target and 16 for a loader. Every case has two sentences. One says what the kit does. The other says what to expect. Where a section of ARINC 615A-3 is the source of the expectation, the sentence cites it. <code>adl_conformance list</code> prints all of them as text, so you can read a case before you run it.</p>
 </div>
 <div class="adl-table"><table>
 <thead><tr><th scope="col">Fault</th><th scope="col">What it tries</th></tr></thead>
@@ -90,7 +90,7 @@ description: The conformance kit of the Enterprise edition runs scripted ARINC 6
 <div class="adl-two">
 <div>
 <h2>A report, from a real run</h2>
-<p>This is the shape of a report. It comes from one case, run once on a Windows computer, with the kit playing the loader and the free Mock Target as the target. The report names the case and the operation. It says what the kit did and what to expect, and cites the section of ARINC 615A-3. Then it says what happened.</p>
+<p>This is the shape of a report. It comes from one case, run once on a Windows computer, with the kit as the loader and the free <code>adl_mock</code> as the target. The report names the case and the operation. It says what the kit did and what to expect, and cites the section of ARINC 615A-3. Then it says what happened.</p>
 <p>The standard sets no limit for this case, so the result is <code>observed</code>. The report says what the target did and does not judge it. A case that the standard does judge ends as <code>as_expected</code> or <code>differs</code>. The run folder also has the same report as JSON, and a JUnit file.</p>
 </div>
 <div>
@@ -121,7 +121,7 @@ NO  CASE           OPERATION    RESULT    SECONDS
 <h2>Built on the free programs</h2>
 <p>The kit holds no protocol engine of its own. It drives <code>adl_load</code> and <code>adl_mock</code>, which anyone can read, build and run under the GPL. A session is a scenario file and the events that the command writes. So you can repeat a result of the kit with the free programs and no licence.</p>
 <ul class="adl-ticks">
-<li>We ran every case on every operation that it applies to, against the free Mock Target and the free Data Loader. We ran them on Windows and again in Debian on WSL, with the same counts both times.</li>
+<li>We ran every case on every operation that it applies to, against the free <code>adl_mock</code> and <code>adl_load</code>. We ran them on Windows and again in Debian on WSL, with the same counts both times.</li>
 <li>The kit does not hide a case that differs. The run ends with exit code 1, and the report says what happened.</li>
 <li>The kit starts no program through a shell, and opens no port itself.</li>
 </ul>

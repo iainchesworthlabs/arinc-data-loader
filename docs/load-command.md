@@ -91,7 +91,7 @@ The `log` events are the lines of the record's log, one for each. They are what 
 | `load_failed` | The upload ended and the target failed at least one load | 1 |
 | `missing_files` | The download ended with fewer files than the command asked for, or a file failed. A `--pick` name that the target does not list gives this reason. The command still takes the files that are listed, and the name is in `detail`. For `--pick-all`, a list with nothing to take gives this reason too | 1 |
 | `protocol_error` | The loader cannot understand what the target sent, or does not support the target's protocol version | 1 |
-| `aborted` | This side aborted the operation. `adl_load` has no way to do that. A record that the window writes can carry this reason | 1 |
+| `aborted` | This side aborted the operation. A `cancel` request of [`serve`](#serve-one-loader-several-targets) does this, and so does the `abort` action of a [scenario](#--scenario-faults-on-purpose) | 1 |
 | `usage` | Wrong options. The program writes no events | 2 |
 | `media_set_unreadable` | The loader cannot read or check the media set | 3 |
 | `media_set_changed` | A file changed after the loader checked the set | 3 |
@@ -245,7 +245,7 @@ adl_load download --target 10.0.0.2 --position HNPFMS_L --into out --pick-all --
 A run of the second, with `--json`, writes lines of this kind (shortened):
 
 ```text
-{"event":"started","t":0.000,"program":"adl_load","version":"0.1.1","events":1,"command":"information","target":"10.0.0.2","position":"HNPFMS_L"}
+{"event":"started","t":0.000,"program":"adl_load","version":"1.0.0","events":1,"command":"information","target":"10.0.0.2","position":"HNPFMS_L"}
 {"event":"log","t":0.000,"severity":"info","text":"Asking 10.0.0.2 (HNPFMS_L) for its configuration..."}
 {"event":"configuration","t":2.001,"hardware":[{"literal_name":"FMS LEFT","serial_number":"SN-0001","parts":[...]}]}
 {"event":"finished","t":4.002,"result":"completed","reason":"completed","status_code":3,"detail":"The operation completed.","exit_code":0,"record":"info.json"}
@@ -267,6 +267,8 @@ The options, the events and the reasons have unit tests (`tests/load`). These te
 - the records, which the tests compare byte for byte with files in `tests/load/golden`
 
 The same commands run on the real host over sockets on 127.0.0.1 against the mock target's engine on high ports (`tests/loopback`). The tests use `--target-port` and `--control-port`, so an account that cannot bind port 59 runs them too. The tests start the built program as a process for `--version`, `--help`, wrong usage and an unreadable media set.
+
+`adl_load` also runs against [`adl_target`](target-command.md) over loopback sockets (`tests/loopback/target_command_test.cpp`). In CI, it loads the [target examples](arinc615a-target.md#what-has-been-run) on the Zephyr and FreeRTOS simulators.
 
 `serve` has its own tests:
 

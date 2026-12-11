@@ -3,9 +3,9 @@
 *For the owner of the project and for developers. It is not part of what users install.*
 
 `adl_licence_owner` is the program that the owner uses to make a signing key, issue a licence file, check one and write a
-revocation list. A licence is a signed file that says what a customer bought. It does not switch off any program, and the
-code enforces nothing. [Licensing](licensing.md) has the third-party inventory. The licence library is in
-[Architecture](architecture.md).
+revocation list. A licence is a signed file that says what a customer bought. It switches off no program of this
+repository. The paid tools, which are not in this repository, ask for a licence that names their feature.
+[Licensing](licensing.md) has the third-party inventory. The licence library is in [Architecture](architecture.md).
 
 The tool is the other half of `libs/licence`. That library reads and judges a file, and this tool writes it.
 
@@ -236,8 +236,11 @@ use it.
 
 ## Making the owner's keys
 
-Do this once, as the owner, on the offline computer that will keep the keys. The licence key signs licence files, and the
-revocation key signs revocation lists ([a key signs one purpose only](#keygen)). Each has a standby, made now, so that you
+The owner did this on 2026-11-21, and `builtin_keys()` holds the four public keys. The steps stay here for a new set of
+keys.
+
+Do this once for a set of keys, as the owner, on the offline computer that will keep them. The licence key signs
+licence files, and the revocation key signs revocation lists ([a key signs one purpose only](#keygen)). Each has a standby, made now, so that you
 can answer a leak of one key at once. That is four keys: `lic-2026-a`, `lic-2026-b`, `rev-2026-a` and `rev-2026-b`.
 
 **1. Build the tool** in a checkout of the repository, on the computer that will keep the keys. Or build it anywhere
@@ -456,8 +459,7 @@ begins with `test-`, so no program accepts a file that the key signs.
 Every output of a command run with `--test` says so
 in its first line. A file that the key signs also shows this: `inspect` prints `Test key: yes` for any such file.
 
-The tool is the same program with and without `--test`. The option is not a build switch. The pipelines of the
-private repository run the tool that they build with `--test`, to check their own records.
+The tool is the same program with and without `--test`. The option is not a build switch.
 
 **A licence for each state.** `tests/licence/data/requests` holds a request for each test licence. `tests/licence/data/licences`
 holds the files that the tool makes from the requests: `.adllic` for a licence and `.adlrev` for a revocation list. The
@@ -518,8 +520,9 @@ It looks at every file of a `.zip`, a `.tar.gz` or a folder, for these items:
 - The **names** of these files:
     - `adl_licence_owner`, `adl_licence_owner_core`, `adl_licence_sign` and `adl_licence_test_keys`, with any extension,
       with or without `lib`, or as a macOS bundle.
-    - `adl_licence_test_program`, the program of the tests of `adl_licence` that carries the test key. (The command that a
-      customer runs, `adl_licence`, is not one of the names.)
+    - The test programs that carry the test key: `adl_licence_owner_tests`, `adl_licence_test_program`,
+      `adl_licence_cli_unit_tests` and `adl_licence_cli_integration_tests`. (The command that a customer runs,
+      `adl_licence`, is not one of the names.)
     - The headers `adl/licence/sign.hpp` and `adl/licence/test_keys.hpp`.
     - Key files: `*.adlownerkey` and `*.adlownerpub` (what `keygen` writes), and `*.adlkey`. Another tool writes
       `*.adlkey` for the own site key of a customer.

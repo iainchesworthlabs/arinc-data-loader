@@ -17,7 +17,7 @@ layout: prose
 
 Open an issue on the project's [GitHub issues](https://github.com/iainchesworthlabs/arinc-data-loader/issues) page. Use the bug report form. The form asks for:
 
-- the version, which About shows, and the platform
+- the version, which About or the option `--version` shows, and the platform
 - what happened and what you expected
 - the steps to reproduce it
 - the activity log text and the text of any dialog.
@@ -94,15 +94,15 @@ If a Pro or Enterprise tool stops with exit code 5, the licence is the reason. T
 | the licence does not include the feature | The licence does not name this tool. Ask us to add the feature |
 | the licence has ended | The term is over. Ask us to renew it |
 | the licence does not name this computer | The licence is for other computers. Tell us the name of this one |
-| the licence needs a newer version | This is the licence library's sentence for a file that another key signed or that a newer version made. Check that the file came from us and is whole |
+| the licence needs a newer version | A newer version made the file, or this version does not know the key that signed it. Use a newer version of the tool. Check that the file came from us |
 
-**With a support request for a Pro or Enterprise tool, send** the output of `adl_licence show` and the output of `<tool> --version`. Also send the file `VERSION.json` from the folder of the package. The output of `adl_licence show` has no key and no secret. `VERSION.json` gives the commit, the compiler and where the licence came from.
+**With a support request for a Pro or Enterprise tool, send** the output of `adl_licence show` and the output of `<tool> --version`. Also send the file `VERSION.json` from the folder of the package. The output of `adl_licence show` has no key and no secret. `VERSION.json` gives the commit, the compiler and how the tools check a licence.
 
 ## What support each edition includes
 
 | Edition | Support |
 | --- | --- |
-| Community | Help from the community on the GitHub issues page. One person maintains the project, so there is no guaranteed response time and no promised schedule for a fix. Until version 1.0, only the latest release receives fixes. |
+| Community | Help from the community on the GitHub issues page. One person maintains the project, so there is no guaranteed response time and no promised schedule for a fix. Only the latest release receives fixes. |
 | Pro | A private support channel with response targets, help with use and integration, supported versions with security fixes, and an update policy. |
 | Enterprise | A support agreement for the site, and the [qualification kit](qualification-kit.md) for each supported version. We support a version for as long as a kit relies on it. |
 

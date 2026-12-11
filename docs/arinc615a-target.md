@@ -4,6 +4,8 @@
 
 The data loader's side is [the engine](arinc615a-engine.md). The two are built the same way.
 
+The target is newer than release 1.0.0-alpha.1. Build it from the `develop` branch.
+
 ## What it is made of
 
 | Part | Where | What it does |
@@ -29,6 +31,7 @@ Write a class that derives from `TargetApplication`. Give the `Target` that clas
 | `abandon` | A load did not get that far | Nothing. Discard what you stored |
 | `downloadable_files` | An operator defined download | The files you can give |
 | `on_operation_end` | The operation ends | Nothing |
+| `on_event` | Something happens that you can log, for example a file arrives or a transfer fails | Nothing |
 
 Return from each call quickly. The engine runs on one thread. Writing flash can take longer than the data loader waits (13 seconds). In that case, return `InstallResult::pending` from `install` and do the work somewhere else. The engine keeps sending status files. Call `Target::complete_install` when the work is done.
 
@@ -73,5 +76,7 @@ The one allocation is reading a load's header file, which builds the ARINC 665 m
 | The fake platform | The target against this project's data loader: each operation, refusals, aborts from both ends, a long installation, and a link that loses, repeats and reorders datagrams (`tests/target`) |
 | Loopback sockets | `adl_load` against `adl_target` on one computer (`tests/loopback/target_command_test.cpp`) |
 | Zephyr's `native_sim` and the FreeRTOS POSIX simulator | `adl_load` against each example across a virtual Ethernet interface: FIND, three uploads, Information and both kinds of download. CI runs this |
+| libFuzzer | Any datagrams, in any order, on any socket of the target (`libs/arinc615a_target/fuzz`, [Fuzzing](fuzzing.md)) |
+| Another implementation, by hand | A data loader that this project did not write, against the target on Linux and on Zephyr's `native_sim` |
 
-Both ends of these tests are this project's reading of the standard. [What has been checked](status.md) says what has been run against code that this project did not write.
+In the tests of this repository, this project wrote both ends. Only the last row uses a data loader from someone else. [What has been checked](status.md#checked-against-another-implementation) says what passed and what did not run.

@@ -8,7 +8,7 @@
             +------------------+-------------------+
                                |
                     +----------v-----------+
-                    | adl::arinc615a_runner|  drives the engine over the platform
+                    | adl::arinc615a_runner|  drives the engines over the platform
                     +-----+-----------+----+
                           |           |
           +---------------v--+   +----v-----------------+
@@ -22,6 +22,10 @@
           | libs/arinc665    |
           +------------------+
 
+   adl::arinc615a_target (libs/arinc615a_target): the target's side of 615A, sans-I/O, over adl::arinc615a and
+   adl::arinc665; the runner drives it too
+   adl::target_reference (libs/target_reference): an example equipment for the target; adl_target (apps/target)
+   and the Zephyr and FreeRTOS examples (examples/) are built on it
    adl::media_tree (libs/media_tree): members <-> a directory tree, over adl::arinc665
    adl::loader_core (libs/loader_core): what the loader does without a window and without Qt (the media
    set on disk and its check, the folder a download is written into, the target's address, one operation
@@ -163,6 +167,13 @@
   [ARINC 615A codec](arinc615a-codec.md) has the layouts. [ARINC 615A engine](arinc615a-engine.md) has the design and
   the choices that the project made where the standard is unclear. [ARINC 615A coverage](arinc615a-coverage.md) goes
   through the standard section by section.
+- **`libs/arinc615a_target`** is the target's side of the protocol, the equipment that is loaded
+  ([the ARINC 615A target](arinc615a-target.md)). It answers FIND and does the Information, Upload and Download
+  operations. It is sans-I/O, like the loader's engine. It checks each load against its header file and its Load CRC
+  as the bytes arrive. Your equipment is a class that derives from `TargetApplication`.
+- **`libs/target_reference`** is an example of that class. Its flash is a folder. It is not installed.
+- **`apps/target`** is `adl_target`, the example as a command ([the command](target-command.md)). It is not in the
+  release packages.
 - **`libs/arinc615a_mini`** is a second, independent TFTP implementation. It has lock-step blocks, the time-out and
   retry, the options that the loader uses, and WAIT and ABORT. It is plain on purpose. It builds on the codec.
   So the tests check the engine against another reading of the standard and not against the engine itself.
@@ -207,8 +218,8 @@
   and the window of the mock target both take a scenario through it.
 - **`libs/arinc615a_runner`** is the thin layer that is the only 615A code that calls the platform. It opens the
   sockets that the engine asks for. It waits on all of them from one thread with `Network::wait_readable`. It reads
-  the platform's monotonic clock. It carries out what the engine answers. It also has a `FileSource` and a `FileSink`
-  over a directory of the platform's files.
+  the platform's monotonic clock. It carries out what the engine answers. Its `serve()` does the same for a target.
+  It also has a `FileSource` and a `FileSink` over a directory of the platform's files.
 
   This makes the engine portable to an RTOS: a port replaces the runner. It also makes the engine testable without a
   network. The tests replace the platform with the fake, and they replace the target with a simulated one.
@@ -337,7 +348,11 @@ the allocation is and what the route is to remove it.
 | `libs/loader_core` | `adl_loader_core` | `adl::loader_core` | `adl::loader_core` | `adl/loader_core/*.hpp` |
 | `libs/samples` | `adl_samples` | `adl::samples` | `adl::samples` | `adl/samples/*.hpp` |
 | `libs/arinc615a` | `adl_arinc615a` | `adl::arinc615a` | `adl::arinc615a` | `adl/arinc615a/*.hpp` |
-| `libs/arinc615a_runner` | `adl_arinc615a_runner` | `adl::arinc615a_runner` | `adl::arinc615a` | `adl/arinc615a/runner.hpp`, `directory_files.hpp` |
+| `libs/arinc615a_target` | `adl_arinc615a_target` | `adl::arinc615a_target` | `adl::arinc615a` | `adl/arinc615a/target.hpp` |
+| `libs/arinc615a_runner` | `adl_arinc615a_runner` | `adl::arinc615a_runner` | `adl::arinc615a` | `adl/arinc615a/runner.hpp`, `target_runner.hpp`, `directory_files.hpp` |
+| `libs/target_reference` | `adl_target_reference` | `adl::target_reference` | `adl::target_reference` | `adl/target_reference/*.hpp` |
+| `libs/set_maker` | `adl_set_maker` | `adl::set_maker` | `adl::set_maker` | `adl/set_maker/*.hpp` |
+| `libs/loader_scenario` | `adl_loader_scenario` | `adl::loader_scenario` | `adl::loader_scenario` | `adl/loader_scenario/*.hpp` |
 | `libs/arinc615a_mini` | `adl_arinc615a_mini` | `adl::arinc615a_mini` | `adl::arinc615a_mini` | `adl/arinc615a_mini/*.hpp` |
 | `libs/licence_platform` | `adl_licence_platform` | `adl::licence_platform` | `adl::licence_platform` | `adl/licence_platform/*.hpp` |
 | `libs/licence_cli` | `adl_licence_cli` | `adl::licence_cli` | `adl::licence_cli` | `adl/licence_cli/*.hpp` |
@@ -348,13 +363,17 @@ the allocation is and what the route is to remove it.
 | `libs/mock_target_core` | `adl_mock_target_core` | `adl::mock_target_core` | `adl::mock` | `adl/mock/*.hpp` |
 | `libs/mock_scenario` | `adl_mock_scenario` | `adl::mock_scenario` | `adl::mock` | `adl/mock/scenario*.hpp` |
 | `apps/mock` | `adl_mock_cli` | `adl::mock_cli` | `adl::mock::cli` | `adl/mock/cli/*.hpp` |
+| `apps/load` | `adl_load_cli` | none | `adl::load` | `adl/load/*.hpp` |
+| `apps/make_set` | `adl_make_set_cli` | `adl::make_set_cli` | `adl::make_set` | `adl/make_set/*.hpp` |
+| `apps/target` | `adl_target_cli` | `adl::target_cli` | `adl::target_cli` | `adl/target_cli/*.hpp` |
 | `apps/mock_target/core` | `adl_mock_core` | `adl::mock_core` | `adl::mock` | `adl/mock/model.hpp` |
 | `libs/platform` | `adl_platform` | `adl::platform` | `adl::platform` | `adl/platform/*.hpp` |
 | `libs/ui` | `adl_ui_message` | `adl::ui_message` | `adl::ui` | `adl/ui/message.hpp` |
 
-The programs are `adl_app`, `adl_media_gen`, `adl_mock_target`, `adl_mock`, `adl_write_payloads`, `adl_make_set`,
-`adl_load` and `adl_licence`. The rest of `libs/ui` is not a library. `cmake/AdlUi.cmake` adds its sources and QML to
-each of the 3 Qt applications.
+The programs in the release packages are `adl_app`, `adl_media_gen`, `adl_mock_target`, `adl_mock`,
+`adl_write_payloads`, `adl_make_set`, `adl_load` and `adl_licence`. The build also makes `adl_target` and the owner's
+tool `adl_licence_owner`, which are not in the packages. The rest of `libs/ui` is not a library. `cmake/AdlUi.cmake`
+adds its sources and QML to each of the 3 Qt applications.
 
 Code includes a public header as `"adl/<library>/<name>.hpp"`. The include directory of a library is its `include/`
 (or, for the platform, `interfaces/`). The build links the `adl::warnings`, `adl::sanitizers`, `adl::coverage` and

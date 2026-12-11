@@ -28,6 +28,9 @@ back from a directory tree. It maps the standard's backslash pathnames to native
 directory. The sets are the golden scenario and the ARINC 615 and Boeing 777 layouts of Appendix F.
 They exist for trials with other loaders and for the 615A work to load.
 
+`adl_make_set` (`apps/make_set`) makes a media set from a description file. It also says what a media set
+holds ([the command line](user-guide/command-line.md)).
+
 These items remain:
 
 - **Check it against a tool in service.** The library reads the media sets of [one other implementation](status.md#checked-against-another-implementation),
@@ -85,7 +88,10 @@ The 615A work still has these items:
   run on a desktop and in the two simulators, against this project's own data loader and
   [one other](status.md#checked-against-another-implementation).
 
-Stage 1 still has the embedded ports. They are unbuilt or are designs (section 6).
+The target side is on the `develop` branch and is not in a release yet. `adl_target` is not in the release
+packages. You build it from the source.
+
+Stage 1 still has the ports for QNX, INTEGRITY and VxWorks (section 6).
 
 ## 4. The application
 
@@ -223,6 +229,9 @@ The state of each is:
   built and tested on simulators in CI**
 - a selector that takes `-DADL_TARGET_PLATFORM`
 
+CI also builds the example targets in `examples/zephyr` and `examples/freertos`. `adl_load` loads each one on
+its simulator.
+
 The aim of the structure is to make each of them a new platform and not a new codebase.
 
 FreeRTOS and Zephyr still need a board. These are the steps:
@@ -268,9 +277,24 @@ desktops. It also writes the SBOM, signs, attests and drafts a release
 ([Releasing](releasing.md)).
 
 On every pull request, CI builds the pages in `docs/` into a site in strict
-mode. CI publishes the site from `main` ([CI](ci.md#documentation-site)).
+mode. CI publishes the site from `main` ([CI](ci.md#documentation-site)). Between releases, it can publish a
+change of the site pages from the branch `site`, after the owner approves it.
 CI enforces the coverage minimum (90% lines, 80% branches). It also enforces the UI and
 system suites. clang-tidy runs nightly with MSVC Code Analysis, CodeQL and Clang's
 sanitizers ([static-analysis.md](static-analysis.md)).
 [Releasing](releasing.md#what-is-not-shipped-and-why) lists what a release does not
-contain: an installer, an Authenticode or Developer ID signature, and icons for Windows and macOS.
+contain: an installer, a trusted Authenticode signature, a Developer ID signature, and icons for Windows and
+macOS.
+
+## 8. Commands and editions (done)
+
+The release 1.0.0-alpha.1 is a pre-release, published on 2026-12-09. It added four commands that need no window:
+
+- `adl_load` runs one operation on one target ([the command](load-command.md)).
+- `adl_mock` is the mock target.
+- `adl_make_set` makes a media set.
+- `adl_licence` shows and manages the licence on the computer ([your licence](user-guide/licence.md)).
+
+The release also added scenario files, which make the loader or the mock target do something wrong on purpose.
+It added the licence and the editions too. The paid tools of Pro and Enterprise are not in this repository
+([Pricing](pricing.md)).

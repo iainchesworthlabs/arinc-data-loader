@@ -66,7 +66,7 @@ The documents use the terms of the standards in the sense of two reports. One re
 
 - **Media set member (`member_001`, ...).** One disk of a media set. On disk it is a folder called `member_` and three digits, `member_001` to `member_255`. See [The media set on disk](file-reference.md#the-media-set-on-disk). (This project's own term, not the standard's.)
 
-- **Mock target.** `adl_mock_target`, a program that uses real sockets and behaves in the way that this project reads ARINC 615A. It is for practice, demonstrations and testing. It is not a real target. See [Run the mock target](user-guide/mock-target.md). (This project's own term, not the standard's.)
+- **Mock target.** `adl_mock_target`, a program that uses real sockets and behaves in the way that this project reads ARINC 615A. It is for practice, demonstrations and testing. It is not a real target. The command `adl_mock` is the same target with no window. See [Run the mock target](user-guide/mock-target.md). (This project's own term, not the standard's.)
 
 - **Part number.** The identity of a load, a batch or a media set. The part number of a load or batch has the form `MMMCC-SSSS-SSSS`, for example `ACM47-1234-5678`. It has a manufacturer's code, 2 check characters and a product identifier. The part number of a media set has at most 15 characters. See [Make a media set](user-guide/make-a-media-set.md#the-rules-the-generator-enforces).
 
@@ -78,7 +78,7 @@ The documents use the terms of the standards in the sense of two reports. One re
 
 - **Runner.** `adl::arinc615a_runner`, the thin code that drives the engine over the platform's sockets and clock. One thread runs it. See [ARINC 615A engine](arinc615a-engine.md#the-runner). (This project's own term, not the standard's.)
 
-- **Sans-I/O.** Code that holds no thread, socket, clock or file system. The caller tells it the time and the bytes that arrived. It answers with the bytes to send and the time of the next call that it needs. The project wrote the 615A codec and engine this way. See [ARINC 615A engine](arinc615a-engine.md#sans-io).
+- **Sans-I/O.** Code that holds no thread, socket, clock or file system. The caller tells it the time and the bytes that arrived. It answers with the bytes to send and the time of the next call that it needs. The project wrote the 615A codec, the loader's engine and the target's engine this way. See [ARINC 615A engine](arinc615a-engine.md#sans-io).
 
 - **Simulated target.** In the tests, a 615A target that runs in memory on the fake platform (`tests/engine/sim_target.cpp`). It is not the mock target. See [Testing](testing.md#the-simulated-target). (This project's own term, not the standard's.)
 
@@ -86,7 +86,7 @@ The documents use the terms of the standards in the sense of two reports. One re
 
 - **Support file.** An optional file that goes with a load, such as a configuration file. The header file lists it. See [Make a media set](user-guide/make-a-media-set.md#the-files).
 
-- **Target.** The equipment that the loader loads, or the mock target that replaces it. See [What ARINC 615A and 665 are](user-guide/concepts.md#words-this-guide-uses).
+- **Target.** The equipment that the loader loads, or the mock target that replaces it. The source code also has a library for the equipment side and an example target, `adl_target`. See [What ARINC 615A and 665 are](user-guide/concepts.md#words-this-guide-uses) and [The ARINC 615A target](arinc615a-target.md).
 
 - **TFTP.** A simple file-transfer protocol, here over UDP (RFC 1350, with the options of RFCs 2347 to 2349). Every ARINC 615A exchange except FIND is a TFTP file transfer. See [ARINC 615A codec](arinc615a-codec.md#tftp-section-532).
 

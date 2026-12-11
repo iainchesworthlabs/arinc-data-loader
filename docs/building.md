@@ -2,21 +2,20 @@
 
 This page shows how to build ARINC Data Loader from source. The page [CI](ci.md) says what CI runs.
 
-A person has built and tested only Windows with MSVC 19.51 (Visual Studio 2026) by hand so far. A person has also
-built and tested Linux (GCC 15, in a container). The presets and the platform code for Linux and macOS use the same
-pattern. They run in CI. Nobody has tried macOS by hand.
+CI builds and tests Windows, Linux and macOS. By hand, the maintainer built and tested Windows with MSVC 19.51
+(Visual Studio 2026) and Linux with GCC 15 in a container. Nobody tried macOS by hand.
 
 ## Requirements
 
 | What | Version | Notes |
 | --- | --- | --- |
-| CMake | 4.0 or newer | The presets require it. 4.4.0 was used |
+| CMake | 4.0 or newer | The presets require it. CI uses 4.4.4 |
 | Ninja | any recent | The presets use the Ninja generator |
 | A C++23 compiler | MSVC from Visual Studio 2022 17.x or Visual Studio 2026, GCC 14 or newer, or AppleClang 16 or newer | The code uses `std::expected` and `<span>`. The `linux-gcc-*` presets set the compiler to `g++`, so the build uses `g++`. If an older `g++` is on the path, configure with `-DCMAKE_CXX_COMPILER=<path to a newer g++>` |
 | Git | any recent | At configure time, CMake clones vcpkg from the fork |
 | PowerShell 7 (`pwsh`) | 7.0 or newer | For the [platform-isolation check](platform-isolation.md#enforcement). Optional. Without it, CMake does not register the `platform.isolation` test |
 | Python 3 | | The project's own CMake does not use Python. Python installs the pinned tools with `pip` (clang-format, clang-tidy, gcovr, MkDocs: the files in `.github/requirements`). When someone regenerates the golden payloads by hand, Python runs `tests/golden/make_golden.py` and `make_golden_615a.py` |
-| clang-tidy | 23.1.3 | Only for the `linux-gcc-tidy` preset. The PyPI wheel pinned in `.github/requirements/static-analysis.txt` has this version ([nightly analysis](static-analysis.md)) |
+| clang-tidy | 23.1.4 | Only for the `linux-gcc-tidy` preset. The PyPI wheel pinned in `.github/requirements/static-analysis.txt` has this version ([nightly analysis](static-analysis.md)) |
 | Network access | | The first configure step bootstraps vcpkg and builds Catch2 |
 | Qt | 6.12 | Only for the applications (`-DADL_BUILD_APP=ON`). The prebuilt desktop kit, with the modules and system libraries that [Building the application](#building-the-application) lists |
 
@@ -109,25 +108,29 @@ The build has a source side and a target side. The libraries are on both sides.
 
 | What | Targets | Added by | Runs on |
 | --- | --- | --- | --- |
-| Portable libraries | `adl::platform`, `adl::arinc665`, `adl::arinc615a`, `adl::arinc615a_mini`, `adl::arinc615a_runner`, `adl::media_tree`, `adl::samples` | always | source and target |
+| Portable libraries | `adl::platform`, `adl::arinc665`, `adl::arinc615a`, `adl::arinc615a_mini`, `adl::arinc615a_target`, `adl::arinc615a_runner`, `adl::media_tree`, `adl::loader_core`, `adl::set_maker`, `adl::samples`, `adl::mock_target_core`, `adl::target_reference` | always | source and target |
 | Payload writer | `adl_write_payloads` | always | source (desktop) |
+| Target as a command | `adl_target` (an example target, [the command](target-command.md)). The install and the packages leave it out | always, on a desktop | source (desktop) |
+| Media set maker as a command | `adl_make_set` (the generator with no window) | always, on a desktop | source (desktop) |
 | Licence command | `adl_licence` (`apps/licence`, over `libs/licence_cli`) and, for its tests, `adl_licence_test_program`, which is never installed ([the command](user-guide/command-line.md#adl_licence)) | always, on a desktop | source (desktop) |
 | Licence library and the owner's licence tool | `adl::licence` (with `adl::licence_sign` and `adl::licence_test_keys`) and the program `adl_licence_owner` ([the tool](licence-owner-tool.md)). The build makes them, but the install and the packages leave them out | always, on a desktop | source (desktop) |
 | Mock target as a command | `adl_mock` (the mock target with no window and no Qt, [described here](mock-target.md#the-command)) | always, on a desktop | source (desktop) |
 | Scenario files, the part they share | `adl::scenario_base` (the random numbers and the shared reader of the scenario files of [the mock target](mock-target.md) and the loader). The build makes it, but the install and the packages leave it out | always, on a desktop | source (desktop) |
 | The mock target's scenarios | `adl::mock_scenario` (the file, and the player that gives it to the engine, [described here](mock-target.md#scenarios)). The build makes it, but the install and the packages leave it out | always, on a desktop | source (desktop) |
+| The loader's scenarios | `adl::loader_scenario` (the faults that `adl_load --scenario` does). The build makes it, but the install and the packages leave it out | always, on a desktop | source (desktop) |
 | Command-line loader | `adl_load` (no Qt, [the command](load-command.md)) | always | source (desktop) |
 | Source-side applications (Qt) | `adl_app` (the data loader), `adl_media_gen` (the media set generator), `adl_mock_target` (a 615A target, for demonstrations) | `ADL_BUILD_APP`, on by default on a desktop | source (desktop) |
-| Test programs | `adl_unit_tests`, `adl_platform_tests`, `adl_engine_tests`, `adl_mock_tests`, `adl_mock_core_tests`, `adl_mock_cli_tests`, `adl_mock_command_test`, `adl_loopback_test`, `adl_licence_tests`, `adl_licence_owner_tests`, `adl_scenario_base_tests`, `adl_mock_scenario_tests`, `adl_mock_scenario_engine_tests`. With the applications, also `adl_app_tests`, `adl_app_qml_test`, `adl_ui_tests`, `adl_window_state_tests`, `adl_gen_tests`, `adl_gen_qml_test`, `adl_mock_model_test`, `adl_mock_qml_test` | `ADL_BUILD_TESTS=ON` | source (desktop) |
+| Test programs | `adl_unit_tests`, `adl_platform_tests`, `adl_engine_tests`, `adl_target_tests`, `adl_load_tests`, `adl_mock_tests`, `adl_mock_core_tests`, `adl_mock_cli_tests`, `adl_mock_command_test`, `adl_loopback_test`, `adl_licence_tests`, `adl_licence_owner_tests`, `adl_scenario_base_tests`, `adl_mock_scenario_tests`, `adl_mock_scenario_engine_tests` and others ([Testing](testing.md)). With the applications, also `adl_app_tests`, `adl_app_qml_test`, `adl_ui_tests`, `adl_window_state_tests`, `adl_gen_tests`, `adl_gen_qml_test`, `adl_mock_model_test`, `adl_mock_qml_test` | `ADL_BUILD_TESTS=ON` | source (desktop) |
 | Target side | the libraries above, for the target's platform | `ADL_TARGET_PLATFORM` (or a toolchain that sets it) | target (embedded) |
 
 The **source side** is the operator's machine. It has the loader, the generator and the payload writer. The
 **target side** is the aircraft equipment. The libraries build for the target side: the 615A engine is sans-I/O,
 and the platform layer has a fragment for each platform.
 
-There is no target-side application yet. The mock target stands in for one in demonstrations. A target-side program (that answers `.LCI` and writes its status files) is on
-the [roadmap](roadmap.md#3-arinc-615a). If the program exists, it is the fourth kind of output. The build selects
-it in the same way as the applications.
+For the target side, the repository has a library, `adl::arinc615a_target`
+([the ARINC 615A target](arinc615a-target.md)), and three example programs on it. They are `adl_target` on a desktop,
+`examples/zephyr` and `examples/freertos`. The two RTOS examples are projects of their own
+([below](#zephyr-and-freertos)).
 
 ## Building the application
 
@@ -195,8 +198,8 @@ that run against the Qt installation of the build. `cmake --install` runs `macde
 to copy Qt's frameworks, plugins and QML modules into it. This is how the build makes the disk image under
 [Packages](#packages).
 
-The tests that need Qt are `app.tests` and `app.qml`, `media_gen.tests` and `media_gen.qml`, and `mock.model` and
-`mock.qml`. When `ADL_BUILD_APP` is on, they run in the same `ctest` as the other tests. They look for the offscreen
+The tests that need Qt are `app.tests` and `app.qml`, `media_gen.tests` and `media_gen.qml`, `mock.model` and
+`mock.qml`, and the `ui.*` tests. When `ADL_BUILD_APP` is on, they run in the same `ctest` as the other tests. They look for the offscreen
 platform plugin in the `plugins` directory of the kit.
 
 The engine of the mock target has no Qt. Its tests (`mock.engine`) and the `loopback.integration` test run with
@@ -288,6 +291,9 @@ presets leave the compiler to `CC` and `CXX`, so the same preset works with GCC 
 | `linux-asan-ubsan` | Linux | RelWithDebInfo at `-O1` with AddressSanitizer and UndefinedBehaviorSanitizer (`ICL_SANITIZERS=address,undefined`) |
 | `linux-tsan` | Linux | The same with ThreadSanitizer (`ICL_SANITIZERS=thread`). Use Clang |
 | `linux-coverage` | Linux | Debug with gcov instrumentation, sanitizers off |
+| `linux-fuzz` | Linux | The libraries and the libFuzzer harnesses only. Use Clang ([Fuzzing](fuzzing.md)) |
+| `linux-perf` | Linux | Release, the libraries and the benchmarks only ([Performance](performance.md)) |
+| `linux-codeql` | Linux | The Debug build that CodeQL reads: no tests, no applications, no sanitizers |
 | `macos-release` | macOS | Release |
 | `windows-msvc-release` | Windows | Release |
 | `windows-msvc-asan` | Windows | RelWithDebInfo with AddressSanitizer |
@@ -315,9 +321,13 @@ not part of the installed `adl` package.
 | `ADL_ENABLE_COVERAGE` | `OFF` | gcov-style instrumentation and the `coverage` target (the coverage preset sets it) |
 | `ADL_COVERAGE_LINE_THRESHOLD` | `90` | The line coverage that the `coverage` target requires (in percent) |
 | `ADL_COVERAGE_BRANCH_THRESHOLD` | `80` | The branch coverage that the `coverage` target requires (in percent) |
-| `ADL_ENABLE_CLANG_TIDY` | `OFF` | Runs clang-tidy as the compiler launcher for the first-party targets under `src/`, with `.clang-tidy` and warnings as errors. The tests clear the launcher. The `linux-gcc-tidy` preset sets the option |
+| `ADL_ENABLE_CLANG_TIDY` | `OFF` | Runs clang-tidy as the compiler launcher for the first-party targets under `libs/` and `apps/`, with `.clang-tidy` and warnings as errors. The tests clear the launcher. The `linux-gcc-tidy` preset sets the option |
 | `ADL_ENABLE_MSVC_ANALYSIS` | `OFF` | Adds MSVC Code Analysis (`/analyze /analyze:external-`) to every first-party target. MSVC only. The `windows-msvc-analyze` preset sets the option |
 | `ADL_ENABLE_TRACY` | `OFF` | Links Tracy and gets it from vcpkg. Use a Release build to get useful numbers |
+| `ADL_ENABLE_FUZZING` | `OFF` | Builds the libFuzzer harnesses. It needs Clang. The `linux-fuzz` preset sets the option |
+| `ADL_FUZZING_SANITIZERS` | `address,undefined` | The sanitizers of the harnesses. An empty value adds none |
+| `ADL_BUILD_BENCHMARKS` | `OFF` | Builds the micro-benchmarks. The `linux-perf` preset sets the option |
+| `ICL_SANITIZERS` | empty | A set of sanitizers for every configuration (`address,undefined`, `thread` or `address`). The sanitizer presets set it |
 | `ADL_TARGET_PLATFORM` | empty | Names the platform for a cross build, if the toolchain does not name it (`windows`, `linux`, `macos`, `qnx`, `ghs508`, `ghs178b`, `vxworks`, `freertos`, `zephyr`). A desktop build leaves it empty. `freertos` and `zephyr` are accepted and refused: projects of their own build their images ([below](#zephyr-and-freertos)). See [platform isolation](platform-isolation.md#how-cmake-selects) |
 | `ADL_PLATFORM_DIR` | empty | A directory outside this repository that holds the platform that `ADL_TARGET_PLATFORM` names: its `platform.cmake` and its sources. If you set it, `ADL_TARGET_PLATFORM` is required and can be any name. If it is empty, the platform is the one in `libs/platform/<name>` ([below](#a-platform-from-another-directory)) |
 | `ADL_ACCEPT_UNBUILT_PLATFORM` | `OFF` | Allows the build of a platform whose status is `unbuilt` (QNX and the two INTEGRITY ports). The build refuses a platform with no code at all, whatever this option says |
@@ -374,13 +384,13 @@ and why). To make the packages, use a Release build of the applications:
 cmake --preset linux-gcc-release            # or windows-msvc-release, macos-clang-release
 cmake --build --preset linux-gcc-release
 cd build/linux-gcc-release && cpack -B packages
-pwsh ../../tools/release/Test-Package.ps1 -Package packages/arinc-data-loader-1.0.0-alpha.1-linux-x86_64.tar.gz
+pwsh ../../tools/release/Test-Package.ps1 -Package packages/arinc-data-loader-1.0.0-linux-x86_64.tar.gz
 ```
 
-`cpack` writes 2 packages for this system. The runtime package has the three applications, `adl_mock`,
-`adl_write_payloads`, `adl_licence`, Qt's runtime files, `README.txt`, `LICENSE.txt` and `NOTICES.txt`. The
-development package has the libraries, the headers and the `adl` CMake package. `-DADL_RELEASE_VERSION=0.2.0-rc.1`
-names the packages for a pre-release. To use the development package, call `find_package(adl 1.0 REQUIRED)` with its
+`cpack` writes 2 packages for this system. The runtime package has the three applications, `adl_load`, `adl_mock`,
+`adl_make_set`, `adl_write_payloads`, `adl_licence`, Qt's runtime files, `README.txt`, `LICENSE.txt` and
+`NOTICES.txt`. The development package has the libraries, the headers and the `adl` CMake package.
+`-DADL_RELEASE_VERSION=1.0.0-alpha.1` names the packages for a pre-release. To use the development package, call `find_package(adl 1.0 REQUIRED)` with its
 directory on `CMAKE_PREFIX_PATH`.
 
 The macOS presets set `CMAKE_OSX_DEPLOYMENT_TARGET` to 14.4, the oldest macOS that Qt 6.12 supports. A build for an
@@ -465,6 +475,11 @@ The settings of the board are in `tests/platform/zephyr/boards/qemu_cortex_a9.co
 - Zephyr's POSIX layer for what libstdc++ asks of the C library
 - a simulated flash for littlefs, because the board has none
 
+`examples/zephyr` is an ARINC 615A target as a Zephyr application. Its
+[README](https://github.com/iainchesworthlabs/arinc-data-loader/tree/develop/examples/zephyr) says how to run it and
+what to change for a board. CI builds it for `native_sim` and loads it with `adl_load`
+(`tools/ci/zephyr_target.sh`).
+
 ### FreeRTOS
 
 `tests/platform/freertos` is a CMake project that does what a product's CMake does, on a host. It fetches
@@ -499,7 +514,8 @@ The product tells the platform layer about the file system and the priority of t
 
 `examples/freertos` is a whole program that does this: an ARINC 615A target with lwIP on a virtual Ethernet
 interface. Its [README](https://github.com/iainchesworthlabs/arinc-data-loader/tree/develop/examples/freertos)
-says how to run it and what to change for a board.
+says how to run it and what to change for a board. CI builds it and loads it with `adl_load`
+(`tools/ci/freertos_target.sh`).
 
 ## The documentation site
 
@@ -519,7 +535,7 @@ Apply the repository's `.clang-format` with one pinned release:
 
 ```sh
 pip install -r .github/requirements/lint.txt
-clang-format -i $(git ls-files 'src/*.cpp' 'src/*.hpp' 'src/*.h' 'tests/*.cpp' 'tests/*.hpp' 'tests/*.h')
+clang-format -i $(git ls-files 'libs/*.cpp' 'libs/*.hpp' 'libs/*.h' 'apps/*.cpp' 'apps/*.hpp' 'tests/*.cpp' 'tests/*.hpp' 'tests/*.h')
 ```
 
 The CI job checks every file under `libs/`, `apps/` and `tests/`. It checks the extensions `.cpp`, `.hpp`,

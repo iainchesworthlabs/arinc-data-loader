@@ -9,6 +9,32 @@ layout: prose
 
 This page lists what changed in each release, in short. The dates are the dates in the [changelog](../CHANGELOG.md). The changelog has the full list. The [releases page on GitHub](https://github.com/iainchesworthlabs/arinc-data-loader/releases) has the packages, their checksums and their signatures. [Downloads](downloads.md) says which package to choose.
 
+## Not yet released
+
+These changes are in the source. No release has them yet.
+
+- **A target for your equipment.** The new library `adl::arinc615a_target` is the target side of ARINC 615A. The new command `adl_target` is an example target. The source also has example targets for Zephyr and FreeRTOS. [The ARINC 615A target](arinc615a-target.md) says how to use them.
+- We ran the programs against an independent open-source implementation of the 2 standards, and fixed what we found ([What has been checked](status.md#checked-against-another-implementation)).
+- A media defined download of 2 or more files now works with other equipment. In the library, `user_defined_data` moves from `FileRequest` to `DownloadRequest`.
+- A download of many files no longer ends with files missing. A download also takes a file that arrives before the target acknowledges the file list.
+- One lost acknowledgement no longer ends an operation.
+- The mock target now reads each load of an upload, and it asks for each file with the correct check value.
+- The library now reads a media set of 2 or more members in which each member lists only its own list files. It reports a finding.
+- The `two-member` sample media set no longer has a batch that names a load that the set does not have.
+
+## 1.0.0-alpha.1 (7 December 2026)
+
+This is a preliminary release. The changelog lists it as 1.0.0.
+
+- 4 new command-line programs. `adl_load` runs an operation on a target. `adl_mock` is the mock target with no window. `adl_make_set` makes a media set from a description file. `adl_licence` shows and manages the licence on a computer.
+- A scenario file makes the loader or the mock target do something wrong on purpose, in the same way each time.
+- `adl_load` can write the record of an operation to a file.
+- The programs show their edition and read a licence file. A licence switches nothing off.
+- The development package has a new library, `adl::loader_core`.
+- Fixes for 2 crashes: one in the mock target when a port was in use, and one for some file names on Windows.
+
+The changelog also lists the known limitations of this release.
+
 ## 0.1.2 (19 November 2026)
 
 A maintenance release. The programs and the libraries do not change. They load and read data in the same way.

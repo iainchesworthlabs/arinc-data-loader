@@ -7,9 +7,9 @@ An interoperability test against a real loader or target matters most in those p
 
 The page has the form of [the 665 page](arinc665-coverage.md). The section numbers are the section numbers of the 615A-3 edition in `docs/specs/`.
 
-The code is the **data loader's** half of the protocol. A target's half answers `.LCI` and writes status files. It exists only
-as the simulated target of the tests and the mock target application (`apps/mock_target`, [the mock target](mock-target.md)).
-The mock target application is for demonstrations.
+The table covers the **data loader's** half of the protocol. A target's half answers `.LCI` and writes status files.
+It is a separate library, `adl::arinc615a_target` ([the ARINC 615A target](arinc615a-target.md)).
+[The target's side](#the-targets-side) lists its tests.
 
 ## In short
 
@@ -39,12 +39,14 @@ The mock target application is for demonstrations.
   - refuses options
   - speaks another protocol version
   - writes a file that was not asked for
-- **Nobody has checked the code against real equipment.** It has been checked against [one other implementation](status.md#checked-against-another-implementation)
-  (see [Not yet verified](#not-yet-verified)). The simulated target's TFTP
-  (`adl::arinc615a_mini`) is a second implementation. The project wrote it separately from the engine's TFTP. But it uses the codec
-  and the figures in `limits.hpp`. These are the time-outs, the retry count and the default block size. So nobody
-  checks those figures independently. Both are the project's reading of the standard.
-- Not built: hardware (sections 1 to 4, Attachments 1 and 5) and anything on the target's side.
+- The project ran the code against [one other implementation](#checked-against-another-implementation) of the standard,
+  in both directions.
+- **Nobody checked the code against real equipment** (see [Not yet verified](#not-yet-verified)).
+- The simulated target's TFTP (`adl::arinc615a_mini`) is a second implementation. The project wrote it separately from
+  the engine's TFTP. But it uses the codec and the figures in `limits.hpp`. These are the time-outs, the retry count and
+  the default block size. So the tests do not check those figures independently. Both are the project's reading of the
+  standard.
+- Not built: hardware (sections 1 to 4, Attachments 1 and 5).
 
 ## Section by section
 
@@ -90,7 +92,7 @@ The mock target application is for demonstrations.
 | 6.3.4 | Operator defined chart | as 5.4.4.2 | `data_loader_test` |
 | 6.3.5 | Interruption service | as 5.4.5.2 | as 5.4.5.2 |
 | 6.4 | Protocol version `A4`: the loader adapts or aborts at the first status file request | `peek_protocol_version`, `unsupported_protocol_version` | `data_loader_test` ("a protocol version that is not A4"), `operations_test` |
-| 6.4.1 to 6.4.9 | The twelve protocol files | the [codec](arinc615a-codec.md) | `protocol_files_test`, `arinc615a_golden_test`, `arinc615a_robustness_test` |
+| 6.4.1 to 6.4.9 | The twelve protocol files | the [codec](arinc615a-codec.md) | `protocol_files_test` ("a download request from another implementation is read, and written the same"), `arinc615a_golden_test`, `arinc615a_robustness_test` |
 | 6.4.3 to 6.4.5, 6.4.7 | The status counter starts at 0, goes up by one and wraps. Its purpose is "to detect the duplication of status files or the loss" | `take_counter` does not show repeated and out-of-order files again, and it counts gaps | `operations_test` ("status files out of order", "the counter wraps"), `data_loader_test` ("a lost status file", "a status file that arrives twice") |
 | 6.4.3 to 6.4.5, 6.4.7 | The exception timer: seconds of silence, only with status 2 and 4 | the window is `max(13 s, timer)`, with `exception_timer_expired` | `operations_test` ("an exception timer longer than thirteen seconds"), `data_loader_test` (both exception tests) |
 | 6.4.10 | The status code table | `StatusCode`, with each code's outcome in `apply_status` | `data_loader_test`, `operations_test` |
@@ -103,6 +105,44 @@ The mock target application is for demonstrations.
 | Att. 4, 4-4.2 | DLP retry number 1, for every file, a whole file transfer again, no cumulative count | `on_client_finished` | `operations_test` ("the request is repeated after two seconds and the transfer retried once"), `data_loader_test` ("a target that never answers the first request ...") |
 | App. E | AFDX has no broadcast: FIND by unicast | `FindConfig::destinations` | `find_client_test` ("FIND to listed addresses") |
 | App. F, G | File transfer and TFTP examples | the exchanges of F are the Upload. The figures of G contain no bytes (see below) | `data_loader_test` |
+
+## The target's side
+
+`adl::arinc615a_target` answers FIND and does the Information, Upload and Download operations. The tests of
+`tests/target/target_test.cpp` run it against the data loader's engine on the fake platform.
+
+| What the target does | Sections | Test cases |
+| --- | --- | --- |
+| Answers FIND | Att. 3 | "a target answers FIND with who it is" |
+| Information | 5.4.2 | "an Information operation reports what the target holds" |
+| Upload, with the checks of each load | 5.4.3 | "an upload leaves the load's files in the store and installs it", "an upload of two loads installs both", "a file that does not match the header file is not installed", "the equipment can refuse a load once it has seen the header file" |
+| An installation that takes time, or fails | 5.4.3 | "an installation that takes a while is reported while it runs", "an installation that fails ends the operation with the reason" |
+| Both kinds of download | 5.4.4 | "a media defined download gives the files asked for and says which it has not", "an operator defined download offers the files and sends the ones chosen" |
+| Refuses an operation, or asks the loader to wait | 5.3.2.3.4, 5.4.1 | "the equipment can deny an operation, or say it does not do it", "a target with nowhere to put files does not support an upload or a download", "a target that is not ready asks the data loader to wait" |
+| Abort from each end | 5.4.5.2 | "an operator's abort stops an upload and the target confirms it", "the equipment can give up an operation under way" |
+| One operation after another | 5.4.1 | "one target serves one operation after another" |
+| A poor link | Att. 4 | "an upload goes on when the acknowledgement of the load list is lost", "a downloaded file that overtakes the acknowledgement of the list is accepted", "an upload gets through a link that loses, repeats and reorders datagrams" |
+
+`tests/loopback/target_command_test.cpp` runs `adl_load` against `adl_target` over sockets on 127.0.0.1. CI also runs
+`adl_load` against the target examples on the Zephyr and FreeRTOS simulators.
+
+## Checked against another implementation
+
+The project ran its programs by hand against Thomas Vogt's open-source ARINC 615A tool suite, in both directions.
+That suite is separate work and shares no code with this project.
+
+- FIND, Information, Upload and both kinds of Download passed, with `adl_load` against its example target.
+- The same operations passed with the other loader against `adl_mock`.
+- The other loader also passed against this project's [target](arinc615a-target.md), on Linux and on Zephyr in
+  `native_sim`.
+- Wireshark's ARINC 615A decoder read the captured traffic and found no malformed packet.
+
+The run found faults in this project, and the project fixed them. It did not exercise WAIT, abort, refusal, lost
+datagrams or time-outs, or Supplements 2 and 4 of ARINC 615A. [What has been checked](status.md#checked-against-another-implementation)
+has the versions, the full list of results and the faults.
+
+CI does not run that suite. It does run a test that holds the codec to bytes that the other loader sent
+(`tests/unit/protocol_files_test.cpp`).
 
 ## Places the standard is unclear
 
@@ -146,15 +186,16 @@ its own separate list of choices ([here](arinc615a-codec.md#places-the-standard-
 ## Not yet verified
 
 - **Against real equipment.** The project built the simulated target from the same reading of the standard, with its
-  own TFTP code. [One other implementation](status.md#checked-against-another-implementation) agrees on the normal operations, and did not exercise time-outs,
-  WAIT or abort. A real target is likeliest to differ in the choices above. The first to confirm are 1 and 2.
+  own TFTP code. The [other implementation](#checked-against-another-implementation) agrees on the normal operations. It
+  did not exercise time-outs, WAIT or abort. A real target is likeliest to differ in the choices above. The first to
+  confirm are 1 and 2.
 - **Over a real network.** The tests run the runner on the fake platform against the simulated target. They also run it on
   the real host's sockets in `loopback.integration` (`tests/loopback`). That test runs whole operations on 127.0.0.1 against
   the mock target's engine. The TFTP of that target is the same second implementation. So the test checks the sockets and
   the runner, not the choices above.
 
-  No test runs an operation over a network or against a device. The conformance suite of `adl::platform` also covers the
-  real platforms' sockets. macOS runs these tests only in its CI leg ([CI](ci.md)), not by hand.
+  No test runs an operation over a physical network or against a device. The conformance suite of `adl::platform` also
+  covers the real platforms' sockets. macOS runs these tests only in its CI leg ([CI](ci.md)), not by hand.
 - **The tests under `-fno-exceptions -fno-rtti`.** The `Zephyr (QEMU, SDK toolchain)` job compiles this library
   and the runner that way with the SDK's GCC and with warnings as errors. But its smoke program runs only the platform
   layer. The library sources also compile that way under g++ 15 on a desktop. The objects hold no

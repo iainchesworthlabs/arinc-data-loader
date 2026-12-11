@@ -64,10 +64,10 @@ The generator and the mock target keep only the window and the language. You set
 
 | Variable | Used by | What it does |
 | --- | --- | --- |
-| `ADL_SETTINGS_DIR` | All three programs with windows, and `adl_licence` (which has no settings of its own and reads its licence folders and clock file from this variable) | Keeps the settings in an ini file below this folder, as above. Keeps the [licence folders and the clock file](licence.md#where-licence-files-go) there too: `licences`, `machine-licences` and `licence-clock.json` |
+| `ADL_SETTINGS_DIR` | All three programs with windows. Also `adl_licence` and `adl_load`, which have no settings and use the variable only to find the licence files | Keeps the settings in an ini file below this folder, as above. Keeps the [licence folders and the clock file](licence.md#where-licence-files-go) there too: `licences`, `machine-licences` and `licence-clock.json` |
 | `QT_QUICK_CONTROLS_STYLE` | All three programs | If the variable is not set, the programs use Qt's Fusion style. If it is set, Qt uses its own value |
 
-The programs read no other environment variable. Qt reads its own.
+The programs have no other environment variable of their own. On Linux and macOS, the system's variables, such as `HOME`, say where the folders of the user are. Qt reads its own variables.
 
 ## Command-line options
 

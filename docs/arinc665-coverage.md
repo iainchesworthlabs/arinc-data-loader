@@ -2,7 +2,8 @@
 
 This page reviews `docs/specs/665-3.pdf` against `adl::arinc665`. It shows what each section asks for, where the library
 does it, and which tests hold it down. It is also the list of places where the standard is unclear. An interoperability
-test matters most in those places. [One other implementation](status.md#checked-against-another-implementation) has been tried.
+test matters most in those places. The project tried the library against
+[one other implementation](#checked-against-another-implementation).
 
 Where a table says **error**, the library refuses the file. In these cases the standard says "must", or the library cannot
 read the layout without the item. Where it says **finding**, the library reads and writes the file and reports the
@@ -16,11 +17,13 @@ edition in `docs/specs/`.
   4 and the five check values of section 5. It writes and reads the file organisation of the media set (3.2.4) and the
   label (3.3).
 - The library can build a load from file contents (`build_load`) and a media set from loads (`build_media_set`). It can read
-  back both and verify them end to end (`verify_load`, `read_media_set`).
+  back both and verify them end to end (`verify_load`, `read_media_set`). It can also verify a load that arrives a block
+  at a time, as it does at a target (`StreamingLoadVerifier`).
 - The tests compare each format byte for byte with a second implementation (`tests/golden/make_golden.py`). It is a
   separate implementation, written from the standard's tables. The comparison catches a mistake in the C++. It cannot
-  catch a misreading that both share. Nobody has yet checked any of this against a load that someone else's tool wrote.
-  This is the next thing to do (see [Not yet verified](#not-yet-verified)).
+  catch a misreading that both share.
+- The tests also read media sets that a tool from someone else wrote
+  ([Checked against another implementation](#checked-against-another-implementation)).
 - The library writes and reads the files of a media set in memory. Putting them on a disk is not part of this library.
   `adl::media_tree` (`libs/media_tree`) writes the members to a directory tree and reads one back. It maps the standard's
   backslash pathnames to native paths (`media_tree_test`).
@@ -59,18 +62,18 @@ edition in `docs/specs/`.
 | 2.2.3.1.44-.54 | Support files: pointer, name, PN (can be empty), length in bytes (32 bits), CRC-16, check value | `SupportFile` | `header_file_test`, `load_test`, `golden_test` |
 | 2.2.3.1.40-.42, .52-.54, .59-.61 | Check value: length (which counts its own two fields), type and value. When it is unused: 0x0000 and nothing more | `WordWriter::check_value`, `WordReader::check_value` | `header_file_test`, `integrity_checker_test` |
 | 2.2.3.1.57 | User defined data, whole words, optional | `HeaderFile::user_defined_data` | `header_file_test`, `golden_test` |
-| 2.2.3.1.61 | Load Check Value over the whole load without its own fields and the two CRCs | `build_load`, `verify_load` | `load_test`, `golden_test` |
+| 2.2.3.1.61 | Load Check Value over the whole load without its own fields and the two CRCs | `build_load`, `verify_load`, `StreamingLoadVerifier` | `load_test` ("a load verifies as it arrives, whatever the size of the pieces"), `golden_test`, `other_tool_test` ("another tool's set of two loads and a batch, with check values, verifies") |
 | 2.2.3.1.62 | Header File CRC-16 over the header without itself and the Load CRC | `encode_header_file`, `decode_header_file` (**error** `bad_crc`) | `header_file_test`, `robustness_test` |
-| 2.2.3.1.63 | Load CRC-32 over the whole load without itself, calculated after the Header File CRC | `build_load`, `verify_load` | `load_test`, `golden_test` |
+| 2.2.3.1.63 | Load CRC-32 over the whole load without itself, calculated after the Header File CRC | `build_load`, `verify_load`, `StreamingLoadVerifier` | `load_test` ("the streaming verifier checks the Load CRC of the whole load"), `golden_test`, `other_tool_test` ("a media set another tool made is read and verifies") |
 | 2.2.3.2, 2.2.3.3 | Data and support file content is the supplier's | the library holds it as opaque bytes | `load_test` |
 | 2.2.4 | Compression and encryption of files. CRCs and check values are of the final form | the library never looks inside a file, so its CRCs are of the bytes that the caller gives it. Compressing or encrypting is for the caller | n/a |
-| 2.3.1, 2.3.1.1-.20 | Batch file: version, PN, comment, load-list blocks with a position, loads (header file name, load PN), CRC-16 | `BatchFile`, `encode_batch_file`, `decode_batch_file` | `batch_file_test`, `golden_test` |
+| 2.3.1, 2.3.1.1-.20 | Batch file: version, PN, comment, load-list blocks with a position, loads (header file name, load PN), CRC-16 | `BatchFile`, `encode_batch_file`, `decode_batch_file` | `batch_file_test`, `golden_test`, `other_tool_test` ("another tool's set of two loads and a batch, with check values, verifies", "the batches of every sample set name only loads that are on it") |
 | 3.1 | Media set PN: at most 15 characters, no blanks, no hyphen at the end, no I Q Z | `check_media_set_part_number` | `part_number_test` |
 | 3.2 | 1 to 255 members. X is from 1 to Y | `MediaSetIdentity`. X = 0 or X > Y is an **error** | `media_files_test`, `media_set_test` |
 | 3.2.1 | LOADS.LUM, FILES.LUM and BATCHES.LUM are in the root of every member. This code writes BATCHES.LUM only when the set has a batch. It reads BATCHES.LUM as optional. FILES.LUM lists all files but itself. Files are within four directories. A file is wholly on one member | `build_media_set`, `read_media_set` | `media_set_test` |
 | 3.2.2 | Reserved extensions (Table 3.2.2-1) | `is_reserved_extension`, and the file name checks | `naming_test` |
 | 3.2.3.1, .1-.25 | LOADS.LUM: PN, X and Y, for each load a PN, header file name, member and target IDs, then user data and CRC-16 | `LoadsList`, `encode_loads_list`, `decode_loads_list` | `media_files_test`, `golden_test` |
-| 3.2.3.2, .1-.30 | FILES.LUM: for each file a name, pathname, member, CRC-16 and check value, then user data, then its own check value and CRC-16 | `FilesList`, `encode_files_list`, `decode_files_list` | `media_files_test`, `media_set_test`, `golden_test` |
+| 3.2.3.2, .1-.30 | FILES.LUM: for each file a name, pathname, member, CRC-16 and check value, then user data, then its own check value and CRC-16 | `FilesList`, `encode_files_list`, `decode_files_list` | `media_files_test`, `media_set_test`, `golden_test`, `other_tool_test` ("another tool's two-member set is read, with a finding about its file lists") |
 | 3.2.3.2.20 | A file's CRC in FILES.LUM is of the whole file. For LOADS.LUM and BATCHES.LUM it is 0x0000 | `build_media_set` | `crc_test`, `media_files_test`, `media_set_test` |
 | 3.2.3.3, .1-.22 | BATCHES.LUM: for each batch a PN, file name and member, then user data and CRC-16 | `BatchesList`, `encode_batches_list`, `decode_batches_list` | `media_files_test`, `golden_test` |
 | 3.2.3 | The lists are the same on every member but for X and the CRC | `build_media_set` builds them from one description. `read_media_set` refuses members that disagree (**error** `inconsistent`) | `media_set_test` |
@@ -94,6 +97,26 @@ edition in `docs/specs/`.
 | App. D | Reserved | n/a | n/a |
 | App. F | Loads that ARINC 615 and Boeing 777 loaders can also load. CONFIG.LDR and EXCONFIG.LDR are support files. The legacy header is a support file. DISK.DIR and NON_LOAD.CRC are in FILES.LUM only | `arinc615::ConfigLdrFile`, the file name checks, `PlacedFile` | `compatibility_test` |
 | App. K, L | The CRC program and the reference files and their CRCs | `Crc<>` | `crc_test` (see [Not yet verified](#not-yet-verified)) |
+
+## Checked against another implementation
+
+Thomas Vogt's open-source ARINC 665 tool suite is separate work and shares no code with this project. The check has
+two parts.
+
+**CI reads media sets that the other tool wrote.** The sets are in `tests/fixtures/other_tool_sets`, made from input
+that this project invented for the test. `PROVENANCE.txt` there records the version of the tool and the command.
+`tests/unit/other_tool_test.cpp` checks these points:
+
+- A set with one load reads and verifies with no finding.
+- A set with two loads, a batch and check values reads and verifies.
+- A set with two members reads, with a finding about its `FILES.LUM`
+  ([choice 9](#places-the-standard-is-unclear)).
+- Every batch of this project's sample sets names only loads that are on the set. The other tool refuses a set that
+  does not.
+
+**The project also ran the other tool by hand.** The tool read media sets that `adl_make_set` and
+`adl_write_payloads` wrote. [What has been checked](status.md#checked-against-another-implementation) has the full run,
+with the ARINC 615A part.
 
 ## Places the standard is unclear
 
@@ -164,7 +187,7 @@ The decoders do not refuse any of these:
 
 ## Not yet verified
 
-- **A tool that aircraft programmes use.** The library reads media sets that [another implementation](status.md#checked-against-another-implementation)
+- **A tool that aircraft programmes use.** The library reads media sets that [another implementation](#checked-against-another-implementation)
   wrote, and that implementation reads the library's. It agrees on choices 1, 2, 3, 4, 5, 6, 10 and 11 of the
   [unclear places](#places-the-standard-is-unclear). It is one author's reading, not an established tool's.
 - **The random reference files of Appendix L** (T05 to T09) and the Ethernet

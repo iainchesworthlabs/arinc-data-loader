@@ -6,7 +6,8 @@ Download dialogues. It keeps what an upload sends to it. You can tell it to misb
 see how the loader reacts.
 
 It is **for practice, demonstrations and testing. It is not a real target**. It does not load
-anything into anything. [One other implementation](../status.md#checked-against-another-implementation) of a data loader has been run against it.
+anything into anything. The command [`adl_mock`](command-line.md#adl_mock) is the same target with no window. The project
+ran [one other implementation](../status.md#checked-against-another-implementation) of a data loader against `adl_mock`.
 
 ![The mock target, stopped](../images/mock-stopped.png)
 
