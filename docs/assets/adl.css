@@ -153,6 +153,13 @@
 .adl-table thead th { border-bottom: 2px solid var(--icl-fg); }
 .adl-table td p { margin: 0; color: var(--icl-fg-muted); }
 .adl-table tbody th { font-weight: 650; }
+
+/* The table of files on the Downloads page (tools/docs/site_release_hook.py): one table for each system, the name of the file under its label. */
+.adl-dl-group { margin-top: var(--icl-space-5); }
+.adl-dl-group > h3 { margin-bottom: var(--icl-space-2); }
+.adl-dl td { white-space: nowrap; }
+.adl-dl td a { display: inline-block; padding: var(--icl-space-2) 0; }
+.adl-dl__name { display: block; margin-top: var(--icl-space-1); color: var(--icl-fg-muted); font-family: var(--icl-font-mono); font-size: var(--icl-step--1); font-weight: 400; overflow-wrap: anywhere; }
 .adl-compare th:not(:first-child), .adl-compare td { text-align: center; }
 .adl-compare tbody th { text-align: left; }
 .adl-compare .adl-group th { padding-top: var(--icl-space-5); background: transparent; color: var(--app-link); font-size: var(--icl-step--1); letter-spacing: 0.06em; text-transform: uppercase; }

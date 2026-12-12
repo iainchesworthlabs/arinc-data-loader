@@ -104,6 +104,8 @@ hooks:
   - tools/docs/site_layout_hook.py
   # The version of the program the pages describe, from CMakeLists.txt, for the templates (extra.version).
   - tools/docs/site_version_hook.py
+  # The newest release, for the Downloads page: the files with their sizes and signature links (tools/docs/release/).
+  - tools/docs/site_release_hook.py
 
 theme:
   name: material

@@ -68,6 +68,14 @@ jobs:
         with:
           persist-credentials: false
 
+      # The Downloads page lists the files of the newest release. A push to `site` is the one build that refreshes that list from
+      # GitHub first (docs/ci.md, "Release data for the Downloads page"); every other build uses the committed release data.
+      - name: Refresh the release data
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/site' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/docs/refresh_release.py
+
       - uses: ./.github/actions/docs-site
 
       # The site as built, for the deploy job (the reusable workflow reads an artifact of this name and wants an
