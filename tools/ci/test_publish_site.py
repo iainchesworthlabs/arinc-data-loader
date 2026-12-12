@@ -79,6 +79,8 @@ class SitePaths(unittest.TestCase):
             "tools/ci/site_address.py",
             "tools/ci/check_site_pages.py",
             "tools/ci/test_site_checks.py",
+            "tools/ci/test_site_release.py",
+            "tools/docs/release/release.json",
             "tools/ci/test_publish_site.py",
         ):
             with self.subTest(path=path):

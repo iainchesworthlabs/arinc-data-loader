@@ -1,4 +1,7 @@
 ---
+# The list of files, the version and the date come from the newest release (tools/docs/release/, written by
+# tools/docs/refresh_release.py), through the releases: markers of tools/docs/site_release_hook.py. Nothing here is typed by hand
+# that a release changes (docs/ci.md, "Release data for the Downloads page").
 template: marketing.html
 title: Downloads
 title_tag: "Downloads: ARINC Data Loader"
@@ -7,30 +10,38 @@ description: Download the ARINC Data Loader programs for Windows, Linux and macO
 <section class="adl-head"><div class="icl-wrap">
 <p class="icl-eyebrow">Downloads</p>
 <h1>Download ARINC Data Loader</h1>
-<p class="icl-lead">Each release has a portable package of the programs for each desktop system and a development package of the library. It also has the files to check the packages. These packages are the Community edition. They are free. The latest release is 1.0.0-alpha.1, a preliminary release.</p>
-<div class="icl-actions"><a class="icl-button" href="https://github.com/iainchesworthlabs/arinc-data-loader/releases/latest">Get the latest release</a><a class="icl-button icl-button--ghost" href="../whats-new/">Release notes</a></div>
+<p class="icl-lead">Each release has a portable package of the programs for each desktop system and a development package of the library. It also has the files to check the packages. These packages are the Community edition. They are free.</p>
+<p class="icl-lead">The newest release is version <!-- releases:version -->, published on <!-- releases:date -->. It is a <!-- releases:kind -->.</p>
+<div class="icl-actions"><a class="icl-button" href="#the-files">Choose a file</a><a class="icl-button icl-button--ghost" href="<!-- releases:url -->">Every file of <!-- releases:tag --> on GitHub</a><a class="icl-button icl-button--ghost" href="../whats-new/">Release notes</a></div>
 </div></section>
 
-<section class="icl-section icl-section--tint"><div class="icl-wrap">
+<section class="icl-section icl-section--tint" id="the-files"><div class="icl-wrap">
+<h2>The files of the newest release</h2>
+<p>Every file comes from the project's releases on GitHub, and each link goes straight to the file. Every file has a signature, and a checksum file lists them all, so you can <a href="#verify">check what you downloaded</a>.</p>
+<!-- releases:downloads -->
+<p>The release has more files than these: the software bills of materials of the Qt modules. They are on <a href="<!-- releases:url -->">the release at GitHub</a>.</p>
+</div></section>
+
+<section class="icl-section"><div class="icl-wrap">
 <h2>The programs</h2>
 <p>Each package has the Data Loader, the Media Set Generator and the Mock Target. It also has 5 command-line programs: <code>adl_load</code>, <code>adl_mock</code>, <code>adl_make_set</code>, <code>adl_licence</code> and <code>adl_write_payloads</code>. The package has the Qt files that the programs need. You do not need to install anything first. Unpack the package. Start a program.</p>
 <div class="adl-table"><table>
-<thead><tr><th scope="col">System</th><th scope="col">Package</th><th scope="col">To start</th></tr></thead>
+<thead><tr><th scope="col">System</th><th scope="col">To start</th></tr></thead>
 <tbody>
-<tr><th scope="row">Windows (x86-64)</th><td><code>arinc-data-loader-&lt;version&gt;-windows-x86_64-testsigned.zip</code></td><td><p>Unpack the folder. Start <code>adl_app.exe</code>.</p></td></tr>
-<tr><th scope="row">Linux (x86-64)</th><td><code>arinc-data-loader-&lt;version&gt;-linux-x86_64.tar.gz</code></td><td><p>Unpack the archive. Run <code>bin/adl_app</code>. The archive has launcher files and icons.</p></td></tr>
-<tr><th scope="row">macOS 14.4 or later (Apple silicon)</th><td><code>arinc-data-loader-&lt;version&gt;-macos-arm64.dmg</code></td><td><p>Open the disk image. Drag the applications to Applications.</p></td></tr>
+<tr><th scope="row">Windows (x86-64)</th><td><p>Unpack the folder. Start <code>adl_app.exe</code>.</p></td></tr>
+<tr><th scope="row">Linux (x86-64)</th><td><p>Unpack the archive. Run <code>bin/adl_app</code>. The archive has launcher files and icons.</p></td></tr>
+<tr><th scope="row">macOS 14.4 or later (Apple silicon)</th><td><p>Open the disk image. Drag the applications to Applications.</p></td></tr>
 </tbody></table></div>
 <p>A test certificate signs the programs for Windows. For this reason, the name of that package ends in <code>-testsigned</code>.</p>
 <ul class="adl-links"><li><a href="../guide/installing/">Installing and starting</a></li><li><a href="../guide/demonstration/">The ten-minute demonstration</a></li></ul>
 </div></section>
 
-<section class="icl-section" id="the-development-package"><div class="icl-wrap">
+<section class="icl-section icl-section--tint" id="the-development-package"><div class="icl-wrap">
 <div class="adl-two">
 <div>
 <h2>The development package</h2>
 <p>The package has the headers, the static libraries and the <code>adl</code> CMake package of the ADL Library, for Windows, Linux and macOS. It needs no Qt. A program that you build with it needs nothing beside it when it runs.</p>
-<p>The name of the package is <code>arinc-data-loader-dev-&lt;version&gt;-&lt;system&gt;-&lt;arch&gt;</code>. Give its folder to CMake as the prefix path.</p>
+<p>Its files are in the list <a href="#the-files">above</a>. Unpack the package, and give its folder to CMake as the prefix path.</p>
 <p>The target library, <code>adl::arinc615a_target</code>, is newer than the latest release. To use it now, build it from the source.</p>
 <ul class="adl-links"><li><a href="../products/library/">ADL Library</a></li><li><a href="../developers/libraries/">Using the libraries</a></li></ul>
 </div>
@@ -46,25 +57,43 @@ cmake --build --preset linux-gcc-release</code></pre>
 </div>
 </div></section>
 
-<section class="icl-section icl-section--tint"><div class="icl-wrap">
+<section class="icl-section" id="verify"><div class="icl-wrap">
 <div class="adl-two">
 <div>
-<h2>Check what you downloaded</h2>
-<p><code>SHA512SUMS</code> lists every file of a release. Every file has a signature from the release key. Every file also has a build attestation. The attestation says that GitHub's runner built the file from this repository. Each release also has a software bill of materials, in SPDX and CycloneDX.</p>
-<ul class="adl-links"><li><a href="../guide/verifying-releases/">Verifying a release</a></li></ul>
+<h2>How to verify a download</h2>
+<p>Each file has a signature beside it. The signature has the same name with <code>.asc</code> added. <code>SHA512SUMS</code> lists a checksum for every file, and it has a signature too. Every file of a package also has a build attestation. The attestation says that GitHub's runner built the file from this repository. Each release also has a software bill of materials, in SPDX and CycloneDX.</p>
+<p>The key is not on a keyserver. A key that arrives with a download proves nothing by itself.</p>
+<ol class="adl-steps">
+<li><h3>Get the release key</h3><p>Download <a href="../signing-key.asc">the public key</a> from this site, and import it into GnuPG.</p></li>
+<li><h3>Compare the fingerprint</h3><p>Compare the fingerprint with the one below and with the one in <a href="https://github.com/iainchesworthlabs/arinc-data-loader/blob/main/SECURITY.md"><code>SECURITY.md</code></a> on GitHub.</p></li>
+<li><h3>Check the signature</h3><p>Put the file and its <code>.asc</code> file in one folder. Ask GnuPG to check the file against its signature.</p></li>
+<li><h3>Or check the checksums</h3><p>Check <code>SHA512SUMS</code> with its signature. Then check your file against <code>SHA512SUMS</code>.</p></li>
+</ol>
 </div>
 <div>
+<pre class="adl-code"><code>gpg --import signing-key.asc
+gpg --fingerprint FD13CB8CAC8316648CD974D08149254C41894DBE
+gpg --verify FILE.asc FILE
+
+gpg --verify SHA512SUMS.asc SHA512SUMS
+sha512sum --check --ignore-missing SHA512SUMS
+gh attestation verify FILE --repo iainchesworthlabs/arinc-data-loader</code></pre>
+<p>Put the name of the file you downloaded in place of <code>FILE</code>. The release key is <code>Iain Chesworth Labs Releases</code>. It is an Ed25519 key, and it expires on 21 October 2028. Its fingerprint is <code>FD13 CB8C AC83 1664 8CD9 74D0 8149 254C 4189 4DBE</code>. If the fingerprint is different, the key did not sign a release of this project.</p>
+<ul class="adl-links"><li><a href="../guide/verifying-releases/">Verifying a release</a></li></ul>
+</div>
+</div>
+</div></section>
+
+<section class="icl-section icl-section--tint"><div class="icl-wrap">
 <h2>What the programs need</h2>
 <ul class="adl-ticks">
 <li>The programs need Windows (x86-64), Linux (x86-64) or macOS 14.4 or later on Apple silicon.</li>
 <li>For a target, they need a network path to it that carries UDP over IPv4.</li>
 <li>The packages do not have a signature for an operating system's store. So Windows and macOS can show a warning the first time a program starts. <a href="../guide/installing/">Installing</a> says what to do.</li>
 </ul>
-</div>
-</div>
 </div></section>
 
-<section class="icl-section icl-section--tint" id="pro-and-enterprise"><div class="icl-wrap">
+<section class="icl-section" id="pro-and-enterprise"><div class="icl-wrap">
 <div class="adl-two">
 <div>
 <h2>The Pro and Enterprise tools</h2>

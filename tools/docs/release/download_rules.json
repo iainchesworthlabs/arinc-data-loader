@@ -1,0 +1,16 @@
+{
+ "comment": "How the files of the newest release are sorted on the Downloads page. A file goes to the first rule whose match (a regular expression, searched in the file name) fits it. The groups are in the order of their first rule, and a file that fits no rule goes in Other files. A rule with skip: true keeps the files it fits off the page (they stay on the release at GitHub). A file ending .asc whose signed file is in the release is not a row: it is the Signature link of that file. Read by tools/docs/site_release_hook.py (docs/ci.md, \"Release data for the Downloads page\").",
+ "rules": [
+  {"match": "^arinc-data-loader-\\d.*-windows-x86_64.*\\.zip$", "platform": "Windows", "label": "Zip archive of the programs, with the test-signed programs"},
+  {"match": "^arinc-data-loader-\\d.*-macos-arm64\\.dmg$", "platform": "macOS", "label": "Disk image of the programs, Apple silicon"},
+  {"match": "^arinc-data-loader-\\d.*-linux-x86_64\\.tar\\.gz$", "platform": "Linux", "label": "Archive of the programs, x86-64"},
+  {"match": "^arinc-data-loader-dev-.*-windows-x86_64\\.zip$", "platform": "Development package of the library", "label": "Windows, x86-64"},
+  {"match": "^arinc-data-loader-dev-.*-macos-arm64\\.tar\\.gz$", "platform": "Development package of the library", "label": "macOS, Apple silicon"},
+  {"match": "^arinc-data-loader-dev-.*-linux-x86_64\\.tar\\.gz$", "platform": "Development package of the library", "label": "Linux, x86-64"},
+  {"match": "^SHA512SUMS$", "platform": "Checksums, key and contents", "label": "SHA-512 checksums of every file"},
+  {"match": "^arinc-data-loader-release-key\\.pgp$", "platform": "Checksums, key and contents", "label": "The public release key"},
+  {"match": "^arinc-data-loader-\\d.*\\.spdx\\.json$", "platform": "Checksums, key and contents", "label": "Software bill of materials, SPDX"},
+  {"match": "^arinc-data-loader-\\d.*\\.cdx\\.json$", "platform": "Checksums, key and contents", "label": "Software bill of materials, CycloneDX"},
+  {"match": "^(linux|macos|windows)-qt.*\\.(spdx|cdx)\\.json$", "skip": true}
+ ]
+}
