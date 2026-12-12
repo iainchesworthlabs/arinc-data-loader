@@ -243,8 +243,9 @@ cannot disagree:
   with a broken page stops in a minute and not after an hour.
 
 The checks' own tests are the CTest test `ci.site_checks` (`tools/ci/test_site_checks.py`): each check passes a good tree and fails, with a
-reason, on a bad one. The test of publishing the site is `ci.publish_site` (`tools/ci/test_publish_site.py`). The job `Docs build (strict)`
-also runs both files, because a change to site files alone plans no build and so no CTest.
+reason, on a bad one. The test of the release data is `ci.site_release` (`tools/ci/test_site_release.py`, see [Release data for the Downloads
+page](#release-data-for-the-downloads-page)). The test of publishing the site is `ci.publish_site` (`tools/ci/test_publish_site.py`). The job
+`Docs build (strict)` also runs all three files, because a change to site files alone plans no build and so no CTest.
 
 ### Publishing
 
@@ -391,6 +392,39 @@ and says so. A pre-release moves nothing. See [Releasing](releasing.md#publish-t
 guard, only a final release moves `site`, the build of `site` skips the three checks, and the three calls name the same commit of
 `icl-common-infra`. The tests of what the publish and the guard do with a repository are in `icl-common-infra`. The workflows run only
 on GitHub.
+
+### Release data for the Downloads page
+
+The Downloads page (`docs/downloads.md`) does not type the version, the date or the files of a release. They come from two files in
+`tools/docs/release/`. The folder is outside `docs/`, so MkDocs does not publish the files as they are.
+
+| File | What it is | Who writes it |
+|---|---|---|
+| `release.json` | The newest release of the repository: its tag, date, whether it is a pre-release, its address on GitHub, and each file with its name, size and address | `tools/docs/refresh_release.py` |
+| `download_rules.json` | How the files of the release are sorted on the page: the group of each file, its label and the order. A rule with `skip: true` keeps files off the page (the software bills of materials of the Qt modules are not listed, and stay on the release) | A person |
+
+`tools/docs/site_release_hook.py` uses them when the site is built:
+
+- It replaces `<!-- releases:downloads -->` in a page's Markdown with the files: one table for each group, with the size of each file and a
+  link to its `.asc` signature. A `.asc` file is the Signature link of its file and not a row of its own. It also replaces
+  `<!-- releases:version -->` (`1.0.0-alpha.1`), `<!-- releases:tag -->` (`v1.0.0-alpha.1`), `<!-- releases:date -->` (`9 December 2026`),
+  `<!-- releases:kind -->` (`final release`, `release candidate` or `pre-release`) and `<!-- releases:url -->` (the release on GitHub).
+  Any other `releases:` marker stops the build. The same values are in `config.extra.release` for the templates.
+- It refuses an address that is not one of this repository's releases (`repo_url` of `mkdocs.yml`), so the page can link only to them.
+
+**Who refreshes them.** The `Docs` workflow does, on a push to `site` and on no other event: a step before the build runs
+`python3 tools/docs/refresh_release.py` with the job's own token (`GH_TOKEN: ${{ github.token }}` and `contents: read`). A pull request, a push
+to `develop` and the `Docs (strict)` job of the release workflow build from the files as they are committed. The refresh in the `Docs` run is
+not committed, so the committed `release.json` is only as new as the last time someone committed it. Only a final release (and
+`publish-site.yml`) moves `site`, so after a pre-release the page shows it at the next push to `site`; to show it sooner, refresh by hand,
+commit `release.json` and let the change publish:
+
+```sh
+python tools/docs/refresh_release.py
+```
+
+This is the one command that uses the network. The site build, its checks and the tests do not. `tools/ci/test_site_release.py` (CTest
+`ci.site_release`) tests the hook and the refresh, and holds the committed data and the rules to each other.
 
 ## The release workflow
 
