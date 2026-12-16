@@ -368,19 +368,16 @@ public:
                 return fail(ErrorCode::closed);
             }
 
-            std::array<HANDLE, 2> events{};
-            DWORD count = 0;
-            for (StreamPipe& pipe : pipes_)
-            {
-                if (pipe.pending())
-                {
-                    events[count++] = pipe.event();
-                }
-            }
+            // The events of the reads that are running: both, or the one that is.
+            const bool first_pending = pipes_[0].pending();
+            const bool second_pending = pipes_[1].pending();
+            const std::array<HANDLE, 2> events{pipes_[0].event(), pipes_[1].event()};
+            const HANDLE* const wait_on = first_pending ? events.data() : events.data() + 1;
+            const DWORD count = (first_pending ? 1U : 0U) + (second_pending ? 1U : 0U);
             const Duration remaining =
                 timeout == forever ? forever : std::max(deadline - clock_.now(), Duration::zero());
             const DWORD milliseconds = timeout == forever ? INFINITE : to_milliseconds(remaining, 0x7FFFFFFF);
-            const DWORD waited = ::WaitForMultipleObjects(count, events.data(), FALSE, milliseconds);
+            const DWORD waited = ::WaitForMultipleObjects(count, wait_on, FALSE, milliseconds);
             if (waited == WAIT_FAILED)
             {
                 return fail_win32(::GetLastError());
