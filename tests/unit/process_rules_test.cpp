@@ -75,6 +75,21 @@ TEST_CASE("a program, its arguments and its directory are held to the rules of t
         CHECK_FALSE(accepted("/bin/tool", {}, "/bad\xFF"));
     }
 
+    SECTION("a four-byte start that is cut after three bytes is not U+FFFD, which also takes three")
+    {
+        // Found by the fuzz harness of the command line: the text "caf\xC3\xA9 <Japanese>", a 0x1F, and the start of an
+        // emoji (F0 9F 98) followed by a backquote instead of the last byte. Read as U+FFFD, it was passed on as text.
+        const std::string cut = "\xF0\x9F\x98`";
+        CHECK_FALSE(detail::is_valid_utf8(cut));
+        CHECK_FALSE(accepted("/bin/tool", {cut}));
+        CHECK_FALSE(accepted("/bin/tool", {"caf\xC3\xA9 \xE6\x97\xA5\xE6\x9C\xAC\xE8\xAA\x9E", cut}));
+        CHECK(accepted("/bin/tool", {"caf\xC3\xA9 \xE6\x97\xA5\xE6\x9C\xAC\xE8\xAA\x9E", "\xF0\x9F\x98\x80"}));
+        CHECK(detail::is_valid_utf8("\xEF\xBF\xBD"));
+        CHECK_FALSE(detail::is_valid_utf8("\xF0\x9F\x98"));
+        CHECK_FALSE(detail::is_valid_utf8("\xF0\x9F\x98\x41"));
+        CHECK_FALSE(detail::is_valid_utf8("\xF4\x8F\xBF\x41"));
+    }
+
     ProcessSpec spec;
     spec.program = "";
     const auto refused = detail::check_process_spec(spec);

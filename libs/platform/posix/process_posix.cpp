@@ -188,12 +188,12 @@ struct ChildSetup
     // What the caller ignores or blocks must not be ignored or blocked in the program: a Stop that is a SIGTERM
     // has to be able to reach it, and a program that writes to a closed pipe has to get SIGPIPE.
     sigset_t none;
-    ::sigemptyset(&none);
+    sigemptyset(&none); // not ::sigemptyset: on macOS it is a macro
     ::pthread_sigmask(SIG_SETMASK, &none, nullptr);
     struct sigaction action;
     std::memset(&action, 0, sizeof action);
     action.sa_handler = SIG_DFL;
-    ::sigemptyset(&action.sa_mask);
+    sigemptyset(&action.sa_mask);
     for (const int number : {SIGPIPE, SIGINT, SIGTERM, SIGQUIT, SIGHUP, SIGCHLD})
     {
         ::sigaction(number, &action, nullptr);

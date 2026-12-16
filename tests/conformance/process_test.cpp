@@ -665,8 +665,9 @@ TEST_CASE("a program or an argument that breaks the rules is refused", "[platfor
     SECTION("an argument that is not UTF-8")
     {
         refused(program, {"\xff\xfe"});
-        refused(program, {"\xC0\x80"});     // an overlong NUL
-        refused(program, {"\xED\xA0\x80"}); // a surrogate
+        refused(program, {"\xC0\x80"}); // an overlong NUL
+        refused(program, {"\xED\xA0\x80"});
+        refused(program, {"\xF0\x9F\x98`"}); // a four-byte start cut after three bytes // a surrogate
         refused(program, {"cut short \xE6\x97"});
     }
     SECTION("a working directory that is not a path")

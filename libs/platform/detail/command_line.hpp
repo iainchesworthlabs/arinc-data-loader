@@ -159,14 +159,15 @@ inline void append_utf8(std::string& text, char32_t code_point)
 
 // Whether `text` is well-formed UTF-8: no stray or missing continuation byte, no overlong form, no surrogate and
 // nothing above U+10FFFF. A NUL is valid UTF-8 and is valid here. (A literal U+FFFD is valid; next_code_point
-// gives the same code point for what is not, which is told apart by how many bytes it took.)
+// gives the same code point for what is not, so it is told apart by the bytes themselves: only EF BF BD is U+FFFD.
+// A four-byte start that is cut after three bytes also takes three, and is not.)
 [[nodiscard]] inline bool is_valid_utf8(std::string_view text) noexcept
 {
     for (std::size_t index = 0; index < text.size();)
     {
         const std::size_t start = index;
         const char32_t code_point = next_code_point(text, index);
-        if (code_point == replacement_character && index - start != 3)
+        if (code_point == replacement_character && text.substr(start, index - start) != "\xEF\xBF\xBD")
         {
             return false;
         }

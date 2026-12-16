@@ -342,4 +342,6 @@ TEST_CASE("text is told from what is not UTF-8", "[platform][arguments]")
     CHECK_FALSE(detail::is_valid_utf8("cut\xE6\x97"));
     CHECK_FALSE(detail::is_valid_utf8("\xEF\xBF")); // the start of U+FFFD, cut short
     CHECK_FALSE(detail::is_valid_utf8("\xEF\xBF\x41"));
+    CHECK_FALSE(
+        detail::is_valid_utf8("\xF0\x9F\x98`")); // a four-byte start cut after three bytes takes three, like U+FFFD
 }
