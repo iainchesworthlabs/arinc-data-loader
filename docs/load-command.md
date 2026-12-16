@@ -1,10 +1,10 @@
 # The command adl_load
 
-`adl_load` runs one ARINC 615A operation on one target, or looks for targets, with no window. It is for scripts and for other programs. What it prints is the same kind of thing the loader's log and receipt show, as lines of JSON that a program can read. Its exit code says how it ended. The loader's window ([the application](app.md)) does the same work for a person.
+`adl_load` runs one ARINC 615A operation on one target, or looks for targets, with no window. It is for scripts and for other programs. It prints what the loader's log and receipt show, as lines of JSON that a program can read. Its exit code says how it ended. The loader's window ([the application](app.md)) does the same work for a person.
 
 It has no Qt and no window, and it is English only. The program translates nothing that it writes, whatever language the window is in.
 
-The user's guide has the options, the exit codes and every sentence it says ([Command line and exit codes](user-guide/command-line.md#adl_load)). This page is for the programs that start it and read what it writes. The source is in `apps/load`. The library that it is a thin `main` over (`adl_load_cli`) is not installed. The work of an operation is `adl::loader_core` ([Using the libraries](libraries.md)).
+The user's guide has the options, the exit codes and every sentence it says ([Command line and exit codes](user-guide/command-line.md#adl_load)). This page is for the programs that start it and read what it writes. The source is in `apps/load`. The program is a thin `main` over the library `adl_load_cli`. The development package does not install that library. The work of an operation is `adl::loader_core` ([Using the libraries](libraries.md)).
 
 ## Usage
 
@@ -39,16 +39,16 @@ Write options as `--name value`, with a space. Give an option that takes several
 | `--pick <name>`, `--pick-all` | A download in which the target lists the files it holds and the command chooses from the list (the operator defined download). `--pick` names the files to take, once for each. `--pick-all` takes all of them. |
 | `--seconds <n>` | `find`: how long to listen, 1 to 3600. The default is three, as in the window. |
 | `--local-address <ipv4>` | The interface that the sockets bind to. By default it is what the window does. When the target is on this computer (an address of `127.0.0.0/8`), the loader uses the loopback address. Otherwise it uses every interface. For `find`, it is every interface. |
-| `--control-port <n>` | The port the loader listens on for what the target sends, 1 to 65535. The default is 59. The loader sends the `port` option in its request when its own port is not 59 or the target's port is not 59. The option tells the target which port to write to. Without it, a target on another port writes to its own port, where the loader is not. A loader and a target that are both on 59 exchange no option. Another loader port matters when the target is on this computer and holds 59 itself. |
+| `--control-port <n>` | The port the loader listens on for what the target sends, 1 to 65535. The default is 59. The loader sends the `port` option in its request when its own port is not 59 or the target's port is not 59. The option tells the target which port to write to. Without it, a target on another port writes to its own port, where the loader is not. A loader and a target that are both on 59 exchange no option. Use another loader port when the target is on this computer and holds port 59 itself. |
 | `--target-port <n>` | The port the target listens on for the request that starts an operation, 1 to 65535. The default is 59, the standard's. Another port is for a simulated target that cannot have 59. One cause is a system that keeps low ports for privileged programs. Another is several targets on one address. A real target is on 59. `find` does not have this option. |
 | `--max-operations <n>` | `serve`: how many operations run at once, 1 to 64. The default is 8. |
 | `--json` | Standard output carries JSON lines and nothing else. |
 | `--record <file>` | Write the operation record when the operation ends, whatever its outcome. `find` writes no record. |
 | `--scenario <file>` | `information`, `upload`, `download`: do something wrong on purpose, as the file says ([below](#--scenario-faults-on-purpose)). `find` and `serve` refuse it. |
 
-The program reports wrong options on standard error, with the usage after the report, and the exit code is 2. It writes no event, not even `started`. That includes what only the media set shows. One example is a part number it does not hold. Another is a part number that names two of its loads. A third is `--all-loads` for a set with no load.
+The program reports wrong options on standard error, with the usage after the report, and the exit code is 2. It writes no event, not even `started`. This holds for a fault that only the media set shows. One example is a part number that the set does not hold. Another is a part number that names two of its loads. A third is `--all-loads` for a set with no load.
 
-Wrong usage must give no event. So an upload reads and checks the media set **before** it writes `started`. With a large set, `started` comes after the time the read takes, and its `t` is then not 0.
+Wrong usage gives no event. So an upload reads and checks the media set **before** it writes `started`. With a large set, `started` comes after the time the read takes, and its `t` is then not 0.
 
 The loader reaches the target at port 59, the standard's, unless `--target-port` gives another. On Linux and macOS, a program can need privileges to bind a port below 1024. `--control-port` is the loader's own port. `--target-port` is for a simulated target that cannot have 59 either.
 
@@ -106,11 +106,11 @@ A set that reads is structurally valid. The `findings` of `media_set_checked` ar
 
 ## The operation record
 
-With `--record`, the program writes the operation record, one JSON file, when the operation ends, whatever the outcome. It is what the window's receipt and log show, as data. A program that keeps, signs or compares records can read it. [The operation record](file-reference.md#the-operation-record) has its keys in their fixed order. The same events write the same bytes.
+With `--record`, the program writes the operation record, one JSON file, when the operation ends, whatever the outcome. It is what the window's receipt and log show, as data. A program that keeps, signs or compares records can read it. [The operation record](file-reference.md#the-operation-record) has its keys in their fixed order. The same events give the same bytes.
 
 Its text is English. Its times are UTC (`2026-11-19T10:15:30Z`, or `null` where the platform has no wall clock). Every key is in every record, `null` or empty where it does not apply.
 
-The program writes the record under its name with `.part` after it, and then renames it, so a reader never sees half of one. The folder it goes into has to be there. If the program cannot write the record, the reason is `local_error`, with exit code 5, in the `finished` event. The reason that the operation had ended with is in its `detail`. For an upload that stopped at an unreadable media set, the record's `media_set` holds the path, an empty part number and 0 members.
+The program writes the record under its name with `.part` after it, and then renames it, so a reader never sees half of one. The folder for the file must exist. If the program cannot write the record, the reason is `local_error`, with exit code 5, in the `finished` event. The reason that the operation had ended with is in its `detail`. For an upload that stopped at an unreadable media set, the record's `media_set` holds the path, an empty part number and 0 members.
 
 The record also says which edition the program ran as. `licence` holds the edition, the state of the licence and its number. The program reads them once, when the operation starts, from the licence files of the computer (the folders the programs read, which `ADL_SETTINGS_DIR` moves).
 
@@ -118,15 +118,15 @@ The program judges them against the keys of the release. It writes nothing back,
 
 ## `--scenario`: faults on purpose
 
-A user can make the loader misbehave at chosen moments, in the same way in every run. A supplier of a target can then see how the target reacts. The loader can drop, repeat, delay, hold back, damage or replace a datagram, or go silent, or abort.
+You can make the loader do something wrong at chosen moments. It does the same in every run. A supplier of a target can then see how the target reacts. The loader can drop, repeat, delay, hold back, damage or replace a datagram, or go silent, or abort.
 
 The faults act on the datagrams that the loader sends, through a small interface of the engine (`adl::arinc615a::FaultHook`, [the engine](arinc615a-engine.md#the-fault-hook)). Without `--scenario`, the engine has no hook. An operation, its events and its record are then what they are without this section. [The loader's scenario file](file-reference.md#loader-scenario-file) is the file. It is the sibling of the one that `adl_mock --scenario` reads, and it says what each action does.
 
-- **The program reads the file first.** Before the program opens a port or a folder or writes an event, it reads the file. It reads at most 256 KiB, through the platform layer, so the name can hold any character. It uses the strict JSON reader of the licence library and checks the file as [the file's page](file-reference.md#when-the-file-is-refused) says. If the program cannot read the file, or refuses it, it ends with exit code 5. It writes one sentence on standard error, `adl_load: --scenario <file>: <why>`, and nothing on standard output. If the file names a media set that the program cannot read, the exit code is 3 as usual.
+- **The program reads the file first.** Before the program opens a port or a folder or writes an event, it reads the file. It reads at most 256 KiB, through the platform layer, so the name can hold any character. It uses the strict JSON reader of the licence library and checks the file as [the file's page](file-reference.md#when-the-file-is-refused) says. If the program cannot read the file, or refuses it, it ends with exit code 5. It writes one sentence on standard error, `adl_load: --scenario <file>: <why>`, and nothing on standard output. If the file names a media set that the program cannot read, the exit code is 3, as for any unreadable media set.
 - **`started`** has `scenario` (the path as given), `scenario_steps` and `scenario_seed` (a number, or `null`).
 - The program writes **`scenario_step`** when a step acts, before the loader's own events for what follows. `step` is the number of the step in the file, from 1. `trigger` and `at` say what put the step in effect. `trigger` is `request`, `status_file` or `after_ms`. `request` is the target's nth request. `status_file` is the nth status file that the target started to write. `after_ms` is milliseconds since the loader's first datagram. `operation` is `information`, `upload`, `download_media_defined` or `download_operator_defined`. `action` is the file's word.
 
-    `applied` is `true`. The program writes the event when the step acts, and a chance that said no writes nothing.
+    `applied` is `true`. The program writes the event only when the step acts. A step whose chance gave no action writes nothing.
 
     `datagram`, `file`, `block` and `to` say which datagram the step acted on. `datagram` is the kind. `file` is the file that its transfer is for. `block` is the block of a `data` or `ack` datagram. `to` is `address:port`.
 
@@ -146,12 +146,12 @@ The faults act on the datagrams that the loader sends, through a small interface
     Drop, corrupt and check_value have no parameter.
 - **`finished`** has `scenario_unused`: the numbers of the steps that were in effect for this operation and never acted. The list is empty when every step acted. A step for another operation (`"operation": "upload"` in an Information run) is not in it.
 - **The commands never say that a target passes or fails.** They say what the loader did and how the operation ended (`reason`, `status_code`). What the target did about it is for a program that reads both ends, such as a conformance kit.
-- **The same events every time.** One scenario file against one target gives the same `scenario_step` events from run to run. The events are without `t`, and without the port in `to`, which a target chooses. This holds for triggers that count requests and status files. The loader draws every chance and every range from a stream of the file's `seed`. A trigger in milliseconds is as exact as the clock and the target. `serve` takes no scenario: it refuses a `run` request with `--scenario`.
+- **The same events every time.** One scenario file against one target gives the same `scenario_step` events from run to run. Compare the events without `t` and without the port in `to`, because a target chooses that port. This holds for triggers that count requests and status files. The loader draws every chance and every range from a stream of the file's `seed`. A trigger in milliseconds is only as exact as the clock and the target. `serve` takes no scenario: it refuses a `run` request with `--scenario`.
 - **The events number stays 1.** The format adds an event and keys, and removes or changes none. They appear only with `--scenario`.
 
 ## `serve`: one loader, several targets
 
-Every `adl_load` listens on the loader's port, and a real target writes to port 59. So two of them on one computer cannot both have it. If operations start at once, all but the first end with `local_error` and this sentence: "the loader's port could not be opened (address in use)". `adl_load serve` is one process that holds the port once and runs operations on several targets at once from it. It is a seam for another program to drive.
+Every `adl_load` listens on the loader's port, and a real target writes to port 59. So two of them on one computer cannot both have it. If operations start together, all but the first end with `local_error` and this sentence: "the loader's port could not be opened (address in use)". `adl_load serve` is one process that holds the port once and runs operations on several targets at once from it. Another program can drive it.
 
 It has no plan, no retries, no schedule and no report. It runs the operations that a caller requests and says what happened. The user's guide has its sentences ([`adl_load serve`](user-guide/command-line.md#adl_load-serve-one-loader-several-targets)). This page says how it works.
 
@@ -169,7 +169,7 @@ A mock target sends from ports that it chooses itself, so two on one address col
 
 **Requests** are lines of UTF-8 on standard input. A line feed ends each line (the program also accepts a carriage return before it). One tab separates the fields. The program takes a field as it is, with no quoting, so a path can have spaces. A field cannot hold a tab or the end of a line.
 
-The requests are lines of arguments and not JSON, so the command needs no JSON reader. No code page touches the bytes. The program takes a line as UTF-8 as it arrives, and it refuses a line with a byte that is not UTF-8. (On Windows, standard input is a text stream. So a byte 0x1A, which UTF-8 text never holds, ends the input.)
+The requests are lines of arguments and not JSON, so the command needs no JSON reader. No code page changes the bytes. The program takes a line as UTF-8 as it arrives, and it refuses a line with a byte that is not UTF-8. (On Windows, standard input is a text stream. So a byte 0x1A, which UTF-8 text never holds, ends the input.)
 
 | Request | Fields | What it does |
 | --- | --- | --- |
@@ -213,9 +213,9 @@ The program reports a port that it cannot open on standard error, with no event,
 
 The loop reads requests, steps the pool for 20 milliseconds, and writes what finished, on one thread. A thread of its own reads standard input, because reading blocks. It hands what it reads over under a lock. So the program takes a request at most about 20 milliseconds late.
 
-After a `stop`, the pipe can still be open and the thread blocked in its read, which nothing can end. The program writes and flushes its last event and ends the process there (`quick_exit`). Leaving the usual way waits for that thread on some systems.
+After a `stop`, the pipe can still be open and the thread blocked in its read, which nothing can end. The program writes and flushes its last event and ends the process there (`quick_exit`). A normal exit waits for that thread on some systems.
 
-**Starting an operation does not hold up the ones that are running.** The program reads and checks an upload's media set away from the loop. A set of a gigabyte takes longer than the 13 seconds that a target waits for the loader's next word. (Checking one of 1 GB took 17 seconds in a release build on the development machine.) A `Preparer` (`apps/load/include/adl/load/preparer.hpp`) takes the work of a request. It runs the work on a thread of its own, one request at a time and in the order the requests came.
+**Starting an operation does not delay the operations that already run.** The program reads and checks an upload's media set away from the loop. A set of a gigabyte takes longer than the 13 seconds that a target waits for the loader's next word. (Checking one of 1 GB took 17 seconds in a release build on the development machine.) A `Preparer` (`apps/load/include/adl/load/preparer.hpp`) takes the work of a request. It runs the work on a thread of its own, one request at a time and in the order the requests came.
 
 The `Preparer` gives the result back to the loop when the loop asks, and the loop never waits. The tests give it an interface that works by the fake clock.
 
@@ -223,7 +223,7 @@ The loop writes nothing for the id until the preparation ends. Until then, the i
 
 The program takes a `cancel` that comes during the preparation, and remembers it. The operation then starts when the program has read its set, and ends at once with the reason `aborted`, with no datagram sent. The caller then sees the same events as for a cancel a moment later. For an operation that is not an upload, the preparation is trivial. The loop does it itself and finds a wrong choice at once. Closing the program waits for the set that it is reading, which nothing can interrupt.
 
-A program that starts `adl_load serve` can meet an `adl_load` from before `serve`. That `adl_load` gives wrong usage, exit code 2. The program can then fall back to one `adl_load` for each operation. It starts one at a time for each place where a loader listens.
+An `adl_load` from before `serve` existed does not know `serve`. It gives wrong usage, exit code 2. A program that starts `adl_load serve` can then use one `adl_load` for each operation instead. It starts one at a time for each place where a loader listens.
 
 ## Stopping, and what it does not do
 

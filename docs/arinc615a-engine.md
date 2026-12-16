@@ -342,7 +342,7 @@ runner treats a datagram that it cannot send as lost.
 ## The fault hook
 
 `LoaderServices::faults` is a pointer to a `FaultHook` (`fault_hook.hpp`). It is null unless the caller sets one.
-With none, the loader takes the path it always took. With one, the loader calls the hook at the start of every call
+With no hook, the loader does what it did before hooks existed. With one, the loader calls the hook at the start of every call
 into the loader (`begin_call`). It also calls the hook for every datagram that arrives (`on_arrival`, observation
 only) and for every command that the loader makes (`on_command`).
 
@@ -352,11 +352,11 @@ datagram sent twice). Later, from `on_timer`, it can be a command that the hook 
 for the loader's own abort at a chosen moment (`take_abort`).
 
 The loader cannot tell that the hook caused a fault. To the loader, a datagram that the hook dropped or damaged is one
-that the network dropped or damaged. Its time-outs and retries go on as they do then. `next_wake()` includes the
+that the network dropped or damaged. Its time-outs and retries work in the same way as they do for a network fault. `next_wake()` includes the
 hook's own wake time, so that a delayed datagram goes out when it is due, whatever drives the loader. The engine
 still allocates nothing and throws nothing. The hook is `noexcept`, and the hook owns what it holds.
 
-The hook has no fault of its own. `adl::loader_scenario` (`libs/loader_scenario`) is the implementation that the
+The hook is an interface. `adl::loader_scenario` (`libs/loader_scenario`) is the implementation that the
 repository uses. It carries out a scenario file. The [file reference](file-reference.md) describes the file and
 what each fault does. A hook acts on the loader's side of a session only. It cannot change what the target sends
 to the loader.
