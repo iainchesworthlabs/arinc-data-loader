@@ -125,6 +125,10 @@ public:
     {
         return inner_.ipc();
     }
+    [[nodiscard]] adl::platform::Processes& processes() noexcept override
+    {
+        return inner_.processes();
+    }
 
 private:
     void pass(Event event)

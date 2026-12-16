@@ -192,12 +192,25 @@ COMMAND_LINES = {
 }
 
 
+# The same target also reads its input as the arguments of a program, UTF-8 cut at the 0x1F bytes, made into the
+# command line that CreateProcess is given and split again: spaces, quotes, backslashes before a quote and at the end,
+# empty arguments, and text outside the Western code pages.
+ARGUMENT_LISTS = {
+    "arguments_plain": ["a", "b c", "d"],
+    "arguments_quotes": ['say "hi"', '"', '\\"', '\\\\"x\\\\'],
+    "arguments_empty": ["", "", "x", ""],
+    "arguments_unicode": ["caf\u00e9 \u65e5\u672c\u8a9e", "\U0001F600"],
+}
+
+
 def write_command_lines() -> int:
     out = ROOT / "libs" / "platform" / "fuzz" / "corpus" / "command_line"
     out.mkdir(parents=True, exist_ok=True)
     for name, line in COMMAND_LINES.items():
         (out / f"{name}.bin").write_bytes(line.encode("utf-16-le", "surrogatepass"))
-    return len(COMMAND_LINES)
+    for name, arguments in ARGUMENT_LISTS.items():
+        (out / f"{name}.bin").write_bytes("\x1f".join(arguments).encode("utf-8"))
+    return len(COMMAND_LINES) + len(ARGUMENT_LISTS)
 
 
 def constants(path: Path) -> dict[str, bytes]:

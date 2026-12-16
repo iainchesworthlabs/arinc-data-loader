@@ -28,6 +28,7 @@ set(ADL_PLATFORM_SOURCES
     windows/files_windows.cpp
     windows/threads_windows.cpp
     windows/network_windows.cpp
+    windows/process_windows.cpp
     windows/host_windows.cpp
     detail/ring_queue.cpp)
 
