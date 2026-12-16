@@ -19,12 +19,15 @@ set(ADL_RTOS_PLATFORM_TEST_SOURCES
     ${_adl_tests}/conformance/clock_memory_test.cpp
     ${_adl_tests}/conformance/files_test.cpp
     ${_adl_tests}/conformance/network_test.cpp
+    ${_adl_tests}/conformance/process_test.cpp
     ${_adl_tests}/conformance/threads_ipc_test.cpp
     ${_adl_tests}/unit/fake_platform_test.cpp
+    ${_adl_tests}/unit/fake_process_test.cpp
     ${_adl_tests}/unit/memory_test.cpp
     ${_adl_tests}/unit/platform_types_test.cpp
     ${_adl_tests}/fake/fake_host.cpp
     ${_adl_tests}/fake/fake_network.cpp
+    ${_adl_tests}/fake/fake_processes.cpp
     ${_adl_tests}/fake/fake_storage.cpp
     ${_adl_tests}/fake/fake_threading.cpp
     ${_adl_tests}/fake/fake_world.cpp)

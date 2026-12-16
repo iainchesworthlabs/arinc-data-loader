@@ -9,6 +9,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <algorithm>
 #include <filesystem>
 #include <string>
 #include <string_view>
@@ -245,4 +246,100 @@ TEST_CASE("a path from UTF-8 text holds the same characters", "[platform][argume
                                    "b")
                         .empty());
     }
+}
+
+namespace
+{
+
+// The command line that gives a program and its arguments to CreateProcess, as the text that the C run-time of the
+// program splits (the way back of `split`).
+std::u16string command_line_of(std::string_view program, const std::vector<std::string>& arguments)
+{
+    const std::vector<std::string_view> views(arguments.begin(), arguments.end());
+    std::size_t length = 0;
+    REQUIRE(detail::emit_command_line(program, views, [&length](char16_t) noexcept { ++length; }));
+    std::u16string line;
+    REQUIRE(detail::emit_command_line(program, views, [&line](char16_t unit) { line += unit; }));
+    CHECK(line.size() == length);
+    return line;
+}
+
+} // namespace
+
+TEST_CASE("the command line that is made for a program is split back into what was given", "[platform][arguments]")
+{
+    const std::vector<Arguments> lists = {
+        {},
+        {"plain"},
+        {"one", "two", "three"},
+        {""},
+        {"", "", "x", ""},
+        {"two words"},
+        {"tab\there"},
+        {"say \"hi\""},
+        {"\""},
+        {"\\\""},
+        {"back\\slash"},
+        {"trailing\\"},
+        {"trailing two\\\\"},
+        {"\\\\server\\share"},
+        {"before \\\" and after \\\\\" and end \\"},
+        {"a*b?c", "%PATH%", "$HOME", "`ls`", ";", "|", "&", ">", "<", "(", ")"},
+        {"--flag=with value", "-x", "/y", "-"},
+        {"line\nbreak", "vertical\vtab"},
+        {accented, japanese, emoji, accented + " " + japanese + " " + emoji},
+        {replacement, "\xEF\xBF\xBD"},
+    };
+    for (const Arguments& arguments : lists)
+    {
+        CAPTURE(arguments.size());
+        const std::vector<std::string> programs = {"C:/tool.exe", "C:/Program Files/a tool/tool.exe",
+                                                   "//server/share/tool.exe", "C:/dir with " + accented + "/tool.exe"};
+        for (const std::string& program : programs)
+        {
+            CAPTURE(program);
+            const std::u16string line = command_line_of(program, arguments);
+            Arguments expected;
+            expected.push_back(program);
+            std::replace(expected.back().begin(), expected.back().end(), '/', '\\');
+            expected.insert(expected.end(), arguments.begin(), arguments.end());
+            CHECK(split(line) == expected);
+        }
+    }
+}
+
+TEST_CASE("a command line is not made for text that cannot be one", "[platform][arguments]")
+{
+    const auto made = [](std::string_view program, std::vector<std::string_view> arguments)
+    { return detail::emit_command_line(program, arguments, [](char16_t) noexcept {}); };
+    CHECK(made("C:/tool.exe", {"fine"}));
+    CHECK_FALSE(made("", {}));
+    CHECK_FALSE(made("C:/with\"quote.exe", {}));
+    CHECK_FALSE(made(std::string_view("C:/nul\0.exe", 11), {}));
+    CHECK_FALSE(made("C:/tool.exe", {std::string_view("a\0b", 3)}));
+    CHECK_FALSE(made("C:/tool.exe", {"bad \xFF text"}));
+    CHECK_FALSE(made("C:/tool.exe", {"cut \xE6\x97"}));
+    CHECK_FALSE(made("C:/tool.exe", {"\xED\xA0\x80"}));
+}
+
+TEST_CASE("text is told from what is not UTF-8", "[platform][arguments]")
+{
+    CHECK(detail::is_valid_utf8(""));
+    CHECK(detail::is_valid_utf8("plain ascii"));
+    CHECK(detail::is_valid_utf8(accented + japanese + emoji));
+    CHECK(detail::is_valid_utf8(replacement)); // a U+FFFD that is really there is text
+    CHECK(detail::is_valid_utf8(std::string_view("with\0nul", 8)));
+    CHECK(detail::is_valid_utf8("\xC2\x80"));
+    CHECK(detail::is_valid_utf8("\xF4\x8F\xBF\xBF")); // U+10FFFF
+    CHECK_FALSE(detail::is_valid_utf8("\xFF"));
+    CHECK_FALSE(detail::is_valid_utf8("\x80"));
+    CHECK_FALSE(detail::is_valid_utf8("\xC0\x80"));         // overlong
+    CHECK_FALSE(detail::is_valid_utf8("\xC1\xBF"));         // overlong
+    CHECK_FALSE(detail::is_valid_utf8("\xE0\x80\x80"));     // overlong
+    CHECK_FALSE(detail::is_valid_utf8("\xED\xA0\x80"));     // a surrogate
+    CHECK_FALSE(detail::is_valid_utf8("\xF4\x90\x80\x80")); // above U+10FFFF
+    CHECK_FALSE(detail::is_valid_utf8("\xF0\x80\x80\x80")); // overlong
+    CHECK_FALSE(detail::is_valid_utf8("cut\xE6\x97"));
+    CHECK_FALSE(detail::is_valid_utf8("\xEF\xBF")); // the start of U+FFFD, cut short
+    CHECK_FALSE(detail::is_valid_utf8("\xEF\xBF\x41"));
 }

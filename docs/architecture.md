@@ -133,7 +133,8 @@
   (`adl_load_licence`, on a desktop, over `adl::licence_platform::stamp_of`). A platform with no licence files gets a
   source that reads none.
 - **`libs/platform`** is the only place that knows which operating system this is. The program needs these things
-  from the system: files, memory, threads and priorities, a clock, UDP sockets and message queues. Each thing is a
+  from the system: files, memory, threads and priorities, a clock, UDP sockets, message queues and the means to start another
+  program (the window runs the Pro tools as programs, and asks one to stop). Each thing is a
   header in `libs/platform/interfaces/adl/platform/`, with one implementation for each platform beside it. A `Host`
   gathers the things, and the runner receives the `Host` (a real one from `make_host()`, or the fake in
   `tests/fake`).

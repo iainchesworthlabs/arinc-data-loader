@@ -32,8 +32,10 @@ ErrorCode map_errno(int error) noexcept
     case EINVAL:
     case EBADF:
     case EFAULT:
+    case ENOEXEC:
         return ErrorCode::invalid_argument;
     case ENAMETOOLONG:
+    case E2BIG:
         return ErrorCode::name_too_long;
     case ENOSPC:
     case EDQUOT:
