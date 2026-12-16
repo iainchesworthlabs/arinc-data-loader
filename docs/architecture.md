@@ -263,7 +263,7 @@
   the folder of Pro programs that a window may start, with the `companion.json` that lists every file with its size and
   SHA-512 and the `companion.sig` that signs it with the purpose `companion`. The library reads the manifest, reads the
   payload of the signature, hashes (SHA-512, from Monocypher) and checks the two files in the order of
-  [section 5.3 of the plan](plan/companion-seam.md#53-what-the-window-checks), steps 1 to 5. It does this over bytes. The
+  section 5.3 of the plan (`docs/plan/companion-seam.md`, which is not published), steps 1 to 5. It does this over bytes. The
   answer is a reason (`Reason`: `signature_missing`, `needs_newer_window`, `signature_invalid`, `key_withdrawn`,
   `manifest_invalid`, `wrong_system`, `files_differ`, and two more), with what was compared. `builtin_keys()` holds no key
   of the purpose `companion`: the owner makes it. The test key `test-companion` is in `adl_licence_test_keys`.
