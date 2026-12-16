@@ -95,7 +95,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
 {
     const std::string_view text(reinterpret_cast<const char*>(data), size);
     const std::span<const std::uint8_t> bytes(data, size);
-    const lic::TimePoint when{std::chrono::sys_days{std::chrono::year{2026} / std::chrono::December / 17}};
+    const sf::TimePoint when{std::chrono::sys_days{std::chrono::year{2026} / std::chrono::December / 17}};
     const auto trusted = lic::test_keys::companion_trusted();
     const auto release = sf::product_trust_list();
 
