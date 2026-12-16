@@ -26,7 +26,7 @@ Make sure you understand this before you read more.
 | QNX Neutrino | **port written** | The code exists (`libs/platform/qnx`, on top of the shared `posix/` sources). The selector refuses it unless you ask for it (`-DADL_ACCEPT_UNBUILT_PLATFORM=ON`). The Enterprise target example for QNX builds with QNX SDP 8.0. In a virtual machine, a data loader found that target, read its configuration, uploaded a load and downloaded a file. Nothing has run on a board |
 | INTEGRITY 5.0.8 (GHS) | **unbuilt** | The code exists (`libs/platform/ghs508`, on top of `posix/`). It was never compiled against the INTEGRITY headers and never run. No GHS toolchain exists on this project's machines. [The GHS review](platform-ghs.md) lists the places where INTEGRITY's POSIX can differ |
 | INTEGRITY-178B (GHS) | **unbuilt** | The code exists (`libs/platform/ghs178b`, a native port with semaphores, the virtual-clock time-out pattern and ipflite). It was never compiled. `Threading::spawn` and the `FileSystem` are `unsupported` on purpose. [The GHS review](platform-ghs.md) says why |
-| VxWorks | **design only** | No code exists in this repository. The fragment exists to make the name known and to make the selector refuse a build with an explanation. The Enterprise target example for VxWorks has a port of its own. It builds with the VxWorks SDK for the Raspberry Pi 4. It has never run |
+| VxWorks | **port written** | No code exists in this repository. The fragment exists to make the name known and to make the selector refuse a build with an explanation. The Enterprise target example for VxWorks has a port of its own. It builds with the VxWorks SDK for the Raspberry Pi 4. It has never run |
 | FreeRTOS | **experimental** | CI builds it and runs the conformance suite and the 615A engine tests on the kernel's POSIX simulator port. The kernel is the real one, in a Linux process. It has lwIP's UDP sockets over its loopback interface and littlefs on a RAM block device (`libs/platform/freertos`, `tests/platform/freertos`). [What was and was not verified](#the-freertos-and-zephyr-ports) |
 | Zephyr | **experimental** | CI builds it and runs the conformance suite and the 615A engine tests on Zephyr's `native_sim` board. That is Zephyr's own kernel, its IPv4/UDP stack (over its loopback interface) and littlefs on simulated flash, as a host process (`libs/platform/zephyr`, `tests/platform/zephyr`). [What was and was not verified](#the-freertos-and-zephyr-ports) |
 
@@ -55,7 +55,7 @@ system, or Zephyr's Kconfig. The project did not have that configuration.
 The Green Hills INTEGRITY ports (5.0.8 on the
 POSIX sources, 178B native) followed when their source trees became available. [The GHS review](platform-ghs.md)
 describes them. Then the project wrote FreeRTOS and Zephyr against the one configuration that a simulator provides for
-each. Both are experimental. VxWorks is still a design.
+each. Both are experimental. The VxWorks port is in the Enterprise target example. It builds, and it has never run.
 
 ## What 615A asks of a platform
 
@@ -368,7 +368,7 @@ writer is `low`.
 desktop continues at the default priority. The loader is correct in both cases,
 because its guarantees come from time-outs and not from scheduling.
 
-| Level | Windows | Linux | macOS | QNX | VxWorks (design) | FreeRTOS (experimental) | Zephyr (experimental) |
+| Level | Windows | Linux | macOS | QNX | VxWorks (proposal) | FreeRTOS (experimental) | Zephyr (experimental) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Direction of the native scale | higher = more urgent | higher = more urgent (real-time classes) | higher = more urgent | higher = more urgent, 1 to 255 | **lower = more urgent**, 0 to 255 | higher = more urgent, 0 (idle) to `configMAX_PRIORITIES - 1` | **lower = more urgent**, and negative = cooperative |
 | `lowest` | `THREAD_PRIORITY_LOWEST` | `SCHED_IDLE` | `SCHED_OTHER` at the range's minimum | 5 | 200 | 1 | the lowest application priority (`K_LOWEST_APPLICATION_THREAD_PRIO`) |

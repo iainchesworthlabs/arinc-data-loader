@@ -113,7 +113,7 @@ The columns are the levels above. The table uses these entries.
 | QNX Neutrino | Port written | Code exists. The selector accepts it only if you give `-DADL_ACCEPT_UNBUILT_PLATFORM=ON`. The Enterprise target example for QNX builds with QNX SDP 8.0 for `aarch64le` and `x86_64`. In an `x86_64` virtual machine, `adl_load` found that target, read its configuration, uploaded a load and downloaded a file. Nothing has run on a board |
 | INTEGRITY 5.0.8 (GHS) | Unbuilt | Code exists. Nobody compiled or ran it. No GHS toolchain exists on the project's machines |
 | INTEGRITY-178B (GHS) | Unbuilt | Code exists. Nobody compiled it. `Threading::spawn` and the `FileSystem` are `unsupported` on purpose |
-| VxWorks | Design only | No code in this repository. A build stops with an explanation. The Enterprise target example for VxWorks has a port of its own. It builds with the VxWorks SDK for the Raspberry Pi 4. It has never run |
+| VxWorks | Port written | No code in this repository. A build stops with an explanation. The Enterprise target example for VxWorks has a port of its own. It builds with the VxWorks SDK for the Raspberry Pi 4. It has never run |
 
 "Experimental" is a status of its own. It is more than unbuilt code, because the code compiles and a test suite passes on it in CI. It is less than supported, because only a simulator ran the code. The sources are [Platform abstraction](platform-abstraction.md#what-is-verified-and-what-is-a-design) and, for the INTEGRITY ports, [Green Hills INTEGRITY](platform-ghs.md).
 
@@ -211,7 +211,7 @@ The sources for this group are [Where files go, and limits](user-guide/files-and
   - Real flash.
   - A priority plan that the project settles against the threads of the network stack.
   - A FreeRTOS build with an embedded toolchain.
-- Nobody compiled the two INTEGRITY ports. VxWorks has no code.
+- Nobody compiled the two INTEGRITY ports. VxWorks has no code in this repository. The port of the Enterprise example builds and has never run.
 - "No allocation after start-up" is a goal and is not a fact. `adl::arinc665` allocates. The platform layer also allocates for each handle ([Platform abstraction](platform-abstraction.md#gaps-and-risks)).
 
 ### Packages and profiling

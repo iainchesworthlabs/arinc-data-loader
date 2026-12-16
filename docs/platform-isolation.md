@@ -26,7 +26,7 @@ libs/platform/
   qnx/                       QNX Neutrino, on the shared posix/ sources
   ghs508/ ghs178b/           Green Hills INTEGRITY 5.0.8 and INTEGRITY-178B (unbuilt)
   freertos/ zephyr/          experimental: built and tested on a simulator (docs/platform-abstraction.md)
-  vxworks/                   a platform.cmake only: a design, no code
+  vxworks/                   a platform.cmake only, no code (the port is in the Enterprise examples)
   posix/                     the implementations the POSIX systems share
   ghs/                       the INTEGRITY-178B native helpers, and the standard-header shims (ghs/std/)
   detail/                    portable helpers every platform links

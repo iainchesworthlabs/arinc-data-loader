@@ -55,9 +55,10 @@ release key and listed with its checksums and bill of materials
   as interfaces with an implementation each for Windows, Linux and macOS, and a
   fake that runs the whole engine without a socket or a real second. FreeRTOS and
   Zephyr are experimental: their platform conformance suite and the 615A engine tests
-  run in CI on simulators (the FreeRTOS POSIX port, Zephyr's native_sim). QNX has a
-  port. The two Green Hills INTEGRITY ports (5.0.8 and 178B) have code that
-  has never been compiled; VxWorks is a design.
+  run in CI on simulators (the FreeRTOS POSIX port, Zephyr's native_sim). QNX and
+  VxWorks have ports that the Enterprise target examples build. The QNX example ran in a
+  virtual machine, and the VxWorks example has never run. The two Green Hills INTEGRITY ports
+  (5.0.8 and 178B) have code that has never been compiled.
   [docs/platform-abstraction.md](docs/platform-abstraction.md) has the design and
   says what has been verified; [docs/platform-ghs.md](docs/platform-ghs.md) is the
   review behind the INTEGRITY ports.
@@ -132,7 +133,7 @@ release key and listed with its checksums and bill of materials
 What is planned is in [docs/roadmap.md](docs/roadmap.md): testing against real equipment, review of the
 machine-drafted translations by speakers, profiling a large upload over a real network, and a build of
 the loader library for an embedded target (the Green Hills INTEGRITY ports are written and
-unbuilt; VxWorks is a design).
+unbuilt; the QNX and VxWorks ports build, and only QNX has run, in a virtual machine).
 
 ## Using it
 
