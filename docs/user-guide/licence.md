@@ -42,8 +42,8 @@ the list of the other people's software that the programs carry, with their lice
 | **Pro, ends today** | The last day |
 | **Pro, licence ended** | The licence has ended and is in its grace period |
 
-The chip is a button. Tab moves the focus to it, and Enter or Space opens the Licence window. It shows its tone
-with a mark as well as with colour.
+The chip is a button. Tab moves the focus to it, and Enter or Space opens the Licence window. It shows its state
+with a mark and with a colour.
 
 ## What the Licence window says
 
@@ -137,14 +137,14 @@ the grace period notice for the day.
 An import never replaces a file and never deletes an older one. The program never lets a refused file replace a valid
 licence.
 
-The program imports a licence that has ended, or has not started, all the same. It is your file, and the window says
+The program also imports a licence that has ended or has not started. The file is yours, and the window says
 which state it is in. The program refuses a licence that is withdrawn or that names other computers.
 
 ### Several licence files
 
 If the window finds more than one file, it lists them under **Licence files on this computer**. The program uses
-the licence that gives you the most. The order is a licence in its term, then one in its grace period, then one that
-has ended. Then Enterprise comes before Pro, and then the one that ends later. A file that an administrator put in
+one of them. It chooses in this order: a licence in its term, then one in its grace period, then one that
+has ended. Within one of these groups, Enterprise comes before Pro, and then the licence that ends later comes first. A file that an administrator put in
 the machine folder has the mark **Installed by an administrator**, and has no **Remove** button.
 
 ### Remove a licence
@@ -201,7 +201,7 @@ the issue date of a licence. It does not accept a computer clock that is more th
 of these times. In that case the program judges the licence **Check the date**. This happens when someone has set
 the clock of the computer back.
 
-The check is for honest mistakes, not a lock. The clock file is a plain file, and deleting it only makes the program
+The check finds honest mistakes. It is not a lock. The clock file is a plain file, and deleting it only makes the program
 forget the time. A computer with no licence file keeps no clock file.
 
 If a clock once ran far ahead and the program remembers that, the owner can send a licence that carries a reset
@@ -214,8 +214,8 @@ nothing off, so this changes only what the window says. The licence file stays v
 
 The program checks a licence against the public keys that it contains. These are the four keys of ARINC Data
 Loader: two that sign licences and two that sign lists of withdrawn licences. This version cannot check a licence
-that another key made. It cannot tell such a licence from one made for a newer version, whose key a later release
-added. So it says:
+that another key made. It cannot tell such a licence from a licence for a newer version, which a key from a later
+release signed. So it shows this sentence:
 
 **This licence needs a newer version of ARINC Data Loader. Install the latest version, then import the licence again.**
 
@@ -234,7 +234,7 @@ A computer with no licence file at all shows the Licence window like this:
 
 ## The Support window
 
-**Support** (a button in the Licence window) is three cards. It copies to the clipboard and does nothing else. It
+The **Support** window opens from a button in the Licence window. It has three cards. It copies text to the clipboard and does nothing else. It
 opens no web browser and no mail program, and it sends nothing. ARINC Data Loader never sends anything itself. You
 choose what to share.
 
@@ -250,7 +250,7 @@ choose what to share.
 which program and which operation it happened with. The third says to add the details of this copy and the text of
 the activity log.
 
-**This copy of ARINC Data Loader** gives the lines that a helper asks for first. It shows them in a fixed font, with
+**This copy of ARINC Data Loader** gives the lines that a person who helps you asks for first. It shows them in a fixed font, with
 a **Copy details** button. The lines are **Version**, **Edition**, **Licence number** (when there is one) and
 **Built for** (the target system of the build).
 
