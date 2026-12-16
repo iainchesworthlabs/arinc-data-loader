@@ -5,14 +5,24 @@
 # published test key `test-companion` of RFC 8032 (test vector 2) and nothing else: no real key exists in this
 # repository.
 
-add_executable(adl_companion_unit_tests companion_test.cpp)
+add_executable(adl_companion_unit_tests
+    commands_test.cpp
+    companion_test.cpp
+    events_test.cpp
+    fuzz_seeds_test.cpp
+    lines_test.cpp)
 
 target_include_directories(adl_companion_unit_tests PRIVATE
     "${PROJECT_SOURCE_DIR}/tests/licence"
-    "${PROJECT_SOURCE_DIR}/tests/golden")
+    "${PROJECT_SOURCE_DIR}/tests/golden"
+    "${PROJECT_SOURCE_DIR}/libs/companion/fuzz")
+# Where the seeds of the events harness are, which the tests replay.
+target_compile_definitions(adl_companion_unit_tests PRIVATE
+    ADL_COMPANION_FUZZ_DIR="${PROJECT_SOURCE_DIR}/libs/companion/fuzz")
 
 target_link_libraries(adl_companion_unit_tests
     PRIVATE
+        adl::companion
         adl::licence_test_keys
         adl::warnings
         adl::sanitizers
@@ -23,7 +33,26 @@ adl_deploy_sanitizer_runtime(adl_companion_unit_tests)
 
 catch_discover_tests(adl_companion_unit_tests PROPERTIES LABELS "unit")
 
-add_executable(adl_companion_integration_tests folder_test.cpp)
+# The test program that stands in for a Pro tool, for the runner's tests on the real host. Tests only: it has no
+# install rule.
+add_executable(adl_fake_companion fake_companion/main.cpp)
+target_link_libraries(adl_fake_companion
+    PRIVATE
+        adl::licence_platform
+        adl::platform
+        adl::warnings
+        adl::sanitizers
+        adl::coverage)
+adl_deploy_sanitizer_runtime(adl_fake_companion)
+
+add_executable(adl_companion_integration_tests
+    folder_test.cpp
+    runner_fake_test.cpp
+    runner_real_test.cpp
+    search_test.cpp)
+add_dependencies(adl_companion_integration_tests adl_fake_companion)
+target_compile_definitions(adl_companion_integration_tests PRIVATE
+    ADL_FAKE_COMPANION_PROGRAM="$<TARGET_FILE:adl_fake_companion>")
 
 target_include_directories(adl_companion_integration_tests PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
