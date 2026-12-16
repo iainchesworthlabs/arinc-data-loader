@@ -20,7 +20,7 @@ script, a test rig or a CI job what the programs with windows do by hand. It als
 mock target do something wrong on purpose, the record of an operation, and the licence and edition. The development
 package gains the library `adl::loader_core`.
 
-The first pre-release is `v1.0.0-alpha.1`. It does not mean that the programs were checked against real equipment. See *Known limitations*.
+The pre-releases are `v1.0.0-alpha.1` and `v1.0.0-alpha.2`. They do not mean that the programs were checked against real equipment. See *Known limitations*. The target library, the example targets and the fixes under *Fixed* are in alpha.2 and not in alpha.1.
 
 ### Known limitations
 

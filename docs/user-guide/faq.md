@@ -102,7 +102,7 @@ The release packages also hold `adl_make_set`, which makes and checks a media se
 
 ### Can the libraries be used in another program?
 
-Yes. Each release has a development package. It has the headers, static libraries and a CMake package called `adl`. In release 1.0.0-alpha.1, the CMake package holds `adl::arinc665`, `adl::arinc615a`, `adl::arinc615a_runner`, `adl::media_tree`, `adl::loader_core` and `adl::platform`. A build from the current source also has `adl::arinc615a_target`. The code is C++23.
+Yes. Each release has a development package. It has the headers, static libraries and a CMake package called `adl`. In release 1.0.0-alpha.1, the CMake package holds `adl::arinc665`, `adl::arinc615a`, `adl::arinc615a_runner`, `adl::media_tree`, `adl::loader_core` and `adl::platform`. The package of release 1.0.0-alpha.2 and later also has `adl::arinc615a_target`. The code is C++23.
 
 The interfaces are not yet stable. `find_package(adl 1.0 ...)` accepts the same minor version only. The ARINC 615A codec and engine hold no socket, thread, clock or file system. A program can drive them with its own transport. See [Using the libraries](../libraries.md) and [ARINC 615A engine](../arinc615a-engine.md#sans-io).
 
