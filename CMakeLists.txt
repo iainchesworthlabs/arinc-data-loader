@@ -154,6 +154,9 @@ if(ADL_PLATFORM_DESKTOP)
     add_subdirectory(libs/loader_scenario)
     # The same library over the platform layer: the store's file interface and the folders. GPL only.
     add_subdirectory(libs/licence_platform)
+    # The check of a companion's folder (docs/plan/companion-seam.md): the manifest and its signature by
+    # adl::licence, the files through the platform's file system. GPL only.
+    add_subdirectory(libs/companion)
     # The commands of adl_licence (show, import, remove, verify), over the store and the platform layer. GPL only.
     add_subdirectory(libs/licence_cli)
     # The owner's licence tool: built with the other tools, never installed (tools/licence/CMakeLists.txt).

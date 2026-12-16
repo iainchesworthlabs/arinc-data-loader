@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR BSD-2-Clause
 #include "signing.hpp"
 
+#include "adl/licence/companion.hpp"
 #include "adl/licence/test_keys.hpp"
 #include "files.hpp"
 #include "messages.hpp"
@@ -69,6 +70,62 @@ std::expected<void, std::string> SigningKey::load(const Options& options)
     id_ = id;
     seed_ = *seed;
     test_ = false;
+    return {};
+}
+
+std::expected<void, std::string> SigningKey::load_companion(const Options& options)
+{
+    if (options.has("--test"))
+    {
+        id_ = std::string(lic::test_keys::companion_key_id);
+        seed_ = lic::test_keys::companion_private_key();
+        test_ = true;
+        return {};
+    }
+    const std::string id = options.value("--key-id");
+    const std::string public_name = options.value("--public-key");
+    const auto public_text = read_file(path_from_utf8(public_name), max_key_file_size);
+    if (!public_text)
+    {
+        return std::unexpected(format(message::trust_refused, {public_name, public_text.error()}));
+    }
+    const auto pub = parse_public_key(*public_text);
+    if (!pub)
+    {
+        return std::unexpected(format(message::trust_refused, {public_name, pub.error()}));
+    }
+    if (pub->purpose != lic::companion::purpose)
+    {
+        return std::unexpected(format(message::key_not_for_companion, {pub->key_id, pub->purpose}));
+    }
+    if (pub->key_id != id)
+    {
+        return std::unexpected(format(message::public_key_other_key, {public_name, pub->key_id, id}));
+    }
+    const std::string file = options.value("--key-file");
+    auto text = read_file(path_from_utf8(file), max_key_file_size);
+    if (!text)
+    {
+        return std::unexpected(format(message::key_file_refused, {file, text.error()}));
+    }
+    auto seed = lic::signing::parse_seed(*text);
+    lic::signing::wipe(*text);
+    if (!seed)
+    {
+        return std::unexpected(format(message::key_file_refused, {file, message::key_file_not_a_key}));
+    }
+    const bool same_key = lic::signing::public_key_of(*seed) == pub->key;
+    if (same_key)
+    {
+        id_ = id;
+        seed_ = *seed;
+        test_ = false;
+    }
+    lic::signing::wipe(*seed);
+    if (!same_key)
+    {
+        return std::unexpected(format(message::public_key_other_half, {public_name}));
+    }
     return {};
 }
 

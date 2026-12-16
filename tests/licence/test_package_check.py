@@ -26,8 +26,10 @@ from pathlib import Path
 CHECK = Path(__file__).resolve().parents[2] / "tools" / "release" / "check_package_contents.py"
 TOOL: Path
 
-# RFC 8032, section 7.1, test 1: the private half of the throwaway test key.
+# RFC 8032, section 7.1, tests 1 and 2: the private halves of the throwaway test keys, the first for licences and
+# the second for companion manifests.
 TEST_SEED = bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
+COMPANION_TEST_SEED = bytes.fromhex("4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb")
 
 # What a clean package holds: the licence files, a program, the headers of the development package and some
 # binary data that is not anything of ours.
@@ -154,18 +156,22 @@ class PackageCheck(unittest.TestCase):
 
     def test_the_test_key_in_any_form(self) -> None:
         forms = {
-            "raw": TEST_SEED,
-            "hex": TEST_SEED.hex().encode(),
-            "HEX": TEST_SEED.hex().upper().encode(),
-            "base64": base64.b64encode(TEST_SEED),
-            "base64url": base64.urlsafe_b64encode(TEST_SEED).rstrip(b"="),
+            f"{key}-{form}": data
+            for key, seed in (("licence", TEST_SEED), ("companion", COMPANION_TEST_SEED))
+            for form, data in {
+                "raw": seed,
+                "hex": seed.hex().encode(),
+                "HEX": seed.hex().upper().encode(),
+                "base64": base64.b64encode(seed),
+                "base64url": base64.urlsafe_b64encode(seed).rstrip(b"="),
+            }.items()
         }
         for form, data in forms.items():
             with self.subTest(form=form):
                 # In the middle of a large file, and across the border of two of the pieces it is read in.
                 filler = bytes((i * 13 + 5) % 251 for i in range((1 << 20) - 10))
                 self.assert_found({"arinc-data-loader/bin/other.dll": filler + data + b"tail"}, "other.dll",
-                                  "private half of the RFC 8032 test key")
+                                  "private half of an RFC 8032 test key")
 
     def test_a_package_that_cannot_be_read_is_not_a_pass(self) -> None:
         broken = self.folder / "broken.zip"

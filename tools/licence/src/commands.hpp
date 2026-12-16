@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR BSD-2-Clause
 #pragma once
 
-// The five commands. Each takes what follows its name on the command line and returns an exit code.
+// The six commands. Each takes what follows its name on the command line and returns an exit code.
 
 #include "owner.hpp"
 
@@ -16,6 +16,7 @@ namespace adl::licence_owner
 [[nodiscard]] int verify_command(std::span<const std::string> arguments, const Console& console);
 [[nodiscard]] int issue_command(std::span<const std::string> arguments, const Console& console);
 [[nodiscard]] int revocations_command(std::span<const std::string> arguments, const Console& console);
+[[nodiscard]] int sign_manifest_command(std::span<const std::string> arguments, const Console& console);
 [[nodiscard]] int keygen_command(std::span<const std::string> arguments, const Console& console);
 
 // `adl_licence_owner: <text>` on the error stream, and the exit code for a failure or for a usage error (which

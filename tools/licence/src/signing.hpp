@@ -32,6 +32,12 @@ public:
     // The error is one sentence from messages.hpp.
     [[nodiscard]] std::expected<void, std::string> load(const Options& options);
 
+    // Loads the key that signs a companion manifest: the throwaway key test-companion for --test, otherwise
+    // --key-id, --key-file and --public-key. The public key file says what the key is for, and a key that is not
+    // for the purpose `companion`, or whose public half is not the key file's, is refused before the private key is
+    // read.
+    [[nodiscard]] std::expected<void, std::string> load_companion(const Options& options);
+
     [[nodiscard]] const std::string& id() const noexcept
     {
         return id_;

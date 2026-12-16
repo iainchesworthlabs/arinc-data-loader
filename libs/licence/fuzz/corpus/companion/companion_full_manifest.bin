@@ -1,0 +1,68 @@
+{
+  "manifest_version": 1,
+  "id": "adl-pro-golden-full",
+  "name": "ARINC Data Loader Pro – golden tools é",
+  "version": "1.0.0-rc.1+build.5",
+  "system": "windows-x64",
+  "seam": 1,
+  "critical": [],
+  "future_note": "a key that this version ignores",
+  "tools": [
+    {
+      "name": "adl_rig",
+      "file": "bin/adl_rig",
+      "feature": "pro.automation",
+      "roles": [
+        "run_plan"
+      ]
+    },
+    {
+      "name": "adl_records",
+      "file": "bin/adl_records",
+      "feature": "pro.records",
+      "roles": [
+        "keep_record",
+        "audit_record",
+        "a_role_of_a_later_window"
+      ]
+    },
+    {
+      "name": "adl_lab",
+      "file": "bin/adl_lab",
+      "feature": "pro.lab",
+      "roles": []
+    }
+  ],
+  "files": [
+    {
+      "path": "bin/adl_rig",
+      "size": 21,
+      "sha512": "1d8072f30add915edb3b27a83ef1ba9906f1f26ab7fcb0e9a4411feaa17ccfc40de1e2b7b0fd618f4d3aae659231f5e8c070bec265d822957fa147001fba866b"
+    },
+    {
+      "path": "bin/adl_records",
+      "size": 25,
+      "sha512": "5dfbc330e32c1ba91f22dd1975979b829907b26291a775201a29975a7e64a590e2d279af7aa5aee0593c648126e453e0a077ff00705bd234836f6dac5ca5d6a9"
+    },
+    {
+      "path": "bin/adl_lab",
+      "size": 600000,
+      "sha512": "1b725c91fbe20cbf06c151dc36bd618b922d117b25c1a842a2325940b3d9096530cc7bf603d24bd29dc488133f01de2723747815ea6066343c4d8cfd3ba29cdb"
+    },
+    {
+      "path": "doc/guide.html",
+      "size": 46,
+      "sha512": "6f42a1b71f2115f1ce52e1b3aadd0d5d03fe36526a0d39973d916ae75620f38155120b879800c2c1a2e08173a15a7bf5b7c3f262624adab745423b1b8f0f6a64"
+    },
+    {
+      "path": "doc/img/logo.txt",
+      "size": 5,
+      "sha512": "77511a44d465e0e7f87206080d140c32055705f5d99138dedeb15e25e74732daa649d04bf05ed96fa42170035d49de0f1c37287d75b3636ebe85eeb1d2a21c97"
+    },
+    {
+      "path": "empty.txt",
+      "size": 0,
+      "sha512": "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"
+    }
+  ]
+}
