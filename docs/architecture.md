@@ -258,6 +258,21 @@
   Its strict JSON reader (no repeated key, no comment, no trailing comma, UTF-8 only, 8 levels deep) is also public as
   `adl/licence/json.hpp` (`adl::licence::json`). It is for the other files of this repository that have to mean one
   thing to every reader, such as a scenario file.
+
+  The library also holds the manifest of a companion (`adl/licence/companion.hpp`, namespace `adl::licence::companion`):
+  the folder of Pro programs that a window may start, with the `companion.json` that lists every file with its size and
+  SHA-512 and the `companion.sig` that signs it with the purpose `companion`. The library reads the manifest, reads the
+  payload of the signature, hashes (SHA-512, from Monocypher) and checks the two files in the order of
+  section 5.3 of the plan (`docs/plan/companion-seam.md`, which is not published), steps 1 to 5. It does this over bytes. The
+  answer is a reason (`Reason`: `signature_missing`, `needs_newer_window`, `signature_invalid`, `key_withdrawn`,
+  `manifest_invalid`, `wrong_system`, `files_differ`, and two more), with what was compared. `builtin_keys()` holds no key
+  of the purpose `companion`: the owner makes it. The test key `test-companion` is in `adl_licence_test_keys`.
+- **`libs/companion`** is the rest of the check, step 6, which needs files. `adl::companion::check_folder` reads
+  `companion.json` and `companion.sig` through `adl::platform::FileSystem`, hands the bytes to the library above, and then
+  compares every listed file with its size and SHA-512 and looks for a file that the list does not hold. `check_file` is the
+  same for one file, for the program that is about to start. The library is under the GPL alone, because it uses
+  `adl::platform`, on a desktop only, and it is not part of the installed `adl` package. Nothing yet links it: searching the
+  roots and starting a program are the next package of the plan.
 - **`libs/licence_platform`** is the part of the licence work that is this product's. It has the `Files` interface of
   the store, filled in with `adl::platform::FileSystem`. It also has the folders where ARINC Data Loader keeps its
   licences and its clock file. They are below the platform's user and machine folders, or below `ADL_SETTINGS_DIR`.
@@ -286,7 +301,7 @@
   A program of the tests, `adl_licence_test_program`, runs the same commands with the test key and a clock that the
   test sets. The build never installs it.
 - **`tools/licence`** is the owner's licence tool (`adl_licence_owner`). It makes a signing key, issues a licence file,
-  checks one and writes a revocation list. It builds on `adl::licence`, `adl::licence_sign`, the test key and the
+  checks one, writes a revocation list and signs the manifest of a companion. It builds on `adl::licence`, `adl::licence_sign`, the test key and the
   standard library, and on nothing else of this repository.
 
   The build makes it with the other tools and never installs it. A package check fails a release that holds it. Its
@@ -356,6 +371,7 @@ the allocation is and what the route is to remove it.
 | `libs/arinc615a_mini` | `adl_arinc615a_mini` | `adl::arinc615a_mini` | `adl::arinc615a_mini` | `adl/arinc615a_mini/*.hpp` |
 | `libs/licence_platform` | `adl_licence_platform` | `adl::licence_platform` | `adl::licence_platform` | `adl/licence_platform/*.hpp` |
 | `libs/licence_cli` | `adl_licence_cli` | `adl::licence_cli` | `adl::licence_cli` | `adl/licence_cli/*.hpp` |
+| `libs/companion` | `adl_companion` | `adl::companion` | `adl::companion` | `adl/companion/*.hpp` |
 | `libs/licence` | `adl_licence` (with `adl_licence_sign` and `adl_licence_test_keys`) | `adl::licence` (and `adl::licence_sign`, `adl::licence_test_keys`) | `adl::licence` | `adl/licence/*.hpp` |
 | `libs/scenario_base` | `adl_scenario_base` | `adl::scenario_base` | `adl::scenario` | `adl/scenario/*.hpp` |
 | `apps/app/core` | `adl_app_core` | `adl::app_core` | `adl::app` | `adl/app/*.hpp` |

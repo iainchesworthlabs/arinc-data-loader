@@ -175,6 +175,14 @@ void print_licence(std::ostream& out, const lic::Licence& value)
     }
 }
 
+void print_companion_payload(std::ostream& out, const lic::companion::Payload& value)
+{
+    out << "Companion: " << value.id << '\n';
+    out << "Version: " << value.version << '\n';
+    out << "Issued: " << lic::format_time(value.issued_at) << '\n';
+    out << "Manifest SHA-512: " << value.manifest_sha512 << '\n';
+}
+
 void print_revocations(std::ostream& out, const lic::RevocationList& value)
 {
     out << "Sequence: " << value.sequence << '\n';

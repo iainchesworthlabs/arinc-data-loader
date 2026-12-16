@@ -41,7 +41,7 @@ using TimePoint = std::chrono::sys_seconds;
 struct TrustedKey
 {
     std::string key_id;
-    std::string purpose; // "licence" or "revocations"
+    std::string purpose; // "licence", "revocations" or "companion"
     PublicKey key{};
     // The window of signing times (`issued_at`) the key may sign for.
     TimePoint not_before = TimePoint::min();
@@ -87,9 +87,9 @@ struct Envelope
 // Whether `key` may have signed a file at `issued_at`.
 [[nodiscard]] Result<void> check_key_window(const TrustedKey& key, TimePoint issued_at);
 
-// The keys built into this program, without any test key: the public keys of ARINC Data Loader's licences
-// and of its lists of withdrawn licences (trusted_keys.cpp). A file signed with another key, a test key
-// included, is refused as made for a newer version. A build whose list is empty accepts no file at all, and
+// The keys built into this program, without any test key: the public keys of ARINC Data Loader's licences,
+// of its lists of withdrawn licences and of its companion manifests (trusted_keys.cpp). A file signed with another key,
+// a test key included, is refused as made for a newer version. A build whose list is empty accepts no file at all, and
 // its programs are the Community edition.
 [[nodiscard]] std::vector<TrustedKey> product_trust_list();
 
