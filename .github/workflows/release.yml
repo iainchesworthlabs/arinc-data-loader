@@ -95,7 +95,7 @@ jobs:
 
       - name: Check the release has notes
         if: github.ref_type == 'tag'
-        uses: iainchesworthlabs/icl-common-infra/actions/release-notes@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/release-notes@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
         with:
           version: ${{ steps.info.outputs.version }}
           prerelease: ${{ steps.info.outputs.prerelease }}
@@ -141,7 +141,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up vcpkg
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
 
       - name: Install CMake 4 + Ninja
         uses: lukka/get-cmake@a1a8216777d3cbbf5602c73b9ddd3e98257ecdc4 # v4.5.1
@@ -211,7 +211,7 @@ jobs:
       - name: Sign the Windows programs
         id: sign
         if: runner.os == 'Windows'
-        uses: iainchesworthlabs/icl-common-infra/actions/sign-windows@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/sign-windows@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
         with:
           mode: ${{ github.actor == 'dependabot[bot]' && 'false' || vars.SIGN_WINDOWS || 'false' }}
           files: ${{ steps.programs.outputs.files }}
@@ -280,7 +280,7 @@ jobs:
       - name: Save the vcpkg caches
         if: ${{ always() }}
         continue-on-error: true
-        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
 
   # The software bill of materials (SPDX and CycloneDX, checked against their schemas), and the
   # directory of files that is signed and published.
@@ -388,7 +388,7 @@ jobs:
       contents: write
       id-token: write
       attestations: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/release-publish.yml@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/release-publish.yml@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
     with:
       generate-sbom: false
       public-key: docs/signing-key.asc
@@ -411,7 +411,7 @@ jobs:
     needs: [version, publish]
     if: ${{ !cancelled() && github.ref_type == 'tag' && needs.version.outputs.prerelease == 'false' && needs.publish.result == 'success' }}
     permissions: {}
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/site-move.yml@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/site-move.yml@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
     secrets:
       RELEASE_BOT_APP_ID: ${{ secrets.RELEASE_BOT_APP_ID }}
       RELEASE_BOT_PRIVATE_KEY: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
