@@ -9,9 +9,9 @@ layout: prose
 
 This page lists what changed in each release, in short. The dates are the dates in the [changelog](../CHANGELOG.md). The changelog has the full list. The [releases page on GitHub](https://github.com/iainchesworthlabs/arinc-data-loader/releases) has the packages, their checksums and their signatures. [Downloads](downloads.md) says which package to choose.
 
-## Not yet released
+## 1.0.0-alpha.2 (16 December 2026)
 
-These changes are in the source. No release has them yet.
+This is a preliminary release. The changelog lists it as 1.0.0.
 
 - **A target for your equipment.** The new library `adl::arinc615a_target` is the target side of ARINC 615A. The new command `adl_target` is an example target. The source also has example targets for Zephyr and FreeRTOS. [The ARINC 615A target](arinc615a-target.md) says how to use them.
 - We ran the programs against an independent open-source implementation of the 2 standards, and fixed what we found ([What has been checked](status.md#checked-against-another-implementation)).

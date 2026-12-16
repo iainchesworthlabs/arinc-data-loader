@@ -4,7 +4,7 @@
 
 The data loader's side is [the engine](arinc615a-engine.md). The two are built the same way.
 
-The target is newer than release 1.0.0-alpha.1. Build it from the `develop` branch.
+Release 1.0.0-alpha.2 and later have the target. Release 1.0.0-alpha.1 does not.
 
 ## What it is made of
 

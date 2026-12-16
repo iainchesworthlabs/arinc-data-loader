@@ -17,7 +17,7 @@ needs no operating-system header:
 | `adl::loader_core` | What the loader does besides showing a window. It reads a media set on disk and checks it into a report. It also has the index of its files, the folder that a download goes into and a target's address. It makes one operation and runs it against a target. It has the record of an operation, with the recorder that fills it and the writer of the [file that holds it](file-reference.md#the-operation-record) |
 | `adl::platform` | The platform interfaces (files, memory, threads, clock, UDP sockets, queues) and this host's implementation of them |
 
-The package of release 1.0.0-alpha.1 does not have `adl::arinc615a_target`. The target is newer than that release.
+The package of release 1.0.0-alpha.1 does not have `adl::arinc615a_target`. The package of release 1.0.0-alpha.2 and later has it.
 To use it now, build it from the `develop` branch.
 
 [Releasing](releasing.md#the-development-package) lists what is not in the package, and why. The pages that
@@ -31,7 +31,7 @@ The package is a zip (Windows) or a tar.gz (Linux, macOS) with the name
 `arinc-data-loader-<version>-<system>-<arch>`. Give this directory to CMake:
 
 ```sh
-cmake -S . -B build -DCMAKE_PREFIX_PATH=/path/to/arinc-data-loader-1.0.0-alpha.1-linux-x86_64
+cmake -S . -B build -DCMAKE_PREFIX_PATH=/path/to/arinc-data-loader-1.0.0-alpha.2-linux-x86_64
 ```
 
 ```cmake

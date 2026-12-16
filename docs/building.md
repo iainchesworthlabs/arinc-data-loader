@@ -390,7 +390,7 @@ pwsh ../../tools/release/Test-Package.ps1 -Package packages/arinc-data-loader-1.
 `cpack` writes 2 packages for this system. The runtime package has the three applications, `adl_load`, `adl_mock`,
 `adl_make_set`, `adl_write_payloads`, `adl_licence`, Qt's runtime files, `README.txt`, `LICENSE.txt` and
 `NOTICES.txt`. The development package has the libraries, the headers and the `adl` CMake package.
-`-DADL_RELEASE_VERSION=1.0.0-alpha.1` names the packages for a pre-release. To use the development package, call `find_package(adl 1.0 REQUIRED)` with its
+`-DADL_RELEASE_VERSION=1.0.0-alpha.2` names the packages for a pre-release. To use the development package, call `find_package(adl 1.0 REQUIRED)` with its
 directory on `CMAKE_PREFIX_PATH`.
 
 The macOS presets set `CMAKE_OSX_DEPLOYMENT_TARGET` to 14.4, the oldest macOS that Qt 6.12 supports. A build for an
