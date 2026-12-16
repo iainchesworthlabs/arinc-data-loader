@@ -75,8 +75,7 @@ description: A C++23 library for the ARINC 615A loading protocol and ARINC 665 m
 <tbody>
 <tr><th scope="row">Windows, Linux, macOS</th><td><span class="adl-chip adl-chip--ok">Supported</span></td><td><span class="adl-chip adl-chip--ok">Supported</span></td></tr>
 <tr><th scope="row">FreeRTOS, Zephyr</th><td><span class="adl-chip adl-chip--exp">Experimental</span></td><td><span class="adl-no"><span class="icl-sr">Not offered</span></span></td></tr>
-<tr><th scope="row">QNX, Green Hills INTEGRITY</th><td><span class="adl-chip adl-chip--port">Port written</span></td><td><span class="adl-no"><span class="icl-sr">Not offered</span></span></td></tr>
-<tr><th scope="row">VxWorks</th><td><span class="adl-chip adl-chip--plan">Planned</span></td><td><span class="adl-no"><span class="icl-sr">Not offered</span></span></td></tr>
+<tr><th scope="row">QNX, VxWorks, Green Hills INTEGRITY</th><td><span class="adl-chip adl-chip--port">Port written</span></td><td><span class="adl-no"><span class="icl-sr">Not offered</span></span></td></tr>
 </tbody></table></div>
 <ul class="adl-links"><li><a href="platforms/">Every platform, and what has run on it</a></li><li><a href="developers/platform-abstraction/">Porting to your platform</a></li></ul>
 </div></section>
