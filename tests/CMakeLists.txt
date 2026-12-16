@@ -122,6 +122,12 @@ if(TARGET adl::licence_platform)
     add_subdirectory(licence_platform)
 endif()
 
+# The check of a companion's folder (a desktop build only; libs/companion, with the manifest reader of
+# libs/licence): its own programs of tests, in tests/companion.
+if(TARGET adl::companion)
+    add_subdirectory(companion)
+endif()
+
 # The commands of adl_licence (a desktop build only; libs/licence_cli, apps/licence): their tests in process,
 # over this computer's file system, and the built programs as processes, in tests/licence_cli.
 if(TARGET adl::licence_cli)

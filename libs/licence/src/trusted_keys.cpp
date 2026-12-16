@@ -13,6 +13,12 @@
 // pair can be answered with a release that marks it `revoked_from`, at once and without a new key having to
 // reach every program first.
 //
+// There is no key of the purpose `companion` here yet. The owner makes it, and its standby, with
+// `adl_licence_owner keygen --purpose companion` (docs/licence-owner-tool.md), and adds the two public halves in a
+// pull request. Until then a window finds no companion and says nothing, as a window with no licence key is the
+// Community edition (docs/plan/companion-seam.md, section 4). A key of the purpose `companion` is a key of its own:
+// it signs no licence and no revocation list, and the licence keys sign no companion.
+//
 // When a key is rotated out the entry gets a `not_after`, and when one leaks it gets a `revoked_from`
 // (signed_file.hpp). The keys of another product that shares this library are not here: each product
 // has keys of its own, so that a leak of one cannot touch the other.

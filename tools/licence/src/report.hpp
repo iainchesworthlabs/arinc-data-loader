@@ -4,6 +4,7 @@
 // What the commands print about a file: `Name: value` lines, one fact on each, so that a script can read
 // them. The names of the lines are part of the tool's interface (docs/licence-owner-tool.md).
 
+#include "adl/licence/companion.hpp"
 #include "adl/licence/licence.hpp"
 #include "adl/licence/signed_file.hpp"
 
@@ -44,6 +45,7 @@ struct SignatureCheck
 
 void print_signature(std::ostream& out, const SignatureCheck& check);
 void print_licence(std::ostream& out, const adl::licence::Licence& value);
+void print_companion_payload(std::ostream& out, const adl::licence::companion::Payload& value);
 void print_revocations(std::ostream& out, const adl::licence::RevocationList& value);
 
 } // namespace adl::licence_owner

@@ -13,6 +13,8 @@ CTest runs it as `licence.owner_tool` (label system).
 from __future__ import annotations
 
 import base64
+import hashlib
+import json
 import os
 import shutil
 import stat
@@ -116,7 +118,7 @@ class CommandLine(Scratch):
         for flag in ("--help", "-h", "help"):
             result = run(flag)
             self.assertEqual(result.code, 0)
-            for word in ("inspect", "verify", "issue", "revocations", "keygen", "--test"):
+            for word in ("inspect", "verify", "issue", "revocations", "sign-manifest", "keygen", "--test"):
                 self.assertIn(word, result.out)
 
     def test_usage_errors_exit_2_and_say_where_to_look(self) -> None:
@@ -534,6 +536,199 @@ class Keys(Scratch):
                 result = run("inspect", valid, "--trust", self.write(f"{name}.adlownerpub", text))
                 self.assertEqual(result.code, 1)
                 self.assertIn("is refused", result.err)
+
+
+def manifest_text(system: str = "linux-x64", extra: str = "") -> str:
+    """A manifest of a companion, as docs/plan/companion-seam.md writes one."""
+    return json.dumps(
+        {
+            "manifest_version": 1,
+            "id": "adl-pro",
+            "name": "ARINC Data Loader Pro tools",
+            "version": "0.1.0",
+            "system": system,
+            "seam": 1,
+            "critical": [],
+            "tools": [{"name": "adl_rig", "file": "bin/adl_rig", "feature": "pro.automation", "roles": ["run_plan"]}],
+            "files": [{"path": "bin/adl_rig", "size": 12, "sha512": hashlib.sha512(b"adl_rig body\n").hexdigest()}],
+        },
+        indent=2,
+    ) + "\n" + extra
+
+
+def envelope_of(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="ascii"))
+
+
+def payload_of(path: Path) -> dict:
+    envelope = envelope_of(path)
+    text = envelope["payload"]
+    return json.loads(base64.urlsafe_b64decode(text + "=" * (-len(text) % 4)))
+
+
+class Companions(Keys):
+    """sign-manifest: a companion's manifest signed into companion.sig (docs/plan/companion-seam.md, section 5)."""
+
+    def test_the_test_key_signs_a_manifest_that_the_tool_reads_back(self) -> None:
+        manifest = self.write("companion.json", manifest_text())
+        out = self.folder / "companion.sig"
+        signed = run("sign-manifest", "--test", "--manifest", manifest, "--out", out, "--issued-at", "2026-12-17T10:00:00Z")
+        self.assertEqual(signed.code, 0, signed.err)
+        self.assertTrue(signed.out.startswith("NOTE: --test uses the throwaway key test-companion"), signed.out)
+        lines = signed.lines()
+        self.assertEqual((lines["Key"], lines["Test key"], lines["Signature"]), ("test-companion", "yes", "verifies"))
+        self.assertEqual(lines["Key trusted by this build"], "no")
+        self.assertEqual((lines["Companion"], lines["Version"], lines["System"]), ("adl-pro", "0.1.0", "linux-x64"))
+        self.assertEqual(lines["Tools"], "adl_rig")
+        self.assertEqual(lines["Files"], "1")
+
+        # The file is the five fields of an envelope, and its payload names the manifest by the SHA-512 of its bytes.
+        envelope = envelope_of(out)
+        self.assertEqual(list(envelope), ["format", "purpose", "key_id", "payload", "signature"])
+        self.assertEqual((envelope["format"], envelope["purpose"], envelope["key_id"]), (1, "companion", "test-companion"))
+        payload = payload_of(out)
+        self.assertEqual(
+            payload,
+            {"format": 1, "id": "adl-pro", "version": "0.1.0", "issued_at": "2026-12-17T10:00:00Z",
+             "manifest_sha512": hashlib.sha512(manifest.read_bytes()).hexdigest()},
+        )
+        self.assertEqual(lines["Manifest SHA-512"], payload["manifest_sha512"])
+
+        shown = run("inspect", "--test", out)
+        self.assertEqual(shown.code, 0, shown.err)
+        self.assertEqual((shown.lines()["Purpose"], shown.lines()["Signature"]), ("companion", "verifies"))
+        self.assertEqual(shown.lines()["Companion"], "adl-pro")
+        # No release trusts it, and without --test the tool does not know the key.
+        self.assertTrue(run("inspect", out).lines()["Signature"].startswith("not checked"))
+
+    def test_signing_is_deterministic_and_never_writes_over_a_file(self) -> None:
+        manifest = self.write("companion.json", manifest_text())
+        first, second = self.folder / "a.sig", self.folder / "b.sig"
+        for out in (first, second):
+            done = run("sign-manifest", "--test", "--manifest", manifest, "--out", out, "--issued-at", "2026-12-17T10:00:00Z")
+            self.assertEqual(done.code, 0, done.err)
+        self.assertEqual(first.read_bytes(), second.read_bytes())
+        again = run("sign-manifest", "--test", "--manifest", manifest, "--out", first)
+        self.assertEqual(again.code, 1)
+        self.assertIn("it exists already", again.err)
+        self.assertEqual(first.read_bytes(), second.read_bytes())
+
+    def test_dry_run_needs_no_key_and_writes_nothing(self) -> None:
+        manifest = self.write("companion.json", manifest_text())
+        done = run("sign-manifest", "--manifest", manifest, "--dry-run")
+        self.assertEqual(done.code, 0, done.err)
+        self.assertEqual(done.lines()["Companion"], "adl-pro")
+        self.assertIn("Dry run: nothing was signed and nothing was written.", done.out)
+        self.assertNotIn("Signature", done.lines())
+        self.assertEqual([p.name for p in self.folder.iterdir()], ["companion.json"])
+
+    def test_a_manifest_that_a_window_would_refuse_is_refused_and_nothing_is_left(self) -> None:
+        out = self.folder / "companion.sig"
+        cases = {
+            "not_json": ("not json", "manifest_invalid"),
+            "empty_object": ("{}", "manifest_invalid"),
+            "newer_seam": (manifest_text().replace('"seam": 1', '"seam": 2'), "needs_newer_window"),
+            "traversal": (manifest_text().replace('"path": "bin/adl_rig"', '"path": "../adl_rig"'), "manifest_invalid"),
+            "drive_letter": (manifest_text().replace('"path": "bin/adl_rig"', '"path": "C:/adl_rig"'), "manifest_invalid"),
+            "tool_not_listed": (manifest_text().replace('"file": "bin/adl_rig"', '"file": "bin/other"'), "manifest_invalid"),
+            "repeated_key": (manifest_text().replace('"seam": 1,', '"seam": 1, "seam": 1,'), "manifest_invalid"),
+        }
+        for name, (text, reason) in cases.items():
+            with self.subTest(case=name):
+                manifest = self.write(f"{name}.json", text)
+                refused = run("sign-manifest", "--test", "--manifest", manifest, "--out", out)
+                self.assertEqual(refused.code, 1, refused.out)
+                self.assertIn(f"is refused: {reason}", refused.err)
+                self.assertFalse(out.exists())
+        missing = run("sign-manifest", "--test", "--manifest", self.folder / "none.json", "--out", out)
+        self.assertEqual(missing.code, 1)
+        self.assertIn("it does not exist", missing.err)
+
+    def test_a_key_made_for_companions_signs_and_its_public_file_checks(self) -> None:
+        private, public, made = self.make_key("comp-2099-a", "companion")
+        self.assertEqual(made.code, 0, made.err)
+        self.assertEqual(made.lines()["Purpose"], "companion")
+        self.assertIn('"purpose":"companion"', public.read_text(encoding="ascii"))
+        manifest = self.write("companion.json", manifest_text())
+        out = self.folder / "companion.sig"
+        signed = run("sign-manifest", "--manifest", manifest, "--out", out, "--key-id", "comp-2099-a", "--key-file", private,
+                     "--public-key", public, "--issued-at", "2026-12-17T10:00:00Z")
+        self.assertEqual(signed.code, 0, signed.err)
+        self.assertNotIn("NOTE:", signed.out)
+        self.assertEqual(signed.lines()["Signature"], "verifies")
+        self.assertEqual(signed.lines()["Key trusted by this build"], "no")
+        self.assertNotIn("Test key", signed.lines())
+        self.assertNotIn(private.read_text(encoding="ascii").strip(), signed.out + signed.err)
+
+        unknown = run("inspect", out)
+        self.assertTrue(unknown.lines()["Signature"].startswith("not checked"), unknown.out)
+        known = run("inspect", out, "--trust", public)
+        self.assertEqual(known.lines()["Signature"], "verifies")
+        self.assertEqual(known.lines()["Companion"], "adl-pro")
+
+        # A key for another purpose does not check it, and this key does not check a licence.
+        _, licence_public, _ = self.make_key("lic-2099-b", "licence")
+        self.assertTrue(run("inspect", out, "--trust", licence_public).lines()["Signature"].startswith("not checked"))
+        request = self.write("request.json", request_text("ADL-2026-000123"))
+        licence = self.folder / "l.adllic"
+        self.assertEqual(run("issue", "--request", request, "--out", licence, "--key-id", "comp-2099-a", "--key-file", private).code, 0)
+        self.assertEqual(run("verify", licence, "--trust", public, "--now", "2026-12-01T00:00:00Z").code, 1)
+
+    def test_a_key_that_is_not_for_companions_is_refused(self) -> None:
+        manifest = self.write("companion.json", manifest_text())
+        out = self.folder / "companion.sig"
+        for purpose, key_id in (("licence", "lic-2099-a"), ("revocations", "rev-2099-a")):
+            with self.subTest(purpose=purpose):
+                private, public, made = self.make_key(key_id, purpose)
+                self.assertEqual(made.code, 0, made.err)
+                refused = run("sign-manifest", "--manifest", manifest, "--out", out, "--key-id", key_id, "--key-file", private,
+                              "--public-key", public)
+                self.assertEqual(refused.code, 1, refused.out)
+                self.assertIn(f"is for the purpose {purpose}, and a manifest is signed only with a key for the purpose companion",
+                              refused.err)
+                self.assertFalse(out.exists())
+                self.assertNotIn(private.read_text(encoding="ascii").strip(), refused.out + refused.err)
+        # Without the public file, the tool cannot tell what the key is for, and does not sign.
+        private, _, _ = self.make_key("lic-2099-c", "licence")
+        no_public = run("sign-manifest", "--manifest", manifest, "--out", out, "--key-id", "lic-2099-c", "--key-file", private)
+        self.assertEqual(no_public.code, 2)
+        self.assertFalse(out.exists())
+        # The public file of another key under the same id does not belong to the key file.
+        private_a, public_a, _ = self.make_key("comp-2099-a", "companion")
+        other = self.folder / "other"
+        other.mkdir()
+        run("keygen", "--key-id", "comp-2099-a", "--purpose", "companion", "--out", other)
+        mismatch = run("sign-manifest", "--manifest", manifest, "--out", out, "--key-id", "comp-2099-a", "--key-file", private_a,
+                       "--public-key", other / "comp-2099-a.adlownerpub")
+        self.assertEqual(mismatch.code, 1)
+        self.assertIn("does not hold the public half of the key file", mismatch.err)
+        self.assertFalse(out.exists())
+
+    def test_usage_errors(self) -> None:
+        manifest = self.write("companion.json", manifest_text())
+        out = self.folder / "companion.sig"
+        for args in (["sign-manifest"], ["sign-manifest", "--test", "--out", out], ["sign-manifest", "--test", "--manifest", manifest],
+                     ["sign-manifest", "--manifest", manifest, "--out", out],
+                     ["sign-manifest", "--test", "--manifest", manifest, "--out", out, "--key-id", "comp-a"],
+                     ["sign-manifest", "--test", "--manifest", manifest, "--out", out, "--issued-at", "yesterday"],
+                     ["sign-manifest", "--test", "--manifest", manifest, "--out", out, "extra"],
+                     ["keygen", "--key-id", "comp-1", "--purpose", "plugin", "--out", self.folder]):
+            with self.subTest(args=args):
+                result = run(*args)
+                self.assertEqual(result.code, 2, result.err)
+                self.assertIn("Run adl_licence_owner --help", result.err)
+        self.assertFalse(out.exists())
+
+    def test_names_outside_the_code_page(self) -> None:
+        folder = self.folder / "\u00e9\u65e5\u672c\u8a9e \U0001f511"
+        folder.mkdir()
+        manifest = folder / "companion \u00e9.json"
+        manifest.write_bytes(manifest_text().encode("utf-8"))
+        out = folder / "companion \u00e9.sig"
+        signed = run("sign-manifest", "--test", "--manifest", manifest, "--out", out)
+        self.assertEqual(signed.code, 0, signed.err)
+        self.assertTrue(out.exists())
+        self.assertIn("Wrote: ", signed.out)
 
 
 class Utf8(Scratch):

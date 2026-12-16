@@ -81,7 +81,7 @@ std::expected<sf::TrustedKey, std::string> parse_public_key(std::string_view tex
     {
         return bad_form();
     }
-    if (!is_key_id(id) || (purpose != "licence" && purpose != "revocations"))
+    if (!is_key_id(id) || (purpose != "licence" && purpose != "revocations" && purpose != "companion"))
     {
         return bad_form();
     }

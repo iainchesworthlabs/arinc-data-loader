@@ -9,9 +9,13 @@
 #   adl_licence_sign       signing; the owner's tool and the tests only
 #   adl_licence_test_keys  the throwaway RFC 8032 key; never in a product
 #
+# The manifest of a companion (companion.hpp) is here too: its reader and its checks over bytes, with no file system.
+# The part that reads the folder is libs/companion.
+#
 # Not part of the installed adl package: nothing outside this repository builds on it.
 
 add_library(adl_licence STATIC
+    src/companion.cpp
     src/json.cpp
     src/licence.cpp
     src/revocations_release.cpp

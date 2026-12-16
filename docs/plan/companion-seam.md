@@ -308,7 +308,7 @@ Proposed names. All wait for the owner's answers in [section 11](#11-decisions-f
 
 | Id | Where | What | Needs first | Size |
 | --- | --- | --- | --- | --- |
-| C8a | public | The manifest reader and the check of 5.3, in or beside `adl::licence`; the purpose `companion`; the test key; golden manifests; a fuzz harness with seeds; the owner's licence tool gains a command that signs a manifest. The strict JSON reader of the library is exposed in a header for it. | Licensing slices 2 to 4 merged; the answers to questions 1 to 4 | medium |
+| C8a (built) | public | The manifest reader and the check of 5.3, in or beside `adl::licence`; the purpose `companion`; the test key; golden manifests; a fuzz harness with seeds; the owner's licence tool gains a command that signs a manifest. The strict JSON reader of the library is exposed in a header for it. | Licensing slices 2 to 4 merged; the answers to questions 1 to 4 | medium |
 | C8b | public | Searching the roots (`ADL_SETTINGS_DIR` included), the checks at a start, starting a program, reading its lines and its exit code, and asking it to stop. Qt-free where it can be, over the platform layer. | C8a | medium |
 | C8c | public | The window: a model for the Pro tools list, the roles in the loader, the settings, the text in the seven catalogues, the guide pages, the messages page, the screenshots and a changelog fragment. | C8b; C1b and C2 (the record writer); licensing slice 5 | large |
 | C8d | private | The package step writes `companion.json`, the owner's signing step is in the releasing page, the package check's allow-list and bill of materials learn the two files, the guide says where to unpack. | C8a (the format is fixed) | small |
@@ -316,9 +316,36 @@ Proposed names. All wait for the owner's answers in [section 11](#11-decisions-f
 
 Every package here follows `AGENTS.md`: a labelled test for every behaviour, a fuzz harness for every parser of outside bytes (the manifest reader, the envelope reader and the line reader for a companion's events), no preprocessor, and the table of what to update.
 
+### C8a is built
+
+Written 2026-12-17, on the branch `feature/companion-manifest`, after the owner accepted all twelve defaults of [section 11](#11-decisions-for-the-owner) and asked for C8a to C8e before 1.0. It is steps 1 to 6 of [5.3](#53-what-the-window-checks), over bytes and through the platform's file system. It starts no program (step 7 and everything of C8b).
+
+| Where | What |
+| --- | --- |
+| `libs/licence/include/adl/licence/companion.hpp`, `src/companion.cpp` | The purpose `companion`. The manifest reader (`parse_manifest`), the payload of `companion.sig` (`parse_payload`, `write_payload`), SHA-512 (`Sha512`, `sha512_hex`), the paths a manifest may list (`is_listable_path`), the reasons (`Reason`, `Failure`, `Outcome`) and steps 1 to 5 over the bytes of the two files (`check_signed_manifest`). `make_payload` gives the owner's tool the payload to sign. Under `GPL-3.0-or-later OR BSD-2-Clause` like the rest of the library, and no file system. |
+| `libs/companion` (`adl_companion`, `adl::companion`) | Step 6 and the whole check of a folder through `adl::platform::FileSystem`: `check_folder` (steps 1 to 6), `check_files`, `check_file` (one program, hashed again just before a start) and `hash_file`. GPL only, as `libs/licence_platform` is. |
+| `libs/licence/include/adl/licence/json.hpp` | Already public (C5, C6), with its own tests (`json_public_test.cpp`), and it holds every name that the manifest reader uses. The reader is inside the library and takes the same functions from `src/json.hpp`. `libs/companion` reads no JSON. So no header was added or changed for this package. |
+| `libs/licence/include/adl/licence/test_keys.hpp`, `src/test_keys.cpp` | The test key `test-companion` (RFC 8032, test vector 2): `companion_key_id`, `companion_private_key()`, `companion_trusted()`. `trusted()` is unchanged. |
+| `libs/licence/src/trusted_keys.cpp` | Still no key of the purpose `companion`. The comment says how the owner adds the two. |
+| `tools/licence` | `adl_licence_owner sign-manifest`, `keygen --purpose companion`, `inspect` of a `companion.sig` ([the tool](../licence-owner-tool.md#sign-manifest)). `tools/release/check_package_contents.py` also refuses the private half of the second test key. |
+| `tests/companion`, `tests/golden/make_golden_companion.py`, `tests/golden/golden_companion.hpp` | The tests, and two golden companions (a manifest, its envelope, its payload and its files) written by a program that shares no code with the library. |
+| `libs/licence/fuzz/companion.cpp` | The fuzz harness `companion`: the manifest reader, the envelope and the payload behind a signature that holds, with seeds. |
+
+What the page did not decide, and C8a chose:
+
+- **Two libraries.** The part over bytes is in `libs/licence`, so that the owner's tool (which includes nothing of this repository but `adl::licence`) writes the payload with the code that reads it. The part that reads a folder needs `adl::platform` and is in `libs/companion`.
+- **Two reasons that [section 7](#7-what-the-user-is-asked-and-what-is-said) does not name:** `manifest_missing` (no `companion.json`: the folder is not a companion, and a search skips it without a word) and `unreadable` (a file or folder could not be read: not a verdict on the files). The other seven are the plan's.
+- **Which failure says which reason.** A damaged envelope, an envelope for another purpose, a signature that does not verify, a payload that is not one and a payload that names another manifest, id or version are `signature_invalid`. An unknown key id, an envelope or payload format that is newer, and a `critical` name the payload does not know are `needs_newer_window`. A key that is withdrawn outright, or whose dates or `revoked_from` do not cover the payload's `issued_at`, is `key_withdrawn`: the library says one thing for both, and so does the window. A manifest or `companion.sig` of more than 64 KiB is `manifest_invalid` and `signature_invalid`.
+- **The order inside step 5.** `manifest_version`, `critical` and `seam` are read first, so that a manifest for a newer window is `needs_newer_window` whatever else it holds. The payload's `id` and `version` are compared after the other fields have been read and before the system, so `signature_invalid` comes before `wrong_system`.
+- **What a manifest may list, beyond 5.3.** A path has no name that Windows would read as another (a trailing dot or space, a device name such as `nul.txt`) and none of `<>"|?*`; any `:` is refused, which covers the drive letter and the alternate data stream. Two paths that differ only in ASCII case are refused. A listed path may not be a folder of another listed path. `companion.json` and `companion.sig` may not be listed (the manifest cannot hold its own hash). Every `tools[].file` has to be in `files`, or the signature would not cover the program. A tool name is listed once. A hash is 128 *lower-case* hexadecimal characters. The limits are 64 files, 16 tools, 8 roles to a tool, 16 `critical` names, a path of 240 bytes, a name of 128, a size of 1 GiB. Case is folded for ASCII only: the check of the folder compares exact names with what the file system lists, so a name that differs in another way is a file the list does not hold.
+- **The folder.** `companion.json` and `companion.sig` are excused from the list only at the top and by their exact names. At most 66 files, 64 folders and 8 levels are walked, and more is `files_differ` at once. A folder with no file in it is no file. The platform layer reports a symbolic link as what it points to, so a link is not told from a file and is not refused: what is checked is the hash of what it points to. (A new platform function would be needed to see links. The plan leaves the roots' own checks to C8b.)
+- **The system.** `Expect::system` is a text that the caller gives (`windows-x64`, `linux-x64`, `macos-arm64`). Nothing in C8a says which system this program is: that needs the name of the platform and the processor, and C8b chooses how.
+- **The test key and the owner's tool.** The test key is the key of test vector 2 and not the one of the licences, so that a licence key that signs a manifest, or a companion key that signs a licence, shows the purpose keeping them apart. `sign-manifest` takes the key's purpose from the `.adlownerpub` file that `keygen` wrote (`--public-key`), because the private key file holds 32 bytes and nothing else, and refuses a key that is not for `companion` before it reads the private half. `issued_at` is the clock's unless `--issued-at` gives it. The tool does not read the folder: the window does, and the private repository's package step (C8d) is the place to check the files before they are signed.
+- **One harness.** The fuzz target `companion` takes the manifest reader and the envelope and payload readers together (the same bytes as each, and signed with the test key). The folder check reads no bytes of its own, only names and the files that the tests cover.
+
 ## 11. Decisions for the owner
 
-Each has my default. Questions 1 to 4 are additions to public interfaces, which `AGENTS.md` says to ask about. Nothing here is agreed.
+Each has my default. Questions 1 to 4 are additions to public interfaces, which `AGENTS.md` says to ask about. Nothing here was agreed when this page was written. The owner accepted all twelve defaults on 2026-12-17, and asked for C8a to C8e before 1.0.
 
 1. **A new file format, `companion.json` and `companion.sig`,** with the key names of 5.2. Default: yes.
 2. **A new key purpose, `companion`, and a key for it** (5.6). Default: yes, a key of its own.
@@ -348,7 +375,7 @@ These are questions about the plan and the code that this page rests on. They ar
 
 ## 13. What was not done or not checked
 
-- No code was written, built or run. The Pro programs were read from their guides and format pages and from the tests that those pages cite. None was run.
+- No code was written, built or run for this page. (C8a was written afterwards: see the end of [section 10](#10-what-is-left-to-later-packages).) The Pro programs were read from their guides and format pages and from the tests that those pages cite. None was run.
 - The behaviour of an idle window with respect to the loader's control port was not checked.
 - VSS was read at `origin/develop` in the files named above. Its code was read for the signature header only. Its tests were not run.
 - How a window with no console asks a child program to stop on Windows (Stop, in section 6) was not tried here.
