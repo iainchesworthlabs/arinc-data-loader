@@ -24,7 +24,7 @@ The documentation, with a [user's guide](docs/user-guide/index.md), is published
 
 ## Status
 
-Version 1.0.0-alpha.1, a preliminary release. The libraries, the data loader and its two companion
+Version 1.0.0-alpha.2, a preliminary release. The libraries, the data loader and its two companion
 applications work end to end against each other on one machine, and the libraries are tested
 against simulated targets and over loopback sockets. They have been checked against one other
 implementation of both standards, in both directions ([what that covered](docs/status.md#checked-against-another-implementation)).
