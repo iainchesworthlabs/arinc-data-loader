@@ -5,6 +5,7 @@
 // test_owner_tool.py. Strings that are not ASCII are written as byte escapes, so no compiler setting can
 // change them.
 
+#include "adl/licence/companion.hpp"
 #include "adl/licence/licence.hpp"
 #include "adl/licence/sign.hpp"
 #include "adl/licence/test_keys.hpp"
@@ -25,8 +26,10 @@
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace lic = adl::licence;
@@ -422,5 +425,338 @@ TEST_CASE("the commands run in process", "[unit][licence][owner]")
         CHECK(refused.err.find("does not hold a key") != std::string::npos);
         CHECK(refused.err.find("not a key at all") == std::string::npos);
         CHECK_FALSE(fs::exists(scratch.path() / "out.adllic"));
+    }
+}
+
+namespace
+{
+
+namespace cmp = adl::licence::companion;
+
+// A manifest that is right, for a system.
+constexpr std::string_view companion_manifest = R"({
+  "manifest_version": 1,
+  "id": "adl-pro",
+  "name": "ARINC Data Loader Pro tools",
+  "version": "0.1.0",
+  "system": "linux-x64",
+  "seam": 1,
+  "critical": [],
+  "tools": [
+    { "name": "adl_rig", "file": "bin/adl_rig", "feature": "pro.automation", "roles": ["run_plan"] }
+  ],
+  "files": [
+    { "path": "bin/adl_rig", "size": 12, "sha512": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000" }
+  ]
+})";
+
+constexpr std::string_view issued_at = "2026-12-17T10:00:00Z";
+
+// `text` with the one place that holds `from` changed to `to`.
+std::string replaced(std::string text, std::string_view from, std::string_view to)
+{
+    const auto place = text.find(from);
+    REQUIRE(place != std::string::npos);
+    text.replace(place, from.size(), to);
+    return text;
+}
+
+std::string read_text(const fs::path& path)
+{
+    std::ifstream in(path, std::ios::binary);
+    return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+}
+
+// A key of the owner's, as keygen would write the two files, for a seed and a purpose, without making one: keygen
+// refuses a folder inside a git work tree, and the scratch folder of a test may be in one.
+struct OwnerKey
+{
+    std::string id;
+    std::string private_file;
+    std::string public_file;
+};
+
+OwnerKey write_key(const fs::path& folder, const std::string& id, const std::string& purpose,
+                   const lic::signing::Seed& seed)
+{
+    lic::signed_file::TrustedKey pub;
+    pub.key_id = id;
+    pub.purpose = purpose;
+    pub.key = lic::signing::public_key_of(seed);
+    const fs::path private_path = folder / (id + ".adlownerkey");
+    const fs::path public_path = folder / (id + ".adlownerpub");
+    REQUIRE(own::write_new_file(private_path, lic::signing::format_seed(seed) + "\n", true));
+    REQUIRE(own::write_new_file(public_path, own::format_public_key(pub), false));
+    return {id, own::path_to_utf8(private_path), own::path_to_utf8(public_path)};
+}
+
+} // namespace
+
+TEST_CASE("sign-manifest signs a companion manifest in process", "[unit][licence][owner][companion]")
+{
+    const Scratch scratch;
+    const fs::path manifest = scratch.path() / "companion.json";
+    REQUIRE(own::write_new_file(manifest, companion_manifest, false));
+    const std::string manifest_name = own::path_to_utf8(manifest);
+    const fs::path out_path = scratch.path() / "companion.sig";
+    const std::string out = own::path_to_utf8(out_path);
+
+    SECTION("the usage says what it takes")
+    {
+        const auto text = own::usage_text();
+        CHECK(text.find("sign-manifest --manifest <file> --out <file>") != std::string::npos);
+        CHECK(text.find("--purpose licence|revocations|companion") != std::string::npos);
+    }
+
+    SECTION("with the test key it writes the file that a window reads, and says what it signed")
+    {
+        const Ran signed_ = run({"sign-manifest", "--test", "--manifest", manifest_name, "--out", out, "--issued-at",
+                                 std::string(issued_at)});
+        REQUIRE(signed_.code == own::exit_ok);
+        CHECK(signed_.out.starts_with(std::string(own::message::companion_test_note)));
+        CHECK(signed_.out.find("Wrote: " + out + "\n") != std::string::npos);
+        CHECK(signed_.out.find("Key: test-companion\n") != std::string::npos);
+        CHECK(signed_.out.find("Test key: yes\n") != std::string::npos);
+        CHECK(signed_.out.find("Signature: verifies\n") != std::string::npos);
+        CHECK(signed_.out.find("Key trusted by this build: no\n") != std::string::npos);
+        CHECK(signed_.out.find("Companion: adl-pro\n") != std::string::npos);
+        CHECK(signed_.out.find("Version: 0.1.0\n") != std::string::npos);
+        CHECK(signed_.out.find("System: linux-x64\n") != std::string::npos);
+        CHECK(signed_.out.find("Tools: adl_rig\n") != std::string::npos);
+        CHECK(signed_.out.find("Files: 1\n") != std::string::npos);
+        CHECK(signed_.out.find("Issued: 2026-12-17T10:00:00Z\n") != std::string::npos);
+        CHECK(signed_.out.find("Manifest SHA-512: " + cmp::sha512_hex(companion_manifest) + "\n") != std::string::npos);
+
+        // The bytes are what the library signs, and a window with the test key accepts them.
+        const std::string written = read_text(out_path);
+        const auto payload = cmp::make_payload(companion_manifest, *lic::parse_time(issued_at));
+        REQUIRE(payload);
+        CHECK(written == lic::signed_file::write(lic::signing::sign(
+                             cmp::purpose, lic::test_keys::companion_key_id,
+                             {reinterpret_cast<const std::uint8_t*>(payload->data()), payload->size()},
+                             lic::test_keys::companion_private_key())));
+        CHECK(cmp::check_signed_manifest(companion_manifest, written,
+                                         {lic::test_keys::companion_trusted(), "linux-x64"}));
+        // A release does not.
+        const auto release = lic::signed_file::product_trust_list();
+        const auto refused = cmp::check_signed_manifest(companion_manifest, written, {release, "linux-x64"});
+        REQUIRE_FALSE(refused);
+        CHECK(refused.error().reason == cmp::Reason::needs_newer_window);
+
+        // inspect shows it, and says how the signature stands.
+        const Ran shown = run({"inspect", "--test", out});
+        CHECK(shown.code == own::exit_ok);
+        CHECK(shown.out.find("Purpose: companion\n") != std::string::npos);
+        CHECK(shown.out.find("Signature: verifies\n") != std::string::npos);
+        CHECK(shown.out.find("Companion: adl-pro\n") != std::string::npos);
+        CHECK(shown.out.find("Manifest SHA-512: " + cmp::sha512_hex(companion_manifest) + "\n") != std::string::npos);
+        const Ran unchecked = run({"inspect", out});
+        CHECK(unchecked.code == own::exit_ok);
+        CHECK(unchecked.out.find("not checked: no key with this id and purpose is known") != std::string::npos);
+
+        // It never writes over a file.
+        const Ran again = run({"sign-manifest", "--test", "--manifest", manifest_name, "--out", out});
+        CHECK(again.code == own::exit_failed);
+        CHECK(again.err.find("it exists already") != std::string::npos);
+        CHECK(read_text(out_path) == written);
+    }
+
+    SECTION("the time is the clock's when none is given")
+    {
+        const Ran signed_ = run({"sign-manifest", "--test", "--manifest", manifest_name, "--out", out});
+        REQUIRE(signed_.code == own::exit_ok);
+        const auto envelope = lic::signed_file::parse(read_text(out_path));
+        REQUIRE(envelope);
+        const auto payload = cmp::parse_payload(envelope->payload);
+        REQUIRE(payload);
+        const auto now = std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
+        CHECK(payload->issued_at <= now);
+        CHECK(payload->issued_at >= now - std::chrono::minutes{5});
+    }
+
+    SECTION("--dry-run checks the manifest and writes nothing, with no key")
+    {
+        const Ran dry =
+            run({"sign-manifest", "--manifest", manifest_name, "--issued-at", std::string(issued_at), "--dry-run"});
+        CHECK(dry.code == own::exit_ok);
+        CHECK(dry.out.find("Companion: adl-pro\n") != std::string::npos);
+        CHECK(dry.out.find(std::string(own::message::dry_run_done)) != std::string::npos);
+        CHECK(dry.out.find("Signature:") == std::string::npos);
+        CHECK_FALSE(fs::exists(out_path));
+    }
+
+    SECTION("a manifest that a window would refuse is refused with the window's reason, and nothing is written")
+    {
+        const auto refuse = [&](std::string_view text, std::string_view reason)
+        {
+            const fs::path bad = scratch.path() / "bad.json";
+            fs::remove(bad);
+            REQUIRE(own::write_new_file(bad, text, false));
+            const Ran ran = run({"sign-manifest", "--test", "--manifest", own::path_to_utf8(bad), "--out", out});
+            CHECK(ran.code == own::exit_failed);
+            CHECK(ran.err.find("is refused: " + std::string(reason)) != std::string::npos);
+            CHECK_FALSE(fs::exists(out_path));
+        };
+        refuse("{}", "manifest_invalid");
+        refuse("not json", "manifest_invalid");
+        refuse(replaced(std::string(companion_manifest), "\"seam\": 1", "\"seam\": 2"), "needs_newer_window");
+        refuse(replaced(std::string(companion_manifest), "\"path\": \"bin/adl_rig\"", "\"path\": \"../adl_rig\""),
+               "manifest_invalid");
+        refuse(replaced(std::string(companion_manifest), "\"file\": \"bin/adl_rig\"", "\"file\": \"bin/other\""),
+               "manifest_invalid");
+
+        const Ran missing =
+            run({"sign-manifest", "--test", "--manifest", own::path_to_utf8(scratch.path() / "no.json"), "--out", out});
+        CHECK(missing.code == own::exit_failed);
+        CHECK(missing.err.find("it does not exist") != std::string::npos);
+        REQUIRE(own::write_new_file(scratch.path() / "huge.json", std::string(cmp::max_manifest_size + 1, ' '), false));
+        const Ran huge = run(
+            {"sign-manifest", "--test", "--manifest", own::path_to_utf8(scratch.path() / "huge.json"), "--out", out});
+        CHECK(huge.code == own::exit_failed);
+        CHECK(huge.err.find("larger than") != std::string::npos);
+        // A time that a payload cannot hold is not a time of this tool's.
+        const Ran early = run({"sign-manifest", "--test", "--manifest", manifest_name, "--out", out, "--issued-at",
+                               "1999-01-01T00:00:00Z"});
+        CHECK(early.code == own::exit_usage);
+        CHECK_FALSE(fs::exists(out_path));
+    }
+
+    SECTION("the command line")
+    {
+        const auto usage = [&](std::vector<std::string> arguments, std::string_view says)
+        {
+            arguments.insert(arguments.begin(), "sign-manifest");
+            const Ran ran = run(arguments);
+            CHECK(ran.code == own::exit_usage);
+            CHECK(ran.err.find(says) != std::string::npos);
+            CHECK_FALSE(fs::exists(out_path));
+        };
+        usage({"--test", "--out", out}, "needs --manifest");
+        usage({"--test", "--manifest", manifest_name}, "needs --out");
+        usage({"--manifest", manifest_name, "--out", out}, "needs --test, or --key-id, --key-file and --public-key");
+        usage({"--manifest", manifest_name, "--out", out, "--key-id", "comp-a", "--key-file", "k"},
+              "needs --test, or --key-id, --key-file and --public-key");
+        usage({"--test", "--manifest", manifest_name, "--out", out, "--key-id", "comp-a"},
+              "--test cannot be used with --key-id, --key-file or --public-key");
+        usage({"--test", "--manifest", manifest_name, "--out", out, "--public-key", "p"},
+              "--test cannot be used with --key-id, --key-file or --public-key");
+        usage({"--manifest", manifest_name, "--out", out, "--key-id", "Comp", "--key-file", "k", "--public-key", "p"},
+              "is not a key id");
+        usage({"--manifest", manifest_name, "--out", out, "--key-id", "test-companion", "--key-file", "k",
+               "--public-key", "p"},
+              "begins with test-");
+        usage({"--test", "--manifest", manifest_name, "--out", out, "--issued-at", "yesterday"}, "is not a time like");
+        usage({"--test", "--manifest", manifest_name, "--out", out, "extra"}, "takes no file name");
+        usage({"--test", "--manifest", manifest_name, "--out", out, "--seed-file", "x"}, "unknown option --seed-file");
+    }
+
+    SECTION("with the owner's key, which a public key file must say is for companions")
+    {
+        const lic::signing::Seed seed = lic::test_keys::companion_private_key();
+        const OwnerKey key = write_key(scratch.path(), "comp-2026-a", "companion", seed);
+        const Ran signed_ =
+            run({"sign-manifest", "--manifest", manifest_name, "--out", out, "--key-id", key.id, "--key-file",
+                 key.private_file, "--public-key", key.public_file, "--issued-at", std::string(issued_at)});
+        REQUIRE(signed_.code == own::exit_ok);
+        CHECK(signed_.out.find(std::string(own::message::companion_test_note)) == std::string::npos);
+        CHECK(signed_.out.find("Key: comp-2026-a\n") != std::string::npos);
+        CHECK(signed_.out.find("Test key:") == std::string::npos);
+        CHECK(signed_.out.find("Signature: verifies\n") != std::string::npos);
+        CHECK(signed_.out.find("Key trusted by this build: no\n") != std::string::npos);
+        // Nothing of the private key is printed.
+        CHECK(signed_.out.find(lic::signing::format_seed(seed)) == std::string::npos);
+        CHECK(signed_.err.empty());
+
+        lic::signed_file::TrustedKey pub;
+        pub.key_id = key.id;
+        pub.purpose = "companion";
+        pub.key = lic::signing::public_key_of(seed);
+        const std::array<lic::signed_file::TrustedKey, 1> keys{pub};
+        CHECK(cmp::check_signed_manifest(companion_manifest, read_text(out_path), {keys, "linux-x64"}));
+    }
+
+    SECTION("a key that is not for the purpose companion is refused before its private half is read")
+    {
+        const lic::signing::Seed seed = lic::test_keys::companion_private_key();
+        for (const std::string purpose : {"licence", "revocations"})
+        {
+            const OwnerKey key = write_key(scratch.path(), "lic-" + purpose, purpose, seed);
+            // The key file is not named, so that reading it would be another refusal.
+            const Ran refused =
+                run({"sign-manifest", "--manifest", manifest_name, "--out", out, "--key-id", key.id, "--key-file",
+                     own::path_to_utf8(scratch.path() / "nothing.adlownerkey"), "--public-key", key.public_file});
+            CHECK(refused.code == own::exit_failed);
+            CHECK(refused.err.find("is for the purpose " + purpose +
+                                   ", and a manifest is signed only with a key for "
+                                   "the purpose companion") != std::string::npos);
+            CHECK(refused.err.find("cannot read") == std::string::npos);
+            CHECK_FALSE(fs::exists(out_path));
+            // The same key file and the licence key itself.
+            const Ran same = run({"sign-manifest", "--manifest", manifest_name, "--out", out, "--key-id", key.id,
+                                  "--key-file", key.private_file, "--public-key", key.public_file});
+            CHECK(same.code == own::exit_failed);
+            CHECK_FALSE(fs::exists(out_path));
+        }
+    }
+
+    SECTION("a public key file that does not belong to the key file")
+    {
+        const lic::signing::Seed seed = lic::test_keys::companion_private_key();
+        const OwnerKey key = write_key(scratch.path(), "comp-2026-a", "companion", seed);
+        const fs::path other_folder = scratch.path() / "other";
+        fs::create_directories(other_folder);
+        // Another key under the same id.
+        const OwnerKey other = write_key(other_folder, "comp-2026-a", "companion", lic::test_keys::private_key());
+        const Ran half = run({"sign-manifest", "--manifest", manifest_name, "--out", out, "--key-id", key.id,
+                              "--key-file", key.private_file, "--public-key", other.public_file});
+        CHECK(half.code == own::exit_failed);
+        CHECK(half.err.find("does not hold the public half of the key file") != std::string::npos);
+        // Another id.
+        const OwnerKey elsewhere = write_key(other_folder, "comp-2026-b", "companion", seed);
+        const Ran id = run({"sign-manifest", "--manifest", manifest_name, "--out", out, "--key-id", key.id,
+                            "--key-file", key.private_file, "--public-key", elsewhere.public_file});
+        CHECK(id.code == own::exit_failed);
+        CHECK(id.err.find("is for the key comp-2026-b, and the key file is for comp-2026-a") != std::string::npos);
+        // A public key file that is not one, and a key file that is not a key.
+        REQUIRE(own::write_new_file(scratch.path() / "junk.adlownerpub", "junk\n", false));
+        const Ran junk =
+            run({"sign-manifest", "--manifest", manifest_name, "--out", out, "--key-id", key.id, "--key-file",
+                 key.private_file, "--public-key", own::path_to_utf8(scratch.path() / "junk.adlownerpub")});
+        CHECK(junk.code == own::exit_failed);
+        CHECK(junk.err.find("is refused: it is not a public key file as keygen writes it") != std::string::npos);
+        REQUIRE(own::write_new_file(scratch.path() / "junk.adlownerkey", "not a key at all\n", true));
+        const Ran not_a_key =
+            run({"sign-manifest", "--manifest", manifest_name, "--out", out, "--key-id", key.id, "--key-file",
+                 own::path_to_utf8(scratch.path() / "junk.adlownerkey"), "--public-key", key.public_file});
+        CHECK(not_a_key.code == own::exit_failed);
+        CHECK(not_a_key.err.find("does not hold a key") != std::string::npos);
+        CHECK(not_a_key.err.find("not a key at all") == std::string::npos);
+        CHECK_FALSE(fs::exists(out_path));
+    }
+
+    SECTION("keygen takes the purpose companion")
+    {
+        const fs::path work = scratch.path() / "work";
+        fs::create_directories(work / ".git");
+        fs::create_directories(work / "keys");
+        const Ran inside = run(
+            {"keygen", "--key-id", "comp-2026-a", "--purpose", "companion", "--out", own::path_to_utf8(work / "keys")});
+        CHECK(inside.code == own::exit_failed);
+        CHECK(inside.err.find("is inside a git repository") != std::string::npos);
+        const Ran bad = run({"keygen", "--key-id", "comp-2026-a", "--purpose", "plugin", "--out", out});
+        CHECK(bad.code == own::exit_usage);
+        CHECK(bad.err.find("use licence, revocations or companion") != std::string::npos);
+    }
+
+    SECTION("a public key file for the purpose companion reads and writes")
+    {
+        lic::signed_file::TrustedKey key;
+        key.key_id = "comp-2026-a";
+        key.purpose = "companion";
+        key.key = lic::signing::public_key_of(lic::test_keys::companion_private_key());
+        const auto again = own::parse_public_key(own::format_public_key(key));
+        REQUIRE(again);
+        CHECK(again->purpose == "companion");
+        CHECK(again->key == key.key);
     }
 }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR BSD-2-Clause
 #include "commands.hpp"
 
+#include "adl/licence/companion.hpp"
 #include "adl/licence/licence.hpp"
 #include "adl/licence/product.hpp"
 #include "adl/licence/sign.hpp"
@@ -75,6 +76,8 @@ void say_test_note(const Console& console, const Options& options)
     {
         const auto test = lic::test_keys::trusted();
         keys.insert(keys.end(), test.begin(), test.end());
+        const auto companion = lic::test_keys::companion_trusted();
+        keys.insert(keys.end(), companion.begin(), companion.end());
     }
     for (const std::string& name : options.values("--trust"))
     {
@@ -160,6 +163,21 @@ struct Shown
             return shown;
         }
         print_revocations(out, *list);
+        shown.payload_read = true;
+        return shown;
+    }
+    if (file.purpose == lic::companion::purpose)
+    {
+        const auto value = lic::companion::parse_payload(file.payload);
+        const SignatureCheck signature = check_signature(file, file.purpose, keys, value ? &value->issued_at : nullptr);
+        print_signature(out, signature);
+        shown.signature_verifies = signature.kind == SignatureCheck::Kind::verifies;
+        if (!value)
+        {
+            out << "Payload: " << format(message::payload_unreadable, {lic::to_string(value.error())}) << '\n';
+            return shown;
+        }
+        print_companion_payload(out, *value);
         shown.payload_read = true;
         return shown;
     }
@@ -581,6 +599,176 @@ int revocations_command(std::span<const std::string> arguments, const Console& c
 namespace
 {
 
+// What a manifest says, as `Name: value` lines.
+void print_manifest(std::ostream& out, const lic::companion::Manifest& manifest, const lic::companion::Payload& payload)
+{
+    out << "Companion: " << manifest.id << '\n';
+    out << "Name: " << manifest.name << '\n';
+    out << "Version: " << manifest.version << '\n';
+    out << "System: " << manifest.system << '\n';
+    out << "Seam: " << manifest.seam << '\n';
+    std::string tools;
+    for (const lic::companion::Tool& tool : manifest.tools)
+    {
+        tools += tools.empty() ? "" : ", ";
+        tools += tool.name;
+    }
+    out << "Tools: " << (tools.empty() ? "none" : tools) << '\n';
+    out << "Files: " << manifest.files.size() << '\n';
+    out << "Issued: " << lic::format_time(payload.issued_at) << '\n';
+    out << "Manifest SHA-512: " << payload.manifest_sha512 << '\n';
+}
+
+// The reason of a refusal and what was compared, as one clause.
+[[nodiscard]] std::string refusal_text(const lic::companion::Failure& failure)
+{
+    std::string text(lic::companion::reason_name(failure.reason));
+    if (!failure.detail.empty())
+    {
+        text += ": " + failure.detail;
+    }
+    return text;
+}
+
+} // namespace
+
+int sign_manifest_command(std::span<const std::string> arguments, const Console& console)
+{
+    static constexpr std::array<OptionSpec, 8> specs{{{"--manifest", true, false},
+                                                      {"--out", true, false},
+                                                      {"--key-id", true, false},
+                                                      {"--key-file", true, false},
+                                                      {"--public-key", true, false},
+                                                      {"--issued-at", true, false},
+                                                      {"--test", false, false},
+                                                      {"--dry-run", false, false}}};
+    const auto options = parse_options("sign-manifest", arguments, specs, 0);
+    if (!options)
+    {
+        return usage_error(console, options.error());
+    }
+    if (!options->has("--manifest"))
+    {
+        return usage_error(console, format(message::needs_option, {"sign-manifest", "--manifest"}));
+    }
+    const auto issued_option = time_option(*options, "--issued-at");
+    if (!issued_option)
+    {
+        return usage_error(console, issued_option.error());
+    }
+    if (!options->has("--dry-run"))
+    {
+        if (!options->has("--out"))
+        {
+            return usage_error(console, format(message::needs_option, {"sign-manifest", "--out"}));
+        }
+        if (options->has("--test"))
+        {
+            if (options->has("--key-id") || options->has("--key-file") || options->has("--public-key"))
+            {
+                return usage_error(console, std::string(message::test_or_public_key));
+            }
+        }
+        else
+        {
+            if (!options->has("--key-id") || !options->has("--key-file") || !options->has("--public-key"))
+            {
+                return usage_error(console, format(message::needs_public_key, {"sign-manifest"}));
+            }
+            const std::string id = options->value("--key-id");
+            if (!is_key_id(id))
+            {
+                return usage_error(console, format(message::bad_key_id, {id}));
+            }
+            if (id.starts_with(sf::test_key_prefix))
+            {
+                return usage_error(console, format(message::key_not_for_test, {id}));
+            }
+        }
+    }
+    if (options->has("--test"))
+    {
+        console.out << message::companion_test_note << '\n';
+    }
+
+    const std::string manifest_name = options->value("--manifest");
+    const auto manifest_text = read_file(path_from_utf8(manifest_name), lic::companion::max_manifest_size);
+    if (!manifest_text)
+    {
+        return fail(console, format(message::cannot_read, {manifest_name, manifest_text.error()}));
+    }
+    const lic::TimePoint issued_at =
+        issued_option->value_or(std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now()));
+    const auto payload_text = lic::companion::make_payload(*manifest_text, issued_at);
+    if (!payload_text)
+    {
+        return fail(console, format(message::manifest_refused, {manifest_name, refusal_text(payload_text.error())}));
+    }
+    const auto manifest = lic::companion::parse_manifest(*manifest_text);
+    const auto payload = lic::companion::parse_payload(as_bytes(*payload_text));
+    if (!manifest || !payload)
+    {
+        return fail(console, format(message::cannot_sign, {"the payload does not read back"}));
+    }
+
+    if (options->has("--dry-run"))
+    {
+        print_manifest(console.out, *manifest, *payload);
+        console.out << message::dry_run_done << '\n';
+        return exit_ok;
+    }
+
+    SigningKey key;
+    if (const auto loaded = key.load_companion(*options); !loaded)
+    {
+        return fail(console, loaded.error());
+    }
+    const std::string out_name = options->value("--out");
+    const fs::path out_path = path_from_utf8(out_name);
+    const auto written = sign_and_write(lic::companion::purpose, key, *payload_text, out_path,
+                                        [&payload](const std::string& read_back) -> std::optional<std::string>
+                                        {
+                                            const auto again = lic::companion::parse_payload(as_bytes(read_back));
+                                            if (!again || *again != *payload)
+                                            {
+                                                return std::string(message::read_back_differs);
+                                            }
+                                            return std::nullopt;
+                                        });
+    if (!written)
+    {
+        return fail(console, written.error());
+    }
+
+    // Read the file back as a window reads it: the manifest and the signature against this key alone.
+    sf::TrustedKey own;
+    own.key_id = key.id();
+    own.purpose = std::string(lic::companion::purpose);
+    own.key = lic::signing::public_key_of(key.seed());
+    std::optional<std::string> refusal;
+    if (const auto signature_text = read_file(out_path, sf::max_file_size); !signature_text)
+    {
+        refusal = signature_text.error();
+    }
+    else if (const auto checked = lic::companion::check_signed_manifest(
+                 *manifest_text, *signature_text, {std::span<const sf::TrustedKey>(&own, 1), manifest->system});
+             !checked)
+    {
+        refusal = format(message::manifest_not_accepted, {refusal_text(checked.error())});
+    }
+    if (refusal)
+    {
+        remove_file(out_path);
+        return fail(console, format(message::read_back_failed, {out_name, *refusal}));
+    }
+    print_written(console.out, out_name, *written, key, lic::companion::purpose);
+    print_manifest(console.out, *manifest, *payload);
+    return exit_ok;
+}
+
+namespace
+{
+
 // A seed file is exactly the 32 bytes of the key; anything larger is not one, and is not read further.
 constexpr std::size_t max_seed_file_size = 4096;
 
@@ -667,7 +855,7 @@ int keygen_command(std::span<const std::string> arguments, const Console& consol
     {
         return usage_error(console, format(message::key_not_for_test, {id}));
     }
-    if (purpose != lic::licence_purpose && purpose != lic::revocations_purpose)
+    if (purpose != lic::licence_purpose && purpose != lic::revocations_purpose && purpose != lic::companion::purpose)
     {
         return usage_error(console, format(message::bad_purpose, {purpose}));
     }

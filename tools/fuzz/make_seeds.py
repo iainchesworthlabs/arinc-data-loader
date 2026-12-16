@@ -350,6 +350,42 @@ def write_licence_cli() -> int:
     return len(seeds)
 
 
+# The manifest of a companion and the file that signs it (libs/licence/fuzz, target companion). The golden manifests,
+# envelopes and payloads are the seeds that pass, and the rest are a manifest for a newer window and the manifests that are
+# refused, each for one reason, and a few paths. The files that the golden manifests list are not seeds.
+SEEDS_COMPANION_TEXT = {
+    "refused_newer_format": '{"manifest_version":2,"id":"adl-pro","tools":[],"files":[]}',
+    "refused_newer_seam": '{"manifest_version":1,"id":"x","name":"n","version":"1","system":"linux-x64","seam":2,"tools":[],"files":[]}',
+    "refused_critical_name": '{"manifest_version":1,"id":"x","name":"n","version":"1","system":"linux-x64","seam":1,"critical":["sandbox"],"tools":[],"files":[]}',
+    "refused_dot_dot": '{"manifest_version":1,"id":"x","name":"n","version":"1","system":"linux-x64","seam":1,"tools":[],"files":[{"path":"../x","size":0,"sha512":"' + "0" * 128 + '"}]}',
+    "refused_drive_letter": '{"manifest_version":1,"id":"x","name":"n","version":"1","system":"linux-x64","seam":1,"tools":[],"files":[{"path":"C:/x","size":0,"sha512":"' + "0" * 128 + '"}]}',
+    "refused_case_twice": '{"manifest_version":1,"id":"x","name":"n","version":"1","system":"linux-x64","seam":1,"tools":[],"files":[{"path":"a","size":0,"sha512":"' + "0" * 128 + '"},{"path":"A","size":0,"sha512":"' + "0" * 128 + '"}]}',
+    "refused_tool_not_listed": '{"manifest_version":1,"id":"x","name":"n","version":"1","system":"linux-x64","seam":1,"tools":[{"name":"t","file":"b","feature":"f","roles":[]}],"files":[]}',
+    "refused_repeated_key": '{"manifest_version":1,"manifest_version":1,"id":"x"}',
+    "refused_comment": '{ // no\n "manifest_version":1}',
+    "refused_too_deep": '{"manifest_version":1,"x":[[[[[[[[1]]]]]]]]}',
+    "path_plain": "bin/adl_rig",
+    "path_stream": "bin/adl_rig:stream",
+    "path_device": "bin/NUL.txt",
+    "empty": "",
+}
+
+
+def write_companion() -> int:
+    golden = constants(ROOT / "tests" / "golden" / "golden_companion.hpp")
+    out = ROOT / "libs" / "licence" / "fuzz" / "corpus" / "companion"
+    out.mkdir(parents=True, exist_ok=True)
+    count = 0
+    for name, data in golden.items():
+        if re.fullmatch(r"companion_\w+_(manifest|signature|payload)", name.removesuffix("_hex")):
+            (out / (name.removesuffix("_hex") + ".bin")).write_bytes(data)
+            count += 1
+    for name, text in SEEDS_COMPANION_TEXT.items():
+        (out / (name + ".bin")).write_bytes(text.encode("utf-8"))
+        count += 1
+    return count
+
+
 # The description file of adl_make_set (libs/set_maker/fuzz, target description): a good one, the smallest one, and a
 # refusal of each kind, so that the fuzzer starts on both sides of every check.
 _DESCRIPTION_HEAD = '{"format":1,"kind":"adl-media-set-description",'
@@ -664,6 +700,7 @@ def main() -> int:
     total += write_text("load", "load_options", {n: nul.join(a) for n, a in SEEDS_LOAD.items()}, root="apps")
     total += write_text("load", "serve_request", SEEDS_SERVE, root="apps")
     total += write_licence_cli()
+    total += write_companion()
     print(f"{total} seed file(s) written")
     return 0
 

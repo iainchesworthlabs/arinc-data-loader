@@ -65,7 +65,9 @@ repository only. The paid tools of Pro and Enterprise are not in this repository
      reader, the strict JSON reader, the Ed25519 wrapper, the licence states and the words.
    - Its tests in `tests/licence`.
    - The golden data its tests compare against. These are `tests/golden/golden_licence.hpp` and the
-     script that writes it, `tests/golden/make_golden_licence.py`.
+     script that writes it, `tests/golden/make_golden_licence.py`. The same goes for the manifest of a companion
+     (`libs/licence/include/adl/licence/companion.hpp`): its tests in `tests/companion/companion_test.cpp`, and its golden
+     data, `tests/golden/golden_companion.hpp` and `tests/golden/make_golden_companion.py`.
    - The fuzz harness in `libs/licence/fuzz` and its seeds.
    - [The owner's licence tool](licence-owner-tool.md) in `tools/licence`, with its fuzz harness and seeds.
 
@@ -81,7 +83,8 @@ repository only. The paid tools of Pro and Enterprise are not in this repository
      It uses the platform layer, so it is GPL-3.0-or-later only. Its tests are in
      `tests/licence_platform`. The same is true of `libs/licence_cli` and `apps/licence`, the commands
      and the program of `adl_licence`, with their tests in `tests/licence_cli`. They use the platform
-     layer and the folders of this product.
+     layer and the folders of this product. So is `libs/companion`, which checks the folder of a companion through
+     `adl::platform::FileSystem`, with its tests in `tests/companion/folder_test.cpp`.
 
    The library includes nothing from this repository. It takes the C++ standard library and Monocypher.
    (`tests/licence` also takes Catch2, which is BSL-1.0.) Its CMake files use this repository's

@@ -43,9 +43,13 @@ from typing import IO
 # A file of a package: its name, its size (-1 for a folder) and a stream of its bytes (None for a folder).
 Entry = tuple[str, int, IO[bytes] | None]
 
-# RFC 8032, section 7.1, test 1: the private half of the key the library holds for tests. It protects nothing,
-# and no program may carry it.
-TEST_SEED = bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
+# RFC 8032, section 7.1, tests 1 and 2: the private halves of the two keys the library holds for tests, the first for
+# licences and revocation lists and the second for companion manifests. They protect nothing, and no program may carry
+# them.
+TEST_SEEDS = (
+    bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60"),
+    bytes.fromhex("4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb"),
+)
 
 SIGNING_NAMES = {
     "adl_licence_owner",
@@ -65,12 +69,16 @@ KEY_NAMES = {"id_ed25519", "id_rsa", "id_ecdsa", "id_dsa"}
 # What a file of the package may not hold, whatever it is called.
 MARKERS = {
     "the name of the owner's tool": [b"adl_licence_owner", "adl_licence_owner".encode("utf-16-le")],
-    "the private half of the RFC 8032 test key": [
-        TEST_SEED,
-        TEST_SEED.hex().encode(),
-        TEST_SEED.hex().upper().encode(),
-        base64.b64encode(TEST_SEED),
-        base64.urlsafe_b64encode(TEST_SEED).rstrip(b"="),
+    "the private half of an RFC 8032 test key": [
+        form
+        for seed in TEST_SEEDS
+        for form in (
+            seed,
+            seed.hex().encode(),
+            seed.hex().upper().encode(),
+            base64.b64encode(seed),
+            base64.urlsafe_b64encode(seed).rstrip(b"="),
+        )
     ],
 }
 LONGEST_MARKER = max(len(m) for ms in MARKERS.values() for m in ms)
