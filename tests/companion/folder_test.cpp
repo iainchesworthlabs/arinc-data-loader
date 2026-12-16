@@ -236,11 +236,6 @@ std::optional<Reason> reason_of(const comp::Outcome<cmp::Verified>& verdict)
     return verdict.error().reason;
 }
 
-std::string detail_of(const comp::Outcome<cmp::Verified>& verdict)
-{
-    return verdict ? std::string() : verdict.error().detail;
-}
-
 } // namespace
 
 TEST_CASE("companion folder: both golden companions pass", "[companion][folder][integration]")
