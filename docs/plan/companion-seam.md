@@ -318,7 +318,9 @@ Every package here follows `AGENTS.md`: a labelled test for every behaviour, a f
 
 ## 11. Decisions for the owner
 
-Each has my default. Questions 1 to 4 are additions to public interfaces, which `AGENTS.md` says to ask about. Nothing here is agreed.
+**Answered by the owner on 2026-12-17.** The owner accepted every default below, and asked for the seam to be built before 1.0 (packages C8a to C8e of section 10). So question 5 is answered *yes*: the first release in which the seam appears is the 1.0 release, and its release candidates. The other eleven stand as written. Questions 1 to 4 are additions to public interfaces, which `AGENTS.md` says to ask about, and the owner's answer is the agreement.
+
+Each question has the default that the owner accepted.
 
 1. **A new file format, `companion.json` and `companion.sig`,** with the key names of 5.2. Default: yes.
 2. **A new key purpose, `companion`, and a key for it** (5.6). Default: yes, a key of its own.
