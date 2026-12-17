@@ -359,8 +359,11 @@ void CompanionWorker::run(CompanionRequest request)
         {
             comp::KeepRecord keep;
             const std::size_t last = std::min(record_files.size(), first + keep_batch);
-            keep.records.assign(record_files.begin() + static_cast<std::ptrdiff_t>(first),
-                                record_files.begin() + static_cast<std::ptrdiff_t>(last));
+            keep.records.reserve(last - first);
+            for (std::size_t at = first; at < last; ++at)
+            {
+                keep.records.push_back(record_files[at]);
+            }
             keep.archive = platform_path(request.archive);
             keep.key_file = request.key_file.isEmpty() ? std::string{} : platform_path(request.key_file);
             keep.signed_by = request.signed_by.toStdString();
