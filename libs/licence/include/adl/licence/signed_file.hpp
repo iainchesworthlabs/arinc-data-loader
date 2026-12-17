@@ -102,7 +102,7 @@ struct Envelope
 // else, and no key of the purpose `companion` is compiled in. Use `product_root_keys`; this is exposed for its test.
 [[nodiscard]] std::span<const TrustedKey> builtin_root_keys();
 
-// `builtin_root_keys` without any test key. It is empty until the owner adds the real keys.
+// `builtin_root_keys` without any test key. It holds `root-a` and `root-b`.
 [[nodiscard]] std::vector<TrustedKey> product_root_keys();
 
 // `keys` without the test keys.

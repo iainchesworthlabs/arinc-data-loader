@@ -136,8 +136,8 @@ TEST_CASE("key list: with no root key nothing is looked for", "[companion][keyli
     // A key of another purpose is not a root key.
     const auto choice_other = comp::choose_key_list(files, places(), lic::test_keys::companion_trusted());
     CHECK(choice_other.no_root_key);
-    // The root keys of a release: none yet.
-    CHECK(comp::choose_key_list(files, places(), lic::signed_file::product_root_keys()).no_root_key);
+    // The root keys of a release are keys, so there is a root key to look for a list with.
+    CHECK_FALSE(comp::choose_key_list(files, places(), lic::signed_file::product_root_keys()).no_root_key);
     CHECK(comp::remember_key_list(files, places(), choice) == comp::Remembered::not_needed);
     CHECK_FALSE(files.get(seen_file));
 }

@@ -170,7 +170,7 @@ TEST_CASE("companion keys: a release holds no signing key and no root key yet", 
         CHECK(key.purpose != "companion");
         CHECK(key.purpose != "companion-root");
     }
-    // The root list is the anchor and it is empty until the owner adds the keys; none is ever a test key.
+    // The root list is the anchor and none is ever a test key.
     for (const sf::TrustedKey& key : sf::builtin_root_keys())
     {
         CHECK(key.purpose == "companion-root");

@@ -75,23 +75,29 @@ std::span<const TrustedKey> builtin_keys()
 
 std::span<const TrustedKey> builtin_root_keys()
 {
-    // No key of the purpose `companion-root` exists yet. The owner makes two, `root-a` to sign with and `root-b` in
-    // reserve, with `adl_licence_owner keygen --purpose companion-root` (docs/licence-owner-tool.md), and adds the
-    // two public halves here in a pull request, in the form of the keys above:
-    //
-    //     TrustedKey{"root-a",
-    //                "companion-root",
-    //                {<the 32 bytes of the line `Public key (hex)`, two characters to a byte>},
-    //                always,
-    //                never,
-    //                std::nullopt},
-    //
-    // `always` and `never` are `TimePoint::min()` and `TimePoint::max()`, as in `builtin_keys`. A root key that
-    // leaks gets a `revoked_from` in a release (`TimePoint::min()` withdraws it outright), and a reserve key takes
-    // its place, so a release is needed for that and for nothing else about the keys that sign companions. Until a
-    // key is here, a window finds no list of signing keys and so no companion, and says nothing, as a window with no
-    // licence key is the Community edition (docs/plan/companion-seam.md, section 4).
-    static const std::array<TrustedKey, 0> keys{};
+    // The two root keys of the purpose `companion-root`: `root-a` signs the list of the keys that sign companions, and `root-b`
+    // is in reserve. Made on 2026-12-17 with `adl_licence_owner keygen --purpose companion-root` (docs/licence-owner-tool.md);
+    // the private halves are the owner's alone. A root key that leaks gets a `revoked_from` in a release (`TimePoint::min()`
+    // withdraws it outright), and `root-b` takes its place, so a release is needed for that and for nothing else about the
+    // keys that sign companions. `always` and `never` are `TimePoint::min()` and `TimePoint::max()`, as in `builtin_keys`.
+    constexpr TimePoint always = TimePoint::min();
+    constexpr TimePoint never = TimePoint::max();
+    static const std::array<TrustedKey, 2> keys{{
+        TrustedKey{"root-a",
+                   "companion-root",
+                   {0x8d, 0xb7, 0x00, 0x8a, 0xd8, 0xd8, 0x87, 0x13, 0x5a, 0x15, 0x4d, 0xcf, 0x36, 0xa9, 0xe2, 0xfe,
+                    0x4b, 0xe5, 0x47, 0x7f, 0xcc, 0x73, 0x6a, 0xde, 0x7b, 0x1e, 0x98, 0x84, 0x0d, 0x2e, 0x1d, 0x09},
+                   always,
+                   never,
+                   std::nullopt},
+        TrustedKey{"root-b",
+                   "companion-root",
+                   {0xa5, 0x98, 0x39, 0xb9, 0xa0, 0xe5, 0x11, 0x33, 0x6e, 0xd5, 0x23, 0x90, 0xae, 0x5e, 0x8f, 0x15,
+                    0xce, 0xd1, 0x87, 0x3c, 0x4c, 0x13, 0xe8, 0x7b, 0xdc, 0xeb, 0x50, 0xf5, 0x9b, 0xe7, 0x69, 0x21},
+                   always,
+                   never,
+                   std::nullopt},
+    }};
     return keys;
 }
 

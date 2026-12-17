@@ -69,7 +69,8 @@ int main(int argc, char* argv[])
                            });
 
     // The Pro tools of this computer: the programs that the window can start, found and checked on a thread of their
-    // own. A release holds no key for them until the owner adds one, and then nothing is looked for and nothing said.
+    // own. A release holds the two root keys that sign the list of keys that sign them; with no Pro tools on the computer nothing is
+    // found and nothing is said.
     // Declared before the engine too: the windows read it until they are gone.
     adl::app::CompanionModel companions(adl::app::CompanionModel::system_environment());
 

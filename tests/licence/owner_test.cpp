@@ -1016,7 +1016,7 @@ TEST_CASE("sign-keylist signs a list with a key of the purpose companion-root", 
                              {reinterpret_cast<const std::uint8_t*>(payload->data()), payload->size()},
                              lic::test_keys::companion_root_private_key())));
         CHECK(kl::check_key_list(list_text, written, lic::test_keys::companion_root_trusted()));
-        // The release's own roots (none yet) do not.
+        // The release's own roots do not.
         const auto release = lic::signed_file::product_root_keys();
         const auto refused = kl::check_key_list(list_text, written, release);
         REQUIRE_FALSE(refused);

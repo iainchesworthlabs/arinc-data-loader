@@ -54,7 +54,7 @@ struct CompanionEnvironment
     std::string user_data_directory;
     std::string host_name;
     // The trust anchor: the public keys of the purpose `companion-root` that a release holds
-    // (`signed_file::product_root_keys()`; none until the owner adds them). With one, the keys that a companion is
+    // (`signed_file::product_root_keys()`: `root-a` and `root-b`). With one, the keys that a companion is
     // checked against come from the signed list of signing keys that the window finds (companion::choose_key_list),
     // and `keys` is not used. With none, `keys` is used as it is, and a release has none of the purpose `companion`,
     // so no window looks for a companion.
