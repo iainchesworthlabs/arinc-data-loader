@@ -245,7 +245,7 @@ QString CompanionModel::reason_sentence(int reason, const QString& detail) const
 
 QVariantList CompanionModel::companies() const
 {
-    const auto role_sentence = [this](const QString& word)
+    const auto role_sentence = [](const QString& word)
     {
         if (word == QLatin1String("keep_record"))
         {
