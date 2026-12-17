@@ -309,7 +309,7 @@ Proposed names. All wait for the owner's answers in [section 11](#11-decisions-f
 | Id | Where | What | Needs first | Size |
 | --- | --- | --- | --- | --- |
 | C8a (built) | public | The manifest reader and the check of 5.3, in or beside `adl::licence`; the purpose `companion`; the test key; golden manifests; a fuzz harness with seeds; the owner's licence tool gains a command that signs a manifest. The strict JSON reader of the library is exposed in a header for it. | Licensing slices 2 to 4 merged; the answers to questions 1 to 4 | medium |
-| C8b | public | Searching the roots (`ADL_SETTINGS_DIR` included), the checks at a start, starting a program, reading its lines and its exit code, and asking it to stop. Qt-free where it can be, over the platform layer. | C8a | medium |
+| C8b (built) | public | Searching the roots (`ADL_SETTINGS_DIR` included), the checks at a start, starting a program, reading its lines and its exit code, and asking it to stop. Qt-free where it can be, over the platform layer. | C8a | medium |
 | C8c | public | The window: a model for the Pro tools list, the roles in the loader, the settings, the text in the seven catalogues, the guide pages, the messages page, the screenshots and a changelog fragment. | C8b; C1b and C2 (the record writer); licensing slice 5 | large |
 | C8d | private | The package step writes `companion.json`, the owner's signing step is in the releasing page, the package check's allow-list and bill of materials learn the two files, the guide says where to unpack. | C8a (the format is fixed) | small |
 | C8e | private | `adl_records`: `audit --target <id>` and a `--json` event for `keep` that says where the record was kept (see section 12). | Nothing | small |
@@ -342,6 +342,39 @@ What the page did not decide, and C8a chose:
 - **The system.** `Expect::system` is a text that the caller gives (`windows-x64`, `linux-x64`, `macos-arm64`). Nothing in C8a says which system this program is: that needs the name of the platform and the processor, and C8b chooses how.
 - **The test key and the owner's tool.** The test key is the key of test vector 2 and not the one of the licences, so that a licence key that signs a manifest, or a companion key that signs a licence, shows the purpose keeping them apart. `sign-manifest` takes the key's purpose from the `.adlownerpub` file that `keygen` wrote (`--public-key`), because the private key file holds 32 bytes and nothing else, and refuses a key that is not for `companion` before it reads the private half. `issued_at` is the clock's unless `--issued-at` gives it. The tool does not read the folder: the window does, and the private repository's package step (C8d) is the place to check the files before they are signed.
 - **One harness.** The fuzz target `companion` takes the manifest reader and the envelope and payload readers together (the same bytes as each, and signed with the test key). The folder check reads no bytes of its own, only names and the files that the tests cover.
+
+### C8b is built
+
+Written 2026-12-17, on the branch `feature/companion-runner`, after C8a and the platform's process interface (`Host::processes()`). It is everything of section 4 and of section 6 that needs no window, in `libs/companion`, with no Qt. It reaches files and programs only through `adl::platform`.
+
+| Where | What |
+| --- | --- |
+| `libs/companion/include/adl/companion/search.hpp` | The two roots (`roots_for`), the search (`search`), the companion that fills a role (`offer_for`) |
+| `.../runner.hpp` | One call of a role (`Runner::run`), asking to stop (`Runner::stop`), the report |
+| `.../commands.hpp` | The command lines of the three roles |
+| `.../lines.hpp`, `events.hpp` | The line reader, the reader of an event and the contract of the events |
+| `.../roles.hpp` | The roles, the exit codes, the `reason` words that a window has a sentence for |
+| `.../summary.hpp` | What a window says of a `keep`, an `audit` and a `run`, read from the events |
+| `libs/companion/fuzz` | The fuzz harness `events` with its seeds |
+| `tests/companion` | The tests, a test program `adl_fake_companion` that stands in for a Pro tool, and the test fixture that builds a signed companion |
+
+What the page did not decide, and C8b chose:
+
+- **The system.** CMake writes `adl/companion/system.hpp` (`build_system`) from the platform's name and the processor: `windows-x64`, `linux-x64`, `macos-arm64`, and for any other build the platform's own name with the processor, which no manifest matches. The window gives it to the runner in `Settings`.
+- **`ADL_SETTINGS_DIR`.** When it is set, `companions` inside it is the only root, the one beside the program included, as the page says ("nowhere else").
+- **The 16 folders.** Every folder of a root is counted, a folder with no `companion.json` too, in the order of the roots and by name inside a root (a byte order, so that the same 16 are looked at every time). A root is read as far as 1,024 names. The result says when more were left.
+- **Links.** The platform layer reports a link as what it points to, so a symbolic link or a junction in a root is followed. What it leads to is checked as any folder is: by the signature and the hashes. The page's rule that a link is not followed needs a platform function that says what an entry is, and is not met.
+- **Which tool fills a role.** The first tool of the manifest that names the role, in the first usable companion in the order of the roots. A shadowed companion and one that failed a check are never offered.
+- **What `--version` is held to.** One line, `<name> <version> events <n>`, with four words, a name that is the manifest's tool name and a number from 1 to the one this window knows (1). The version is not compared. A number above it is `needs_newer_window` and anything else is a tool that does not keep its contract. The answer is kept in the runner, by companion folder, tool and the file's SHA-512, and only when it was right. It is asked in the working folder of the call.
+- **The checks at a start.** Steps 1 to 6 run again, and the tool must still fill the role and be the same companion (`id`). The file is hashed just before `--version` and again just before the role. A program that was changed between the check and the start is `files_differ`. A gap of milliseconds remains, as 5.5 says.
+- **The working folder.** The window gives `work_root`, a folder that exists. The runner makes `call-<seconds>-<n>` in it for each call, starts every program of the call there, and removes it, and what is in it, when the call is over. The `--out` folder is the caller's, so that a report outlives the call.
+- **The contract.** The first fault is the one the report keeps. A line of standard output that is not an event, a line over 1 MiB, an event before `started`, a second `started`, an event after `finished` and a `finished` without an `exit_code` are faults, and reading goes on. At the end there has to be a `finished` whose `exit_code` is the program's, unless the program stopped before the run with an exit code from 2 to 6 (one sentence on standard error and no event), or the system ended it. A run that the user stopped, and that ended without a `finished` or by the system, is `stopped` and not a fault of the tool.
+- **What is kept.** The last 2,000 events, the first and last of them also by themselves (`started`, `finished`), and no more than 8 MiB of event lines in all (a few very long lines do not take more); the last 2,000 lines of standard output that are not events (a program run without `--json`), each cut at 4,096 bytes; the first 64 KiB of standard error. The report counts what it dropped.
+- **Stop.** A press while a call runs: the first asks the program to stop (`Process::request_stop`), the second ends it (`kill`). The runner acts on a press within 100 ms, on the thread of the call, so the platform's process is touched by one thread only. A press before the call has started its program ends the call as `stopped` and starts nothing. A press when nothing runs is not remembered.
+- **`run_plan` is two programs.** `adl_rig check <plan>` first, and only a plan that it calls valid (exit 0) is run. What `check` writes is kept as it came, both streams, in `plan_check_lines`: its format is not an event. The page does not say which stream carries it.
+- **Progress of `run_plan`.** The events of `adl_rig` do not carry the number of steps in all (`started` has `targets`, a count of targets), so the window can say how many tries have ended while the run goes, and the counts only at the end (`finished`). "Steps done of steps in all" of section 6 is not possible without a key that `adl_rig` does not write.
+- **The roles' `--json`.** `keep` and `audit` are given `--json`, and `adl_records keep` writes `record_kept` with `path` for the window (private formats page, 3.4.1). `audit` is given `--target <id>`.
+- **One thing nobody checked here:** the runner on macOS. The tests ran on Windows and on Linux.
 
 ## 11. Decisions for the owner
 

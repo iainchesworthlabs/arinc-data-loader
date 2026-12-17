@@ -268,12 +268,29 @@
   answer is a reason (`Reason`: `signature_missing`, `needs_newer_window`, `signature_invalid`, `key_withdrawn`,
   `manifest_invalid`, `wrong_system`, `files_differ`, and two more), with what was compared. `builtin_keys()` holds no key
   of the purpose `companion`: the owner makes it. The test key `test-companion` is in `adl_licence_test_keys`.
-- **`libs/companion`** is the rest of the check, step 6, which needs files. `adl::companion::check_folder` reads
-  `companion.json` and `companion.sig` through `adl::platform::FileSystem`, hands the bytes to the library above, and then
-  compares every listed file with its size and SHA-512 and looks for a file that the list does not hold. `check_file` is the
-  same for one file, for the program that is about to start. The library is under the GPL alone, because it uses
-  `adl::platform`, on a desktop only, and it is not part of the installed `adl` package. Nothing yet links it: searching the
-  roots and starting a program are the next package of the plan.
+- **`libs/companion`** is the rest of the companion seam that needs files and programs, with no Qt. It is under the GPL
+  alone, because it uses `adl::platform`, on a desktop only, and it is not part of the installed `adl` package. Its parts:
+  - `folder.hpp`, step 6 of the check. `adl::companion::check_folder` reads `companion.json` and `companion.sig` through
+    `adl::platform::FileSystem`, hands the bytes to the library above, and then compares every listed file with its size
+    and SHA-512 and looks for a file that the list does not hold. `check_file` is the same for one file, for the program
+    that is about to start.
+  - `search.hpp`, where a window looks (`roots_for`, `search`, `offer_for`). The two roots are `companions` beside the
+    window's program and `companions` in the user's data folder, or `companions` in `ADL_SETTINGS_DIR` and nowhere else
+    when that is set. At most 16 folders are looked at, entries that start with a dot are skipped, and the same `id`
+    in a second root is `shadowed`. With no key of the purpose `companion` in the trust list nothing is searched.
+  - `runner.hpp`, one call of a role (`Runner::run`) on the thread that calls it. It repeats steps 1 to 6, asks
+    `<tool> --version` once for each tool, hashes the program once more just before each start, starts it through
+    `adl::platform::Processes` with a fixed list of arguments (`commands.hpp`) in a working folder made for the call, reads
+    both streams with `lines.hpp` (a line is at most 1 MiB) and holds the output to the contract of `events.hpp`: the
+    first event is `started` with an `events` number the window knows, the last is `finished`, and its `exit_code` is the
+    program's. A report keeps the last 2,000 events and the first 64 KiB of standard error. `Runner::stop` asks the
+    program to stop, and a second call ends it. One call runs at a time. `summary.hpp` reads the keys that a window shows
+    from the events of `adl_records keep` and `audit`, and `adl_rig run`. `roles.hpp` has the roles, the exit codes of
+    the Pro tools and the `reason` words that a window has sentences for.
+  - `system.hpp`, made by CMake from the platform and the processor: which `system` a manifest has to name to be for
+    this build.
+
+  Nothing yet links the library: the window that uses it is the next package of the plan.
 - **`libs/licence_platform`** is the part of the licence work that is this product's. It has the `Files` interface of
   the store, filled in with `adl::platform::FileSystem`. It also has the folders where ARINC Data Loader keeps its
   licences and its clock file. They are below the platform's user and machine folders, or below `ADL_SETTINGS_DIR`.
