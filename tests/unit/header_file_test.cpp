@@ -40,7 +40,7 @@ bool mentions(const Findings& findings, std::string_view clause)
 
 } // namespace
 
-TEST_CASE("a header file has the fixed layout of Figure C-1", "[header]")
+TEST_CASE("a header file has the fixed layout of Figure C-1", "[header][ADL-TOR-013]")
 {
     const auto bytes = encode_header_file(minimal_header());
     REQUIRE(bytes.has_value());
@@ -87,7 +87,7 @@ TEST_CASE("a header file with nothing optional reads back as written", "[header]
     CHECK(*decoded == header);
 }
 
-TEST_CASE("a header file with every part reads back as written", "[header]")
+TEST_CASE("a header file with every part reads back as written", "[header][ADL-TOR-013]")
 {
     const auto header = adl::test::sample_load().header;
 
@@ -148,7 +148,7 @@ TEST_CASE("a data file's length is given in words and in bytes", "[header]")
     CHECK(get_u32(*bytes, length + 5) == 5);
 }
 
-TEST_CASE("a header file needs a data file and whole words of user data", "[header]")
+TEST_CASE("a header file needs a data file and whole words of user data", "[header][ADL-TOR-014]")
 {
     auto none = minimal_header();
     none.data_files.clear();
@@ -163,7 +163,7 @@ TEST_CASE("a header file needs a data file and whole words of user data", "[head
     CHECK(encode_header_file(odd_check).error() == Error::invalid_value);
 }
 
-TEST_CASE("a header file refuses what does not fit its fields", "[header]")
+TEST_CASE("a header file refuses what does not fit its fields", "[header][ADL-TOR-014]")
 {
     auto header = minimal_header();
     header.load_part_number = PartNumber{std::string(70'000, 'A')};

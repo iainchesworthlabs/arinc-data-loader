@@ -25,7 +25,7 @@ bool mentions(const Findings& findings, std::string_view clause)
 
 } // namespace
 
-TEST_CASE("building a load records every file in the header", "[load]")
+TEST_CASE("building a load records every file in the header", "[load][ADL-TOR-010]")
 {
     const auto load = adl::test::sample_load();
     const HeaderFile& header = load.header;
@@ -50,7 +50,7 @@ TEST_CASE("building a load records every file in the header", "[load]")
     CHECK(header.load_crc != 0);
 }
 
-TEST_CASE("a built load's header file decodes to the header it was built with", "[load]")
+TEST_CASE("a built load's header file decodes to the header it was built with", "[load][ADL-TOR-010]")
 {
     const auto load = adl::test::sample_load();
 
@@ -60,7 +60,7 @@ TEST_CASE("a built load's header file decodes to the header it was built with", 
     CHECK(*decoded == load.header);
 }
 
-TEST_CASE("the files of a built load are in the order the header lists them", "[load]")
+TEST_CASE("the files of a built load are in the order the header lists them", "[load][ADL-TOR-011]")
 {
     const auto load = adl::test::sample_load();
 
@@ -73,12 +73,12 @@ TEST_CASE("the files of a built load are in the order the header lists them", "[
     CHECK(load.header_file_name == "ACM47.LUH");
 }
 
-TEST_CASE("a built load verifies", "[load]")
+TEST_CASE("a built load verifies", "[load][ADL-TOR-012]")
 {
     CHECK(verify_load(adl::test::sample_load()).has_value());
 }
 
-TEST_CASE("a load verifies with each kind of load check value, or none", "[load]")
+TEST_CASE("a load verifies with each kind of load check value, or none", "[load][ADL-TOR-012]")
 {
     for (const auto type : {CheckValueType::none, CheckValueType::crc8, CheckValueType::crc16, CheckValueType::crc32,
                             CheckValueType::md5, CheckValueType::sha1})
@@ -125,7 +125,7 @@ TEST_CASE("an empty file is a file", "[load]")
     CHECK(verify_load(*load).has_value());
 }
 
-TEST_CASE("a load is not built from what it cannot be built from", "[load]")
+TEST_CASE("a load is not built from what it cannot be built from", "[load][ADL-TOR-014]")
 {
     SECTION("no data file")
     {
@@ -165,7 +165,7 @@ TEST_CASE("a download part is built with the download flag set", "[load]")
     CHECK(verify_load(*load).has_value());
 }
 
-TEST_CASE("the load check value and the load CRC depend on the whole load", "[load]")
+TEST_CASE("the load check value and the load CRC depend on the whole load", "[load][ADL-TOR-012]")
 {
     const auto original = adl::test::sample_load();
 
@@ -178,7 +178,7 @@ TEST_CASE("the load check value and the load CRC depend on the whole load", "[lo
     CHECK(changed.header.load_check_value != original.header.load_check_value);
 }
 
-TEST_CASE("a load that has been damaged does not verify", "[load]")
+TEST_CASE("a load that has been damaged does not verify", "[load][ADL-TOR-060]")
 {
     const auto good = adl::test::sample_load();
 
@@ -325,7 +325,7 @@ Result<void> stream(StreamingLoadVerifier& verifier, const Load& load, std::size
 
 } // namespace
 
-TEST_CASE("a load verifies as it arrives, whatever the size of the pieces", "[load]")
+TEST_CASE("a load verifies as it arrives, whatever the size of the pieces", "[load][ADL-TOR-065]")
 {
     const auto load = adl::test::sample_load();
     for (const std::size_t piece : {std::size_t{1}, std::size_t{3}, std::size_t{512}})
@@ -340,7 +340,7 @@ TEST_CASE("a load verifies as it arrives, whatever the size of the pieces", "[lo
     }
 }
 
-TEST_CASE("a changed byte in any file stops the streaming verifier at that file", "[load]")
+TEST_CASE("a changed byte in any file stops the streaming verifier at that file", "[load][ADL-TOR-065]")
 {
     for (std::size_t changed = 0; changed < 3; ++changed)
     {
@@ -370,7 +370,7 @@ TEST_CASE("a file given again after restart_file verifies", "[load]")
     CHECK(stream(*verifier, load, 16).has_value());
 }
 
-TEST_CASE("the streaming verifier refuses a short file and a load with a file missing", "[load]")
+TEST_CASE("the streaming verifier refuses a short file and a load with a file missing", "[load][ADL-TOR-065]")
 {
     const auto load = adl::test::sample_load();
     auto verifier = StreamingLoadVerifier::make(load.header_bytes);
@@ -380,7 +380,7 @@ TEST_CASE("the streaming verifier refuses a short file and a load with a file mi
     CHECK(verifier->current_file() == 0);
 }
 
-TEST_CASE("the streaming verifier checks the Load CRC of the whole load", "[load]")
+TEST_CASE("the streaming verifier checks the Load CRC of the whole load", "[load][ADL-TOR-065]")
 {
     auto load = adl::test::sample_load();
     load.header_bytes.back() ^= std::byte{1}; // the Load CRC: no other check covers it

@@ -13,7 +13,7 @@ using namespace adl::platform;
 using namespace adl::test;
 using namespace std::chrono_literals;
 
-TEST_CASE("a clock never goes backwards", "[platform][conformance][clock]")
+TEST_CASE("a clock never goes backwards", "[platform][conformance][clock][ADL-TOR-124]")
 {
     const auto kind = GENERATE(HostKind::fake, HostKind::real);
     CAPTURE(kind);
@@ -29,7 +29,7 @@ TEST_CASE("a clock never goes backwards", "[platform][conformance][clock]")
     }
 }
 
-TEST_CASE("sleeping takes at least the time asked and not wildly more", "[platform][conformance][clock]")
+TEST_CASE("sleeping takes at least the time asked and not wildly more", "[platform][conformance][clock][ADL-TOR-124]")
 {
     const auto kind = GENERATE(HostKind::fake, HostKind::real);
     CAPTURE(kind);

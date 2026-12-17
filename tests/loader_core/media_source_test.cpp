@@ -113,7 +113,7 @@ TEST_CASE("the index maps each file of FILES.LUM to a path below its member dire
     CHECK(refused.error().find("X.BIN") != std::string::npos);
 }
 
-TEST_CASE("files of one name are told apart by the CRC in the request", "[loader_core][media_source]")
+TEST_CASE("files of one name are told apart by the CRC in the request", "[loader_core][media_source][ADL-TOR-071]")
 {
     const auto index = MediaSetIndex::make("/set", sample_list());
     REQUIRE(index.has_value());
@@ -141,7 +141,7 @@ TEST_CASE("files of one name are told apart by the CRC in the request", "[loader
     CHECK(source.open("MISSING.BIN", std::nullopt).error().error == IoError::not_found);
 }
 
-TEST_CASE("a file changed after the set was checked is found and refused", "[loader_core][media_source]")
+TEST_CASE("a file changed after the set was checked is found and refused", "[loader_core][media_source][ADL-TOR-068]")
 {
     const auto members = sample_members();
     const auto index = MediaSetIndex::make("/set", sample_list(), members);

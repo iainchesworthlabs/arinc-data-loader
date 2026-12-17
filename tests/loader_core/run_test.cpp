@@ -236,7 +236,7 @@ TEST_CASE("a target on another port is told where the loader is, with the loader
     }
 }
 
-TEST_CASE("an upload that completes, and one whose set changed after it was checked", "[loader_core][run]")
+TEST_CASE("an upload that completes, and one whose set changed after it was checked", "[loader_core][run][ADL-TOR-068]")
 {
     const adl::test::SampleLoad load = adl::test::make_sample_load(5'000, 3);
     SimPlan sim;
@@ -474,7 +474,7 @@ TEST_CASE("a target that aborts, and one whose answer cannot be understood, are 
 }
 
 TEST_CASE("an operation that cannot run says where it stopped, and a download that never began leaves no folder",
-          "[loader_core][run]")
+          "[loader_core][run][ADL-TOR-082]")
 {
     const OperationPlan plan = OperationPlan::download_operator();
 

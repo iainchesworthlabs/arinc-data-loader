@@ -216,7 +216,7 @@ TEST_CASE("an upload that the target refuses, ends or does not answer", "[load][
     }
 }
 
-TEST_CASE("a media set that cannot be read is refused, exit code 3", "[load][integration][upload]")
+TEST_CASE("a media set that cannot be read is refused, exit code 3", "[load][integration][upload][ADL-TOR-066]")
 {
     const adl::test::SampleLoad load = adl::test::make_sample_load(2'000, 4);
     SimPlan plan;
@@ -315,7 +315,8 @@ TEST_CASE("a file whose name is outside the code page makes the media set unread
     CHECK(rig.rig.target.log().init_requests_at.empty());
 }
 
-TEST_CASE("a media set that changed after it was checked is not sent, exit code 3", "[load][integration][upload]")
+TEST_CASE("a media set that changed after it was checked is not sent, exit code 3",
+          "[load][integration][upload][ADL-TOR-068]")
 {
     const adl::test::SampleLoad load = adl::test::make_sample_load(2'000, 4);
     SimPlan plan;
@@ -339,7 +340,7 @@ TEST_CASE("a media set that changed after it was checked is not sent, exit code 
 }
 
 TEST_CASE("a media set that changes while it is being sent stops the upload, exit code 3",
-          "[load][integration][upload]")
+          "[load][integration][upload][ADL-TOR-068]")
 {
     const adl::test::SampleLoad load = adl::test::make_sample_load(2'000, 4);
     SimPlan plan;

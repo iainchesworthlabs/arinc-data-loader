@@ -27,7 +27,7 @@ Open: The plan proposes the prefixes `ADL-APP-nnn` (loader), `ADL-GEN-nnn` (gene
 
 Open: Who agrees the requirements, and when? Until a person has agreed a requirement, it is a proposal.
 
-Open: Should each test case carry a requirement tag, such as `[ADL-TOR-001]` or `[R665-4.3]`? That is a change to test code and is the owner's decision (`docs/plan/assurance-data-pack.md`, section 9, decision 4). Until then, the link is the table below.
+Decided: Each Catch2 test case that a row of the tables below names carries the tag of that row in its `TEST_CASE`, for example `[ADL-TOR-001]`. The check `tools/ci/check_tor_tags.py` (the CTest test `docs.tor_tags`) fails when a named test case lacks its tag, when a tag is not an identifier of this document, or when a tag is on a test case that its row does not name. The table below stays the list of what each requirement is checked by. QtTest functions and CTest tests cannot carry a Catch2 tag; section 14 lists them.
 
 Open: The requirements say what the tool does. They do not say what level of qualification is asked. They do not say which of them a project relies on. That is for the project and for the owner.
 
@@ -190,3 +190,12 @@ The plan names these topics for the loader and the generator (`docs/plan/assuran
 - The limits of the programs, in `docs/user-guide/limits.md`. Not written. Open: Which limits should be requirements? The page lists 8 files open, 64 targets for FIND, 256 files in a media defined download, 240 characters of `THW_ID_POS` and others. The page says that the project checked the numbers of some rows against the code.
 - What the tool does about untrusted input (`ADL-SEC`). Only the decoders and encoders are written (section 9). Open: Which other behaviours belong here (file names from a target, the strict reader of the scenario and description files)?
 - The platform layer's behaviour beyond files, UDP and the clock (memory, threads, queues). Not written. They are in the conformance suite.
+
+## 14. Tests that carry no tag
+
+A Catch2 tag goes on a Catch2 test case. These tests are of another kind. The table names them, and the code does not point back at the requirement.
+
+- QtTest functions, written `Class::function`. They are in ADL-TOR-040, 041, 042, 043, 046, 047, 066, 067, 068, 069, 072, 085, 091 and 092 (21 functions in `GeneratorTest` and `LoaderModelTest`).
+- CTest tests that run a program: `tools.write_payloads`, `tools.write_payloads.unknown_scenario` and `tools.write_payloads.no_output_directory` (ADL-TOR-050).
+- Pages, the conformance suite and the fuzz harnesses, which are named in the cell of ADL-TOR-063, 101, 114 and 125 beside Catch2 test cases or alone.
+- ADL-TOR-050, 067, 069, 092 and 125 have no Catch2 test case at all, so no test case carries their tag. `python3 tools/ci/check_tor_tags.py --report` lists them.

@@ -53,7 +53,7 @@ void check_stored(const TargetRig& rig, const SampleLoad& load)
 
 } // namespace
 
-TEST_CASE("a target answers FIND with who it is", "[target]")
+TEST_CASE("a target answers FIND with who it is", "[target][ADL-TOR-112]")
 {
     TargetRig rig;
     REQUIRE(rig.start_target());
@@ -70,7 +70,7 @@ TEST_CASE("a target answers FIND with who it is", "[target]")
     CHECK(found[0].literal_name.view() == "FMS LEFT");
 }
 
-TEST_CASE("an Information operation reports what the target holds", "[target]")
+TEST_CASE("an Information operation reports what the target holds", "[target][ADL-TOR-112]")
 {
     TargetRig rig;
     REQUIRE(rig.start_target());
@@ -90,7 +90,7 @@ TEST_CASE("an Information operation reports what the target holds", "[target]")
     CHECK_FALSE(rig.node.target().busy());
 }
 
-TEST_CASE("an upload leaves the load's files in the store and installs it", "[target]")
+TEST_CASE("an upload leaves the load's files in the store and installs it", "[target][ADL-TOR-110]")
 {
     const auto load = make_sample_load(200 * 1024);
     TargetRig rig;
@@ -117,7 +117,7 @@ TEST_CASE("an upload leaves the load's files in the store and installs it", "[ta
     }
 }
 
-TEST_CASE("an upload of two loads installs both", "[target]")
+TEST_CASE("an upload of two loads installs both", "[target][ADL-TOR-110]")
 {
     const auto first = make_sample_load(4 * 1024);
     adl::arinc665::LoadSpec spec = adl::samples::sample_load_spec();
@@ -146,7 +146,7 @@ TEST_CASE("an upload of two loads installs both", "[target]")
     CHECK(rig.store.files.at("SECOND.BIN") == second.data_files[0].bytes);
 }
 
-TEST_CASE("a file that does not match the header file is not installed", "[target]")
+TEST_CASE("a file that does not match the header file is not installed", "[target][ADL-TOR-110]")
 {
     auto load = make_sample_load(8 * 1024);
     const std::string bad = load.item.reads.at(1).name;
@@ -174,7 +174,7 @@ TEST_CASE("a file that does not match the header file is not installed", "[targe
     CHECK_FALSE(rig.node.target().busy());
 }
 
-TEST_CASE("the equipment can refuse a load once it has seen the header file", "[target]")
+TEST_CASE("the equipment can refuse a load once it has seen the header file", "[target][ADL-TOR-111]")
 {
     const auto load = make_sample_load();
     TargetRig rig;
@@ -212,7 +212,7 @@ TEST_CASE("an installation that takes a while is reported while it runs", "[targ
     CHECK(rig.equipment.ended == std::vector<StatusCode>{StatusCode::completed});
 }
 
-TEST_CASE("an installation that fails ends the operation with the reason", "[target]")
+TEST_CASE("an installation that fails ends the operation with the reason", "[target][ADL-TOR-111]")
 {
     const auto load = make_sample_load();
     TargetRig rig;
@@ -235,7 +235,7 @@ TEST_CASE("an installation that fails ends the operation with the reason", "[tar
     CHECK(rig.equipment.abandoned.size() == 1);
 }
 
-TEST_CASE("a media defined download gives the files asked for and says which it has not", "[target]")
+TEST_CASE("a media defined download gives the files asked for and says which it has not", "[target][ADL-TOR-112]")
 {
     TargetRig rig;
     rig.held = std::make_unique<MediaSource>(held_files());
@@ -316,7 +316,7 @@ TEST_CASE("an upload goes on when the acknowledgement of the load list is lost",
     check_stored(rig, load);
 }
 
-TEST_CASE("an operator defined download offers the files and sends the ones chosen", "[target]")
+TEST_CASE("an operator defined download offers the files and sends the ones chosen", "[target][ADL-TOR-112]")
 {
     TargetRig rig;
     rig.held = std::make_unique<MediaSource>(held_files());
@@ -384,7 +384,7 @@ TEST_CASE("a target that is not ready asks the data loader to wait", "[target]")
     CHECK(rig.equipment.requested.size() == 3);
 }
 
-TEST_CASE("an operator's abort stops an upload and the target confirms it", "[target]")
+TEST_CASE("an operator's abort stops an upload and the target confirms it", "[target][ADL-TOR-113]")
 {
     const auto load = make_sample_load(512 * 1024);
     TargetRig rig;
@@ -425,7 +425,7 @@ TEST_CASE("an operator's abort stops an upload and the target confirms it", "[ta
     CHECK_FALSE(rig.node.target().busy());
 }
 
-TEST_CASE("the equipment can give up an operation under way", "[target]")
+TEST_CASE("the equipment can give up an operation under way", "[target][ADL-TOR-113]")
 {
     const auto load = make_sample_load(512 * 1024);
     TargetRig rig;
@@ -466,7 +466,7 @@ TEST_CASE("one target serves one operation after another", "[target]")
     CHECK(third->code == OutcomeCode::completed);
 }
 
-TEST_CASE("an upload gets through a link that loses, repeats and reorders datagrams", "[target]")
+TEST_CASE("an upload gets through a link that loses, repeats and reorders datagrams", "[target][ADL-TOR-114]")
 {
     const auto load = make_sample_load(64 * 1024);
     for (std::uint64_t seed = 1; seed <= 5; ++seed)

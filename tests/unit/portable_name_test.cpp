@@ -21,7 +21,7 @@ TEST_CASE("an ordinary file name is portable", "[portable-name]")
 
 // What a target can name a file when the operator's download directory is on any host: the
 // answer is the same on every platform, because the tree may be copied to another.
-TEST_CASE("hostile file names are refused on every platform", "[portable-name]")
+TEST_CASE("hostile file names are refused on every platform", "[portable-name][ADL-TOR-031]")
 {
     const std::string long_but_fine(255, 'a');
     struct Case
@@ -83,7 +83,7 @@ TEST_CASE("hostile file names are refused on every platform", "[portable-name]")
     CHECK(is_portable_file_name(long_but_fine));
 }
 
-TEST_CASE("device names are told with or without an extension", "[portable-name]")
+TEST_CASE("device names are told with or without an extension", "[portable-name][ADL-TOR-031]")
 {
     for (const std::string_view name : {"CON", "con", "PRN", "AUX", "NUL", "COM1", "COM9", "LPT1", "LPT9", "CONIN$",
                                         "CONOUT$", "nul.txt", "Com3.bin", "aux.", "conin$.x"})

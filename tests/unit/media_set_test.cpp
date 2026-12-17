@@ -37,7 +37,7 @@ const std::string root = "\\ACM4712345678\\";
 
 } // namespace
 
-TEST_CASE("every member has the three lists in its root", "[media-set]")
+TEST_CASE("every member has the three lists in its root", "[media-set][ADL-TOR-020]")
 {
     const auto members = sample_members();
 
@@ -66,7 +66,7 @@ TEST_CASE("each file is on the member it was placed on, in the directory it was 
     CHECK(member_file(members[0], root + "disk001\\", "DATA.LUP").empty());
 }
 
-TEST_CASE("a set without a batch has no BATCHES.LUM", "[media-set]")
+TEST_CASE("a set without a batch has no BATCHES.LUM", "[media-set][ADL-TOR-020]")
 {
     auto spec = adl::test::sample_media_set_spec();
     spec.batches.clear();
@@ -78,7 +78,8 @@ TEST_CASE("a set without a batch has no BATCHES.LUM", "[media-set]")
     CHECK(read_media_set(*members).has_value());
 }
 
-TEST_CASE("the list files differ between members only in the media sequence number and the CRC", "[media-set]")
+TEST_CASE("the list files differ between members only in the media sequence number and the CRC",
+          "[media-set][ADL-TOR-021]")
 {
     const auto members = sample_members();
 
@@ -107,7 +108,7 @@ TEST_CASE("the list files differ between members only in the media sequence numb
     }
 }
 
-TEST_CASE("FILES.LUM lists every file but itself, with the member each is on", "[media-set]")
+TEST_CASE("FILES.LUM lists every file but itself, with the member each is on", "[media-set][ADL-TOR-022]")
 {
     const auto members = sample_members();
     const auto files = decode_files_list(member_file(members[0], "\\", "FILES.LUM")).value();
@@ -126,7 +127,7 @@ TEST_CASE("FILES.LUM lists every file but itself, with the member each is on", "
     CHECK(files.files[6].pathname == root + "disk001\\");
 }
 
-TEST_CASE("FILES.LUM records each file's CRC and check value", "[media-set]")
+TEST_CASE("FILES.LUM records each file's CRC and check value", "[media-set][ADL-TOR-022]")
 {
     const auto members = sample_members();
     const auto files = decode_files_list(member_file(members[0], "\\", "FILES.LUM")).value();
@@ -143,7 +144,7 @@ TEST_CASE("FILES.LUM records each file's CRC and check value", "[media-set]")
     }
 }
 
-TEST_CASE("the CRC FILES.LUM gives LOADS.LUM and BATCHES.LUM is zero", "[media-set]")
+TEST_CASE("the CRC FILES.LUM gives LOADS.LUM and BATCHES.LUM is zero", "[media-set][ADL-TOR-023]")
 {
     // Section 3.2.3.2.20: each ends in its own CRC.
     const auto members = sample_members();
@@ -158,7 +159,7 @@ TEST_CASE("the CRC FILES.LUM gives LOADS.LUM and BATCHES.LUM is zero", "[media-s
     }
 }
 
-TEST_CASE("FILES.LUM has a check value of its own over all but the check value and CRC", "[media-set]")
+TEST_CASE("FILES.LUM has a check value of its own over all but the check value and CRC", "[media-set][ADL-TOR-023]")
 {
     const auto members = sample_members();
     const auto bytes = member_file(members[0], "\\", "FILES.LUM");
@@ -171,7 +172,7 @@ TEST_CASE("FILES.LUM has a check value of its own over all but the check value a
           compute_check_value(CheckValueType::sha1, std::span<const std::byte>{bytes}.first(offset)).value());
 }
 
-TEST_CASE("a media set reads back as it was built", "[media-set]")
+TEST_CASE("a media set reads back as it was built", "[media-set][ADL-TOR-061]")
 {
     const auto members = sample_members();
 
@@ -240,7 +241,7 @@ TEST_CASE("a set with no loads, and one with many members", "[media-set]")
     }
 }
 
-TEST_CASE("a media set that cannot be built is refused", "[media-set]")
+TEST_CASE("a media set that cannot be built is refused", "[media-set][ADL-TOR-024]")
 {
     SECTION("no members")
     {
@@ -376,7 +377,7 @@ TEST_CASE("a set whose loads are all on the members given can be read from those
 
 // ---- Damage ----
 
-TEST_CASE("a media set that has been damaged is not read", "[media-set]")
+TEST_CASE("a media set that has been damaged is not read", "[media-set][ADL-TOR-061]")
 {
     SECTION("nothing")
     {
@@ -471,7 +472,7 @@ TEST_CASE("a media set that has been damaged is not read", "[media-set]")
     }
 }
 
-TEST_CASE("members of different sets are not read as one", "[media-set]")
+TEST_CASE("members of different sets are not read as one", "[media-set][ADL-TOR-062]")
 {
     auto members = sample_members();
     auto other_spec = adl::test::sample_media_set_spec();
@@ -495,7 +496,7 @@ TEST_CASE("members of different sets are not read as one", "[media-set]")
     }
 }
 
-TEST_CASE("a load whose header file disagrees with LOADS.LUM is not read", "[media-set]")
+TEST_CASE("a load whose header file disagrees with LOADS.LUM is not read", "[media-set][ADL-TOR-062]")
 {
     // LOADS.LUM says the load has other target hardware than its header file does.
     auto spec = adl::test::sample_media_set_spec();
@@ -531,7 +532,7 @@ TEST_CASE("a load whose header file disagrees with LOADS.LUM is not read", "[med
 
 // ---- Files with the same name (section 3.2.4) ----
 
-TEST_CASE("files of one name in different directories are told apart by directory and CRC", "[media-set]")
+TEST_CASE("files of one name in different directories are told apart by directory and CRC", "[media-set][ADL-TOR-026]")
 {
     // As for an ARINC 615 load of several disks: the same file names in disk001 and disk002.
     LoadSpec spec;
@@ -560,7 +561,7 @@ TEST_CASE("files of one name in different directories are told apart by director
     CHECK(set->loads[0].data_files[1].bytes == bytes_of("SECOND DISK "));
 }
 
-TEST_CASE("a file name that is in two loads' directories is found in its own load's", "[media-set]")
+TEST_CASE("a file name that is in two loads' directories is found in its own load's", "[media-set][ADL-TOR-026]")
 {
     // Two loads with a data file of the same name: each header file finds its own.
     const auto make_load = [](const char* header_name, const char* part_number, const char* content)
@@ -612,7 +613,7 @@ TEST_CASE("duplicate names with the same CRC are interchangeable, and the first 
 
 // ---- Findings ----
 
-TEST_CASE("reading a media set reports what differs from the recommendations", "[media-set]")
+TEST_CASE("reading a media set reports what differs from the recommendations", "[media-set][ADL-TOR-064]")
 {
     const auto members = sample_members();
 
@@ -638,7 +639,7 @@ TEST_CASE("a file on a member that FILES.LUM does not list is reported, not refu
     CHECK(stray != set->findings.end());
 }
 
-TEST_CASE("a set that departs from the recommendations is read and reported", "[media-set]")
+TEST_CASE("a set that departs from the recommendations is read and reported", "[media-set][ADL-TOR-064]")
 {
     auto spec = adl::test::sample_media_set_spec();
     spec.media_set_part_number = PartNumber{"MEDIA SET PART NUMBER WITH BLANKS"};
