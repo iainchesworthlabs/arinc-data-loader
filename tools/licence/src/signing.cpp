@@ -2,6 +2,7 @@
 #include "signing.hpp"
 
 #include "adl/licence/companion.hpp"
+#include "adl/licence/companion_keys.hpp"
 #include "adl/licence/test_keys.hpp"
 #include "files.hpp"
 #include "messages.hpp"
@@ -75,10 +76,24 @@ std::expected<void, std::string> SigningKey::load(const Options& options)
 
 std::expected<void, std::string> SigningKey::load_companion(const Options& options)
 {
+    return load_for(options, lic::companion::purpose, lic::test_keys::companion_key_id,
+                    lic::test_keys::companion_private_key(), message::key_not_for_companion);
+}
+
+std::expected<void, std::string> SigningKey::load_root(const Options& options)
+{
+    return load_for(options, lic::companion_keys::root_purpose, lic::test_keys::companion_root_key_id,
+                    lic::test_keys::companion_root_private_key(), message::key_not_for_root);
+}
+
+std::expected<void, std::string> SigningKey::load_for(const Options& options, std::string_view purpose,
+                                                      std::string_view test_id, const lic::signing::Seed& test_seed,
+                                                      std::string_view refusal)
+{
     if (options.has("--test"))
     {
-        id_ = std::string(lic::test_keys::companion_key_id);
-        seed_ = lic::test_keys::companion_private_key();
+        id_ = std::string(test_id);
+        seed_ = test_seed;
         test_ = true;
         return {};
     }
@@ -94,9 +109,9 @@ std::expected<void, std::string> SigningKey::load_companion(const Options& optio
     {
         return std::unexpected(format(message::trust_refused, {public_name, pub.error()}));
     }
-    if (pub->purpose != lic::companion::purpose)
+    if (pub->purpose != purpose)
     {
-        return std::unexpected(format(message::key_not_for_companion, {pub->key_id, pub->purpose}));
+        return std::unexpected(format(refusal, {pub->key_id, pub->purpose}));
     }
     if (pub->key_id != id)
     {

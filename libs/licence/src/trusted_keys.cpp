@@ -13,11 +13,13 @@
 // pair can be answered with a release that marks it `revoked_from`, at once and without a new key having to
 // reach every program first.
 //
-// There is no key of the purpose `companion` here yet. The owner makes it, and its standby, with
-// `adl_licence_owner keygen --purpose companion` (docs/licence-owner-tool.md), and adds the two public halves in a
-// pull request. Until then a window finds no companion and says nothing, as a window with no licence key is the
-// Community edition (docs/plan/companion-seam.md, section 4). A key of the purpose `companion` is a key of its own:
-// it signs no licence and no revocation list, and the licence keys sign no companion.
+// There is no key of the purpose `companion` here, and there will be none: the keys that sign companions are not
+// compiled in one by one. They are in a signed list (`companion-keys.json` and `companion-keys.sig`,
+// libs/licence/include/adl/licence/companion_keys.hpp) that a window finds beside a companion or in the user's data
+// folder, so that a signing key can be added, rotated and withdrawn without a new release of the programs. What is
+// compiled in is the trust anchor of that list: the public keys of the purpose `companion-root`, in `builtin_root_keys`
+// below. A key of that purpose signs the list and nothing else. See docs/plan/companion-seam.md, sections 5.4 and 5.6,
+// and docs/licence-owner-tool.md.
 //
 // When a key is rotated out the entry gets a `not_after`, and when one leaks it gets a `revoked_from`
 // (signed_file.hpp). The keys of another product that shares this library are not here: each product
@@ -68,6 +70,28 @@ std::span<const TrustedKey> builtin_keys()
                    never,
                    std::nullopt},
     }};
+    return keys;
+}
+
+std::span<const TrustedKey> builtin_root_keys()
+{
+    // No key of the purpose `companion-root` exists yet. The owner makes two, `root-a` to sign with and `root-b` in
+    // reserve, with `adl_licence_owner keygen --purpose companion-root` (docs/licence-owner-tool.md), and adds the
+    // two public halves here in a pull request, in the form of the keys above:
+    //
+    //     TrustedKey{"root-a",
+    //                "companion-root",
+    //                {<the 32 bytes of the line `Public key (hex)`, two characters to a byte>},
+    //                always,
+    //                never,
+    //                std::nullopt},
+    //
+    // `always` and `never` are `TimePoint::min()` and `TimePoint::max()`, as in `builtin_keys`. A root key that
+    // leaks gets a `revoked_from` in a release (`TimePoint::min()` withdraws it outright), and a reserve key takes
+    // its place, so a release is needed for that and for nothing else about the keys that sign companions. Until a
+    // key is here, a window finds no list of signing keys and so no companion, and says nothing, as a window with no
+    // licence key is the Community edition (docs/plan/companion-seam.md, section 4).
+    static const std::array<TrustedKey, 0> keys{};
     return keys;
 }
 

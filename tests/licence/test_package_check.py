@@ -26,10 +26,11 @@ from pathlib import Path
 CHECK = Path(__file__).resolve().parents[2] / "tools" / "release" / "check_package_contents.py"
 TOOL: Path
 
-# RFC 8032, section 7.1, tests 1 and 2: the private halves of the throwaway test keys, the first for licences and
-# the second for companion manifests.
+# RFC 8032, section 7.1, tests 1 to 3: the private halves of the throwaway test keys, the first for licences, the
+# second for companion manifests and the third for the list of the keys that sign companions.
 TEST_SEED = bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
 COMPANION_TEST_SEED = bytes.fromhex("4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb")
+COMPANION_ROOT_TEST_SEED = bytes.fromhex("c5aa8df43f9f837bedb7442f31dcb7b166d38535076f094b85ce3a2e0b4458f7")
 
 # What a clean package holds: the licence files, a program, the headers of the development package and some
 # binary data that is not anything of ours.
@@ -157,7 +158,8 @@ class PackageCheck(unittest.TestCase):
     def test_the_test_key_in_any_form(self) -> None:
         forms = {
             f"{key}-{form}": data
-            for key, seed in (("licence", TEST_SEED), ("companion", COMPANION_TEST_SEED))
+            for key, seed in (("licence", TEST_SEED), ("companion", COMPANION_TEST_SEED),
+                              ("companion-root", COMPANION_ROOT_TEST_SEED))
             for form, data in {
                 "raw": seed,
                 "hex": seed.hex().encode(),

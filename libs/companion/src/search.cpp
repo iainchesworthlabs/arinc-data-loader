@@ -149,6 +149,47 @@ Search search(platform::FileSystem& files, std::span<const Root> roots, const li
     return result;
 }
 
+Search search_without_keys(platform::FileSystem& files, std::span<const Root> roots, std::string_view why)
+{
+    std::vector<Root> searched(roots.begin(), roots.end());
+    Search result;
+    result.roots = std::move(searched);
+    result.keys_unavailable = true;
+    std::size_t looked_at = 0;
+    for (std::size_t index = 0; index < roots.size(); ++index)
+    {
+        const Names names = list_root(files, roots[index].path);
+        if (!names.readable && !names.missing)
+        {
+            result.unreadable_roots.push_back(roots[index].path);
+        }
+        if (names.cut)
+        {
+            result.cut_short = true;
+        }
+        for (const std::string& name : names.folders)
+        {
+            if (looked_at >= max_companion_folders)
+            {
+                result.cut_short = true;
+                break;
+            }
+            ++looked_at;
+            Found entry;
+            entry.folder = join(roots[index].path, name);
+            entry.root = index;
+            const auto manifest = files.stat(join(entry.folder, licence::companion::manifest_file_name));
+            if (!manifest || manifest->kind != platform::FileKind::regular)
+            {
+                continue;
+            }
+            entry.failure = Failure{Reason::keys_unavailable, std::string(why)};
+            result.found.push_back(std::move(entry));
+        }
+    }
+    return result;
+}
+
 const licence::companion::Tool* tool_of(const licence::companion::Manifest& manifest, std::string_view name) noexcept
 {
     const auto found =

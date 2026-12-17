@@ -4,6 +4,8 @@
 # and its exit code.
 #
 #   folder    the manifest and its signature by adl::licence, every listed file through the platform's FileSystem
+#   keylist   the list of the keys that sign companions: where a window finds it, which list it uses, and the highest
+#             serial it has seen (adl/licence/companion_keys.hpp)
 #   search    the two roots, the sixteen folders, shadowing by id
 #   runner    the checks at a start, `<tool> --version`, the program through adl::platform::Processes, its lines
 #             (lines.hpp), its events and the contract they keep (events.hpp), asking it to stop
@@ -33,6 +35,7 @@ add_library(adl_companion STATIC
     src/commands.cpp
     src/events.cpp
     src/folder.cpp
+    src/keylist.cpp
     src/lines.cpp
     src/runner.cpp
     src/search.cpp

@@ -35,13 +35,54 @@ with it set, the loader looks in `companions` inside that folder and nowhere els
 The loader looks at 16 folders at most. A name that starts with a dot is skipped. When the same Pro package is in both
 folders, the one beside the program is used and the other is listed as not used.
 
-It checks each Pro package: the signature is made with a key that is built into the loader, and every file of the folder
-has the size and the SHA-512 that the signed list gives, and no other file is there. The loader checks again each time it
-starts a tool, and it checks the tool's own file once more just before it starts it. A tool that was changed after it was
-signed is not started. The loader runs each tool once with `--version` and compares what it says with the list.
+It checks each Pro package: the signature is made with a key that is in the list of signing keys that the loader uses ([the
+keys that sign Pro tools](#the-keys-that-sign-pro-tools)), and every file of the folder has the size and the SHA-512 that the
+signed list gives, and no other file is there. The loader checks again each time it starts a tool, and it checks the tool's own
+file once more just before it starts it. A tool that was changed after it was signed is not started. The loader runs each tool
+once with `--version` and compares what it says with the list.
 
 A release of the loader holds no key for Pro packages until the owner adds one. Until then the loader looks for nothing and says
 nothing.
+
+## The keys that sign Pro tools
+
+A Pro package is signed with a key of the owner's. The loader does not have that key built in. It has built in the public keys
+that sign a **list of signing keys**, and it finds the list in a file. A new signing key, or a key that is no longer to be
+trusted, is a new list, and you do not need a new release of the loader for it.
+
+The list is two files, `companion-keys.json` and `companion-keys.sig`. The loader looks for it in two places:
+
+- **In the folder of a Pro package**, beside `companion.json`. The package carries the list that was current when it was built.
+- **In your data folder**, the folder that holds `licence-clock.json` (`%LOCALAPPDATA%\ARINC Data Loader` on Windows,
+  `$XDG_DATA_HOME/arinc-data-loader` or `~/.local/share/arinc-data-loader` on Linux, `~/Library/Application Support/ARINC Data Loader`
+  on macOS; with `ADL_SETTINGS_DIR` set, that folder). You, or an administrator, can put a newer list here when you have one. The
+  loader never writes these two files.
+
+The loader uses the list that has the highest number (its *serial*) of the lists that were signed by one of its own keys. A
+list that is damaged, has no signature, or was signed by a key that the loader does not have is not used, and the list of Pro
+tools says why. A list with a lower number than one that the loader used before is not used either: the loader keeps the highest
+number in `companion-keys-seen.json` in your data folder, so that an old list cannot bring back a key that was withdrawn. You can
+delete that file. It is not secret and not a licence. Deleting it takes away that protection and nothing else.
+
+The loader checks which list to use each time it looks for Pro tools and each time it starts one. A key that a list withdraws
+from a date is withdrawn for a Pro package that was signed on or after that date, and the package says so ("The key that signed
+these tools was withdrawn."). A key that a list does not name is a key that the loader does not know, which the loader reads as
+a Pro package made for a newer version.
+
+The list of Pro tools says which list is in use, in this sentence: The keys that sign Pro tools are in list number *n*, in *file*.
+When the loader has a built-in key and finds no valid list, it says: No list of signing keys was found, or none is valid. A list
+that was found and not used is listed with a sentence of its own:
+
+| What the list says | When |
+| --- | --- |
+| *File* was not used. The list has no signature. | There is `companion-keys.json` and no `companion-keys.sig` |
+| *File* was not used. The signature does not match the list. | The signature is damaged, or is for another list |
+| *File* was not used. It was made for a newer version of ARINC Data Loader, or signed with a key that this version does not know. | The list is of a newer format, or a key that the loader does not have signed it |
+| *File* was not used. The key that signed the list was withdrawn. | A release of the loader withdrew that key |
+| *File* was not used. The list cannot be read. | The list is damaged, too large, or is not a list this loader reads |
+| *File* was not used. A newer list was seen before. | The number is lower than the highest one the loader used |
+| *File* was not used. A file of the list could not be read. | A file cannot be read |
+| *File* was not used. The list cannot be used. | A reason that this loader has no sentence for |
 
 ## The list of Pro tools
 
@@ -68,6 +109,7 @@ and what each tool is for. It also names the folders that were searched. **Check
 | These Pro tools are for another system than this computer's (*system*). | The package was made for another system |
 | The list of the files of these Pro tools cannot be read. | `companion.json` is damaged or not a list this loader reads |
 | A file or folder of these Pro tools could not be read. | The folder cannot be read |
+| No list of signing keys was found, or none is valid, so these Pro tools cannot be checked. | The loader has a built-in key and found no valid list ([the keys that sign Pro tools](#the-keys-that-sign-pro-tools)). It does not try a Pro package without one |
 | These Pro tools cannot be used. | A reason that this loader has no sentence for |
 | Another copy of these tools, in *folder*, is used instead. | The same Pro package is in both folders |
 | Only the first *n* folder(s) were looked at. | More than 16 folders |

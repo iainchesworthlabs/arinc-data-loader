@@ -1669,12 +1669,12 @@
     </message>
     <message>
         <location line="+10"/>
-        <location line="+252"/>
+        <location line="+278"/>
         <source>Choose the archive folder</source>
         <translation>选择归档文件夹</translation>
     </message>
     <message>
-        <location line="-245"/>
+        <location line="-271"/>
         <source>Choose the key file</source>
         <translation>选择密钥文件</translation>
     </message>
@@ -1749,7 +1749,7 @@
         <translation>显示比较的内容</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+58"/>
         <source>Folders searched:</source>
         <translation>已搜索的文件夹：</translation>
     </message>
@@ -2428,14 +2428,69 @@
 <context>
     <name>adl::app::CompanionModel</name>
     <message numerus="yes">
-        <location filename="../core/src/companion_model.cpp" line="+218"/>
+        <location filename="../core/src/companion_model.cpp" line="+213"/>
         <source>Only the first %n folder(s) were looked at.</source>
         <translation>
             <numerusform>仅搜索了前%n个文件夹。</numerusform>
         </translation>
     </message>
     <message>
+        <location line="+19"/>
+        <source>No list of signing keys was found, or none is valid.</source>
+        <translation>未找到签名密钥列表，或没有有效的列表。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The keys that sign Pro tools are in list number %1, in %2.</source>
+        <translation>为Pro工具签名的密钥在 %2 中的第 %1 号列表里。</translation>
+    </message>
+    <message>
         <location line="+11"/>
+        <source>%1 was not used. %2</source>
+        <translation>未使用 %1。%2</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>The list has no signature.</source>
+        <translation>该列表没有签名。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>It was made for a newer version of ARINC Data Loader, or signed with a key that this version does not know.</source>
+        <translation>它是为更新版本的 ARINC Data Loader 制作的，或使用了此版本不认识的密钥签名。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The signature does not match the list.</source>
+        <translation>签名与列表不匹配。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The key that signed the list was withdrawn.</source>
+        <translation>为该列表签名的密钥已被撤销。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The list cannot be read.</source>
+        <translation>无法读取该列表。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A newer list was seen before.</source>
+        <translation>之前见过更新的列表。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A file of the list could not be read.</source>
+        <translation>无法读取该列表的文件。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The list cannot be used.</source>
+        <translation>无法使用该列表。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>These Pro tools need a newer version of ARINC Data Loader. This is version %1.</source>
         <translation>这些Pro工具需要更新版本的ARINC Data Loader。当前版本为%1。</translation>
     </message>
@@ -2475,13 +2530,18 @@
         <translation>无法读取这些Pro工具的某个文件或文件夹。</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>No list of signing keys was found, or none is valid, so these Pro tools cannot be checked.</source>
+        <translation>未找到签名密钥列表，或没有有效的列表，因此无法检查这些Pro工具。</translation>
+    </message>
+    <message>
         <location line="+4"/>
-        <location line="+432"/>
+        <location line="+435"/>
         <source>These Pro tools cannot be used.</source>
         <translation>无法使用这些Pro工具。</translation>
     </message>
     <message>
-        <location line="-423"/>
+        <location line="-426"/>
         <source>Keeps the record of an operation in the archive</source>
         <translation>将操作的记录保存到归档中</translation>
     </message>
@@ -2496,7 +2556,7 @@
         <translation>运行加载计划</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+15"/>
         <source>Signed with the key %1.</source>
         <translation>已使用密钥%1签名。</translation>
     </message>
@@ -2526,7 +2586,7 @@
         <translation>记录未保存：已有Pro工具正在运行。</translation>
     </message>
     <message>
-        <location line="+163"/>
+        <location line="+164"/>
         <source>Pro tool: %1</source>
         <translation>Pro工具：%1</translation>
     </message>
@@ -2586,7 +2646,7 @@
         <translation>此窗口无法为工具生成命令。这是窗口自身的故障。</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>The Pro tool could not be started: %1.</source>
         <translation>无法启动Pro工具：%1。</translation>
     </message>
@@ -2660,7 +2720,7 @@
         </translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>The copies are signed.</source>
         <translation>副本已签名。</translation>
     </message>
@@ -2843,12 +2903,12 @@
         <translation>操作无法运行：%1。</translation>
     </message>
     <message>
-        <location line="+158"/>
+        <location line="+157"/>
         <source>Checked media set %1: %2, %3.</source>
         <translation>已检查介质集%1：%2，%3。</translation>
     </message>
     <message>
-        <location line="-121"/>
+        <location line="-120"/>
         <source>The target confirmed that it stopped.</source>
         <translation>目标已确认其停止。</translation>
     </message>
@@ -2883,7 +2943,7 @@
         <translation>正在读取 %1 中的媒体集...</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+18"/>
         <source>media set read</source>
         <translation>媒体集已读取</translation>
     </message>
@@ -3040,7 +3100,7 @@
         </translation>
     </message>
     <message>
-        <location line="+450"/>
+        <location line="+448"/>
         <source>Choose the target from the list, then run the operation again.</source>
         <translation>请从列表中选择目标，然后再次运行操作。</translation>
     </message>
@@ -3060,7 +3120,7 @@
         <translation>THW_ID_POS为1至240个字符，其中不得含有控制字符、斜杠或反斜杠。</translation>
     </message>
     <message>
-        <location line="-575"/>
+        <location line="-573"/>
         <source>No target is selected; looking for one first.</source>
         <translation>未选择目标；先查找一个目标。</translation>
     </message>

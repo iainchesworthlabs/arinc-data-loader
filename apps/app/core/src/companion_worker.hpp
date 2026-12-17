@@ -5,6 +5,7 @@
 // signals (queued, in order). Internal to adl_app_core; CompanionModel is what a window talks to.
 
 #include "adl/app/companion_model.hpp"
+#include "adl/companion/keylist.hpp"
 #include "adl/companion/runner.hpp"
 #include "adl/platform/host.hpp"
 
@@ -13,6 +14,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <vector>
 
 namespace adl::app
 {
@@ -44,7 +46,19 @@ private:
     // The host, made on this thread when first needed. False when the system services could not be started: `why`
     // is then set.
     bool ensure_host(QString& why);
-    [[nodiscard]] adl::companion::Settings runner_settings() const;
+    [[nodiscard]] adl::companion::Settings
+    runner_settings(const std::vector<adl::licence::signed_file::TrustedKey>& keys) const;
+
+    // The keys a companion is checked against now. With a root key they come from the signed list of signing keys
+    // that the window finds, chosen again each time (a list that arrived or was withdrawn since is seen), and the
+    // highest serial seen is remembered. Without one, they are the environment's own.
+    struct KeysNow
+    {
+        std::vector<adl::licence::signed_file::TrustedKey> keys;
+        bool from_list = false;
+        adl::companion::KeyListChoice choice;
+    };
+    [[nodiscard]] KeysNow keys_now(adl::platform::FileSystem& files) const;
 
     CompanionEnvironment environment_;
     HostLease lease_;
@@ -52,6 +66,8 @@ private:
     QString host_problem_;
     std::mutex runner_mutex_;
     std::unique_ptr<adl::companion::Runner> runner_;
+    // The keys the runner was made with.
+    std::vector<adl::licence::signed_file::TrustedKey> runner_keys_;
     // The model's own folder for the files of its calls (made when first needed, removed at the end).
     std::string work_folder_;
     unsigned sequence_ = 0;

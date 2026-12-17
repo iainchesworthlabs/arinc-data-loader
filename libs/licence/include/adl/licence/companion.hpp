@@ -99,6 +99,9 @@ enum class Reason
                         // path that is not allowed
     wrong_system,       // the manifest is for another system
     files_differ,       // a listed file is missing or changed, or the folder holds a file the list does not
+    keys_unavailable,   // no list of signing keys was found, or none is valid (companion_keys.hpp): a window has no key
+                        // to check the signature against. `check_signed_manifest` never says it: the window's search
+                        // does, for a folder it did not check
 };
 
 [[nodiscard]] constexpr std::string_view reason_name(Reason reason) noexcept
@@ -123,6 +126,8 @@ enum class Reason
         return "wrong_system";
     case Reason::files_differ:
         return "files_differ";
+    case Reason::keys_unavailable:
+        return "keys_unavailable";
     }
     return "unknown";
 }
@@ -216,7 +221,8 @@ struct Manifest
 // What a window knows, for the check.
 struct Expect
 {
-    // The keys it trusts. A customer's window gives `signed_file::product_trust_list()`.
+    // The keys it trusts: the keys of the purpose `companion` of the list of signing keys that the window uses
+    // (companion_keys.hpp, `signing_keys`); a test gives its test key directly.
     std::span<const signed_file::TrustedKey> keys;
     // The system this window runs on: `windows-x64`, `linux-x64` or `macos-arm64`.
     std::string_view system;

@@ -2,6 +2,7 @@
 #include "adl/app/companion_model.hpp"
 
 #include "adl/companion/system.hpp"
+#include "adl/licence/companion_keys.hpp"
 #include "adl/licence/signed_file.hpp"
 #include "adl/licence_platform/environment.hpp"
 #include "adl/platform/paths.hpp"
@@ -78,8 +79,9 @@ CompanionEnvironment CompanionModel::system_environment()
     {
         env.host_name = (*host)->info().name;
     }
-    // A release holds the keys of the purpose `companion` that the owner made, and none of a test.
-    env.keys = adl::licence::signed_file::product_trust_list();
+    // A release holds the public keys of the purpose `companion-root` that the owner made, and none of a test. It holds
+    // no key of the purpose `companion`: those are in the signed list that the window finds.
+    env.root_keys = adl::licence::signed_file::product_root_keys();
     env.system = std::string(adl::companion::build_system);
     // `adl_load` in the window's own folder, when it is there.
     const QFileInfo own(QCoreApplication::applicationFilePath());
@@ -213,6 +215,64 @@ QString CompanionModel::searchNote() const
     return {};
 }
 
+bool CompanionModel::keyListVisible() const
+{
+    return scan_.key_list.looked && listVisible();
+}
+
+QString CompanionModel::keyListSummary() const
+{
+    const CompanionKeyList& list = scan_.key_list;
+    if (!list.looked)
+    {
+        return {};
+    }
+    if (!list.used)
+    {
+        return tr("No list of signing keys was found, or none is valid.");
+    }
+    return tr("The keys that sign Pro tools are in list number %1, in %2.")
+        .arg(list.serial)
+        .arg(QDir::toNativeSeparators(list.path));
+}
+
+QStringList CompanionModel::ignoredKeyLists() const
+{
+    QStringList sentences;
+    for (const CompanionListRow& row : scan_.key_list.ignored)
+    {
+        sentences
+            << tr("%1 was not used. %2").arg(QDir::toNativeSeparators(row.path), key_list_reason_sentence(row.reason));
+    }
+    return sentences;
+}
+
+QString CompanionModel::key_list_reason_sentence(int reason) const
+{
+    namespace keys = adl::licence::companion_keys;
+    switch (static_cast<keys::Reason>(reason))
+    {
+    case keys::Reason::signature_missing:
+        return tr("The list has no signature.");
+    case keys::Reason::needs_newer_window:
+        return tr("It was made for a newer version of ARINC Data Loader, or signed with a key that this version does "
+                  "not know.");
+    case keys::Reason::signature_invalid:
+        return tr("The signature does not match the list.");
+    case keys::Reason::root_key_withdrawn:
+        return tr("The key that signed the list was withdrawn.");
+    case keys::Reason::list_invalid:
+        return tr("The list cannot be read.");
+    case keys::Reason::rolled_back:
+        return tr("A newer list was seen before.");
+    case keys::Reason::unreadable:
+        return tr("A file of the list could not be read.");
+    case keys::Reason::list_missing:
+        break;
+    }
+    return tr("The list cannot be used.");
+}
+
 QString CompanionModel::reason_sentence(int reason, const QString& detail) const
 {
     Q_UNUSED(detail)
@@ -237,6 +297,8 @@ QString CompanionModel::reason_sentence(int reason, const QString& detail) const
         return tr("The list of the files of these Pro tools cannot be read.");
     case comp::Reason::unreadable:
         return tr("A file or folder of these Pro tools could not be read.");
+    case comp::Reason::keys_unavailable:
+        return tr("No list of signing keys was found, or none is valid, so these Pro tools cannot be checked.");
     case comp::Reason::manifest_missing:
         break;
     }

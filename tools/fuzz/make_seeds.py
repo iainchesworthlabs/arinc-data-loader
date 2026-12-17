@@ -386,6 +386,50 @@ def write_companion() -> int:
     return count
 
 
+# The list of the keys that sign companions and the file that signs it (libs/licence/fuzz, target companion_keys). The
+# golden lists, envelopes and payloads are the seeds that pass, and the rest are lists that are refused, each for one
+# reason, a list for a newer window, and two files of the highest serial seen.
+_KEY = "PUAXw-hDiVqStwqnTRt-vJyYLM8uxJaMwM1V8Sr0Zgw"
+_HEAD = '{"format":1,"serial":2,"issued_at":"2026-12-17T10:00:00Z","critical":[],"keys":['
+SEEDS_COMPANION_KEYS_TEXT = {
+    "list_one_key": _HEAD + '{"id":"companion-2026-a","purpose":"companion","public_key":"' + _KEY + '"}]}',
+    "list_all_fields": _HEAD + '{"id":"companion-2026-a","purpose":"companion","public_key":"' + _KEY
+    + '","not_before":"2026-12-01T00:00:00Z","not_after":"2027-06-30T23:59:59Z","revoked_from":"2027-03-01T00:00:00Z","note":"n"}]}',
+    "list_test_key": _HEAD + '{"id":"test-companion","purpose":"companion","public_key":"' + _KEY + '"}]}',
+    "list_empty": _HEAD + "]}",
+    "refused_newer_format": '{"format":2,"serial":1,"keys":[]}',
+    "refused_critical_name": '{"format":1,"serial":1,"issued_at":"2026-12-17T10:00:00Z","critical":["expiry"],"keys":[]}',
+    "refused_root_purpose": _HEAD + '{"id":"root-a","purpose":"companion-root","public_key":"' + _KEY + '"}]}',
+    "refused_licence_purpose": _HEAD + '{"id":"lic-2026-a","purpose":"licence","public_key":"' + _KEY + '"}]}',
+    "refused_serial_zero": '{"format":1,"serial":0,"issued_at":"2026-12-17T10:00:00Z","keys":[]}',
+    "refused_short_key": _HEAD + '{"id":"a","purpose":"companion","public_key":"PUAXw"}]}',
+    "refused_hex_key": _HEAD + '{"id":"a","purpose":"companion","public_key":"' + "3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c" + '"}]}',
+    "refused_same_id_twice": _HEAD + '{"id":"a","purpose":"companion","public_key":"' + _KEY + '"},{"id":"a","purpose":"companion","public_key":"' + _KEY + '"}]}',
+    "refused_ends_before_begins": _HEAD + '{"id":"a","purpose":"companion","public_key":"' + _KEY + '","not_before":"2027-01-01T00:00:00Z","not_after":"2026-01-01T00:00:00Z"}]}',
+    "refused_repeated_key": '{"format":1,"format":1}',
+    "refused_comment": '{ // no\n "format":1}',
+    "refused_too_deep": '{"format":1,"x":[[[[[[[[1]]]]]]]]}',
+    "seen_serial": '{"format": 1, "highest_serial": 12}\n',
+    "seen_zero": '{"format": 1, "highest_serial": 0}\n',
+    "empty": "",
+}
+
+
+def write_companion_keys() -> int:
+    golden = constants(ROOT / "tests" / "golden" / "golden_companion_keys.hpp")
+    out = ROOT / "libs" / "licence" / "fuzz" / "corpus" / "companion_keys"
+    out.mkdir(parents=True, exist_ok=True)
+    count = 0
+    for name, data in golden.items():
+        if re.fullmatch(r"keys_\w+_(list|signature|payload)", name.removesuffix("_hex")):
+            (out / (name.removesuffix("_hex") + ".bin")).write_bytes(data)
+            count += 1
+    for name, text in SEEDS_COMPANION_KEYS_TEXT.items():
+        (out / (name + ".bin")).write_bytes(text.encode("utf-8"))
+        count += 1
+    return count
+
+
 # What a companion writes with --json (libs/companion/fuzz, target events): the lines of a whole run of each role, and the
 # ways in which a program breaks its contract. The first byte of an input says how the harness gives the bytes to the
 # line reader and what the exit code is; it is written here as a byte, then the text.
@@ -744,6 +788,7 @@ def main() -> int:
     total += write_text("load", "serve_request", SEEDS_SERVE, root="apps")
     total += write_licence_cli()
     total += write_companion()
+    total += write_companion_keys()
     total += write_companion_events()
     print(f"{total} seed file(s) written")
     return 0
