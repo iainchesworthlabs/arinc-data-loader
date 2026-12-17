@@ -89,7 +89,11 @@ public:
             report.events.push_back(std::move(event));
         }
         report.events_dropped = events_dropped_;
-        report.text_lines.assign(text_.begin(), text_.end());
+        report.text_lines.reserve(text_.size());
+        for (const std::string& line : text_)
+        {
+            report.text_lines.push_back(line);
+        }
         report.text_lines_dropped = text_dropped_;
         report.standard_error = std::move(error_text_);
         report.standard_error_cut = error_cut_;
@@ -704,7 +708,11 @@ Report Runner::run_checked(const Target& target, const Call& call, Observer* obs
         report.stop_requested = ended->stop_requested;
         report.killed = ended->killed;
         report.plan_check_exit = ended->exit;
-        report.plan_check_lines.assign(checking.text().begin(), checking.text().end());
+        report.plan_check_lines.reserve(checking.text().size());
+        for (const std::string& line : checking.text())
+        {
+            report.plan_check_lines.push_back(line);
+        }
         report.exit = ended->exit;
         checking.fill(report);
         report.text_lines.clear();

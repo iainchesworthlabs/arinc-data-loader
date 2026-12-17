@@ -23,7 +23,6 @@
 #include <filesystem>
 #include <fstream>
 #include <functional>
-#include <iterator>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -43,8 +42,11 @@ constexpr std::string_view system_name = "linux-x64";
 
 std::string read_all(const std::filesystem::path& path)
 {
+    std::string bytes(static_cast<std::size_t>(std::filesystem::file_size(path)), '\0');
     std::ifstream in(path, std::ios::binary);
-    return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+    in.read(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+    bytes.resize(static_cast<std::size_t>(in.gcount()));
+    return bytes;
 }
 
 // The text of the file `script.txt` for a section: each step is a line, its arguments after tabs.

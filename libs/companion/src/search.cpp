@@ -85,8 +85,11 @@ bool has_companion_key(std::span<const licence::signed_file::TrustedKey> keys) n
 
 Search search(platform::FileSystem& files, std::span<const Root> roots, const licence::companion::Expect& expect)
 {
+    // Copied into a list of its own and moved in, and not assigned to the empty list: an optimising GCC reads the
+    // assignment as a possible destruction of strings that are not there.
+    std::vector<Root> searched(roots.begin(), roots.end());
     Search result;
-    result.roots.assign(roots.begin(), roots.end());
+    result.roots = std::move(searched);
     if (!has_companion_key(expect.keys))
     {
         result.no_key = true;

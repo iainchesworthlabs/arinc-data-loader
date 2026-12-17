@@ -9,7 +9,6 @@
 
 #include <filesystem>
 #include <fstream>
-#include <iterator>
 #include <string>
 
 TEST_CASE("the seeds of the events fuzzer hold the contract of the readers", "[companion][fuzz][unit]")
@@ -24,8 +23,10 @@ TEST_CASE("the seeds of the events fuzzer hold the contract of the readers", "[c
             {
                 continue;
             }
+            std::string bytes(static_cast<std::size_t>(entry.file_size()), '\0');
             std::ifstream in(entry.path(), std::ios::binary);
-            const std::string bytes{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+            in.read(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+            bytes.resize(static_cast<std::size_t>(in.gcount()));
             INFO(entry.path().string());
             CHECK(adl::companion::fuzz::check_output(bytes));
             // Every prefix of a seed too, as a fuzzer cuts them.
