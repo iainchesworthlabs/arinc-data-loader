@@ -73,7 +73,7 @@ Not covered by this draft:
 
 - The Pro and Enterprise tools (`adl_rig`, `adl_records`, `adl_lab`, `adl_media`, `adl_conformance`, `adl_qualkit`, `adl_platform`). They are built in a private repository (`docs/status.md`, section "The paid tools"). This draft does not describe them.
 - The example targets for Zephyr and FreeRTOS (`examples/zephyr`, `examples/freertos`) are mentioned only as users of `adl::arinc615a_target`.
-- The owner decided on 2026-12-17 that the kit covers the Pro and Enterprise tools too. Their intended use is not in this folder, because the private repository holds their detail. It is in the addendum in the private repository (`docs/assurance/`, from the pull request "Pro addendum to the qualification kit drafts"). The tool list in this section is the public one.
+- The owner decided on 2026-12-17 that the kit covers the Pro and Enterprise tools too. Their intended use is not in this folder, because the private repository holds their detail. It is in the addendum in the private repository, in its folder for assurance documents. The tool list in this section is the public one.
 
 ## 4. Intended use, by program and function
 
