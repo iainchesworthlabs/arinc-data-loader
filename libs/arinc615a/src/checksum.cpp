@@ -22,7 +22,7 @@ void ChecksumVerifier::begin(const std::optional<ChecksumOption>& option) noexce
     auto checker = adl::arinc665::IntegrityChecker::make(option->type);
     if (!checker)
     {
-        state_ = ChecksumVerdict::unsupported;
+        begin_unsupported(static_cast<std::uint32_t>(option->type));
         return;
     }
     checker_ = *checker;

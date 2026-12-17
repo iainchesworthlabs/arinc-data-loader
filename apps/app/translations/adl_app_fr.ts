@@ -2439,6 +2439,11 @@
         <source> (port %1)</source>
         <translation> (port %1)</translation>
     </message>
+    <message>
+        <location line="+3"/>
+        <source> (algorithm %1)</source>
+        <translation> (algorithme %1)</translation>
+    </message>
 </context>
 <context>
     <name>adl::app::CompanionModel</name>
@@ -2787,7 +2792,7 @@
 <context>
     <name>adl::app::EngineWorker</name>
     <message>
-        <location filename="../core/src/engine_worker.cpp" line="+183"/>
+        <location filename="../core/src/engine_worker.cpp" line="+185"/>
         <source>Looking for targets (broadcast, three seconds)...</source>
         <translation>Recherche de cibles (diffusion, trois secondes)...</translation>
     </message>
@@ -2929,12 +2934,12 @@
         <translation>L&apos;opération n&apos;a pas pu s&apos;exécuter : %1.</translation>
     </message>
     <message>
-        <location line="+157"/>
+        <location line="+178"/>
         <source>Checked media set %1: %2, %3.</source>
         <translation>Jeu de supports %1 vérifié&#xa0;: %2, %3.</translation>
     </message>
     <message>
-        <location line="-120"/>
+        <location line="-141"/>
         <source>The target confirmed that it stopped.</source>
         <translation>La cible a confirmé son arrêt.</translation>
     </message>
@@ -2953,8 +2958,21 @@
         <source>The target did not confirm that it stopped.</source>
         <translation>La cible n&apos;a pas confirmé son arrêt.</translation>
     </message>
+    <message numerus="yes">
+        <location line="+38"/>
+        <source>completed, %n file(s) with a wrong checksum</source>
+        <translation>
+            <numerusform>terminé, %n fichier avec une somme de contrôle erronée</numerusform>
+            <numerusform>terminé, %n fichiers avec une somme de contrôle erronée</numerusform>
+        </translation>
+    </message>
     <message>
-        <location line="+32"/>
+        <location line="+4"/>
+        <source>The checksum of these files did not match: %1. The files were kept.</source>
+        <translation>La somme de contrôle de ces fichiers ne correspondait pas&#xa0;: %1. Les fichiers ont été conservés.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Files received: %1 of %2 requested.</source>
         <translation>Fichiers reçus : %1 sur %2 demandés.</translation>
     </message>

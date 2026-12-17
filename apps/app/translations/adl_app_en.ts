@@ -233,6 +233,14 @@
         </translation>
     </message>
     <message numerus="yes">
+        <location line="+17"/>
+        <source>completed, %n file(s) with a wrong checksum</source>
+        <translation>
+            <numerusform>completed, %n file with a wrong checksum</numerusform>
+            <numerusform>completed, %n files with a wrong checksum</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <location line="+52"/>
         <source>Read media set %1: %n load(s).</source>
         <translation>

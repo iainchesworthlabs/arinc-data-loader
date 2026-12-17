@@ -268,6 +268,11 @@ void TftpTransfer::accept_write(Instant now, const Endpoint& client, const TftpR
             refused = refused || !oack.add_checksum(*options->checksum);
         }
     }
+    else if (options->unsupported_checksum)
+    {
+        // Not acknowledged, as an option that is not known is not (RFC 2347). The file is received all the same.
+        verifier_.begin_unsupported(*options->unsupported_checksum);
+    }
     if (refused)
     {
         fail_with_error(TransferOutcome::option_refused, TftpErrorCode::option_refused, "options do not fit");
@@ -466,6 +471,7 @@ void TftpTransfer::on_data(Instant now, const TftpData& data) noexcept
         result_.outcome = TransferOutcome::succeeded;
         result_.bytes = offset_;
         result_.checksum = verifier_.finish();
+        result_.unsupported_checksum = verifier_.unsupported_algorithm();
         queue_ack(block_);
         state_ = State::lingering;
         deadline_ = now + settings_.dally;

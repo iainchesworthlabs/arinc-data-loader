@@ -63,6 +63,9 @@ The library also checks a media label (section 3.3 of the standard). None of the
 | 2.2.1 | `the file name … is used more than once in the load` |
 | (varies) | `…the … part number … is used more than once in the load` |
 | 2.2.3.2 | `the data file … is not a whole number of 16-bit words` |
+| 5.1 | `the check value of the data file … is of type …, which this program cannot calculate, so it is not checked` |
+| 5.1 | `the check value of the support file … is of type …, which this program cannot calculate, so it is not checked` |
+| 5.1 | `the check value of the load is of type …, which this program cannot calculate, so it is not checked` |
 
 ### A batch file
 
@@ -80,6 +83,8 @@ The library also checks a media label (section 3.3 of the standard). None of the
 | 3.2.3.1.12 | `the load … is listed more than once` |
 | 3.2.3.2.19 | `the file … is on a member the set does not have` |
 | 3.2.3.2.13 | `FILES.LUM lists itself` |
+| 5.1 | `the check value of the file … in FILES.LUM is of type …, which this program cannot calculate, so it is not checked` |
+| 5.1 | `the check value of FILES.LUM is of type …, which this program cannot calculate, so it is not checked` |
 | 3.2.3.2 | `FILES.LUM does not list LOADS.LUM and BATCHES.LUM the same way on every member` |
 | 3.2.3.3.18 | `the batch … is on a member the set does not have` |
 | 3.2.1 | `the file … on member … is not listed in FILES.LUM` |
