@@ -92,8 +92,8 @@ class LoaderModel : public QObject
     Q_PROPERTY(QString resultStamp READ resultStamp NOTIFY resultChanged)
     // The record of the operation that ended last (an Information, Upload or Download operation, not a FIND or a
     // media set check): the file that `adl_load --record` writes, made by the same code. `recordOperation` says
-    // which operation it is of (`information`, `upload`, `download_media` or `download_operator`) and `recordTarget` its
-    // THW_ID_POS. A new operation takes it away. The window writes no file of its own: a Pro tool that was asked to
+    // which operation it is of (`information`, `upload`, `download_media` or `download_operator`) and `recordTarget`
+    // its THW_ID_POS. A new operation takes it away. The window writes no file of its own: a Pro tool that was asked to
     // keep it is given a copy (companion seam, role keep_record).
     Q_PROPERTY(bool hasRecord READ hasRecord NOTIFY recordChanged)
     Q_PROPERTY(QString recordOperation READ recordOperation NOTIFY recordChanged)

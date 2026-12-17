@@ -280,8 +280,7 @@ bool LoaderModel::canUpload() const
     // The set has to have been checked valid (validationState 2): choosing a set leaves it not
     // valid until the check has run and passed; findings do not count against it.
     return !busy() && !external_busy_ && (targetValid() || settings_->autoFindBeforeOperation()) &&
-           media_set_.error.isEmpty() &&
-           selectedLoadCount() > 0 && validation_state_ == 2;
+           media_set_.error.isEmpty() && selectedLoadCount() > 0 && validation_state_ == 2;
 }
 
 bool LoaderModel::canDownload() const
@@ -538,8 +537,7 @@ bool LoaderModel::begin(Job job)
             record_target_.clear();
             Q_EMIT recordChanged();
         }
-        worker_->set_record_context(program_version_.toStdString(),
-                                    record_licence_ ? record_licence_() : std::nullopt);
+        worker_->set_record_context(program_version_.toStdString(), record_licence_ ? record_licence_() : std::nullopt);
     }
     set_result(0, {}, {});
     job_load_count_ = selectedLoadCount();

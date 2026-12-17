@@ -51,22 +51,22 @@ int main(int argc, char* argv[])
 
     // The operation record that the window makes when an operation ends says which program and which licence it ran
     // under, as the record of adl_load does (the licence in force, with its number).
-    model.setRecordContext(
-        QString::fromLatin1(adl::ui::kVersion),
-        [&licence_model]() -> std::optional<adl::loader_core::RecordedLicence>
-        {
-            adl::loader_core::RecordedLicence recorded;
-            recorded.edition = licence_model.edition().toStdString();
-            recorded.state = licence_model.state().toStdString();
-            const QString state = licence_model.state();
-            const bool in_force = state == QLatin1String("valid") || state == QLatin1String("expiring") ||
-                                  state == QLatin1String("grace");
-            if (in_force && !licence_model.licenceNumber().isEmpty())
-            {
-                recorded.number = licence_model.licenceNumber().toStdString();
-            }
-            return recorded;
-        });
+    model.setRecordContext(QString::fromLatin1(adl::ui::kVersion),
+                           [&licence_model]() -> std::optional<adl::loader_core::RecordedLicence>
+                           {
+                               adl::loader_core::RecordedLicence recorded;
+                               recorded.edition = licence_model.edition().toStdString();
+                               recorded.state = licence_model.state().toStdString();
+                               const QString state = licence_model.state();
+                               const bool in_force = state == QLatin1String("valid") ||
+                                                     state == QLatin1String("expiring") ||
+                                                     state == QLatin1String("grace");
+                               if (in_force && !licence_model.licenceNumber().isEmpty())
+                               {
+                                   recorded.number = licence_model.licenceNumber().toStdString();
+                               }
+                               return recorded;
+                           });
 
     // The Pro tools of this computer: the programs that the window can start, found and checked on a thread of their
     // own. A release holds no key for them until the owner adds one, and then nothing is looked for and nothing said.

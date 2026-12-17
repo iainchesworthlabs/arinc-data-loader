@@ -922,9 +922,8 @@ void EngineWorker::read_media_set(const QString& path)
     const MediaSetSummary summary = read_media_set_summary(path, &index_);
     if (summary.error.isEmpty())
     {
-        recorded_media_set_ = adl::loader_core::RecordedMediaSet{summary.path.toStdString(),
-                                                                 summary.part_number.toStdString(),
-                                                                 static_cast<unsigned>(summary.members)};
+        recorded_media_set_ = adl::loader_core::RecordedMediaSet{
+            summary.path.toStdString(), summary.part_number.toStdString(), static_cast<unsigned>(summary.members)};
     }
     else
     {
