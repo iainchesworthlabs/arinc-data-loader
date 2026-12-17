@@ -267,6 +267,10 @@ OperationRecorder::on_download_list(const adl::arinc615a::DownloadList& list,
 
 void OperationRecorder::on_file_received(std::string_view name, const adl::arinc615a::ReceivedFile& file) noexcept
 {
+    if (file.checksum == adl::arinc615a::ChecksumVerdict::mismatched)
+    {
+        checksum_mismatch_files_.push_back(text_of(name));
+    }
     RecordedFile recorded{text_of(name), file.size, {}};
     if (record_.download_folder)
     {

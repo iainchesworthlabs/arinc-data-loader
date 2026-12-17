@@ -2787,7 +2787,7 @@
 <context>
     <name>adl::app::EngineWorker</name>
     <message>
-        <location filename="../core/src/engine_worker.cpp" line="+183"/>
+        <location filename="../core/src/engine_worker.cpp" line="+185"/>
         <source>Looking for targets (broadcast, three seconds)...</source>
         <translation>Suche nach Zielen (Rundruf, drei Sekunden)...</translation>
     </message>
@@ -2929,12 +2929,12 @@
         <translation>Der Vorgang konnte nicht ausgeführt werden: %1.</translation>
     </message>
     <message>
-        <location line="+157"/>
+        <location line="+178"/>
         <source>Checked media set %1: %2, %3.</source>
         <translation>Medienset %1 geprüft: %2, %3.</translation>
     </message>
     <message>
-        <location line="-120"/>
+        <location line="-141"/>
         <source>The target confirmed that it stopped.</source>
         <translation>Das Ziel hat bestätigt, dass es angehalten hat.</translation>
     </message>
@@ -2953,8 +2953,21 @@
         <source>The target did not confirm that it stopped.</source>
         <translation>Das Ziel hat nicht bestätigt, dass es angehalten hat.</translation>
     </message>
+    <message numerus="yes">
+        <location line="+38"/>
+        <source>completed, %n file(s) with a wrong checksum</source>
+        <translation>
+            <numerusform>abgeschlossen, %n Datei mit falscher Prüfsumme</numerusform>
+            <numerusform>abgeschlossen, %n Dateien mit falscher Prüfsumme</numerusform>
+        </translation>
+    </message>
     <message>
-        <location line="+32"/>
+        <location line="+4"/>
+        <source>The checksum of these files did not match: %1. The files were kept.</source>
+        <translation>Die Prüfsumme dieser Dateien stimmt nicht überein: %1. Die Dateien wurden behalten.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Files received: %1 of %2 requested.</source>
         <translation>Dateien empfangen: %1 von %2 angeforderten.</translation>
     </message>

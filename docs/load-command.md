@@ -90,6 +90,7 @@ The `log` events are the lines of the record's log, one for each. They are what 
 | `target_aborted` | The target ended the operation | 1 |
 | `load_failed` | The upload ended and the target failed at least one load | 1 |
 | `missing_files` | The download ended with fewer files than the command asked for, or a file failed. A `--pick` name that the target does not list gives this reason. The command still takes the files that are listed, and the name is in `detail`. For `--pick-all`, a list with nothing to take gives this reason too | 1 |
+| `checksum_mismatch` | The download received every file, and the check value of at least one did not match the one the target sent. The loader keeps the files and the transfer is not failed, as the standard has it. The command ends with this reason so that a script does not take the download for a good one. `detail` names the files | 1 |
 | `protocol_error` | The loader cannot understand what the target sent, or does not support the target's protocol version | 1 |
 | `aborted` | This side aborted the operation. A `cancel` request of [`serve`](#serve-one-loader-several-targets) does this, and so does the `abort` action of a [scenario](#--scenario-faults-on-purpose) | 1 |
 | `usage` | Wrong options. The program writes no events | 2 |

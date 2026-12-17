@@ -2787,7 +2787,7 @@
 <context>
     <name>adl::app::EngineWorker</name>
     <message>
-        <location filename="../core/src/engine_worker.cpp" line="+183"/>
+        <location filename="../core/src/engine_worker.cpp" line="+185"/>
         <source>Looking for targets (broadcast, three seconds)...</source>
         <translation>מחפש יעדים (שידור, שלוש שניות)...</translation>
     </message>
@@ -2929,12 +2929,12 @@
         <translation>לא ניתן היה להריץ את הפעולה: %1.</translation>
     </message>
     <message>
-        <location line="+157"/>
+        <location line="+178"/>
         <source>Checked media set %1: %2, %3.</source>
         <translation>נבדקה ערכת המדיה %1: %2, %3.</translation>
     </message>
     <message>
-        <location line="-120"/>
+        <location line="-141"/>
         <source>The target confirmed that it stopped.</source>
         <translation>היעד אישר שעצר.</translation>
     </message>
@@ -2953,8 +2953,21 @@
         <source>The target did not confirm that it stopped.</source>
         <translation>היעד לא אישר שעצר.</translation>
     </message>
+    <message numerus="yes">
+        <location line="+38"/>
+        <source>completed, %n file(s) with a wrong checksum</source>
+        <translation>
+            <numerusform>הושלם, %n קובץ עם ערך בדיקה שגוי</numerusform>
+            <numerusform>הושלם, %n קבצים עם ערך בדיקה שגוי</numerusform>
+        </translation>
+    </message>
     <message>
-        <location line="+32"/>
+        <location line="+4"/>
+        <source>The checksum of these files did not match: %1. The files were kept.</source>
+        <translation>ערך הבדיקה של הקבצים האלה לא תאם: %1. הקבצים נשמרו.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Files received: %1 of %2 requested.</source>
         <translation>קבצים שהתקבלו: %1 מתוך %2 שהתבקשו.</translation>
     </message>

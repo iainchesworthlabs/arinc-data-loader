@@ -63,6 +63,13 @@ public:
     // own separator ('/' when it has none) and the file's name.
     void set_download_folder(std::string folder);
 
+    // The files of a download whose check value did not match the one the target sent, in the order they
+    // arrived. The files are kept all the same; the names are for the sentence that says so.
+    [[nodiscard]] const std::vector<std::string>& checksum_mismatch_files() const noexcept
+    {
+        return checksum_mismatch_files_;
+    }
+
     // The operation is over: stamps the end of the record.
     void finish();
 
@@ -89,6 +96,7 @@ private:
     OperationRecord record_;
     WallClock clock_;
     std::vector<std::string> failed_logged_; // loads (by header file) and files (by name) already reported failed
+    std::vector<std::string> checksum_mismatch_files_;
 };
 
 } // namespace adl::loader_core

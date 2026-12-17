@@ -44,7 +44,7 @@ is one:
 | `status files lost` | The counter of the target's status files skipped a number, so some status files did not arrive. This is not an error by itself |
 | `status file repeated`, `status file out of order` | A status file arrived twice, or an old status file arrived after a newer one. The loader ignores it |
 | `status file transfer failed` | The transfer of 1 status file failed. The loader continues |
-| `checksum did not match` | The check value of a file that the loader received is not the same as the check value that the target sent with it. This does not fail the transfer by itself. Do not trust the file |
+| `checksum did not match` | The check value of a file that the loader received is not the same as the check value that the target sent with it. The standard has the loader keep the file and not fail the transfer. The loader ends a download with the outcome "completed, 1 file with a wrong checksum", a failure, so that you do not take the download for a good one. Do not trust the file |
 | `checksum algorithm not supported` | The target used a check value that the loader cannot calculate |
 | `file not available` (n s) | The target is not ready to give the file. It asks the loader to try again after n seconds |
 | `request refused` | The target refused a request |
@@ -60,7 +60,7 @@ The outcome of an operation is one of these. It shows in the receipt and in `Fin
 
 | Outcome | Meaning |
 | --- | --- |
-| completed | The target said that it finished without error. An *Upload* can have a failed load, or a *Download* can have a failed or missing file. Then the loader shows a failure: "completed, 1 load failed" or "completed, 1 file missing" |
+| completed | The target said that it finished without error. An *Upload* can have a failed load, or a *Download* can have a failed or missing file. Then the loader shows a failure: "completed, 1 load failed" or "completed, 1 file missing". A *Download* in which every file came and the check value of a file did not match is also a failure: "completed, 1 file with a wrong checksum". The detail names the files ("The checksum of these files did not match: A.BIN. The files were kept."), and the files are in the download folder |
 | denied by the target | The target refused the operation (status 0x1000) |
 | not supported by the target | The target does not do this operation (0x1002) |
 | aborted by the operator | You pressed **Abort**. The detail says whether the target confirmed that it stopped |
