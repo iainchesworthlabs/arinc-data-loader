@@ -270,7 +270,7 @@
   of the purpose `companion`, and there will be none: the keys that sign companions are in a signed list
   (`adl/licence/companion_keys.hpp`, namespace `adl::licence::companion_keys`), two files, `companion-keys.json` and
   `companion-keys.sig`, with the purpose `companion-keys`. A key of the purpose `companion-root` signs the list, and
-  `builtin_root_keys()` holds those keys (none yet: the owner makes two). The library reads and writes the list, its payload and
+  `builtin_root_keys()` holds those keys (`root-a` and `root-b`). The library reads and writes the list, its payload and
   the file of the highest serial seen, and checks the two files over bytes (`check_key_list`). A key is added, rotated and
   withdrawn by a new list, with no new release; only a root key needs a release. The answer of the check is a reason
   (`list_missing`, `signature_missing`, `unreadable`, `needs_newer_window`, `signature_invalid`, `root_key_withdrawn`,

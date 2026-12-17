@@ -41,8 +41,8 @@ signed list gives, and no other file is there. The loader checks again each time
 file once more just before it starts it. A tool that was changed after it was signed is not started. The loader runs each tool
 once with `--version` and compares what it says with the list.
 
-A release of the loader holds no key for Pro packages until the owner adds one. Until then the loader looks for nothing and says
-nothing.
+A release of the loader holds two keys that sign the list of signing keys. With no Pro package on the computer, the loader looks
+for nothing and says nothing.
 
 ## The keys that sign Pro tools
 

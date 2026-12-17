@@ -290,9 +290,8 @@ the companions of `docs/plan/companion-seam.md`, which is not published; the gui
         +--- CompanionModel::stop() -> Runner::stop()  (the first press asks, the second ends)
 ```
 
-- **A search is made when the window starts and when the person asks.** It has no key to look for until the owner adds the two
-  keys of the purpose `companion-root` to `libs/licence/src/trusted_keys.cpp` (`builtin_root_keys()`), and then it looks at nothing
-  and says nothing. With a root key the worker finds the signed list of signing keys (`companion::choose_key_list`: a companion's
+- **A search is made when the window starts and when the person asks.** A release holds the two keys of the purpose `companion-root` (`builtin_root_keys()` in
+  `libs/licence/src/trusted_keys.cpp`), and with no Pro tools on the computer the search finds nothing and says nothing. The worker finds the signed list of signing keys (`companion::choose_key_list`: a companion's
   folder and the user's data folder, the highest serial), gives its keys to the search and to the runner, and chooses again for
   each call. It remembers the highest serial in `companion-keys-seen.json`, as the licence clock is kept. With no valid list the
   companions that are there are listed as `keys_unavailable`. `CompanionEnvironment::keys` is used only when there is no root key,
