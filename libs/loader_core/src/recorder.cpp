@@ -91,6 +91,9 @@ void append_description(std::string& line, std::string_view description)
     case Notice::port_option_ignored:
         line += " (port " + number(value) + ")";
         break;
+    case Notice::checksum_unsupported:
+        line += " (algorithm " + number(value) + ")";
+        break;
     case Notice::transfer_failed:
     case Notice::status_file_failed:
         // The value is how the transfer ended (a TransferOutcome); a number that is no outcome is left out.
@@ -102,7 +105,6 @@ void append_description(std::string& line, std::string_view description)
     case Notice::status_duplicate:
     case Notice::status_stale:
     case Notice::checksum_mismatch:
-    case Notice::checksum_unsupported:
     case Notice::request_refused:
     case Notice::option_fallback:
         break;

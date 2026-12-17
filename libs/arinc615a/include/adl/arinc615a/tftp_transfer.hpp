@@ -114,6 +114,8 @@ struct TransferResult
     IoError io_error = IoError::io_error;                         // local_error
     std::uint64_t bytes = 0; // bytes received, or sent (and acknowledged, once succeeded)
     ChecksumVerdict checksum = ChecksumVerdict::not_given;
+    // When `checksum` is unsupported: the number of the algorithm the peer named.
+    std::uint32_t unsupported_checksum = 0;
     // The peer took the "port" option we sent. A peer that leaves it out of its OACK has
     // refused it (5.3.2.3.8.6), and will go on using port 59 for its own requests.
     bool port_acknowledged = false;

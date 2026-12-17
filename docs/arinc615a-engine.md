@@ -127,7 +127,11 @@ transfer:
 - **The checksum never fails a transfer** (5.3.2.3.8.5). If the transfer can calculate the algorithm, it
   acknowledges the `checksum_<n>` option of a write request. The transfer calculates the value as the blocks
   arrive (`ChecksumVerifier`). It reports the verdict (`matched`, `mismatched`, `not_given`, `unsupported`) with
-  the file. The transfer handles a file that did not match in the same way as a file that did match. The engine
+  the file. A `checksum_<n>` option for an algorithm that the library does not know (`<n>` is not 1 to 5) is an
+  option that is not known: the transfer leaves it out of the OACK and does not fail. It keeps the number
+  (`TransferOptions::unsupported_checksum`) and the file's verdict is `unsupported`. The engine then raises the
+  notice `checksum_unsupported` with the number as its value, so that the operator is told the file was not
+  checked. The transfer handles a file that did not match in the same way as a file that did match. The engine
   counts the files that did not match (`Outcome::checksum_mismatches`) and still ends with `completed`. What
   the programs make of the count is not the engine's business: `run_operation` (`libs/loader_core`) gives a
   download that completed with every file and a count above 0 the reason `checksum_mismatch`, and `adl_load` ends

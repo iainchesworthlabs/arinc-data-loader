@@ -305,7 +305,7 @@ void SimTarget::on_init_served()
 
 std::optional<ChecksumOption> SimTarget::checksum_for(const Bytes& content) const
 {
-    if (plan_.checksum == ChecksumMode::none)
+    if (plan_.checksum == ChecksumMode::none || plan_.checksum == ChecksumMode::unknown_algorithm)
     {
         return std::nullopt;
     }
@@ -366,6 +366,10 @@ void SimTarget::write_file(const std::string& name, Bytes content, std::size_t b
     request.content = std::move(content);
     request.block_size = block_size;
     request.checksum = checksum;
+    if (plan_.checksum == ChecksumMode::unknown_algorithm)
+    {
+        request.unknown_checksum_algorithm = plan_.unknown_checksum_algorithm;
+    }
     transfer.start_client(loader_, std::move(request));
 }
 

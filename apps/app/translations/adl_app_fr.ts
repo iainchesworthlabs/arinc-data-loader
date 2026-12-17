@@ -2439,6 +2439,11 @@
         <source> (port %1)</source>
         <translation> (port %1)</translation>
     </message>
+    <message>
+        <location line="+3"/>
+        <source> (algorithm %1)</source>
+        <translation> (algorithme %1)</translation>
+    </message>
 </context>
 <context>
     <name>adl::app::CompanionModel</name>

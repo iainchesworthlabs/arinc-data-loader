@@ -891,6 +891,28 @@ TEST_CASE("every algorithm the library can calculate is checked", "[engine][tftp
     }
 }
 
+TEST_CASE("a checksum option for an algorithm that is not known is not acknowledged, and is told",
+          "[engine][tftp-transfer][checksum]")
+{
+    Direct direct;
+    MemorySink sink;
+    const std::array options = {TftpOption{"blksize", "1024"}, TftpOption{"checksum_77", "1234"}};
+    const TftpRequest request{TftpRequest::Kind::write, "FILE.BIN", options};
+    direct.transfer.accept_write(direct.now, peer, request, sink, settings_for(1024));
+    const auto oack = direct.take_packet();
+    REQUIRE(oack);
+    const auto* ack = std::get_if<TftpOptionAck>(&*oack);
+    REQUIRE(ack != nullptr);
+    CHECK(find_option(ack->options, "blksize").has_value());
+    CHECK_FALSE(find_option(ack->options, "checksum_77").has_value()); // an option that is not known is left out
+    direct.feed(TftpData{1, Bytes(10, std::byte{1})});
+    // The file is received all the same, and the verdict says that nothing was checked, and by which number.
+    CHECK(direct.transfer.result().outcome == TransferOutcome::succeeded);
+    CHECK(sink.bytes == Bytes(10, std::byte{1}));
+    CHECK(direct.transfer.result().checksum == ChecksumVerdict::unsupported);
+    CHECK(direct.transfer.result().unsupported_checksum == 77);
+}
+
 TEST_CASE("a file with no checksum option has no verdict", "[engine][tftp-transfer][checksum]")
 {
     Direct direct;
