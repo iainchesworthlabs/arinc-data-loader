@@ -267,6 +267,11 @@
    "new": "guide/preferences/"
   },
   {
+   "old": null,
+   "src": "user-guide/pro-tools.md",
+   "new": "guide/pro-tools/"
+  },
+  {
    "old": "user-guide/troubleshooting/",
    "src": "user-guide/troubleshooting.md",
    "new": "guide/troubleshooting/"
