@@ -210,6 +210,16 @@ file, and each row has a test or says why not (`n/a`, `by construction`, or `as`
 are no requirement identifiers yet; the section number is the identifier ([the plan](plan/traceability.md)). It runs in `docs-site` and as the CTest
 test `docs.traceability`.
 
+### The requirement tags
+
+`tools/ci/check_tor_tags.py` holds the Catch2 test cases to the requirements table of the qualification draft
+(`docs/plan/assurance-drafts/03-requirements/tool-operational-requirements.md`). A test case that a row names in its "Checked by" cell
+carries the tag `[ADL-TOR-nnn]` of that row. The check fails when a named test case lacks its tag, when a tag is not an identifier of the
+table, and when a tag sits on a test case that its row does not name (a test case that was renamed, for example). A name in quotes that is not
+a test case, such as the title of a section of a page, is ignored. A test name that is in two files is told apart by the last test file that
+the cell names before it. QtTest functions and CTest tests cannot carry a tag, so they stay named in the table only; `--report` lists the
+requirements that no Catch2 test case checks. It runs in `docs-site` and as the CTest test `docs.tor_tags`. Its own test is `ci.check_tor_tags`.
+
 ### Links out of `docs/`
 
 A page may link to the README, the changelog or a source file with a relative link (`../README.md`), which works on GitHub. The site has no
@@ -225,8 +235,8 @@ gives an app's icon (`/adl/icon.svg`).
 `.github/actions/docs-site` installs MkDocs from the hash-locked `.github/requirements/docs.txt`
 (`uv pip install --require-hashes --no-build`), builds strictly, and checks the result: the home page and the user's guide exist, no PDF,
 a minimum number of pages, and then the four checks of this section (`check_site_kit.py`, `check_site_address.py`, `check_site_layout.py`,
-`check_site_pages.py`). It then runs the three checks of the pages against the code and the tests (`check_messages.py`, `check_claims.py`
-and `check_traceability.py`), except on the branch `site`: those three read files that the site does not hold, and on `site` those files
+`check_site_pages.py`). It then runs the four checks of the pages against the code and the tests (`check_messages.py`, `check_claims.py`,
+`check_traceability.py` and `check_tor_tags.py`), except on the branch `site`: those four read files that the site does not hold, and on `site` those files
 are at the last release ([Publishing the site between releases](#publishing-the-site-between-releases)). Three workflows use it, so they
 cannot disagree:
 
@@ -318,9 +328,9 @@ How the list was decided: it is what the build of `docs.yml` reads, and nothing 
 
 - The build reads `docs/`, `mkdocs.yml`, the hooks and the theme in `tools/docs/`, and the pinned MkDocs install. The action
   `docs-site` and the four `check_site_*.py` checks run after it. They read the same files.
-- `check_messages.py`, `check_claims.py` and `check_traceability.py` are not site files. They read the code, the tests, `README.md`,
+- `check_messages.py`, `check_claims.py`, `check_traceability.py` and `check_tor_tags.py` are not site files. They read the code, the tests, `README.md`,
   `CHANGELOG.md` and the changelog fragments. On `site` those files are at the last release, and a page that is right can fail a check
-  against old code. So `docs-site` skips these three checks on a build of the branch `site` only. They run for the same pages on every pull
+  against old code. So `docs-site` skips these four checks on a build of the branch `site` only. They run for the same pages on every pull
   request and on a release.
 - The build also reads three files that are not site files: `CMakeLists.txt` for the version, `packaging/linux/icons/adl_app.svg` for
   the icon, and the files that the pages link to outside `docs/`. They stay at the last release, so the version on the site is the
@@ -389,7 +399,7 @@ and says so. A pre-release moves nothing. See [Releasing](releasing.md#publish-t
 - *`site` has a commit that you want gone.* Do not force the branch: the ruleset refuses it. Publish a correction on top instead.
 
 `tools/ci/test_publish_site.py` tests the wiring: the list, the paths of the trigger and `plan.json` agree, the deploy waits for the
-guard, only a final release moves `site`, the build of `site` skips the three checks, and the three calls name the same commit of
+guard, only a final release moves `site`, the build of `site` skips the four checks, and the three calls name the same commit of
 `icl-common-infra`. The tests of what the publish and the guard do with a repository are in `icl-common-infra`. The workflows run only
 on GitHub.
 

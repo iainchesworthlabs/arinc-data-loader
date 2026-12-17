@@ -52,7 +52,7 @@ Result<T> decode_as(std::span<const std::byte> bytes)
 
 } // namespace
 
-TEST_CASE("the TFTP requests are the ones written independently", "[golden615a][tftp]")
+TEST_CASE("the TFTP requests are the ones written independently", "[golden615a][tftp][ADL-TOR-102]")
 {
     agrees(sample::rrq_lui(), golden::rrq_lui_hex, decode_as<TftpRequest>);
     agrees(sample::rrq_checksum(), golden::rrq_checksum_hex, decode_as<TftpRequest>);
@@ -109,7 +109,7 @@ TEST_CASE("the options the builder writes are the ones written independently", "
           from_hex(golden::rrq_lui_hex));
 }
 
-TEST_CASE("the FIND packets are the ones written independently", "[golden615a][find]")
+TEST_CASE("the FIND packets are the ones written independently", "[golden615a][find][ADL-TOR-102]")
 {
     std::array<std::byte, 8> out{};
     REQUIRE(encode_find_request(out).value() == 4);
@@ -129,21 +129,22 @@ TEST_CASE("the .LCI, .LUI, .LND and .LNO are the ones written independently", "[
     agrees(sample::initialization_denied(), golden::initialization_denied_hex, decode_initialization_file);
 }
 
-TEST_CASE("the .LCL and .LCS are the ones written independently", "[golden615a][protocol-files]")
+TEST_CASE("the .LCL and .LCS are the ones written independently", "[golden615a][protocol-files][ADL-TOR-102]")
 {
     agrees(sample::configuration_list(), golden::configuration_list_hex, decode_configuration_list);
     agrees(sample::configuration_status(), golden::configuration_status_hex, decode_configuration_status);
     agrees(sample::configuration_status_idle(), golden::configuration_status_idle_hex, decode_configuration_status);
 }
 
-TEST_CASE("the .LUR and .LUS are the ones written independently", "[golden615a][protocol-files]")
+TEST_CASE("the .LUR and .LUS are the ones written independently", "[golden615a][protocol-files][ADL-TOR-102]")
 {
     agrees(sample::upload_request(), golden::upload_request_hex, decode_upload_request);
     agrees(sample::upload_status(), golden::upload_status_hex, decode_upload_status);
     agrees(sample::upload_status_start(), golden::upload_status_start_hex, decode_upload_status);
 }
 
-TEST_CASE("the .LNR, .LNS, .LNL and .LNA are the ones written independently", "[golden615a][protocol-files]")
+TEST_CASE("the .LNR, .LNS, .LNL and .LNA are the ones written independently",
+          "[golden615a][protocol-files][ADL-TOR-102]")
 {
     agrees(sample::download_request(), golden::download_request_hex, decode_download_request);
     agrees(sample::download_status(), golden::download_status_hex, decode_download_status);

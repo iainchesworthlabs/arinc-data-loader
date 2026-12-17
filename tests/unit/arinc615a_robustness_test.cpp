@@ -165,7 +165,7 @@ TEST_CASE("every good packet and file is accepted", "[robustness615a]")
     }
 }
 
-TEST_CASE("every decoder refuses every truncation that cannot be whole", "[robustness615a]")
+TEST_CASE("every decoder refuses every truncation that cannot be whole", "[robustness615a][ADL-TOR-101]")
 {
     for (const Subject& subject : subjects())
     {
@@ -223,7 +223,7 @@ TEST_CASE("a DATA packet is whole from its four-byte header", "[robustness615a]"
     }
 }
 
-TEST_CASE("every decoder survives every single-bit change of a good one", "[robustness615a]")
+TEST_CASE("every decoder survives every single-bit change of a good one", "[robustness615a][ADL-TOR-101]")
 {
     for (const Subject& subject : subjects())
     {
@@ -314,7 +314,7 @@ TEST_CASE("every decoder survives a good one with bytes inserted or removed", "[
     }
 }
 
-TEST_CASE("every decoder survives random bytes", "[robustness615a]")
+TEST_CASE("every decoder survives random bytes", "[robustness615a][ADL-TOR-101]")
 {
     std::mt19937 random{617};
     for (const Subject& subject : subjects())
@@ -372,7 +372,7 @@ TEST_CASE("every decoder survives random bytes behind a valid beginning", "[robu
     }
 }
 
-TEST_CASE("a hostile count or length cannot make a decoder read or do much", "[robustness615a]")
+TEST_CASE("a hostile count or length cannot make a decoder read or do much", "[robustness615a][ADL-TOR-101]")
 {
     // 65535 entries claimed in a file of a few bytes.
     for (const char* hex : {"0000000a 4134 ffff 00000000", "0000001a 4134 0001 00 0000 0000 0000 202030 ffff"})

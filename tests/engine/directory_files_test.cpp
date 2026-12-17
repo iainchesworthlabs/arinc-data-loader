@@ -27,7 +27,7 @@ std::vector<std::byte> bytes_of(std::string_view text)
 
 } // namespace
 
-TEST_CASE("only plain names are safe", "[engine][files]")
+TEST_CASE("only plain names are safe", "[engine][files][ADL-TOR-081]")
 {
     CHECK(is_safe_file_name("APP.LUP"));
     CHECK(is_safe_file_name("HNPFMS_L.LCS"));
@@ -104,7 +104,7 @@ TEST_CASE("a source holds a limited number of files open", "[engine][files]")
     CHECK(again->handle == handles[3]);
 }
 
-TEST_CASE("a sink makes a file when it is complete and not before", "[engine][files]")
+TEST_CASE("a sink makes a file when it is complete and not before", "[engine][files][ADL-TOR-080]")
 {
     adl::fake::MemoryFileSystem files;
     REQUIRE(files.make_directory("/down"));
@@ -121,7 +121,7 @@ TEST_CASE("a sink makes a file when it is complete and not before", "[engine][fi
     CHECK_FALSE(files.get("/down/A.BIN.part"));
 }
 
-TEST_CASE("a sink leaves nothing behind for a transfer that failed", "[engine][files]")
+TEST_CASE("a sink leaves nothing behind for a transfer that failed", "[engine][files][ADL-TOR-080]")
 {
     adl::fake::MemoryFileSystem files;
     REQUIRE(files.make_directory("/down"));
@@ -136,7 +136,7 @@ TEST_CASE("a sink leaves nothing behind for a transfer that failed", "[engine][f
     CHECK(sink.open("A.BIN", std::nullopt));
 }
 
-TEST_CASE("a sink never overwrites and refuses what is not a name", "[engine][files]")
+TEST_CASE("a sink never overwrites and refuses what is not a name", "[engine][files][ADL-TOR-080]")
 {
     adl::fake::MemoryFileSystem files;
     REQUIRE(files.make_directory("/down"));
@@ -193,7 +193,7 @@ TEST_CASE("a handle that is not open is refused", "[engine][files]")
 
 // The target chooses the names of an operator defined download, so none of the names a host
 // treats specially may reach the file system, whichever host this is: the directory is portable.
-TEST_CASE("names a host treats specially are not safe", "[engine][files]")
+TEST_CASE("names a host treats specially are not safe", "[engine][files][ADL-TOR-081]")
 {
     for (const std::string_view bad :
          {"a:b", "a:b:$DATA", "file.txt::$DATA", "C:x", "NUL", "nul.txt", "CON", "con.log", "PRN", "AUX", "COM1",
@@ -212,7 +212,7 @@ TEST_CASE("names a host treats specially are not safe", "[engine][files]")
     }
 }
 
-TEST_CASE("a sink writes nothing under a name a host treats specially", "[engine][files]")
+TEST_CASE("a sink writes nothing under a name a host treats specially", "[engine][files][ADL-TOR-081]")
 {
     adl::fake::MemoryFileSystem files;
     REQUIRE(files.make_directory("/dl"));

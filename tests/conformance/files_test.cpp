@@ -58,7 +58,7 @@ void write_file(FileSystem& files, const std::string& path, const std::vector<st
 
 } // namespace
 
-TEST_CASE("a file written is read back at any offset", "[platform][conformance][files]")
+TEST_CASE("a file written is read back at any offset", "[platform][conformance][files][ADL-TOR-120]")
 {
     const auto kind = GENERATE(HostKind::fake, HostKind::real);
     CAPTURE(kind);
@@ -147,7 +147,7 @@ TEST_CASE("an empty file is a file", "[platform][conformance][files]")
     CHECK((*in)->read_at(0, {&one, 1}).value() == 0);
 }
 
-TEST_CASE("a file crosses the largest TFTP block size and back", "[platform][conformance][files]")
+TEST_CASE("a file crosses the largest TFTP block size and back", "[platform][conformance][files][ADL-TOR-120]")
 {
     const auto kind = GENERATE(HostKind::fake, HostKind::real);
     CAPTURE(kind);
@@ -184,7 +184,7 @@ TEST_CASE("a file crosses the largest TFTP block size and back", "[platform][con
     CHECK(joined == content);
 }
 
-TEST_CASE("creating a file does not overwrite unless asked", "[platform][conformance][files]")
+TEST_CASE("creating a file does not overwrite unless asked", "[platform][conformance][files][ADL-TOR-122]")
 {
     const auto kind = GENERATE(HostKind::fake, HostKind::real);
     CAPTURE(kind);
@@ -426,7 +426,7 @@ TEST_CASE("names with spaces and non-ASCII characters work", "[platform][conform
     CHECK(found.contains(name));
 }
 
-TEST_CASE("a failed write reports an error and not a partial success", "[platform][conformance][files]")
+TEST_CASE("a failed write reports an error and not a partial success", "[platform][conformance][files][ADL-TOR-121]")
 {
     // Only the fake can fill its storage; what a real disk does when full is not
     // something a test should provoke. The contract it is held to is all or an error.

@@ -573,7 +573,8 @@ TEST_CASE("user defined data is up to 255 bytes after its length", "[protocol-fi
 
 // What another implementation's data loader sent for these two files, without and with user
 // defined data: Thomas Vogt's ARINC 615A tool suite, commit 44f816d, captured on 2026-12-10.
-TEST_CASE("a download request from another implementation is read, and written the same", "[protocol-files]")
+TEST_CASE("a download request from another implementation is read, and written the same",
+          "[protocol-files][ADL-TOR-103]")
 {
     const std::array files = {FileRequest{"SELFTEST.LUP"}, FileRequest{"NOTES.TXT"}};
     SECTION("with no user defined data")
@@ -641,7 +642,8 @@ TEST_CASE("a list can be walked more than once", "[protocol-files]")
 
 // ---- Buffers ---------------------------------------------------------------------------
 
-TEST_CASE("every encoder reports a buffer that is too small and writes nothing past it", "[protocol-files]")
+TEST_CASE("every encoder reports a buffer that is too small and writes nothing past it",
+          "[protocol-files][ADL-TOR-100]")
 {
     const auto check = [](const auto& file, auto encode)
     {

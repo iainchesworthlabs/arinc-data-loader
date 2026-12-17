@@ -91,7 +91,7 @@ struct Direct
 
 // ---- Whole transfers across the link --------------------------------------------------------
 
-TEST_CASE("a file is read whatever its size and block size", "[engine][tftp-transfer]")
+TEST_CASE("a file is read whatever its size and block size", "[engine][tftp-transfer][ADL-TOR-073]")
 {
     for (const std::size_t size : {0U, 1U, 7U, 8U, 511U, 512U, 513U, 1023U, 1024U, 1025U, 5000U, 10240U})
     {
@@ -125,7 +125,7 @@ TEST_CASE("a file is read whatever its size and block size", "[engine][tftp-tran
     }
 }
 
-TEST_CASE("a file is written whatever its size and block size", "[engine][tftp-transfer]")
+TEST_CASE("a file is written whatever its size and block size", "[engine][tftp-transfer][ADL-TOR-073]")
 {
     for (const std::size_t size : {0U, 1U, 8U, 511U, 512U, 513U, 1024U, 5000U})
     {
@@ -191,7 +191,7 @@ TEST_CASE("the largest block size works", "[engine][tftp-transfer]")
     CHECK(sink.bytes == source.bytes);
 }
 
-TEST_CASE("block numbers go 65535 and then 1, and never 0", "[engine][tftp-transfer][wrap]")
+TEST_CASE("block numbers go 65535 and then 1, and never 0", "[engine][tftp-transfer][wrap][ADL-TOR-074]")
 {
     TransferPair pair;
     // 8 byte blocks: 65540 full ones and a short one is past the wrap by a few blocks.
@@ -232,7 +232,7 @@ TEST_CASE("block numbers go 65535 and then 1, and never 0", "[engine][tftp-trans
     CHECK(ack_blocks[65536] == 1);
 }
 
-TEST_CASE("a file is written across the wrap too", "[engine][tftp-transfer][wrap]")
+TEST_CASE("a file is written across the wrap too", "[engine][tftp-transfer][wrap][ADL-TOR-074]")
 {
     TransferPair pair;
     MemorySource source(pattern(8U * 65540U + 8U)); // an exact multiple: an empty last block
@@ -250,7 +250,7 @@ TEST_CASE("a file is written across the wrap too", "[engine][tftp-transfer][wrap
 
 // ---- Faults on the link -----------------------------------------------------------------------
 
-TEST_CASE("duplicated datagrams never make a sender resend a block", "[engine][tftp-transfer][sas]")
+TEST_CASE("duplicated datagrams never make a sender resend a block", "[engine][tftp-transfer][sas][ADL-TOR-076]")
 {
     // Attachment 4, 4-3.3: every datagram arrives twice, so every ACK does. A sender that
     // answered a duplicate ACK with the block again would send each block twice or more.
@@ -285,7 +285,7 @@ TEST_CASE("duplicated datagrams never make a sender resend a block", "[engine][t
     }
 }
 
-TEST_CASE("a duplicate ACK is ignored by the sender", "[engine][tftp-transfer][sas]")
+TEST_CASE("a duplicate ACK is ignored by the sender", "[engine][tftp-transfer][sas][ADL-TOR-076]")
 {
     Direct direct;
     MemorySource source(pattern(2000));
@@ -313,7 +313,8 @@ TEST_CASE("a duplicate ACK is ignored by the sender", "[engine][tftp-transfer][s
     CHECK(direct.transfer.result().outcome == TransferOutcome::running);
 }
 
-TEST_CASE("loss, duplication and reordering still deliver the file or fail cleanly", "[engine][tftp-transfer][faults]")
+TEST_CASE("loss, duplication and reordering still deliver the file or fail cleanly",
+          "[engine][tftp-transfer][faults][ADL-TOR-073]")
 {
     unsigned succeeded = 0;
     unsigned failed = 0;
@@ -363,7 +364,7 @@ TEST_CASE("loss, duplication and reordering still deliver the file or fail clean
     CHECK(succeeded + failed == 120);
 }
 
-TEST_CASE("reordered datagrams do not corrupt a transfer", "[engine][tftp-transfer][faults]")
+TEST_CASE("reordered datagrams do not corrupt a transfer", "[engine][tftp-transfer][faults][ADL-TOR-073]")
 {
     for (std::uint64_t seed = 1; seed <= 20; ++seed)
     {
@@ -387,7 +388,7 @@ TEST_CASE("reordered datagrams do not corrupt a transfer", "[engine][tftp-transf
 // ---- Time-outs ----------------------------------------------------------------------------------
 
 TEST_CASE("a request nobody answers is sent twice and then fails after four seconds",
-          "[engine][tftp-transfer][timeout]")
+          "[engine][tftp-transfer][timeout][ADL-TOR-077]")
 {
     TransferPair pair;
     MemorySink sink;
@@ -785,7 +786,7 @@ TEST_CASE("a read request's size is answered with the file's size", "[engine][tf
 // ---- The size and the checksum of what arrives
 // ----------------------------------------------------
 
-TEST_CASE("a transfer size that is not what arrives fails the transfer", "[engine][tftp-transfer][tsize]")
+TEST_CASE("a transfer size that is not what arrives fails the transfer", "[engine][tftp-transfer][tsize][ADL-TOR-075]")
 {
     for (const std::uint64_t announced : {std::uint64_t{600}, std::uint64_t{1400}})
     {
@@ -836,7 +837,7 @@ ChecksumOption crc16_of(std::span<const std::byte> data, bool damage)
 
 } // namespace
 
-TEST_CASE("a checksum is verified and never fails the transfer", "[engine][tftp-transfer][checksum]")
+TEST_CASE("a checksum is verified and never fails the transfer", "[engine][tftp-transfer][checksum][ADL-TOR-083]")
 {
     for (const bool damage : {false, true})
     {
@@ -864,7 +865,7 @@ TEST_CASE("a checksum is verified and never fails the transfer", "[engine][tftp-
     }
 }
 
-TEST_CASE("every algorithm the library can calculate is checked", "[engine][tftp-transfer][checksum]")
+TEST_CASE("every algorithm the library can calculate is checked", "[engine][tftp-transfer][checksum][ADL-TOR-083]")
 {
     using adl::arinc665::CheckValueType;
     const Bytes content = pattern(333, 4);

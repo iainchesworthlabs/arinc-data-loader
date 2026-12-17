@@ -95,7 +95,7 @@ struct MockTarget
     }
 };
 
-TEST_CASE("FIND is answered with the configured identity", "[mock][find]")
+TEST_CASE("FIND is answered with the configured identity", "[mock][find][ADL-TOR-131]")
 {
     MockTarget target;
     std::array<FindTarget, 8> answers{};
@@ -159,7 +159,7 @@ TEST_CASE("a configuration list is encoded, or refused when it cannot be", "[moc
     CHECK_FALSE(encode_configuration(too_many));
 }
 
-TEST_CASE("an Information operation delivers the configuration", "[mock][information]")
+TEST_CASE("an Information operation delivers the configuration", "[mock][information][ADL-TOR-131]")
 {
     Config config;
     config.information = {adl::mock::HardwareItem{
@@ -209,7 +209,7 @@ TEST_CASE("a mock target that is not on port 59 is reached by a loader on 59", "
     CHECK(target.listener.contains("Information operation finished: completed"));
 }
 
-TEST_CASE("an Upload delivers every file byte for byte", "[mock][upload]")
+TEST_CASE("an Upload delivers every file byte for byte", "[mock][upload][ADL-TOR-130]")
 {
     MockTarget target;
     const adl::arinc665::Load load = make_load(30000, 7);
@@ -287,7 +287,7 @@ TEST_CASE("an Upload of two loads delivers both", "[mock][upload]")
     CHECK(target.listener.uploads[1].files.size() == 2);
 }
 
-TEST_CASE("a media defined Download writes the held files", "[mock][download]")
+TEST_CASE("a media defined Download writes the held files", "[mock][download][ADL-TOR-131]")
 {
     Config config;
     config.holds = {HeldFile{"F1.BIN", pattern(5000, 11), "file one"},
@@ -311,7 +311,7 @@ TEST_CASE("a media defined Download writes the held files", "[mock][download]")
     CHECK(target.listener.contains("Download (media defined) operation finished: completed"));
 }
 
-TEST_CASE("an operator defined Download serves only the chosen files", "[mock][download]")
+TEST_CASE("an operator defined Download serves only the chosen files", "[mock][download][ADL-TOR-131]")
 {
     Config config;
     config.holds = {HeldFile{"A.BIN", pattern(100, 21), "a"}, HeldFile{"B.BIN", pattern(200, 22), "b"}};

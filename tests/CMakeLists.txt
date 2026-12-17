@@ -589,6 +589,15 @@ if(Python3_Interpreter_FOUND)
     add_test(NAME ci.check_traceability
         COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tools/ci/test_check_traceability.py")
     set_tests_properties(ci.check_traceability PROPERTIES LABELS "system")
+
+    # The requirement tags of the test cases match the requirements table (tools/ci/check_tor_tags.py).
+    add_test(NAME docs.tor_tags
+        COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tools/ci/check_tor_tags.py"
+            --root "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(docs.tor_tags PROPERTIES LABELS "system")
+    add_test(NAME ci.check_tor_tags
+        COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tools/ci/test_check_tor_tags.py")
+    set_tests_properties(ci.check_tor_tags PROPERTIES LABELS "system")
 endif()
 
 # The program that writes the sample media sets: it runs on a directory of its

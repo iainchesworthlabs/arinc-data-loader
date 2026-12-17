@@ -169,7 +169,7 @@ std::vector<MediaMember> sample_members()
 
 } // namespace
 
-TEST_CASE("every sample media set survives a trip through a directory tree", "[media-tree]")
+TEST_CASE("every sample media set survives a trip through a directory tree", "[media-tree][ADL-TOR-030]")
 {
     for (const adl::samples::Scenario& scenario : adl::samples::scenarios())
     {
@@ -197,7 +197,7 @@ TEST_CASE("every sample media set survives a trip through a directory tree", "[m
     }
 }
 
-TEST_CASE("each member is a directory and each pathname a path below it", "[media-tree]")
+TEST_CASE("each member is a directory and each pathname a path below it", "[media-tree][ADL-TOR-030]")
 {
     TempDir dir;
     const auto members = build_media_set(adl::samples::sample_media_set_spec().value()).value();
@@ -267,7 +267,7 @@ TEST_CASE("empty files and nested directories round trip", "[media-tree]")
     CHECK(read->at(1).sequence_number == 3); // the member numbers are kept, gaps and all
 }
 
-TEST_CASE("binary content is kept byte for byte", "[media-tree]")
+TEST_CASE("binary content is kept byte for byte", "[media-tree][ADL-TOR-030]")
 {
     TempDir dir;
     const auto content = adl::test::ascending(); // includes 0x0A, 0x0D and 0x1A
@@ -278,7 +278,7 @@ TEST_CASE("binary content is kept byte for byte", "[media-tree]")
     CHECK(read_media_set_tree(dir.path()).value()[0].files[0].bytes == content);
 }
 
-TEST_CASE("a file that cannot be written leaves nothing behind", "[media-tree]")
+TEST_CASE("a file that cannot be written leaves nothing behind", "[media-tree][ADL-TOR-033]")
 {
     TempDir dir;
     const fs::path root = dir.path() / "tree";
@@ -297,7 +297,7 @@ TEST_CASE("a file that cannot be written leaves nothing behind", "[media-tree]")
 // A write that stops part of the way (a full disk, a name the file system refuses) must not leave
 // the first members behind as if they were a set. A name longer than any file system takes is a
 // failure that is the same on every platform, and arrives after the first member is written.
-TEST_CASE("a write that fails part of the way removes what it made", "[media-tree]")
+TEST_CASE("a write that fails part of the way removes what it made", "[media-tree][ADL-TOR-033]")
 {
     const std::vector<MediaMember> members = {
         member_with(1, {file_at("\\", "GOOD.BIN"), file_at("\\a\\b\\", "DEEP.BIN")}),
@@ -350,7 +350,7 @@ TEST_CASE("a write that fails part of the way removes what it made", "[media-tre
     }
 }
 
-TEST_CASE("names that are not usable on every platform are refused", "[media-tree]")
+TEST_CASE("names that are not usable on every platform are refused", "[media-tree][ADL-TOR-031]")
 {
     const auto error_for = [](const MediaFile& file)
     {
@@ -436,7 +436,7 @@ TEST_CASE("the same name in different directories is two files", "[media-tree]")
     CHECK(same_members(read_media_set_tree(dir.path()).value(), sorted(members)));
 }
 
-TEST_CASE("a tree is never written over", "[media-tree]")
+TEST_CASE("a tree is never written over", "[media-tree][ADL-TOR-032]")
 {
     TempDir dir;
     const std::vector<MediaMember> members = {member_with(1, {file_at("\\", "NEW.BIN", "new")})};
@@ -577,7 +577,7 @@ TEST_CASE("directories without files leave nothing in a member", "[media-tree]")
     CHECK((*read)[1].files.empty());
 }
 
-TEST_CASE("a link in a tree is refused, not followed", "[media-tree]")
+TEST_CASE("a link in a tree is refused, not followed", "[media-tree][ADL-TOR-032]")
 {
     TempDir dir;
     TempDir elsewhere;
@@ -763,7 +763,7 @@ TEST_CASE("the text of a name that is refused is read as UTF-8 into the failure'
     }
 }
 
-TEST_CASE("damage done to a file on the disk is found when the set is read", "[media-tree]")
+TEST_CASE("damage done to a file on the disk is found when the set is read", "[media-tree][ADL-TOR-034]")
 {
     TempDir dir;
     const auto members = build_media_set(adl::samples::sample_media_set_spec().value()).value();

@@ -47,12 +47,12 @@ std::string problem_at(const SetPlan& plan, const std::string& where)
 
 } // namespace
 
-TEST_CASE("validate: a good plan has no problem", "[validate]")
+TEST_CASE("validate: a good plan has no problem", "[validate][ADL-TOR-043]")
 {
     CHECK(validate(good_plan()).empty());
 }
 
-TEST_CASE("validate: the media set", "[validate]")
+TEST_CASE("validate: the media set", "[validate][ADL-TOR-043]")
 {
     SetPlan plan = good_plan();
     plan.part_number.clear();
@@ -71,7 +71,7 @@ TEST_CASE("validate: the media set", "[validate]")
     CHECK(problem_at(plan, "loads") == "the set has no load");
 }
 
-TEST_CASE("validate: a load", "[validate]")
+TEST_CASE("validate: a load", "[validate][ADL-TOR-043]")
 {
     SetPlan plan = good_plan();
     plan.loads[0].part_number = "not a part number";
@@ -94,7 +94,7 @@ TEST_CASE("validate: a load", "[validate]")
     CHECK(problem_at(plan, "loads[0].target_hardware_ids[0]").empty());
 }
 
-TEST_CASE("validate: the files of a load", "[validate]")
+TEST_CASE("validate: the files of a load", "[validate][ADL-TOR-043]")
 {
     SetPlan plan = good_plan();
     plan.loads[0].files[0].name = "bad name.bin";

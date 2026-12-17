@@ -17,7 +17,7 @@ using namespace adl::arinc665;
 using adl::test::from_hex;
 namespace golden = adl::test::golden;
 
-TEST_CASE("the header file is the one written independently", "[golden]")
+TEST_CASE("the header file is the one written independently", "[golden][ADL-TOR-013]")
 {
     const auto load = adl::test::sample_load();
 
@@ -39,7 +39,7 @@ TEST_CASE("the independently written header file reads back as the sample", "[go
     CHECK(header->user_defined_data == from_hex("DEADBEEF"));
 }
 
-TEST_CASE("the batch file is the one written independently", "[golden]")
+TEST_CASE("the batch file is the one written independently", "[golden][ADL-TOR-015]")
 {
     const auto bytes = encode_batch_file(adl::test::sample_batch());
 
@@ -51,7 +51,7 @@ TEST_CASE("the batch file is the one written independently", "[golden]")
     CHECK(*decoded == adl::test::sample_batch());
 }
 
-TEST_CASE("the media set's list files are the ones written independently", "[golden]")
+TEST_CASE("the media set's list files are the ones written independently", "[golden][ADL-TOR-025]")
 {
     const auto members = build_media_set(adl::test::sample_media_set_spec());
     REQUIRE(members.has_value());

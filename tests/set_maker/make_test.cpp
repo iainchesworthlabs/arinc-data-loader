@@ -86,7 +86,7 @@ public:
 
 } // namespace
 
-TEST_CASE("make_set: one load on one member is a set that the loader's own check accepts", "[make]")
+TEST_CASE("make_set: one load on one member is a set that the loader's own check accepts", "[make][ADL-TOR-040]")
 {
     adl::test::TempDir sources;
     adl::test::TempDir out;
@@ -136,7 +136,7 @@ TEST_CASE("make_set: one load on one member is a set that the loader's own check
                                                    "write", "written", "verified"});
 }
 
-TEST_CASE("make_set: the data files of several members are dealt out as the window does", "[make]")
+TEST_CASE("make_set: the data files of several members are dealt out as the window does", "[make][ADL-TOR-046]")
 {
     adl::test::TempDir sources;
     adl::test::TempDir out;
@@ -197,7 +197,7 @@ TEST_CASE("make_set: two loads and a batch", "[make]")
     CHECK(tree.contains("member_001/ACM4C01000200/APP.LUP"));
 }
 
-TEST_CASE("make_set: every check value type is recorded and verifies", "[make]")
+TEST_CASE("make_set: every check value type is recorded and verifies", "[make][ADL-TOR-045]")
 {
     for (const CheckValueType type : {CheckValueType::none, CheckValueType::crc8, CheckValueType::crc16,
                                       CheckValueType::crc32, CheckValueType::md5, CheckValueType::sha1})
@@ -221,7 +221,7 @@ TEST_CASE("make_set: every check value type is recorded and verifies", "[make]")
     }
 }
 
-TEST_CASE("make_set: the same plan gives the same bytes every time", "[make]")
+TEST_CASE("make_set: the same plan gives the same bytes every time", "[make][ADL-TOR-044]")
 {
     adl::test::TempDir sources;
     adl::test::TempDir out;
@@ -235,7 +235,7 @@ TEST_CASE("make_set: the same plan gives the same bytes every time", "[make]")
     CHECK(tree_bytes(out.path() / "first") == tree_bytes(out.path() / "deeper" / "second"));
 }
 
-TEST_CASE("make_set: a stop at any place leaves nothing", "[make]")
+TEST_CASE("make_set: a stop at any place leaves nothing", "[make][ADL-TOR-041]")
 {
     for (const std::string place : {"read", "load", "write", "written", "verified"})
     {
@@ -293,7 +293,7 @@ TEST_CASE("make_set: a file that cannot be allocated, and any other failure of m
     CHECK(names_in(out.path()).empty());
 }
 
-TEST_CASE("make_set: a source that cannot be read ends the job before anything is written", "[make]")
+TEST_CASE("make_set: a source that cannot be read ends the job before anything is written", "[make][ADL-TOR-041]")
 {
     adl::test::TempDir sources;
     adl::test::TempDir out;
@@ -313,7 +313,7 @@ TEST_CASE("make_set: a source that cannot be read ends the job before anything i
     CHECK(made.error().kind == FailureKind::source_unreadable);
 }
 
-TEST_CASE("make_set: a place that is taken is refused before the files are read", "[make]")
+TEST_CASE("make_set: a place that is taken is refused before the files are read", "[make][ADL-TOR-042]")
 {
     adl::test::TempDir sources;
     adl::test::TempDir out;
@@ -355,7 +355,7 @@ TEST_CASE("make_set: an empty folder is taken over, and a folder that does not e
     CHECK(names_in(out.path() / "a" / "b") == std::vector<std::string>{"c"});
 }
 
-TEST_CASE("make_set: the first free name is taken, and nothing is overwritten", "[make]")
+TEST_CASE("make_set: the first free name is taken, and nothing is overwritten", "[make][ADL-TOR-042]")
 {
     adl::test::TempDir sources;
     adl::test::TempDir out;

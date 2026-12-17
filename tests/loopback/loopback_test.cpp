@@ -421,7 +421,7 @@ TEST_CASE("an Information operation over real sockets reads the configuration", 
     CHECK(target.listener.contains("Information operation finished: completed"));
 }
 
-TEST_CASE("an Upload over real sockets delivers every file byte for byte", "[loopback]")
+TEST_CASE("an Upload over real sockets delivers every file byte for byte", "[loopback][ADL-TOR-070]")
 {
     const adl::arinc665::Load load = make_load(4096, 7);
     MockTarget target(mock_config());
