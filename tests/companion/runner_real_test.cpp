@@ -62,6 +62,7 @@ std::string section(const std::string& name, const std::vector<std::string>& ste
 
 const std::string version_ok = section("--version", {"out\tadl_records 0.1.0 events 1"});
 const std::string started_line = R"(out	{"event":"started","events":1})";
+const std::string on_stop_finished = "on-stop\t{\"event\":\"finished\",\"exit_code\":1}\t1";
 const std::string finished_0 = R"(out	{"event":"finished","exit_code":0})";
 
 // Ends a call that does not end: after `limit` it presses Stop twice, every second, until the call is over.
@@ -352,8 +353,7 @@ TEST_CASE("real runner: Stop reaches a program as the system's request to stop",
 
     SECTION("a program that handles it ends with its own answer")
     {
-        disk.install(version_ok + section("keep", {R"(on-stop	{"event":"finished","exit_code":1}	1)",
-                                                   started_line, "wait"}));
+        disk.install(version_ok + section("keep", {on_stop_finished, started_line, "wait"}));
         watcher.on_event = [&](const comp::Event& event)
         {
             if (event.name == "started")
