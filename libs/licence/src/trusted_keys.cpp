@@ -75,11 +75,12 @@ std::span<const TrustedKey> builtin_keys()
 
 std::span<const TrustedKey> builtin_root_keys()
 {
-    // The two root keys of the purpose `companion-root`: `root-a` signs the list of the keys that sign companions, and `root-b`
-    // is in reserve. Made on 2026-12-17 with `adl_licence_owner keygen --purpose companion-root` (docs/licence-owner-tool.md);
-    // the private halves are the owner's alone. A root key that leaks gets a `revoked_from` in a release (`TimePoint::min()`
-    // withdraws it outright), and `root-b` takes its place, so a release is needed for that and for nothing else about the
-    // keys that sign companions. `always` and `never` are `TimePoint::min()` and `TimePoint::max()`, as in `builtin_keys`.
+    // The two root keys of the purpose `companion-root`: `root-a` signs the list of the keys that sign companions, and
+    // `root-b` is in reserve. Made on 2026-12-17 with `adl_licence_owner keygen --purpose companion-root`
+    // (docs/licence-owner-tool.md); the private halves are the owner's alone. A root key that leaks gets a
+    // `revoked_from` in a release (`TimePoint::min()` withdraws it outright), and `root-b` takes its place, so a
+    // release is needed for that and for nothing else about the keys that sign companions. `always` and `never` are
+    // `TimePoint::min()` and `TimePoint::max()`, as in `builtin_keys`.
     constexpr TimePoint always = TimePoint::min();
     constexpr TimePoint never = TimePoint::max();
     static const std::array<TrustedKey, 2> keys{{

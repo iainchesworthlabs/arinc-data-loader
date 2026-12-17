@@ -69,9 +69,9 @@ int main(int argc, char* argv[])
                            });
 
     // The Pro tools of this computer: the programs that the window can start, found and checked on a thread of their
-    // own. A release holds the two root keys that sign the list of keys that sign them. With no Pro tools on the computer,
-    // nothing is found and nothing is said.
-    // Declared before the engine too: the windows read it until they are gone.
+    // own. A release holds the two root keys that sign the list of keys that sign them. With no Pro tools on the
+    // computer, nothing is found and nothing is said. Declared before the engine too: the windows read it until they
+    // are gone.
     adl::app::CompanionModel companions(adl::app::CompanionModel::system_environment());
 
     // Held in an optional so it can be destroyed explicitly, before the language manager: the
