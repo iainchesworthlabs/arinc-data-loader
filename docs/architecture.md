@@ -290,7 +290,7 @@
   - `system.hpp`, made by CMake from the platform and the processor: which `system` a manifest has to name to be for
     this build.
 
-  Nothing yet links the library: the window that uses it is the next package of the plan.
+  The loader's window links the library (`CompanionModel`, `apps/app/core`; [the application](app.md#the-pro-tools-and-the-record-of-an-operation)). The media set generator and the mock target do not.
 - **`libs/licence_platform`** is the part of the licence work that is this product's. It has the `Files` interface of
   the store, filled in with `adl::platform::FileSystem`. It also has the folders where ARINC Data Loader keeps its
   licences and its clock file. They are below the platform's user and machine folders, or below `ADL_SETTINGS_DIR`.

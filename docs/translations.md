@@ -172,6 +172,11 @@ The terms chosen for each language are listed in
 set, target, upload, download, abort, check value) are what a speaker will recognise or not, so read
 them first.
 
+The words of the Pro tools (the list, the three buttons, the run dialog and the sentences that say how a tool's call ended,
+`ProTools*.qml` and `apps/app/core/src/companion_model.cpp`) are machine drafts like the rest, and none was reviewed. Read the
+sentences that name an exit code or the licence first: they are the ones a person acts on. A tool's own sentence stays English,
+quoted, and is not in a catalogue.
+
 Worth reading next: the small status chips (SET, FOUND, SELECTED, ...), which are single words
 whose grammatical gender depends on what they label, the fault-injection labels of the mock target
 and the sentences with several counts. A review is a pull request that

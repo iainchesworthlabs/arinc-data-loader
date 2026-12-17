@@ -144,6 +144,10 @@ class LoaderModelTest : public QObject
 private Q_SLOTS:
     void init();
     void information_reads_the_configuration();
+    void an_operation_leaves_its_record_for_a_pro_tool_to_keep();
+    void no_licence_is_named_in_a_record_unless_the_window_gives_one();
+    void a_pro_tool_that_holds_the_port_keeps_every_operation_from_starting();
+    void a_line_from_outside_the_engine_joins_the_log();
     void find_lists_the_targets();
     void selecting_a_target_fills_the_address();
     void selecting_a_target_exposes_its_properties();
@@ -225,4 +229,31 @@ private Q_SLOTS:
     void refuses_a_window_that_barely_touches_a_screen();
     void finds_a_window_on_a_monitor_left_of_the_primary_one();
     void a_title_bar_narrower_than_the_minimum_needs_all_of_itself();
+};
+
+// The loader's Pro tools: the list, the buttons of the three roles, and the calls against scripted programs.
+class CompanionModelTest : public QObject
+{
+    Q_OBJECT
+
+private Q_SLOTS:
+    void init();
+    void a_companion_that_was_found_is_listed_with_its_tools_and_roles();
+    void a_community_window_with_nothing_found_shows_and_points_to_nothing();
+    void a_window_with_no_key_looks_for_nothing_and_says_nothing();
+    void a_role_is_offered_only_when_a_tool_that_was_checked_fills_it();
+    void a_companion_that_fails_a_check_is_listed_with_its_reason_and_offers_nothing();
+    void keeping_a_record_needs_an_archive_and_then_runs_the_tool();
+    void a_key_file_and_a_text_are_handed_to_the_tool_when_there_is_a_key();
+    void a_tool_with_no_licence_says_so_and_the_window_offers_the_licence();
+    void a_comparison_with_a_baseline_says_matches_or_findings();
+    void a_plan_is_checked_and_run_and_holds_the_loaders_port();
+    void a_plan_that_is_not_valid_is_not_run_and_the_tools_errors_are_shown();
+    void stop_asks_the_tool_to_stop_and_a_second_press_ends_it();
+    void a_tool_that_breaks_its_contract_is_said_to_have_done_so();
+    void a_changed_file_stops_a_call_with_the_reason_of_the_check();
+    void the_record_of_every_operation_is_kept_only_when_that_is_turned_on();
+    void the_id_of_a_target_is_suggested_from_its_name();
+    void a_model_that_is_destroyed_while_a_tool_runs_ends_it();
+    void the_words_follow_a_change_of_language();
 };

@@ -10,6 +10,7 @@ set(CMAKE_AUTOMOC ON)
 # The logic: addresses, models, and whole jobs through LoaderModel on the engine's thread.
 add_executable(adl_app_tests
     address_test.cpp
+    companion_model_test.cpp
     controls_test.cpp
     download_directory_test.cpp
     engine_worker_test.cpp
@@ -29,10 +30,13 @@ add_executable(adl_app_tests
 target_include_directories(adl_app_tests PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${PROJECT_SOURCE_DIR}/tests/support"
+    "${PROJECT_SOURCE_DIR}/tests/companion"
     "${PROJECT_SOURCE_DIR}/libs/ui/include")
 target_link_libraries(adl_app_tests
     PRIVATE
         adl::app_core
+        adl_fake_platform
+        adl::licence_test_keys
         adl_sim_target
         adl::arinc665
         adl::media_tree

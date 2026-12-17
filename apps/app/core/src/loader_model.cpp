@@ -11,6 +11,7 @@
 #include <QDir>
 #include <QMetaObject>
 #include <QTimer>
+#include <algorithm>
 
 namespace adl::app
 {
@@ -121,6 +122,15 @@ LoaderModel::LoaderModel(HostFactory host_factory, std::unique_ptr<AppSettings> 
                 refresh_availability();
             });
     connect(worker_, &EngineWorker::finished, this, [this](const OperationSummary& summary) { on_finished(summary); });
+    connect(worker_, &EngineWorker::record_ready, this,
+            [this](const QString& text, const QString& operation, const QString& thw_id_pos)
+            {
+                record_text_ = text;
+                record_operation_ = operation;
+                record_target_ = thw_id_pos;
+                Q_EMIT recordChanged();
+                Q_EMIT recordReady();
+            });
 
     thread_.setObjectName(QStringLiteral("engine"));
     connect(&thread_, &QThread::started, worker_, [] { adl::profiling::thread_name("engine"); });
@@ -242,17 +252,41 @@ QString LoaderModel::mediaSetTitle() const
         .text();
 }
 
+void LoaderModel::setExternalBusy(bool busy)
+{
+    if (busy == external_busy_)
+    {
+        return;
+    }
+    external_busy_ = busy;
+    Q_EMIT externalBusyChanged();
+    refresh_availability();
+}
+
+void LoaderModel::addNote(const QString& text, int severity)
+{
+    const Severity levels[] = {Severity::info, Severity::notice, Severity::warning, Severity::error};
+    events_.append({levels[std::clamp(severity, 0, 3)], Message::verbatim(text)});
+}
+
+void LoaderModel::setRecordContext(const QString& program_version, RecordLicence licence)
+{
+    program_version_ = program_version;
+    record_licence_ = std::move(licence);
+}
+
 bool LoaderModel::canUpload() const
 {
     // The set has to have been checked valid (validationState 2): choosing a set leaves it not
     // valid until the check has run and passed; findings do not count against it.
-    return !busy() && (targetValid() || settings_->autoFindBeforeOperation()) && media_set_.error.isEmpty() &&
+    return !busy() && !external_busy_ && (targetValid() || settings_->autoFindBeforeOperation()) &&
+           media_set_.error.isEmpty() &&
            selectedLoadCount() > 0 && validation_state_ == 2;
 }
 
 bool LoaderModel::canDownload() const
 {
-    if (busy() || !(targetValid() || settings_->autoFindBeforeOperation()))
+    if (busy() || external_busy_ || !(targetValid() || settings_->autoFindBeforeOperation()))
     {
         return false;
     }
@@ -485,8 +519,28 @@ bool LoaderModel::begin(Job job)
     {
         return false;
     }
+    const bool is_operation =
+        job == Job::information || job == Job::upload || job == Job::download_media || job == Job::download_operator;
+    if (is_operation && external_busy_)
+    {
+        return false;
+    }
     // A request or a choice left over from an earlier job must not abort or answer this one.
     worker_->clear_controls();
+    if (is_operation)
+    {
+        // The record of the last operation is gone when the next one starts, and the next one's says which program and
+        // which licence it ran under.
+        if (!record_text_.isEmpty())
+        {
+            record_text_.clear();
+            record_operation_.clear();
+            record_target_.clear();
+            Q_EMIT recordChanged();
+        }
+        worker_->set_record_context(program_version_.toStdString(),
+                                    record_licence_ ? record_licence_() : std::nullopt);
+    }
     set_result(0, {}, {});
     job_load_count_ = selectedLoadCount();
     set_progress(-1);

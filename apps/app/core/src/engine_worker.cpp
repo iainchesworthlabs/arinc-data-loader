@@ -10,7 +10,10 @@
 #include "adl/arinc615a/directory_files.hpp"
 #include "adl/arinc615a/find_client.hpp"
 #include "adl/arinc615a/limits.hpp"
+#include "adl/loader_core/address.hpp"
 #include "adl/loader_core/download_directory.hpp"
+#include "adl/loader_core/record_json.hpp"
+#include "adl/loader_core/recorder.hpp"
 #include "adl/loader_core/run.hpp"
 #include "adl/platform/paths.hpp"
 
@@ -331,6 +334,102 @@ private:
     QSet<QString> received_;    // the files of the download that have arrived
 };
 
+// Gives what the engine reports to the window's listener and to the recorder of the operation's record
+// (adl/loader_core/recorder.hpp), so that the window can write the record that `adl_load --record` writes. What
+// the window shows is the listener's, and so is the operator's choice in an operator defined download.
+class TeeListener final : public adl::arinc615a::OperationListener
+{
+public:
+    TeeListener(adl::arinc615a::OperationListener& window, adl::loader_core::OperationRecorder& recorder)
+        : window_(window), recorder_(recorder)
+    {
+    }
+
+    void on_initialization(const adl::arinc615a::InitializationFile& file) noexcept override
+    {
+        recorder_.on_initialization(file);
+        window_.on_initialization(file);
+    }
+    void on_configuration_status(const adl::arinc615a::ConfigurationStatus& status) noexcept override
+    {
+        recorder_.on_configuration_status(status);
+        window_.on_configuration_status(status);
+    }
+    void on_upload_status(const adl::arinc615a::UploadStatus& status) noexcept override
+    {
+        recorder_.on_upload_status(status);
+        window_.on_upload_status(status);
+    }
+    void on_download_status(const adl::arinc615a::DownloadStatus& status) noexcept override
+    {
+        recorder_.on_download_status(status);
+        window_.on_download_status(status);
+    }
+    void on_configuration_list(const adl::arinc615a::ConfigurationList& list) noexcept override
+    {
+        recorder_.on_configuration_list(list);
+        window_.on_configuration_list(list);
+    }
+    SelectionDecision on_download_list(const adl::arinc615a::DownloadList& list,
+                                       adl::arinc615a::FileSelection& selection) noexcept override
+    {
+        // The recorder logs the list and defers; the choice is the window's.
+        adl::arinc615a::FileSelection ignored;
+        static_cast<void>(recorder_.on_download_list(list, ignored));
+        return window_.on_download_list(list, selection);
+    }
+    void on_file_received(std::string_view name, const adl::arinc615a::ReceivedFile& file) noexcept override
+    {
+        recorder_.on_file_received(name, file);
+        window_.on_file_received(name, file);
+    }
+    void on_file_sent(std::string_view name, std::uint64_t bytes) noexcept override
+    {
+        recorder_.on_file_sent(name, bytes);
+        window_.on_file_sent(name, bytes);
+    }
+    void on_notice(Notice notice, std::string_view subject, std::uint32_t value) noexcept override
+    {
+        recorder_.on_notice(notice, subject, value);
+        window_.on_notice(notice, subject, value);
+    }
+
+private:
+    adl::arinc615a::OperationListener& window_;
+    adl::loader_core::OperationRecorder& recorder_;
+};
+
+// How a record says in one English sentence how an operation ended (every text of a record is English, whatever the
+// window's language is).
+std::string record_detail(adl::loader_core::Reason reason)
+{
+    using adl::loader_core::Reason;
+    switch (reason)
+    {
+    case Reason::completed:
+        return "The operation completed.";
+    case Reason::target_refused:
+        return "The target refused the operation.";
+    case Reason::target_aborted:
+        return "The target ended the operation.";
+    case Reason::load_failed:
+        return "The target failed at least one load.";
+    case Reason::missing_files:
+        return "Fewer files were received than were asked for.";
+    case Reason::protocol_error:
+        return "What the target sent could not be understood.";
+    case Reason::aborted:
+        return "The operation was aborted.";
+    case Reason::media_set_changed:
+        return "The media set changed after it was checked.";
+    case Reason::no_answer:
+        return "The target did not answer in time.";
+    case Reason::local_error:
+        return "The loader could not run the operation.";
+    }
+    return {};
+}
+
 } // namespace
 
 void OperationGate::post_selection(const QStringList& names) noexcept
@@ -348,6 +447,14 @@ EngineWorker::EngineWorker(HostFactory host_factory, QObject* parent)
     : QObject(parent), host_factory_(std::move(host_factory))
 {
     register_metatypes();
+}
+
+void EngineWorker::set_record_context(const std::string& program_version,
+                                      const std::optional<adl::loader_core::RecordedLicence>& licence)
+{
+    const std::lock_guard lock(record_mutex_);
+    record_program_version_ = program_version;
+    record_licence_ = licence;
 }
 
 Message EngineWorker::plan_problem(const adl::loader_core::PlanError& error)
@@ -608,6 +715,48 @@ void EngineWorker::run_download(const Address& target, const QString& thw_id_pos
     run_operation(*lease->host, target, thw_id_pos, operation, listener, nullptr, &sink, control_port, *made);
 }
 
+void EngineWorker::emit_record(adl::loader_core::OperationRecorder& recorder, adl::arinc615a::OperationKind kind,
+                               const std::string& thw_id_pos, const adl::loader_core::OperationResult& result,
+                               bool is_upload)
+{
+    recorder.finish();
+    adl::loader_core::OperationRecord& record = recorder.record();
+    {
+        const std::lock_guard lock(record_mutex_);
+        record.program_version = record_program_version_;
+        record.licence = record_licence_;
+    }
+    record.program_name = "adl_app";
+    record.result = result.success() ? "completed" : "failed";
+    record.reason = std::string{adl::loader_core::to_string(result.reason)};
+    record.detail = record_detail(result.reason);
+    if (is_upload && recorded_media_set_)
+    {
+        record.media_set = recorded_media_set_;
+    }
+    if (result.download_folder_removed)
+    {
+        record.download_folder.reset();
+    }
+    const char* operation = "information";
+    switch (kind)
+    {
+    case adl::arinc615a::OperationKind::information:
+        break;
+    case adl::arinc615a::OperationKind::upload:
+        operation = "upload";
+        break;
+    case adl::arinc615a::OperationKind::download_media:
+        operation = "download_media";
+        break;
+    case adl::arinc615a::OperationKind::download_operator:
+        operation = "download_operator";
+        break;
+    }
+    Q_EMIT record_ready(QString::fromStdString(adl::loader_core::record_to_json(record)),
+                        QString::fromLatin1(operation), QString::fromStdString(thw_id_pos));
+}
+
 void EngineWorker::run_operation(adl::platform::Host& host, const Address& target, const QString& thw_id_pos,
                                  const adl::arinc615a::Operation& operation,
                                  adl::arinc615a::OperationListener& listener,
@@ -621,14 +770,26 @@ void EngineWorker::run_operation(adl::platform::Host& host, const Address& targe
     // The operator's preference: anything but 59 is offered to the target in the port option of
     // the initialization request, which matters when the target runs on the same machine.
     run_target.control_port = control_port;
+    // What the engine reports goes to the window's listener and to the recorder of the record (which is the file
+    // `adl_load --record` writes).
+    const auto kind = static_cast<adl::arinc615a::OperationKind>(operation.index());
+    adl::loader_core::OperationRecorder recorder(kind, adl::loader_core::format_ipv4(target.octets), thw,
+                                                 adl::loader_core::wall_clock_of(host.clock()));
+    if (!download_path.empty())
+    {
+        recorder.set_download_folder(QDir::toNativeSeparators(to_qstring(download_path)).toStdString());
+    }
+    TeeListener tee(listener, recorder);
     adl::loader_core::RunServices services;
-    services.listener = &listener;
+    services.listener = &tee;
     services.controller = &controls_;
     services.upload_source = upload_source;
     services.download_sink = sink;
     services.download_folder = download_path;
     const adl::loader_core::OperationResult result =
         adl::loader_core::run_operation(host, run_target, operation, services);
+
+    emit_record(recorder, kind, thw, result, upload_source != nullptr);
 
     // A download that received nothing (the target said no, never answered, was cancelled, or the
     // loader could not run at all) leaves no directory behind: the one made for it is removed if it
@@ -759,6 +920,16 @@ void EngineWorker::read_media_set(const QString& path)
         {Severity::info, Message::translated(&EngineWorker::tr, QT_TR_NOOP("Reading the media set in %1..."),
                                              {Message::verbatim(path)})});
     const MediaSetSummary summary = read_media_set_summary(path, &index_);
+    if (summary.error.isEmpty())
+    {
+        recorded_media_set_ = adl::loader_core::RecordedMediaSet{summary.path.toStdString(),
+                                                                 summary.part_number.toStdString(),
+                                                                 static_cast<unsigned>(summary.members)};
+    }
+    else
+    {
+        recorded_media_set_.reset();
+    }
     Q_EMIT media_set_read(summary);
 
     OperationSummary result;

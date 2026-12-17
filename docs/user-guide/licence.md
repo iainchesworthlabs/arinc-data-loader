@@ -96,6 +96,17 @@ says why one is not available. Each paid tool needs a feature too, and the windo
 A licence in its grace period still counts. A feature that is not available does not switch anything off in the
 programs. **Support** and **Data packs** are a service and documents, so there is nothing in a program to turn off.
 
+## Pro tools
+
+The Pro tools are separate programs that the loader can start: they keep the record of an operation in an archive, compare it with a
+baseline and run a load plan ([Pro tools](pro-tools.md)). The Licence window has a **Pro tools** button when the loader found a Pro
+package on this computer, and when the licence in force is a Pro or an Enterprise licence. With no Pro package and no paid
+licence, the window shows nothing about them.
+
+A licence switches no button of the loader on or off. A button for a Pro tool is there when a Pro tool that fills its role was found
+and checked, with a licence or without one. When a Pro tool is started with no licence that covers it, the tool says so, and the
+loader shows the tool's sentence and a **Show the licence** button.
+
 ## The notice under the header
 
 ![The loader with the notice under its header and the edition chip in the status bar](../images/app-licence-notice.png)
