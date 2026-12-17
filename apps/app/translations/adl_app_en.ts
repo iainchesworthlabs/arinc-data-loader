@@ -142,7 +142,7 @@
 <context>
     <name>adl::app::CompanionModel</name>
     <message numerus="yes">
-        <location filename="../core/src/companion_model.cpp" line="+218"/>
+        <location filename="../core/src/companion_model.cpp" line="+213"/>
         <source>Only the first %n folder(s) were looked at.</source>
         <translation>
             <numerusform>Only the first %n folder was looked at.</numerusform>
@@ -150,7 +150,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+512"/>
+        <location line="+575"/>
         <source>Kept %n record(s) in the archive.</source>
         <translation>
             <numerusform>Kept %n record in the archive.</numerusform>
@@ -166,7 +166,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+12"/>
+        <location line="+13"/>
         <source>%n finding(s) against the baseline.</source>
         <translation>
             <numerusform>%n finding against the baseline.</numerusform>
@@ -233,7 +233,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+53"/>
+        <location line="+52"/>
         <source>Read media set %1: %n load(s).</source>
         <translation>
             <numerusform>Read media set %1: %n load.</numerusform>

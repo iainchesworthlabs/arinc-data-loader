@@ -53,8 +53,13 @@ struct CompanionEnvironment
     std::string settings_directory;
     std::string user_data_directory;
     std::string host_name;
-    // The keys a companion is checked against. A release holds none of the purpose `companion` until the owner adds
-    // one, and then no window looks for a companion.
+    // The trust anchor: the public keys of the purpose `companion-root` that a release holds
+    // (`signed_file::product_root_keys()`; none until the owner adds them). With one, the keys that a companion is
+    // checked against come from the signed list of signing keys that the window finds (companion::choose_key_list),
+    // and `keys` is not used. With none, `keys` is used as it is, and a release has none of the purpose `companion`,
+    // so no window looks for a companion.
+    std::vector<adl::licence::signed_file::TrustedKey> root_keys;
+    // The keys a companion is checked against when there is no root key: only a test gives any.
     std::vector<adl::licence::signed_file::TrustedKey> keys;
     // `windows-x64`, `linux-x64` or `macos-arm64` (adl/companion/system.hpp).
     std::string system;
@@ -90,11 +95,38 @@ struct CompanionRow
     QList<Tool> tools;
 };
 
+// A list of signing keys that a search found and did not use, and why.
+struct CompanionListRow
+{
+    QString path;
+    // An adl::licence::companion_keys::Reason.
+    int reason = 0;
+    QString detail;
+};
+
+// The list of signing keys that the window used, when it has a root key.
+struct CompanionKeyList
+{
+    // The window has a root key, so the keys of a companion come from a list.
+    bool looked = false;
+    // A list is in use: its serial, its file and the root key that signed it.
+    bool used = false;
+    long long serial = 0;
+    QString path;
+    QString signer;
+    int key_count = 0;
+    // The lists that were found and not used.
+    QList<CompanionListRow> ignored;
+};
+
 struct CompanionScan
 {
     QStringList roots;
     QList<CompanionRow> rows;
     bool no_key = false;
+    // The window has a root key, and no list of signing keys is valid: the companions found were not checked.
+    bool keys_unavailable = false;
+    CompanionKeyList key_list;
     bool cut_short = false;
     // For each role (adl::companion::Role as an index): the tool that fills it, or an empty folder.
     std::array<adl::companion::Target, 3> offers;
@@ -158,6 +190,12 @@ class CompanionModel : public QObject
     Q_PROPERTY(QVariantList companies READ companies NOTIFY scanChanged)
     Q_PROPERTY(int toolCount READ toolCount NOTIFY scanChanged)
     Q_PROPERTY(QString searchNote READ searchNote NOTIFY scanChanged)
+    // The list of the keys that sign Pro tools: shown with the list of Pro tools when the window has a root key. The
+    // summary says which list is in use or that none is valid, and `ignoredKeyLists` says, for each list that was
+    // found and not used, why.
+    Q_PROPERTY(bool keyListVisible READ keyListVisible NOTIFY scanChanged)
+    Q_PROPERTY(QString keyListSummary READ keyListSummary NOTIFY scanChanged)
+    Q_PROPERTY(QStringList ignoredKeyLists READ ignoredKeyLists NOTIFY scanChanged)
     // A button is offered only for a role that a companion that was found and checked fills.
     Q_PROPERTY(bool canKeepRecord READ canKeepRecord NOTIFY scanChanged)
     Q_PROPERTY(bool canAuditRecord READ canAuditRecord NOTIFY scanChanged)
@@ -225,6 +263,9 @@ public:
     [[nodiscard]] QVariantList companies() const;
     [[nodiscard]] int toolCount() const;
     [[nodiscard]] QString searchNote() const;
+    [[nodiscard]] bool keyListVisible() const;
+    [[nodiscard]] QString keyListSummary() const;
+    [[nodiscard]] QStringList ignoredKeyLists() const;
     [[nodiscard]] bool canKeepRecord() const;
     [[nodiscard]] bool canAuditRecord() const;
     [[nodiscard]] bool canRunPlan() const;
@@ -331,6 +372,7 @@ private:
         return static_cast<adl::companion::Role>(call_role_);
     }
     [[nodiscard]] QString reason_sentence(int reason, const QString& detail) const;
+    [[nodiscard]] QString key_list_reason_sentence(int reason) const;
 
     CompanionEnvironment environment_;
     std::unique_ptr<AppSettings> settings_;

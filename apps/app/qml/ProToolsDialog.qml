@@ -218,6 +218,32 @@ AppDialog {
                 }
 
                 Text {
+                    objectName: "proToolsKeyList"
+                    Layout.fillWidth: true
+                    visible: dialog.companions.keyListVisible
+                    text: dialog.companions.keyListSummary
+                    color: Theme.textMuted
+                    font.pixelSize: Theme.fontSmall
+                    wrapMode: Text.WrapAnywhere
+                }
+
+                Repeater {
+                    model: dialog.companions.ignoredKeyLists
+
+                    delegate: Text {
+                        required property string modelData
+
+                        objectName: "proToolsIgnoredKeyList"
+                        Layout.fillWidth: true
+                        Layout.leftMargin: Theme.space3
+                        text: modelData
+                        color: Theme.textMuted
+                        font.pixelSize: Theme.fontSmall
+                        wrapMode: Text.WrapAnywhere
+                    }
+                }
+
+                Text {
                     Layout.fillWidth: true
                     text: qsTr("Folders searched:")
                     color: Theme.textMuted

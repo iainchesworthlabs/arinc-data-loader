@@ -1,12 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The tests of the companion manifest and of the check of a companion's folder (docs/plan/companion-seam.md,
 # section 5): the manifest reader, the payload of companion.sig and the order of the checks over bytes (unit), and
-# the folder through the platform's file system, in memory and on this computer (integration). They sign with the
-# published test key `test-companion` of RFC 8032 (test vector 2) and nothing else: no real key exists in this
-# repository.
+# the folder through the platform's file system, in memory and on this computer (integration). The list of the keys
+# that sign companions (companion_keys_test.cpp over bytes, key_list_test.cpp for finding and choosing a list) is the
+# same. They sign with the published test keys `test-companion` and `test-companion-root` of RFC 8032 (test vectors 2
+# and 3) and nothing else: no real key exists in this repository.
 
 add_executable(adl_companion_unit_tests
     commands_test.cpp
+    companion_keys_test.cpp
     companion_test.cpp
     events_test.cpp
     fuzz_seeds_test.cpp
@@ -48,6 +50,7 @@ adl_deploy_sanitizer_runtime(adl_fake_companion)
 
 add_executable(adl_companion_integration_tests
     folder_test.cpp
+    key_list_test.cpp
     runner_fake_test.cpp
     runner_real_test.cpp
     search_test.cpp)

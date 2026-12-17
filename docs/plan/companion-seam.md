@@ -2,7 +2,7 @@
 
 This is a plan: a design, with no code. It is not published (`plan/` is excluded from the site, `mkdocs.yml`). It is package C8 of the Pro features plan (`pro-features.md`, section 8.3), and it answers the four questions that package gives: how a window finds a companion program, how the manifest is signed and checked, what the window hands over, and what the user is asked. It also says what the window never does, what the two editions show in a window, and what is left to later packages.
 
-Written 2026-11-20. What was read for it: sections 6 and 8.3 of `pro-features.md`; the contract of the public commands (`headless-commands.md`); the private repository (`main` at 70e1c67 for the plan, the file formats and the guides of `adl_rig`, `adl_records` and `adl_lab`, and its `agent/integration` branch for the licence page of the guide); VSS's plugin design (`plugins.md`, with its `plugin-api-reference.md`) and the signature code of its `vss_plugin` library, at its `origin/develop` (dea04617); and this repository's licence library (`libs/licence`). Nothing was built or run for this page.
+Written 2026-11-20, and extended on 2026-12-17 by C8a2 (the signed list of signing keys, which the owner decided on after the first design left it out: [5.4](#54-what-is-taken-from-vss-and-what-is-left-out), [5.6](#56-keys) and [section 10](#c8a2-is-built)). What was read for it: sections 6 and 8.3 of `pro-features.md`; the contract of the public commands (`headless-commands.md`); the private repository (`main` at 70e1c67 for the plan, the file formats and the guides of `adl_rig`, `adl_records` and `adl_lab`, and its `agent/integration` branch for the licence page of the guide); VSS's plugin design (`plugins.md`, with its `plugin-api-reference.md`) and the signature code of its `vss_plugin` library, at its `origin/develop` (dea04617); and this repository's licence library (`libs/licence`). Nothing was built or run for this page.
 
 **How to read the markers.** *Decided* means the owner has decided it, and the plan page or decision is named. *Proposal* means it is mine, for the owner to accept or change. Every proposal that needs an answer is collected, with a default, in [section 11](#11-decisions-for-the-owner).
 
@@ -10,7 +10,7 @@ Written 2026-11-20. What was read for it: sections 6 and 8.3 of `pro-features.md
 
 - **What it is.** A companion is a Pro program that is installed on the same computer as a window: `adl_rig`, `adl_records` and later `adl_lab`. A window can start one as a child program, give it files by path, and read its exit code and its `--json` events. Nothing is linked. There is no plugin, no shared memory and no connection between the two.
 - **How it is found.** By a folder with a signed manifest, `companion.json`, in one of two places: beside the window's program, or in the user's data folder. The window searches nowhere else ([section 4](#4-how-a-window-finds-a-companion)).
-- **How it is checked.** The manifest is signed with the signed-file envelope that the licence library already has, with the purpose `companion`. The signature names the manifest by the hash of its exact bytes, and the manifest lists every file with its size and SHA-512. The key is built into the window. This is VSS's scheme with its root key, its third-party levels, its trust store, its policy file, its sandbox and its plugin protocol left out ([section 5](#5-the-manifest-and-its-signature)).
+- **How it is checked.** The manifest is signed with the signed-file envelope that the licence library already has, with the purpose `companion`. The signature names the manifest by the hash of its exact bytes, and the manifest lists every file with its size and SHA-512. The key that signed it is in a signed list of signing keys, which a window finds beside a companion or in the user's data folder, and which a compiled-in root key signed ([5.6](#56-keys)). No signing key is built into the window. This is VSS's scheme with its root key, its third-party levels, its trust store, its policy file, its sandbox and its plugin protocol left out ([section 5](#5-the-manifest-and-its-signature)).
 - **What the window hands over.** Paths: a plan file, an operation record, a baseline, a folder. It never gives a key, a password or a licence ([section 6](#6-what-the-window-hands-over-and-what-it-reads-back)).
 - **What the user is asked.** Almost nothing. A companion that is missing, changed, or newer than the window is said in one sentence. A missing licence is the Pro program's own sentence, shown unchanged ([section 7](#7-what-the-user-is-asked-and-what-is-said)).
 - **What is never done.** No download, no connection, no count, no refusal to run. Enforcement is by the terms of the licence ([section 8](#8-what-is-never-done)).
@@ -59,7 +59,7 @@ Proposal. It follows VSS's three roots, with the ones ADL does not need taken ou
 - **When.** Once, when the window starts, on a worker thread, and again when the user asks. The window does not watch folders.
 - **Limits.** At most 16 companion folders in all. A manifest of at most 64 KiB (the licence library's limit for a signed file) and at most 64 listed files. A symbolic link or a junction is not followed. An entry whose name starts with a dot is skipped.
 - **The same `id` in two roots.** The first root in the table wins, and the other is listed under it as `shadowed`. A copy in the user's folder never replaces one that came with the installation.
-- **No key, no search.** The window's trust list holds no key of the purpose `companion` until the owner adds one. With none, the window looks for no companion and says nothing, as a window with no licence key is the Community edition.
+- **No key, no search.** The window's trust list holds no key of the purpose `companion-root` until the owner adds one ([5.6](#56-keys)). With none, the window looks for no list of signing keys and no companion, and says nothing, as a window with no licence key is the Community edition. With a root key and no valid list, it says that no list was found or none is valid (`keys_unavailable`).
 
 **Left out: the machine folder.** VSS has a third root for plugins that an administrator installs for everyone. ADL's installation folder already is that place, and `adl::platform::machine_config_directory()` is `/etc` on Linux, which is no place for programs. If an administrator wants a companion for every user, they unpack it beside the window.
 
@@ -131,7 +131,7 @@ In this order, stopping at the first failure. It runs on a worker thread. Each f
 
 1. **Read `companion.json` once, into memory, and do not parse it yet.** At most 64 KiB. Everything after works on these bytes, and the file is not read again for the decision.
 2. **Read `companion.sig`.** The envelope's five fields, at most 64 KiB, and nothing else is read before the signature has been checked. No file: `signature_missing`.
-3. **Check the signature.** The purpose is `companion`. The key is the one the envelope names, found in the window's own trust list under that purpose, never in the file being checked and never in the operating system's certificate store. The key's dates must cover the payload's `issued_at`, and the key must not be withdrawn. An unknown key is `needs_newer_window`, as it is for a licence: the window cannot tell it from a key that a newer release has. A bad signature is `signature_invalid`. A withdrawn key is `key_withdrawn`.
+3. **Check the signature.** The purpose is `companion`. The key is the one the envelope names, found under that purpose in the list of signing keys that the window uses ([5.6](#56-keys)), never in the file being checked and never in the operating system's certificate store. The key's dates must cover the payload's `issued_at`, and the key must not be withdrawn. An unknown key (one that the list does not name) is `needs_newer_window`, as it is for a licence: the window cannot tell it from a key that a newer list has. A bad signature is `signature_invalid`. A withdrawn key is `key_withdrawn`.
 4. **Check the payload against the manifest.** The SHA-512 of the manifest's bytes, and its `id` and `version`, are the payload's. Otherwise `signature_invalid`.
 5. **Read the manifest.** The licence library's strict JSON reader, at most depth 8: no repeated key, no comment, no byte order mark. A wrong type or an id that is not allowed is `manifest_invalid`. A `manifest_version`, a `seam` or a `critical` name that the window does not know is `needs_newer_window`. A `system` that is not this one is `wrong_system`.
 6. **Check the files.** Every listed path is relative, with no `..`, no drive letter and no alternate data stream, and no two differ only in case. Each is a regular file with the listed size and SHA-512. No other file is in the folder: `files_differ`.
@@ -158,6 +158,7 @@ VSS's design is `plugins.md`, sections 5, 8, 12 and 13, and the code of its `vss
 | Strict reading, a size limit, a depth limit, a fuzz harness | The manifest is bytes from outside. |
 | A start repeats the check | A cached answer is not a reason to start a program. |
 | Test keys (`test-` prefix) that the trust list of a customer build never returns | The same rule as for licences. |
+| A root key and a signed list of signing keys (C8a2, added 2026-12-17) | The owner decided that the keys that sign companions are not compiled in one by one: a key is added, rotated and withdrawn by a new list, with no new release. What is compiled in is a pair of root keys that sign the list. See [5.6](#56-keys). |
 | A reason code for each failure, and a sentence for each | One state, one reason, as VSS and the licence screen do. |
 | A tool's own text is shown as plain text and quoted, never mixed into the window's sentence | A sentence from another program is not the window's own words. |
 | A manifest is for one system | A package is built for one. |
@@ -167,7 +168,7 @@ VSS's design is `plugins.md`, sections 5, 8, 12 and 13, and the code of its `vss
 
 | What | Why, and what it would take |
 | --- | --- |
-| The root key and the signed key list | The trust list built into the window does the same job, and a new key reaches a computer in a new release in both designs. VSS's list could also arrive beside a plugin or as an imported file, and it built neither. Add it if keys must change without a new window. |
+| ~~The root key and the signed key list~~ | **No longer left out.** The first design built the keys into the window, so that a new key reached a computer in a new release. The owner decided on 2026-12-17 that keys must be publishable, rotatable and revocable without a new release, and C8a2 adds the root key and the signed list ([5.6](#56-keys)). What is still left out is VSS's way of getting a list by import or by a connection: a list arrives only as a file in a companion's folder or in the user's data folder. |
 | Third-party, unsigned and user-trusted companions, the trust store (`trust.json`), key import and fingerprints | Only the owner's Pro package is a companion in the first version. A window that starts any program found in a folder is how a seam becomes a way in, and a decision dialog needs a store and seven catalogues of text. A site's own companion could come later, with a public key file that the site trusts by choosing it, as `adl_records verify --trust` takes a `.adlpub`. |
 | The administrator's policy file | There is nothing for it to narrow. An administrator who does not want the Pro tools in a window does not unpack them into a root. |
 | The sandbox, the permissions and the launcher | A companion is a program the user installed, run with the user's rights, as a command typed in a shell would be. The window gives it no secret and no channel. VSS needs a sandbox because its plugins touch live traffic. |
@@ -181,7 +182,7 @@ VSS's design is `plugins.md`, sections 5, 8, 12 and 13, and the code of its `vss
 
 ### 5.5 What a signature shows, and what it does not
 
-It shows that the files in the folder are the files that the holder of the `companion` key signed, at the time the window checked them. It does not show that the programs are safe, and the window never says that a companion is "verified". It says who signed it.
+It shows that the files in the folder are the files that the holder of a key in the list of signing keys signed, at the time the window checked them. It does not show that the programs are safe, and the window never says that a companion is "verified". It says who signed it.
 
 Between the check and the start, a program that can write to the folder could replace a file. The window hashes the file just before it starts it, and a gap of milliseconds remains. A root that anyone can write to is a root that anyone with the user's rights can write to, and such a program could start the Pro tools itself. The check protects against a damaged copy, a copy from the wrong place, and a changed file. It does not protect against a hostile program that already runs as the user. VSS makes the same point about its signatures: they show who signed and that the files did not change afterwards, and not that a plugin is safe (`plugins.md`, 8.1).
 
@@ -189,12 +190,60 @@ A program may load libraries that are not in the folder (those of the system). T
 
 ### 5.6 Keys
 
-Proposal. The owner makes the keys, on their own computer, as for licences.
+Decided by the owner on 2026-12-17: the public keys that sign companions are not compiled in one by one. They are publishable, rotatable and revocable without a new release of the programs. The first version of this page proposed compiled-in signing keys, and this section is the design that took its place (package C8a2). The choices that the owner's decision left open are marked as C8a2's and are in [section 10](#c8a2-is-built).
 
-- A key of the purpose `companion`, apart from the licence key and the revocation key. A leak of one does not touch the others. One for use and one in reserve, as for licences.
-- Its public half goes into `libs/licence/src/trusted_keys.cpp`, which today holds none. Its private half is in no repository and on no computer that builds or runs anything.
-- The signing step runs on the owner's computer, after the Pro package is built. The package step writes `companion.json` and the owner signs it to make `companion.sig`, as the owner signs the checksum file of a release. The private repository never holds a key.
-- A try-out package (`package_not_for_delivery` in the private repository) is not signed with a customer's key. A window with a customer's trust list says `signature_missing` for it, or `needs_newer_window` if it was signed with a key that list does not hold. A window built for tests trusts a `test-companion` key and accepts a manifest signed with it. This is the licence rule: a file made for tests is not accepted by a program built for customers.
+**Two kinds of key, and where each is**
+
+- **A root key**, purpose `companion-root`. The owner makes two, `root-a` to sign with and `root-b` in reserve, on their own computer, with `adl_licence_owner keygen --purpose companion-root`. Their public halves are compiled in (`builtin_root_keys()` in `libs/licence/src/trusted_keys.cpp`, empty until the owner adds them). A root key signs the list of signing keys and nothing else. It signs no manifest, no licence and no revocation list. The list of root keys takes the same dates and `revoked_from` as the licence keys have.
+- **A signing key**, purpose `companion`. It signs the manifest of a Pro package, as before. The code holds none. Its public half is an entry of the list.
+- Every private half is in no repository and on no computer that builds or runs anything. The signing step runs on the owner's computer, after the Pro package is built, as before. The private repository never holds a key.
+
+**The list** is two files, as a manifest is: `companion-keys.json` and `companion-keys.sig`.
+
+```json
+{
+  "format": 1,
+  "serial": 3,
+  "issued_at": "2026-12-17T10:00:00Z",
+  "critical": [],
+  "keys": [
+    {
+      "id": "companion-2026-a",
+      "purpose": "companion",
+      "public_key": "<43 characters of base64url>",
+      "not_before": "2026-12-01T00:00:00Z",
+      "not_after": "2027-12-31T23:59:59Z",
+      "revoked_from": "2027-03-01T00:00:00Z",
+      "note": "who holds it"
+    }
+  ]
+}
+```
+
+`companion-keys.sig` is a signed-file envelope (the same code as every signed file) with the purpose `companion-keys`, signed by a key of the purpose `companion-root`. Its payload is `{"format":1,"serial":3,"issued_at":"...","list_sha512":"<128 hex characters>"}`: the list is named by the SHA-512 of its exact bytes, as a manifest is, and the serial and the time are repeated so that the payload and the list must agree. The list holds at most 16 keys and is at most 64 KiB. `not_before`, `not_after`, `revoked_from` and `note` are optional. The public key is written as base64url, as the `.adlownerpub` file that `keygen` writes has it, and there is no other form. An id is lower-case letters, digits and hyphens. A key of another purpose, a root key among them, in the list is refused: a list holds signing keys and nothing else.
+
+**What a key's dates mean.** The rule is the licence library's (`signed_file::check_key_window`), applied to the manifest's `issued_at` (the time in `companion.sig`):
+
+- a key signs what was issued at or after `not_before` and at or before `not_after`;
+- a key is withdrawn for what was issued at or after `revoked_from`. What it signed before that stays good. A `revoked_from` that is not later than the key's `not_before` (or, if it has none, the year 2000) withdraws the key outright;
+- a key that is **not in the list** is a key this window does not know. The reason is `needs_newer_window`, as it is for any unknown key: a window cannot tell a key that was removed from a key that a newer list adds. To withdraw a key, give it `revoked_from`; do not remove it. A key that is withdrawn says `key_withdrawn`, and a window says so in a sentence.
+
+So **rotating** is a new list that adds a key, and **revoking** is a new list with `revoked_from` on the key. A new serial is needed for both, and no window needs a new release.
+
+**Where a window finds the list.** In two places, and it uses the best list it finds:
+
+1. In a companion's folder, beside `companion.json`. The Pro package ships the list that was current when it was built. Both files are files of the folder like any other, so the manifest lists them with their sizes and hashes (a list that the manifest does not list is a file that the manifest does not hold, `files_differ`). The window reads the lists of the companion folders that it searches ([section 4](#4-how-a-window-finds-a-companion)) before it checks any of them.
+2. In the user's data folder (the folder that `ADL_SETTINGS_DIR` names when that is set, so that a test never finds a real list), beside the licence clock file: `companion-keys.json` and `companion-keys.sig`. The user or an administrator drops a newer list here. A window never writes these two files.
+
+**Which list is used.** Every list found is checked: the size, the envelope, the signature against the compiled-in root keys, the root key's dates against the list's `issued_at`, the hash, the serial and the time against the payload, and the rules of the list. A list that is invalid, unsigned or signed by an unknown key is ignored, with its reason (`list_invalid`, `signature_missing`, `signature_invalid`, `needs_newer_window`, `root_key_withdrawn`), and never used. Of the valid ones, the highest `serial` is used. The same serial: the later `issued_at`, then the list found first (the user's folder before the companions' folders). A list signed by a root key that is not a test key may not name a key whose id begins with `test-`, so a published test key can never sign a companion in a release.
+
+**Rollback.** A window keeps the highest serial it has used in `companion-keys-seen.json` in the user's data folder, `{"format": 1, "highest_serial": N}`, as it keeps the licence clock in `licence-clock.json`. A list with a lower serial than that is ignored (`rolled_back`), so that an old list that still names a withdrawn key cannot be put back. The same serial is accepted, so the list on disk stays usable. Only a window writes the file, and no command that says it never writes does. It is plain data: a missing, unreadable or damaged file is "nothing seen", and a person who deletes it gives up that protection and nothing else. (A window with a list of serial 5 and a seen serial of 5 whose list file is then deleted has no list: it says that none was found or none is valid, and does not fall back to an older one.)
+
+**What the window does with the keys.** The manifest check (`check_signed_manifest`, step 3 of 5.3) takes its `companion` keys from the list that was chosen, in place of the compiled-in list of the first design. A test gives its test key directly, as before. The choice is made again for each search and for each start, with every other check of 5.3: a list that arrived or withdrew a key since the search is seen at the start. With a root key and no valid list, no companion can be checked, so none is tried: the window lists each companion folder as `keys_unavailable` ("No list of signing keys was found, or none is valid") and offers no role.
+
+**A root key that leaks, or a move to `root-b`,** needs a new release, because the compiled-in list of root keys changes. That is rare, and it is the reason for two roots: `root-b` is in the list from the start, so that a release that gives `root-a` a `revoked_from` (or withdraws it outright) already trusts the reserve. A leaked root key can sign a list that names any key, which is why its `revoked_from` has to be the time of the first list that it should not have signed. Everything else about the keys that sign companions is a new list.
+
+- A try-out package (`package_not_for_delivery` in the private repository) is not signed with a customer's key. A window with a customer's trust list says `signature_missing` for it, or `needs_newer_window` if it was signed with a key that no list names. A window built for tests trusts a `test-companion-root` key and a `test-companion` key and accepts a manifest signed with it. This is the licence rule: a file made for tests is not accepted by a program built for customers.
 
 ## 6. What the window hands over, and what it reads back
 
@@ -309,9 +358,10 @@ Proposed names. All wait for the owner's answers in [section 11](#11-decisions-f
 | Id | Where | What | Needs first | Size |
 | --- | --- | --- | --- | --- |
 | C8a (built) | public | The manifest reader and the check of 5.3, in or beside `adl::licence`; the purpose `companion`; the test key; golden manifests; a fuzz harness with seeds; the owner's licence tool gains a command that signs a manifest. The strict JSON reader of the library is exposed in a header for it. | Licensing slices 2 to 4 merged; the answers to questions 1 to 4 | medium |
+| C8a2 (built) | public | The root key (`companion-root`), the signed list of signing keys (`companion-keys.json` and `companion-keys.sig`), where a window finds it, which list it uses and the rollback file; the owner's tool gains `sign-keylist`, `check-keylist`, `new-keylist`, `add-key` and `revoke-key`; the window and the runner take their keys from the list. Added on 2026-12-17 after the owner decided that the keys that sign companions are not compiled in. | C8a, C8b, C8c merged | medium |
 | C8b (built) | public | Searching the roots (`ADL_SETTINGS_DIR` included), the checks at a start, starting a program, reading its lines and its exit code, and asking it to stop. Qt-free where it can be, over the platform layer. | C8a | medium |
 | C8c | public | The window: a model for the Pro tools list, the roles in the loader, the settings, the text in the seven catalogues, the guide pages, the messages page, the screenshots and a changelog fragment. | C8b; C1b and C2 (the record writer); licensing slice 5 | large |
-| C8d | private | The package step writes `companion.json`, the owner's signing step is in the releasing page, the package check's allow-list and bill of materials learn the two files, the guide says where to unpack. | C8a (the format is fixed) | small |
+| C8d | private | The package step writes `companion.json`, the owner's signing step is in the releasing page, the package check's allow-list and bill of materials learn the two files and the two files of the list of signing keys (`companion-keys.json` and `companion-keys.sig`, which the package carries and `companion.json` lists), the guide says where to unpack and where a newer list goes. | C8a (the format is fixed) | small |
 | C8e | private | `adl_records`: `audit --target <id>` and a `--json` event for `keep` that says where the record was kept (see section 12). | Nothing | small |
 
 Every package here follows `AGENTS.md`: a labelled test for every behaviour, a fuzz harness for every parser of outside bytes (the manifest reader, the envelope reader and the line reader for a companion's events), no preprocessor, and the table of what to update.
@@ -376,6 +426,38 @@ What the page did not decide, and C8b chose:
 - **The roles' `--json`.** `keep` and `audit` are given `--json`, and `adl_records keep` writes `record_kept` with `path` for the window (private formats page, 3.4.1). `audit` is given `--target <id>`.
 - **One thing nobody checked here:** the runner on macOS. The tests ran on Windows and on Linux.
 
+### C8a2 is built
+
+Written 2026-12-17, on the branch `feature/companion-key-list`, after C8a, C8b and C8c were merged. The owner decided that the keys that sign companions are not hard-coded one by one, and that keys are publishable, rotatable and revocable without a new release. It adds [5.6](#56-keys) as it stands.
+
+| Where | What |
+| --- | --- |
+| `libs/licence/include/adl/licence/companion_keys.hpp`, `src/companion_keys.cpp` | The list (`parse_key_list`, `write_key_list`), the payload (`parse_payload`, `write_payload`, `make_payload`), the check of the two files over bytes (`check_key_list`), the signing keys of a list as trusted keys (`signing_keys`), the choice between two lists (`supersedes`) and the file of the highest serial seen (`parse_seen`, `write_seen`). The reasons: `list_missing`, `signature_missing`, `unreadable`, `needs_newer_window`, `signature_invalid`, `root_key_withdrawn`, `list_invalid` and `rolled_back`. Under `GPL-3.0-or-later OR BSD-2-Clause`, with no file system. |
+| `libs/licence/src/trusted_keys.cpp`, `signed_file.hpp` | `builtin_root_keys()` and `product_root_keys()`: the root keys, empty, with the comment that says how the owner adds the two. There is still no key of the purpose `companion` in the code. |
+| `libs/licence/include/adl/licence/test_keys.hpp`, `src/test_keys.cpp` | The test root `test-companion-root` (test vector 3 of RFC 8032): `companion_root_key_id`, `companion_root_private_key()`, `companion_root_trusted()`. |
+| `libs/companion` (`keylist.hpp`, `src/keylist.cpp`) | Where the lists are (`key_list_places_for`), which one is used (`choose_key_list`) and the rollback file (`remember_key_list`), through `adl::platform::FileSystem`. `search_without_keys` for a window that has a root key and no valid list. GPL only. |
+| `libs/licence/include/adl/licence/companion.hpp` | One reason more, `Reason::keys_unavailable`, which the search says (`check_signed_manifest` never does). |
+| `apps/app/core` (`companion_worker.cpp`, `companion_model.cpp`), `apps/app/qml/ProToolsDialog.qml` | The worker chooses the list for each search and for each call and gives the runner its keys. The Pro tools screen says which list is in use, why a list was ignored, and, in the sentence of each companion, that no list was found or none is valid. |
+| `tools/licence` | `adl_licence_owner keygen --purpose companion-root`, `sign-keylist`, `check-keylist`, `new-keylist`, `add-key`, `revoke-key`, and `inspect` of a `companion-keys.sig` ([the tool](../licence-owner-tool.md#the-list-of-signing-keys)). `tools/release/check_package_contents.py` also refuses the private half of the third test key. |
+| `tests/companion` (`companion_keys_test.cpp`, `key_list_test.cpp`), `tests/golden/make_golden_companion_keys.py`, `tests/golden/golden_companion_keys.hpp` | The tests, and three golden lists and one signed by a root that is not a test key, written by a program that shares no code with the library. |
+| `libs/licence/fuzz/companion_keys.cpp` | The fuzz harness `companion_keys`: the list reader and writer, the payload and the envelope behind a signature that holds, the file of the serial seen, and the rule for test keys, with seeds. |
+
+What the owner's decision left open, and C8a2 chose (each the smallest design that meets the decision):
+
+- **The roots.** A pair, `root-a` and `root-b`, in the compiled-in list from the start. The list is empty until the owner generates the two keys with the tool and adds their public halves in a pull request.
+- **One encoding of a public key,** base64url of 43 characters, the form of the `.adlownerpub` file. Hexadecimal is not read.
+- **The envelope.** `companion-keys` for the file, signed by a key of the purpose `companion-root`. `signed_file::verify` looks for a key of the envelope's purpose, so the check offers each root key under the purpose of the envelope. A key of any other purpose is not offered, and a key that is not a root key can never sign a list.
+- **The rule for a withdrawn key** is the licence library's, applied to the manifest's `issued_at`: see 5.6. A key that is left out of a list is `needs_newer_window`, and a key that is withdrawn is `key_withdrawn`.
+- **A list is a pair of files of the companion's folder,** listed by its manifest, and a pair in the user's data folder that is not part of any manifest.
+- **The serial.** A number from 1 to 1,000,000,000 that only grows. The highest valid one is used. A tie goes to the later `issued_at`, then to the list found first. There is no expiry of a list.
+- **The rollback file** is `companion-keys-seen.json` in the user's data folder (the settings folder with `ADL_SETTINGS_DIR`), written only by a window, when it uses a list with a serial higher than the one in the file.
+- **A test key in a list.** A list that a root whose id is not a test id signed may not name a test key.
+- **A new reason for the window.** `keys_unavailable`, said by the search, with one sentence. A list that was ignored has its own sentence on the Pro tools screen.
+- **The test path is kept.** A test of the library gives its keys to `check_signed_manifest` directly. The model has a field for them (`CompanionEnvironment::keys`) that is used only when it has no root key.
+- **Editing a list by hand** is allowed: the format is JSON, and `check-keylist` holds it to what a window reads. `add-key` and `revoke-key` write a new list from an old one with the library's writer, and refuse to write over a file. `revoke-key` does not remove a key from a list (a removed key is read as an unknown one).
+
+What was not done: nothing signs a list in the private repository, and no real root key exists yet. The private repository's package step (C8d) copies `companion-keys.json` and `companion-keys.sig` into the package and lists them in `companion.json`. The first release with a root key is the release after the owner adds the public halves.
+
 ## 11. Decisions for the owner
 
 **Answered by the owner on 2026-12-17.** The owner accepted every default below, and asked for the seam to be built before 1.0 (packages C8a to C8e of section 10). So question 5 is answered *yes*: the first release in which the seam appears is the 1.0 release, and its release candidates. The other eleven stand as written. Questions 1 to 4 are additions to public interfaces, which `AGENTS.md` says to ask about, and the owner's answer is the agreement.
@@ -388,7 +470,7 @@ Each question has the default that the owner accepted.
 4. **A header that exposes the licence library's strict JSON reader.** Default: yes, as the plan already proposes for C5 and C6.
 5. **Whether the first Pro release has the seam at all.** The plan says "if the owner wants Pro to be visible in the windows" (6.5). Default: not in the first release. The Pro tools work from a command line and from the harness adapters without it.
 6. **Official companions only** (5.4). Default: yes. A site's own key can follow.
-7. **Keep VSS's root key and key list** (5.4). Default: no. Compiled-in keys.
+7. **Keep VSS's root key and key list** (5.4). Default: no. Compiled-in keys. **Answered differently on 2026-12-17:** yes. The owner decided that the keys that sign companions are not compiled in one by one, and C8a2 adds a root key and a signed list of signing keys ([5.6](#56-keys)).
 8. **Two roots, and no machine root** (4). Default: yes. A setting that names one folder, so that a user need not copy the package, can follow.
 9. **Whether a Community window with no Pro package points to Pro at all,** and with what words and link (9). Default: no pointer. The plan's first version shows only the Licence screen.
 10. **`keep_record` after every operation** as a setting, off by default (7).
@@ -416,5 +498,6 @@ These are questions about the plan and the code that this page rests on. They ar
 - How a window with no console asks a child program to stop on Windows (Stop, in section 6) was not tried here.
 - `QProcess`'s behaviour with a path outside the code page on Windows was not tried here. The Pro tools' own tests cover their side ("a package unpacked in a folder with characters outside the code page", private plan, P7).
 - That a signed manifest of a few tens of megabytes of programs hashes in a fraction of a second is an estimate, not a measurement.
+- A real root key does not exist, so no list was signed with one, and no release has ever held one.
 - The key names, reason codes and limits of sections 4 to 6 (the 16 folders, 64 files, 64 KiB, 2,000 lines) are proposals, chosen to be small, and have no tests.
 - No customer was asked whether a window should start a Pro tool.

@@ -2,6 +2,7 @@
 #include "commands.hpp"
 
 #include "adl/licence/companion.hpp"
+#include "adl/licence/companion_keys.hpp"
 #include "adl/licence/licence.hpp"
 #include "adl/licence/product.hpp"
 #include "adl/licence/sign.hpp"
@@ -72,12 +73,16 @@ void say_test_note(const Console& console, const Options& options)
 [[nodiscard]] std::expected<std::vector<sf::TrustedKey>, std::string> collect_keys(const Options& options)
 {
     std::vector<sf::TrustedKey> keys = sf::product_trust_list();
+    const std::vector<sf::TrustedKey> own_roots = sf::product_root_keys();
+    keys.insert(keys.end(), own_roots.begin(), own_roots.end());
     if (options.has("--test"))
     {
         const auto test = lic::test_keys::trusted();
         keys.insert(keys.end(), test.begin(), test.end());
         const auto companion = lic::test_keys::companion_trusted();
         keys.insert(keys.end(), companion.begin(), companion.end());
+        const auto roots = lic::test_keys::companion_root_trusted();
+        keys.insert(keys.end(), roots.begin(), roots.end());
     }
     for (const std::string& name : options.values("--trust"))
     {
@@ -178,6 +183,26 @@ struct Shown
             return shown;
         }
         print_companion_payload(out, *value);
+        shown.payload_read = true;
+        return shown;
+    }
+    if (file.purpose == lic::companion_keys::purpose)
+    {
+        const auto value = lic::companion_keys::parse_payload(file.payload);
+        SignatureCheck signature =
+            check_signature(file, file.purpose, roots_as_signers(keys), value ? &value->issued_at : nullptr);
+        if (signature.kind == SignatureCheck::Kind::verifies)
+        {
+            signature.key.purpose = std::string(lic::companion_keys::root_purpose);
+        }
+        print_signature(out, signature);
+        shown.signature_verifies = signature.kind == SignatureCheck::Kind::verifies;
+        if (!value)
+        {
+            out << "Payload: " << format(message::payload_unreadable, {lic::to_string(value.error())}) << '\n';
+            return shown;
+        }
+        print_key_list_payload(out, *value);
         shown.payload_read = true;
         return shown;
     }
@@ -855,7 +880,8 @@ int keygen_command(std::span<const std::string> arguments, const Console& consol
     {
         return usage_error(console, format(message::key_not_for_test, {id}));
     }
-    if (purpose != lic::licence_purpose && purpose != lic::revocations_purpose && purpose != lic::companion::purpose)
+    if (purpose != lic::licence_purpose && purpose != lic::revocations_purpose && purpose != lic::companion::purpose &&
+        purpose != lic::companion_keys::root_purpose)
     {
         return usage_error(console, format(message::bad_purpose, {purpose}));
     }
@@ -980,7 +1006,18 @@ int keygen_command(std::span<const std::string> arguments, const Console& consol
     }
     out << "Public key: " << sf::base64url_encode(pub.key) << '\n';
     out << "Public key (hex): " << hex(pub.key) << '\n';
-    out << message::key_trust_advice1 << '\n' << message::key_trust_advice2 << '\n';
+    if (purpose == lic::companion_keys::root_purpose)
+    {
+        out << message::key_trust_advice_root1 << '\n' << message::key_trust_advice_root2 << '\n';
+    }
+    else if (purpose == lic::companion::purpose)
+    {
+        out << message::key_trust_advice_signing1 << '\n' << message::key_trust_advice_signing2 << '\n';
+    }
+    else
+    {
+        out << message::key_trust_advice1 << '\n' << message::key_trust_advice2 << '\n';
+    }
     out << message::key_standby_advice << '\n';
     return exit_ok;
 }

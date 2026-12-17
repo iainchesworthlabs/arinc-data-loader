@@ -92,6 +92,44 @@ constexpr std::size_t max_run_records = 5000;
     return text;
 }
 
+// What the window says of the list of signing keys that it used and of the ones it found and did not use.
+void fill_key_list(CompanionKeyList& out, const comp::KeyListChoice& choice)
+{
+    out.looked = true;
+    if (const comp::ListFound* used = choice.used())
+    {
+        out.used = true;
+        out.serial = used->serial;
+        out.path = to_qstring(used->path);
+        if (used->verified)
+        {
+            out.signer = to_qstring(used->verified->root_key_id);
+            out.key_count = static_cast<int>(used->verified->list.keys.size());
+        }
+    }
+    for (const comp::ListFound& list : choice.found)
+    {
+        if (!list.used && list.failure)
+        {
+            out.ignored.append(CompanionListRow{to_qstring(list.path), static_cast<int>(list.failure->reason),
+                                                to_qstring(list.failure->detail)});
+        }
+    }
+}
+
+// The same keys, in the same order and with the same dates.
+[[nodiscard]] bool same_keys(const std::vector<licence::signed_file::TrustedKey>& a,
+                             const std::vector<licence::signed_file::TrustedKey>& b)
+{
+    return std::ranges::equal(a, b,
+                              [](const licence::signed_file::TrustedKey& x, const licence::signed_file::TrustedKey& y)
+                              {
+                                  return x.key_id == y.key_id && x.purpose == y.purpose && x.key == y.key &&
+                                         x.not_before == y.not_before && x.not_after == y.not_after &&
+                                         x.revoked_from == y.revoked_from;
+                              });
+}
+
 class Watch final : public comp::Observer
 {
 public:
@@ -173,13 +211,34 @@ bool CompanionWorker::ensure_host(QString& why)
     return true;
 }
 
-comp::Settings CompanionWorker::runner_settings() const
+comp::Settings CompanionWorker::runner_settings(const std::vector<licence::signed_file::TrustedKey>& keys) const
 {
     comp::Settings settings;
-    settings.keys = environment_.keys;
+    settings.keys = keys;
     settings.system = environment_.system;
     settings.work_root = work_folder_;
     return settings;
+}
+
+CompanionWorker::KeysNow CompanionWorker::keys_now(plat::FileSystem& files) const
+{
+    KeysNow now;
+    if (environment_.root_keys.empty())
+    {
+        now.keys = environment_.keys;
+        return now;
+    }
+    licence_platform::Roots base;
+    base.settings_directory = environment_.settings_directory;
+    base.user_data_directory = environment_.user_data_directory;
+    base.host_name = environment_.host_name;
+    const comp::KeyListPlaces places = comp::key_list_places_for(base, environment_.program_folder);
+    now.from_list = true;
+    now.choice = comp::choose_key_list(files, places, environment_.root_keys);
+    now.keys = now.choice.keys();
+    // Only a window writes the highest serial seen. A file that cannot be written leaves the choice as it is.
+    static_cast<void>(comp::remember_key_list(files, places, now.choice));
+    return now;
 }
 
 void CompanionWorker::scan()
@@ -196,14 +255,25 @@ void CompanionWorker::scan()
     base.user_data_directory = environment_.user_data_directory;
     base.host_name = environment_.host_name;
     const std::vector<comp::Root> roots = comp::roots_for(base, environment_.program_folder);
-    const licence::companion::Expect expect{environment_.keys, environment_.system};
-    const comp::Search found = comp::search(lease_.host->files(), roots, expect);
-    result.no_key = found.no_key;
-    result.cut_short = found.cut_short;
+    const KeysNow now = keys_now(lease_.host->files());
+    const licence::companion::Expect expect{now.keys, environment_.system};
+    // With a root key and no key from a valid list, nothing can be checked: each companion folder says so.
+    const bool unchecked = now.from_list && !comp::has_companion_key(now.keys) && !now.choice.no_root_key;
+    const comp::Search found = unchecked
+                                   ? comp::search_without_keys(lease_.host->files(), roots,
+                                                               "no list of signing keys was found, or none is valid")
+                                   : comp::search(lease_.host->files(), roots, expect);
+    result.no_key = found.no_key || now.choice.no_root_key;
+    result.keys_unavailable = found.keys_unavailable;
+    result.cut_short = found.cut_short || now.choice.cut_short;
+    if (now.from_list && !now.choice.no_root_key)
+    {
+        fill_key_list(result.key_list, now.choice);
+    }
     // With no key a window looks for nothing and says nothing: no folder is named either.
     for (const comp::Root& root : found.roots)
     {
-        if (!found.no_key)
+        if (!result.no_key)
         {
             result.roots << native(root.path);
         }
@@ -290,12 +360,24 @@ void CompanionWorker::run(CompanionRequest request)
         }
         work_folder_ = path;
     }
+    // The keys are chosen again for each call, as every other check is: a list of signing keys that arrived, or that
+    // withdrew a key, since the search is seen here.
+    const KeysNow now = keys_now(files);
+    if (now.from_list && !comp::has_companion_key(now.keys))
+    {
+        call.report.outcome = comp::CallResult::check_failed;
+        call.report.failure =
+            comp::Failure{comp::Reason::keys_unavailable, "no list of signing keys was found, or none is valid"};
+        Q_EMIT finished(call);
+        return;
+    }
     {
         const std::lock_guard lock(runner_mutex_);
-        if (!runner_)
+        if (!runner_ || !same_keys(runner_keys_, now.keys))
         {
             runner_ = std::make_unique<comp::Runner>(files, lease_.host->processes(), lease_.host->clock(),
-                                                     runner_settings());
+                                                     runner_settings(now.keys));
+            runner_keys_ = now.keys;
         }
     }
     // The runs go to a folder that is made if it is not there (its parent has to be).

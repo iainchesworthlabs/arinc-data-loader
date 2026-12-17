@@ -1679,12 +1679,12 @@
     </message>
     <message>
         <location line="+10"/>
-        <location line="+252"/>
+        <location line="+278"/>
         <source>Choose the archive folder</source>
         <translation>אויסקלײַבן די אַרכיװ־פּאַפּקע</translation>
     </message>
     <message>
-        <location line="-245"/>
+        <location line="-271"/>
         <source>Choose the key file</source>
         <translation>אויסקלײַבן די שליסל־טעקע</translation>
     </message>
@@ -1759,7 +1759,7 @@
         <translation>װײַזן װאָס איז פֿאַרגליכן געװאָרן</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+58"/>
         <source>Folders searched:</source>
         <translation>דורכגעזוכטע פּאַפּקעס:</translation>
     </message>
@@ -2443,7 +2443,7 @@
 <context>
     <name>adl::app::CompanionModel</name>
     <message numerus="yes">
-        <location filename="../core/src/companion_model.cpp" line="+218"/>
+        <location filename="../core/src/companion_model.cpp" line="+213"/>
         <source>Only the first %n folder(s) were looked at.</source>
         <translation>
             <numerusform>נאָר %n פּאַפּקע איז דורכגעזוכט געװאָרן.</numerusform>
@@ -2451,7 +2451,62 @@
         </translation>
     </message>
     <message>
+        <location line="+19"/>
+        <source>No list of signing keys was found, or none is valid.</source>
+        <translation>קײן רשימה פֿון אונטערשריפֿט־שליסלען איז ניט געפֿונען געװאָרן, אָדער קײנע איז ניט גילטיק.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The keys that sign Pro tools are in list number %1, in %2.</source>
+        <translation>די שליסלען װאָס אונטערשרײַבן Pro־געצײגן זענען אין רשימה נומער %1, אין %2.</translation>
+    </message>
+    <message>
         <location line="+11"/>
+        <source>%1 was not used. %2</source>
+        <translation>%1 איז ניט גענוצט געװאָרן. %2</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>The list has no signature.</source>
+        <translation>די רשימה האָט קײן אונטערשריפֿט ניט.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>It was made for a newer version of ARINC Data Loader, or signed with a key that this version does not know.</source>
+        <translation>זי איז געמאַכט געװאָרן פֿאַר אַ נײערע װערסיע פֿון ARINC Data Loader, אָדער אונטערגעשריבן מיט אַ שליסל װאָס די דאָזיקע װערסיע קען ניט.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The signature does not match the list.</source>
+        <translation>די אונטערשריפֿט שטימט ניט מיט דער רשימה.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The key that signed the list was withdrawn.</source>
+        <translation>דער שליסל װאָס האָט אונטערגעשריבן די רשימה איז צוריקגערופֿן געװאָרן.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The list cannot be read.</source>
+        <translation>מען קען ניט לײענען די רשימה.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A newer list was seen before.</source>
+        <translation>פֿריִער איז געזען געװאָרן אַ נײערע רשימה.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A file of the list could not be read.</source>
+        <translation>מען האָט ניט געקענט לײענען אַ טעקע פֿון דער רשימה.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The list cannot be used.</source>
+        <translation>מען קען ניט באַנוצן די רשימה.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>These Pro tools need a newer version of ARINC Data Loader. This is version %1.</source>
         <translation>די דאָזיקע Pro־געצײגן דאַרפֿן אַ נײערע װערסיע פֿון ARINC Data Loader. דאָס איז װערסיע %1.</translation>
     </message>
@@ -2491,13 +2546,18 @@
         <translation>מען האָט ניט געקענט לײענען אַ טעקע אָדער אַ פּאַפּקע פֿון די דאָזיקע Pro־געצײגן.</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>No list of signing keys was found, or none is valid, so these Pro tools cannot be checked.</source>
+        <translation>קײן רשימה פֿון אונטערשריפֿט־שליסלען איז ניט געפֿונען געװאָרן, אָדער קײנע איז ניט גילטיק, דעריבער קען מען ניט אײַנקוקן די דאָזיקע Pro־געצײגן.</translation>
+    </message>
+    <message>
         <location line="+4"/>
-        <location line="+432"/>
+        <location line="+435"/>
         <source>These Pro tools cannot be used.</source>
         <translation>מען קען ניט נוצן די דאָזיקע Pro־געצײגן.</translation>
     </message>
     <message>
-        <location line="-423"/>
+        <location line="-426"/>
         <source>Keeps the record of an operation in the archive</source>
         <translation>היט אָפּ דעם רעקאָרד פֿון אַן אָפּעראַציע אין דעם אַרכיװ</translation>
     </message>
@@ -2512,7 +2572,7 @@
         <translation>לאָזט לױפֿן אַ לאַסט־פּלאַן</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+15"/>
         <source>Signed with the key %1.</source>
         <translation>אונטערגעשריבן מיט דעם שליסל %1.</translation>
     </message>
@@ -2542,7 +2602,7 @@
         <translation>דער רעקאָרד איז ניט אָפּגעהיט געװאָרן: אַ Pro־געצײג איז שױן געלאָפֿן.</translation>
     </message>
     <message>
-        <location line="+163"/>
+        <location line="+164"/>
         <source>Pro tool: %1</source>
         <translation>Pro־געצײג: %1</translation>
     </message>
@@ -2602,7 +2662,7 @@
         <translation>דאָס פֿענצטער האָט ניט געקענט מאַכן אַ באַפֿעל פֿאַר דעם געצײג. דאָס איז אַ פֿעלער פֿון דעם פֿענצטער.</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>The Pro tool could not be started: %1.</source>
         <translation>מען האָט ניט געקענט אָנהײבן דאָס Pro־געצײג: %1.</translation>
     </message>
@@ -2678,7 +2738,7 @@
         </translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>The copies are signed.</source>
         <translation>די קאָפּיעס זענען אונטערגעשריבן.</translation>
     </message>
@@ -2869,12 +2929,12 @@
         <translation>די אָפּעראַציע האָט ניט געקענט לויפֿן: %1.</translation>
     </message>
     <message>
-        <location line="+158"/>
+        <location line="+157"/>
         <source>Checked media set %1: %2, %3.</source>
         <translation>געפּרוּפֿט מעדיע־סעט %1: %2, %3.</translation>
     </message>
     <message>
-        <location line="-121"/>
+        <location line="-120"/>
         <source>The target confirmed that it stopped.</source>
         <translation>דער ציל האָט באַשטעטיקט אַז ער האָט זיך אָפּגעשטעלט.</translation>
     </message>
@@ -2909,7 +2969,7 @@
         <translation>מען לייענט דעם מעדיע־סעט אין %1...</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+18"/>
         <source>media set read</source>
         <translation>מעדיע־סעט געלייענט</translation>
     </message>
@@ -3075,7 +3135,7 @@
         </translation>
     </message>
     <message>
-        <location line="+450"/>
+        <location line="+448"/>
         <source>Choose the target from the list, then run the operation again.</source>
         <translation>קלײַבט אויס דעם ציל פֿון דער רשימה, און לויפֿט די אָפּעראַציע נאָך אַ מאָל.</translation>
     </message>
@@ -3095,7 +3155,7 @@
         <translation>אַ THW_ID_POS איז פֿון 1 ביז 240 צײכנס, קײנס פֿון זײ איז ניט קײן קאָנטראָל־צײכן, קײן סלעש אָדער קײן פֿאַרקערטער סלעש.</translation>
     </message>
     <message>
-        <location line="-575"/>
+        <location line="-573"/>
         <source>No target is selected; looking for one first.</source>
         <translation>קיין ציל איז ניט אויסגעקליבן; מען זוכט קודם איינעם.</translation>
     </message>

@@ -1669,12 +1669,12 @@
     </message>
     <message>
         <location line="+10"/>
-        <location line="+252"/>
+        <location line="+278"/>
         <source>Choose the archive folder</source>
         <translation>アーカイブフォルダーを選択</translation>
     </message>
     <message>
-        <location line="-245"/>
+        <location line="-271"/>
         <source>Choose the key file</source>
         <translation>キーファイルを選択</translation>
     </message>
@@ -1749,7 +1749,7 @@
         <translation>比較した内容を表示</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+58"/>
         <source>Folders searched:</source>
         <translation>検索したフォルダー：</translation>
     </message>
@@ -2428,14 +2428,69 @@
 <context>
     <name>adl::app::CompanionModel</name>
     <message numerus="yes">
-        <location filename="../core/src/companion_model.cpp" line="+218"/>
+        <location filename="../core/src/companion_model.cpp" line="+213"/>
         <source>Only the first %n folder(s) were looked at.</source>
         <translation>
             <numerusform>最初の%n個のフォルダーのみ検索しました。</numerusform>
         </translation>
     </message>
     <message>
+        <location line="+19"/>
+        <source>No list of signing keys was found, or none is valid.</source>
+        <translation>署名キーの一覧が見つからないか、有効な一覧がありません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The keys that sign Pro tools are in list number %1, in %2.</source>
+        <translation>Proツールに署名するキーは、%2 の一覧番号 %1 にあります。</translation>
+    </message>
+    <message>
         <location line="+11"/>
+        <source>%1 was not used. %2</source>
+        <translation>%1 は使われませんでした。%2</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>The list has no signature.</source>
+        <translation>この一覧には署名がありません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>It was made for a newer version of ARINC Data Loader, or signed with a key that this version does not know.</source>
+        <translation>ARINC Data Loader のより新しいバージョン用に作られたか、このバージョンが知らないキーで署名されています。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The signature does not match the list.</source>
+        <translation>署名が一覧と一致しません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The key that signed the list was withdrawn.</source>
+        <translation>この一覧に署名したキーは取り消されました。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The list cannot be read.</source>
+        <translation>この一覧を読み取れません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A newer list was seen before.</source>
+        <translation>これより新しい一覧が以前に確認されています。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A file of the list could not be read.</source>
+        <translation>この一覧のファイルを読み取れませんでした。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The list cannot be used.</source>
+        <translation>この一覧は使えません。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>These Pro tools need a newer version of ARINC Data Loader. This is version %1.</source>
         <translation>このProツールにはARINC Data Loaderのより新しいバージョンが必要です。現在のバージョンは%1です。</translation>
     </message>
@@ -2475,13 +2530,18 @@
         <translation>このProツールのファイルまたはフォルダーを読み取れませんでした。</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>No list of signing keys was found, or none is valid, so these Pro tools cannot be checked.</source>
+        <translation>署名キーの一覧が見つからないか、有効な一覧がないため、このProツールを確認できません。</translation>
+    </message>
+    <message>
         <location line="+4"/>
-        <location line="+432"/>
+        <location line="+435"/>
         <source>These Pro tools cannot be used.</source>
         <translation>このProツールは使用できません。</translation>
     </message>
     <message>
-        <location line="-423"/>
+        <location line="-426"/>
         <source>Keeps the record of an operation in the archive</source>
         <translation>操作の記録をアーカイブに保管します</translation>
     </message>
@@ -2496,7 +2556,7 @@
         <translation>ロードプランを実行します</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+15"/>
         <source>Signed with the key %1.</source>
         <translation>キー%1で署名されています。</translation>
     </message>
@@ -2526,7 +2586,7 @@
         <translation>記録は保管されませんでした：別のProツールがすでに実行中でした。</translation>
     </message>
     <message>
-        <location line="+163"/>
+        <location line="+164"/>
         <source>Pro tool: %1</source>
         <translation>Proツール：%1</translation>
     </message>
@@ -2586,7 +2646,7 @@
         <translation>このウィンドウはツール用のコマンドを作成できませんでした。これはウィンドウの不具合です。</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>The Pro tool could not be started: %1.</source>
         <translation>Proツールを起動できませんでした：%1。</translation>
     </message>
@@ -2660,7 +2720,7 @@
         </translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>The copies are signed.</source>
         <translation>コピーには署名があります。</translation>
     </message>
@@ -2843,12 +2903,12 @@
         <translation>操作を実行できませんでした: %1。</translation>
     </message>
     <message>
-        <location line="+158"/>
+        <location line="+157"/>
         <source>Checked media set %1: %2, %3.</source>
         <translation>メディアセット%1をチェックしました：%2、%3。</translation>
     </message>
     <message>
-        <location line="-121"/>
+        <location line="-120"/>
         <source>The target confirmed that it stopped.</source>
         <translation>ターゲットは停止を確認しました。</translation>
     </message>
@@ -2883,7 +2943,7 @@
         <translation>%1 のメディアセットを読み込んでいます...</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+18"/>
         <source>media set read</source>
         <translation>メディアセット読み込み完了</translation>
     </message>
@@ -3040,7 +3100,7 @@
         </translation>
     </message>
     <message>
-        <location line="+450"/>
+        <location line="+448"/>
         <source>Choose the target from the list, then run the operation again.</source>
         <translation>一覧からターゲットを選択し、操作を再実行してください。</translation>
     </message>
@@ -3060,7 +3120,7 @@
         <translation>THW_ID_POSは1〜240文字で、制御文字、スラッシュ、バックスラッシュを含めることはできません。</translation>
     </message>
     <message>
-        <location line="-575"/>
+        <location line="-573"/>
         <source>No target is selected; looking for one first.</source>
         <translation>ターゲットが選択されていません。まず検索します。</translation>
     </message>

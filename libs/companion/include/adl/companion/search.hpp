@@ -18,7 +18,8 @@
 // is followed here. What is found through one is still checked against the signature and the hashes.
 //
 // With no key of the purpose `companion` in the trust list, nothing is searched and nothing is said, as a window
-// with no licence key is the Community edition.
+// with no licence key is the Community edition. (The keys come from the signed list of signing keys, keylist.hpp. When
+// the window has a root key and no list is valid, `search_without_keys` says so for each folder that is a companion.)
 
 #include "adl/companion/folder.hpp"
 #include "adl/companion/roles.hpp"
@@ -82,6 +83,8 @@ struct Search
     std::vector<Found> found;
     // The trust list holds no key for companions: nothing was searched.
     bool no_key = false;
+    // `search_without_keys` made this result: each companion is listed, unchecked, as `keys_unavailable`.
+    bool keys_unavailable = false;
     // More folders or names than the limits: the rest were not looked at.
     bool cut_short = false;
     // Roots that exist and could not be read (a root that is not there is no fault).
@@ -93,6 +96,12 @@ struct Search
 
 [[nodiscard]] Search search(platform::FileSystem& files, std::span<const Root> roots,
                             const licence::companion::Expect& expect);
+
+// What a window does when it has a root key and no list of signing keys is valid: no check can be made, so none is
+// tried. Each folder that has a `companion.json` is listed with the failure `keys_unavailable` and `why` as its
+// detail, in the order of `search`, with its limits. Nothing is read from a folder but whether the file is there.
+[[nodiscard]] Search search_without_keys(platform::FileSystem& files, std::span<const Root> roots,
+                                         std::string_view why);
 
 // One program of one found companion that fills a role, as a window hands it to the runner.
 struct Target

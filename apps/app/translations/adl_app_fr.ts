@@ -1679,12 +1679,12 @@
     </message>
     <message>
         <location line="+10"/>
-        <location line="+252"/>
+        <location line="+278"/>
         <source>Choose the archive folder</source>
         <translation>Choisir le dossier d’archive</translation>
     </message>
     <message>
-        <location line="-245"/>
+        <location line="-271"/>
         <source>Choose the key file</source>
         <translation>Choisir le fichier de clé</translation>
     </message>
@@ -1759,7 +1759,7 @@
         <translation>Afficher ce qui a été comparé</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+58"/>
         <source>Folders searched:</source>
         <translation>Dossiers parcourus&#xa0;:</translation>
     </message>
@@ -2443,7 +2443,7 @@
 <context>
     <name>adl::app::CompanionModel</name>
     <message numerus="yes">
-        <location filename="../core/src/companion_model.cpp" line="+218"/>
+        <location filename="../core/src/companion_model.cpp" line="+213"/>
         <source>Only the first %n folder(s) were looked at.</source>
         <translation>
             <numerusform>Seul %n dossier a été parcouru.</numerusform>
@@ -2451,7 +2451,62 @@
         </translation>
     </message>
     <message>
+        <location line="+19"/>
+        <source>No list of signing keys was found, or none is valid.</source>
+        <translation>Aucune liste de clés de signature n&apos;a été trouvée, ou aucune n&apos;est valide.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The keys that sign Pro tools are in list number %1, in %2.</source>
+        <translation>Les clés qui signent les outils Pro sont dans la liste numéro %1, dans %2.</translation>
+    </message>
+    <message>
         <location line="+11"/>
+        <source>%1 was not used. %2</source>
+        <translation>%1 n&apos;a pas été utilisé. %2</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>The list has no signature.</source>
+        <translation>La liste n&apos;a pas de signature.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>It was made for a newer version of ARINC Data Loader, or signed with a key that this version does not know.</source>
+        <translation>Elle a été faite pour une version plus récente d&apos;ARINC Data Loader, ou signée avec une clé que cette version ne connaît pas.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The signature does not match the list.</source>
+        <translation>La signature ne correspond pas à la liste.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The key that signed the list was withdrawn.</source>
+        <translation>La clé qui a signé la liste a été retirée.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The list cannot be read.</source>
+        <translation>La liste est illisible.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A newer list was seen before.</source>
+        <translation>Une liste plus récente a déjà été vue.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A file of the list could not be read.</source>
+        <translation>Un fichier de la liste n&apos;a pas pu être lu.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The list cannot be used.</source>
+        <translation>La liste ne peut pas être utilisée.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>These Pro tools need a newer version of ARINC Data Loader. This is version %1.</source>
         <translation>Ces outils Pro nécessitent une version plus récente d’ARINC Data Loader. Ceci est la version %1.</translation>
     </message>
@@ -2491,13 +2546,18 @@
         <translation>Un fichier ou un dossier de ces outils Pro n’a pas pu être lu.</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>No list of signing keys was found, or none is valid, so these Pro tools cannot be checked.</source>
+        <translation>Aucune liste de clés de signature n&apos;a été trouvée, ou aucune n&apos;est valide : ces outils Pro ne peuvent donc pas être vérifiés.</translation>
+    </message>
+    <message>
         <location line="+4"/>
-        <location line="+432"/>
+        <location line="+435"/>
         <source>These Pro tools cannot be used.</source>
         <translation>Ces outils Pro ne peuvent pas être utilisés.</translation>
     </message>
     <message>
-        <location line="-423"/>
+        <location line="-426"/>
         <source>Keeps the record of an operation in the archive</source>
         <translation>Conserve dans l’archive l’enregistrement d’une opération</translation>
     </message>
@@ -2512,7 +2572,7 @@
         <translation>Exécute un plan de chargement</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+15"/>
         <source>Signed with the key %1.</source>
         <translation>Signé avec la clé %1.</translation>
     </message>
@@ -2542,7 +2602,7 @@
         <translation>L’enregistrement n’a pas été conservé&#xa0;: un outil Pro était déjà en cours d’exécution.</translation>
     </message>
     <message>
-        <location line="+163"/>
+        <location line="+164"/>
         <source>Pro tool: %1</source>
         <translation>Outil Pro&#xa0;: %1</translation>
     </message>
@@ -2602,7 +2662,7 @@
         <translation>Cette fenêtre n’a pas pu construire de commande pour l’outil. Il s’agit d’un défaut de la fenêtre.</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>The Pro tool could not be started: %1.</source>
         <translation>L’outil Pro n’a pas pu être lancé&#xa0;: %1.</translation>
     </message>
@@ -2678,7 +2738,7 @@
         </translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>The copies are signed.</source>
         <translation>Les copies sont signées.</translation>
     </message>
@@ -2869,12 +2929,12 @@
         <translation>L&apos;opération n&apos;a pas pu s&apos;exécuter : %1.</translation>
     </message>
     <message>
-        <location line="+158"/>
+        <location line="+157"/>
         <source>Checked media set %1: %2, %3.</source>
         <translation>Jeu de supports %1 vérifié&#xa0;: %2, %3.</translation>
     </message>
     <message>
-        <location line="-121"/>
+        <location line="-120"/>
         <source>The target confirmed that it stopped.</source>
         <translation>La cible a confirmé son arrêt.</translation>
     </message>
@@ -2909,7 +2969,7 @@
         <translation>Lecture du jeu de média dans %1...</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+18"/>
         <source>media set read</source>
         <translation>jeu de média lu</translation>
     </message>
@@ -3075,7 +3135,7 @@
         </translation>
     </message>
     <message>
-        <location line="+450"/>
+        <location line="+448"/>
         <source>Choose the target from the list, then run the operation again.</source>
         <translation>Choisissez la cible dans la liste, puis relancez l&apos;opération.</translation>
     </message>
@@ -3095,7 +3155,7 @@
         <translation>Un THW_ID_POS compte de 1 à 240 caractères, dont aucun n’est un caractère de contrôle, une barre oblique ou une barre oblique inverse.</translation>
     </message>
     <message>
-        <location line="-575"/>
+        <location line="-573"/>
         <source>No target is selected; looking for one first.</source>
         <translation>Aucune cible n&apos;est sélectionnée ; recherche préalable d&apos;une cible.</translation>
     </message>

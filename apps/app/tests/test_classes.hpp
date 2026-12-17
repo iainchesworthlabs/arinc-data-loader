@@ -252,6 +252,11 @@ private Q_SLOTS:
     void stop_asks_the_tool_to_stop_and_a_second_press_ends_it();
     void a_tool_that_breaks_its_contract_is_said_to_have_done_so();
     void a_changed_file_stops_a_call_with_the_reason_of_the_check();
+    void with_a_root_key_the_keys_of_a_companion_come_from_the_list_in_the_users_folder();
+    void with_a_root_key_and_no_valid_list_the_companions_say_that_nothing_was_checked();
+    void a_list_that_is_older_than_one_seen_before_is_ignored_and_the_window_says_why();
+    void a_newer_list_that_names_a_new_key_makes_a_companion_usable_and_one_that_withdraws_a_key_stops_it();
+    void a_call_chooses_the_list_again_and_a_withdrawn_key_stops_it();
     void the_record_of_every_operation_is_kept_only_when_that_is_turned_on();
     void the_id_of_a_target_is_suggested_from_its_name();
     void a_model_that_is_destroyed_while_a_tool_runs_ends_it();

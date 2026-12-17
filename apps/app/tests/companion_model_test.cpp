@@ -6,8 +6,10 @@
 #include "adl/app/companion_model.hpp"
 #include "adl/app/settings.hpp"
 #include "adl/companion/folder.hpp"
+#include "adl/licence/companion_keys.hpp"
 #include "adl/licence/test_keys.hpp"
 #include "built_companion.hpp"
+#include "built_key_list.hpp"
 #include "fake_host.hpp"
 #include "scratch_settings.hpp"
 #include "test_classes.hpp"
@@ -97,6 +99,21 @@ struct Rig
         environment.loader_program = "/app/adl_load";
         environment.work_parent = "/work";
         environment.runs_folder = "/runs";
+    }
+
+    // The window has the test root key as its trust anchor and no signing key of its own: the keys come from lists.
+    void use_root_key()
+    {
+        environment.keys.clear();
+        const auto roots = adl::licence::test_keys::companion_root_trusted();
+        environment.root_keys = std::vector<adl::licence::signed_file::TrustedKey>(roots.begin(), roots.end());
+    }
+
+    // A list in the user's folder (here the settings folder, which ADL_SETTINGS_DIR names).
+    void put_list(std::int64_t serial, std::vector<adl::licence::companion_keys::ListedKey> keys, int days = 0)
+    {
+        adl::test::put(system.host().fake_files(), adl::test::build_key_list(serial, std::move(keys), days),
+                       "/settings");
     }
 
     static std::vector<adl::test::ToolSpec> default_tools()
@@ -282,6 +299,163 @@ void CompanionModelTest::a_companion_that_fails_a_check_is_listed_with_its_reaso
     QVERIFY(!model.canKeepRecord());
     QVERIFY(!model.canAuditRecord());
     QVERIFY(!model.canRunPlan());
+}
+
+void CompanionModelTest::with_a_root_key_the_keys_of_a_companion_come_from_the_list_in_the_users_folder()
+{
+    Rig rig;
+    rig.use_root_key();
+    rig.put_list(3, {adl::test::listed_test_companion()});
+    CompanionModel model(rig.environment, rig.settings());
+    wait_for_the_search(model);
+    QVERIFY(model.listVisible());
+    QCOMPARE(model.companies().size(), 1);
+    QCOMPARE(model.companies().front().toMap().value("status").toString(), QStringLiteral("ok"));
+    QVERIFY(model.canKeepRecord());
+    QVERIFY(model.canRunPlan());
+    QVERIFY(model.keyListVisible());
+    QVERIFY2(model.keyListSummary().contains(QStringLiteral("list number 3")), qPrintable(model.keyListSummary()));
+    QVERIFY(model.ignoredKeyLists().isEmpty());
+    // The window remembered the serial, as it does the licence clock.
+    const auto seen = rig.system.host().fake_files().get("/settings/companion-keys-seen.json");
+    QVERIFY(seen.has_value());
+    QCOMPARE(QString::fromLatin1(reinterpret_cast<const char*>(seen->data()), static_cast<qsizetype>(seen->size())),
+             QStringLiteral("{\"format\": 1, \"highest_serial\": 3}\n"));
+}
+
+void CompanionModelTest::with_a_root_key_and_no_valid_list_the_companions_say_that_nothing_was_checked()
+{
+    Rig rig;
+    rig.use_root_key();
+    CompanionModel model(rig.environment, rig.settings());
+    wait_for_the_search(model);
+    // The companion that is there is listed, unchecked, with the one reason, and nothing is offered.
+    QVERIFY(model.listVisible());
+    QCOMPARE(model.companies().size(), 1);
+    const QVariantMap company = model.companies().front().toMap();
+    QCOMPARE(company.value("status").toString(), QStringLiteral("failed"));
+    QVERIFY2(company.value("sentence")
+                 .toString()
+                 .contains(QStringLiteral("No list of signing keys was found, or none is valid")),
+             qPrintable(company.value("sentence").toString()));
+    QVERIFY(!model.canKeepRecord());
+    QVERIFY(!model.canAuditRecord());
+    QVERIFY(!model.canRunPlan());
+    QVERIFY(model.keyListVisible());
+    QVERIFY(model.keyListSummary().contains(QStringLiteral("No list of signing keys")));
+    // Nothing was written: no list was used.
+    QVERIFY(!rig.system.host().fake_files().get("/settings/companion-keys-seen.json").has_value());
+
+    // With no Pro package at all, a community window shows nothing and points to nothing.
+    Rig empty({}, true, false);
+    empty.use_root_key();
+    CompanionModel quiet(empty.environment, empty.settings());
+    wait_for_the_search(quiet);
+    QVERIFY(!quiet.listVisible());
+    QVERIFY(!quiet.keyListVisible());
+    // A licence that offers Pro: the list can be opened, and says that none was found and why nothing was checked.
+    quiet.setLicenceOffersPro(true);
+    QVERIFY(quiet.listVisible());
+    QVERIFY(quiet.keyListVisible());
+    QVERIFY(quiet.companies().isEmpty());
+}
+
+void CompanionModelTest::a_list_that_is_older_than_one_seen_before_is_ignored_and_the_window_says_why()
+{
+    Rig rig;
+    rig.use_root_key();
+    rig.put_list(3, {adl::test::listed_test_companion()});
+    rig.system.host().fake_files().put("/settings/companion-keys-seen.json",
+                                       "{\"format\": 1, \"highest_serial\": 9}\n");
+    CompanionModel model(rig.environment, rig.settings());
+    wait_for_the_search(model);
+    QVERIFY(!model.canKeepRecord());
+    const QStringList ignored = model.ignoredKeyLists();
+    QCOMPARE(ignored.size(), 1);
+    QVERIFY2(ignored.front().contains(QStringLiteral("A newer list was seen before")), qPrintable(ignored.front()));
+    QVERIFY(model.keyListSummary().contains(QStringLiteral("No list of signing keys")));
+    QCOMPARE(model.companies().front().toMap().value("status").toString(), QStringLiteral("failed"));
+}
+
+void CompanionModelTest::
+    a_newer_list_that_names_a_new_key_makes_a_companion_usable_and_one_that_withdraws_a_key_stops_it()
+{
+    namespace lic = adl::licence;
+    // The package is signed with a key that the first list does not name.
+    Rig rig({}, true, false);
+    rig.use_root_key();
+    const lic::signing::Seed second_seed = lic::test_keys::private_key();
+    auto built =
+        adl::test::build_companion("adl-pro", system_name, {{"adl_rig", "bin/adl_rig", "pro.automation", {"run_plan"}}},
+                                   {{"README.txt", "text"}, {"bin/adl_rig", "program adl_rig"}});
+    built.signature = adl::test::sign_with(*lic::companion::make_payload(built.manifest, adl::test::signing_time()),
+                                           "companion-2027-a", second_seed, lic::companion::purpose);
+    adl::test::put(rig.system.host().fake_files(), built, tools_folder);
+    rig.add_program("adl_rig");
+    rig.put_list(1, {adl::test::listed_test_companion()});
+    CompanionModel model(rig.environment, rig.settings());
+    wait_for_the_search(model);
+    QVERIFY(!model.canRunPlan());
+    QVERIFY2(model.companies().front().toMap().value("sentence").toString().contains(QStringLiteral("newer version")),
+             qPrintable(model.companies().front().toMap().value("sentence").toString()));
+
+    // A newer list names the key: a rotation, and no new release of the window.
+    auto second = adl::test::listed("companion-2027-a", lic::signing::public_key_of(second_seed));
+    static_cast<void>(rig.system.host().fake_files().remove("/settings/companion-keys.json"));
+    static_cast<void>(rig.system.host().fake_files().remove("/settings/companion-keys.sig"));
+    rig.put_list(2, {adl::test::listed_test_companion(), second});
+    model.rescan();
+    wait_for_the_search(model);
+    QVERIFY(model.canRunPlan());
+    QCOMPARE(model.companies().front().toMap().value("status").toString(), QStringLiteral("ok"));
+    QVERIFY(model.companies().front().toMap().value("signer").toString().contains(QStringLiteral("companion-2027-a")));
+
+    // A newer list still withdraws it from the time the package was signed: the key is withdrawn.
+    second.revoked_from = adl::test::signing_time();
+    static_cast<void>(rig.system.host().fake_files().remove("/settings/companion-keys.json"));
+    static_cast<void>(rig.system.host().fake_files().remove("/settings/companion-keys.sig"));
+    rig.put_list(3, {adl::test::listed_test_companion(), second});
+    model.rescan();
+    wait_for_the_search(model);
+    QVERIFY(!model.canRunPlan());
+    QVERIFY2(model.companies().front().toMap().value("sentence").toString().contains(QStringLiteral("was withdrawn")),
+             qPrintable(model.companies().front().toMap().value("sentence").toString()));
+}
+
+void CompanionModelTest::a_call_chooses_the_list_again_and_a_withdrawn_key_stops_it()
+{
+    namespace lic = adl::licence;
+    Rig rig;
+    rig.use_root_key();
+    rig.put_list(1, {adl::test::listed_test_companion()});
+    CompanionModel model(rig.environment, rig.settings());
+    wait_for_the_search(model);
+    QVERIFY(model.canKeepRecord());
+    model.setArchiveFolder(QStringLiteral("/archive"));
+
+    // The key is withdrawn by a list that arrives after the search, at the time the package was signed.
+    auto withdrawn = adl::test::listed_test_companion();
+    withdrawn.revoked_from = adl::test::signing_time();
+    adl::test::put(rig.system.host().fake_files(), adl::test::build_key_list(2, {withdrawn}), "/settings");
+    model.keepRecord(a_record);
+    wait_for_the_call(model);
+    QVERIFY2(model.callSentence().contains(QStringLiteral("was withdrawn")), qPrintable(model.callSentence()));
+    QCOMPARE(model.callTone(), QStringLiteral("fail"));
+    QVERIFY(rig.started_text().empty());
+
+    // And with no valid list at all, the call says why too.
+    static_cast<void>(rig.system.host().fake_files().remove("/settings/companion-keys.json"));
+    static_cast<void>(rig.system.host().fake_files().remove("/settings/companion-keys.sig"));
+    rig.system.host().fake_files().put("/settings/companion-keys-seen.json",
+                                       "{\"format\": 1, \"highest_serial\": 5}\n");
+    adl::test::put(rig.system.host().fake_files(), adl::test::build_key_list(4, {adl::test::listed_test_companion()}),
+                   "/settings");
+    model.dismissResult();
+    model.keepRecord(a_record);
+    wait_for_the_call(model);
+    QVERIFY2(model.callSentence().contains(QStringLiteral("No list of signing keys")),
+             qPrintable(model.callSentence()));
+    QVERIFY(rig.started_text().empty());
 }
 
 void CompanionModelTest::keeping_a_record_needs_an_archive_and_then_runs_the_tool()
