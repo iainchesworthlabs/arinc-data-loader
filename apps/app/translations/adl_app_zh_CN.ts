@@ -4,7 +4,7 @@
 <context>
     <name>ActivityDock</name>
     <message>
-        <location filename="../qml/ActivityDock.qml" line="+40"/>
+        <location filename="../qml/ActivityDock.qml" line="+48"/>
         <source>ACTIVITY</source>
         <translation>活动</translation>
     </message>
@@ -19,7 +19,27 @@
         <translation>记录面板</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+12"/>
+        <source>Keep the record</source>
+        <translation>保存记录</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Keep the record of the operation that just ended in the archive</source>
+        <translation>将刚结束的操作的记录保存到归档中</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Compare with a baseline...</source>
+        <translation>与基线比较...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Compare the record of the Information operation with a baseline</source>
+        <translation>将信息操作的记录与基线比较</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Clear</source>
         <translation>清除</translation>
     </message>
@@ -77,7 +97,7 @@
 <context>
     <name>AddressProblem</name>
     <message>
-        <location filename="../core/src/engine_worker.cpp" line="+114"/>
+        <location filename="../core/src/engine_worker.cpp" line="+124"/>
         <source>&quot;%1&quot; is not an IPv4 address.</source>
         <translation>“%1”不是IPv4地址。</translation>
     </message>
@@ -85,22 +105,22 @@
 <context>
     <name>DirectoryProblem</name>
     <message>
-        <location filename="../core/src/download_directory.cpp" line="+22"/>
+        <location filename="../core/src/download_directory.cpp" line="+27"/>
         <source>%1 is not a folder</source>
         <translation>%1不是文件夹</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>cannot look at %1 (%2)</source>
         <translation>无法查看%1（%2）</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>cannot create %1 (%2)</source>
         <translation>无法创建%1（%2）</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>there are already %1 download folders for %2 in %3</source>
         <translation>%3中已有%1个%2的下载文件夹</translation>
     </message>
@@ -108,7 +128,7 @@
 <context>
     <name>DownloadPanel</name>
     <message>
-        <location filename="../qml/DownloadPanel.qml" line="+123"/>
+        <location filename="../qml/DownloadPanel.qml" line="+124"/>
         <source>Media defined</source>
         <translation>媒体定义</translation>
     </message>
@@ -348,7 +368,7 @@
 <context>
     <name>FirstRunScreen</name>
     <message>
-        <location filename="../qml/FirstRunScreen.qml" line="+41"/>
+        <location filename="../qml/FirstRunScreen.qml" line="+42"/>
         <source>FIRST RUN</source>
         <translation>首次运行</translation>
     </message>
@@ -550,7 +570,7 @@
 <context>
     <name>Hint</name>
     <message>
-        <location filename="../core/src/engine_worker.cpp" line="-53"/>
+        <location filename="../core/src/engine_worker.cpp" line="-55"/>
         <source>The loader could not use the network or its port. Check that no other copy of the loader is running, and that no other program holds the control port (Preferences).</source>
         <translation>加载器无法使用网络或其端口。请检查是否有另一个加载器副本正在运行，以及是否有其他程序占用了控制端口（首选项）。</translation>
     </message>
@@ -585,7 +605,7 @@
         <translation>请使用目标机自报的THW_ID_POS：1至240个字符，其中不得含有控制字符、斜杠、反斜杠，或文件夹名不能包含的字符（冒号、星号、问号、引号、尖括号或竖线）。</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+9"/>
         <source>Name the file as the target knows it: a plain name of at most 254 characters, without a path.</source>
         <translation>请按目标机识别的名称填写：不超过254个字符、不含路径的纯文件名。</translation>
     </message>
@@ -598,7 +618,7 @@
 <context>
     <name>HostAccess</name>
     <message>
-        <location filename="../core/src/host_access.cpp" line="+24"/>
+        <location filename="../core/src/host_access.cpp" line="+29"/>
         <source>The system services could not be started (%1).</source>
         <translation>无法启动系统服务（%1）。</translation>
     </message>
@@ -606,18 +626,18 @@
 <context>
     <name>JobListener</name>
     <message>
-        <location filename="../core/src/engine_worker.cpp" line="+35"/>
+        <location filename="../core/src/engine_worker.cpp" line="+37"/>
         <source>The target answered: %1</source>
         <translation>目标机已应答：%1</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+13"/>
         <source>Status %1: %2</source>
         <translation>状态%1：%2</translation>
     </message>
     <message>
-        <location line="+12"/>
-        <location line="+40"/>
+        <location line="+13"/>
+        <location line="+42"/>
         <source>Status %1: %2, %3% of the list</source>
         <translation>状态%1：%2，已完成列表的%3%</translation>
     </message>
@@ -627,7 +647,7 @@
         <translation>目标机报告加载件%1失败（%2）%3</translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+42"/>
         <source>The target failed file %1%2</source>
         <translation>目标机报告文件%1失败%2</translation>
     </message>
@@ -637,17 +657,17 @@
         <translation>目标机已读取%1（%2字节）</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+10"/>
         <source>Received %1 (%2 bytes)</source>
         <translation>已接收%1（%2字节）</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>serial number %1</source>
         <translation>序列号%1</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+15"/>
         <source>The target listed its configuration.</source>
         <translation>目标机已列出其配置。</translation>
     </message>
@@ -659,7 +679,7 @@
         </translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+19"/>
         <source>, about %1 s left</source>
         <translation>，约剩%1 s</translation>
     </message>
@@ -667,14 +687,14 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="+59"/>
-        <location line="+62"/>
-        <location line="+136"/>
+        <location filename="../qml/Main.qml" line="+112"/>
+        <location line="+70"/>
+        <location line="+152"/>
         <source>ARINC Data Loader</source>
         <translation>ARINC Data Loader</translation>
     </message>
     <message>
-        <location line="+51"/>
+        <location line="+154"/>
         <source>The operation failed</source>
         <translation>操作失败</translation>
     </message>
@@ -770,7 +790,7 @@
         <translation>查找目标</translation>
     </message>
     <message>
-        <location line="-404"/>
+        <location line="-534"/>
         <source>SETUP</source>
         <translation>设置</translation>
     </message>
@@ -795,7 +815,7 @@
         <translation>未就绪</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+20"/>
         <source>Upload needs a checked media set, at least one ticked load and a target.</source>
         <translation>上载需要已检查的介质集、至少一个已勾选的加载件和一个目标机。</translation>
     </message>
@@ -810,18 +830,18 @@
         <translation>下载需要目标机、保存位置，在介质定义模式下还需要文件名。</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="+74"/>
         <source>ARINC 615A · ARINC 665 · engineering load console</source>
         <translation>ARINC 615A · ARINC 665 · 工程加载控制台</translation>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+100"/>
+        <location line="+116"/>
         <source>Preferences</source>
         <translation>首选项</translation>
     </message>
     <message>
-        <location line="-98"/>
+        <location line="-114"/>
         <source>Open preferences</source>
         <translation>打开首选项</translation>
     </message>
@@ -836,7 +856,7 @@
         <translation>关于数据加载器</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+30"/>
         <source>Complete</source>
         <translation>完成</translation>
     </message>
@@ -846,18 +866,18 @@
         <translation>失败</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+53"/>
         <source>v%1</source>
         <translation>v%1</translation>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+474"/>
+        <location line="+577"/>
         <source>Choose the media set folder</source>
         <translation>选择介质集文件夹</translation>
     </message>
     <message>
-        <location line="-454"/>
+        <location line="-557"/>
         <source>Media set properties</source>
         <translation>介质集属性</translation>
     </message>
@@ -867,17 +887,68 @@
         <translation>目标机属性</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+125"/>
         <source>An operation is running</source>
         <translation>有操作正在运行</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-35"/>
+        <location line="+37"/>
         <source>Keep working</source>
         <translation>继续工作</translation>
     </message>
     <message>
-        <location line="+37"/>
+        <location line="-352"/>
+        <source>A Pro tool is running a plan, so operations wait until it ends.</source>
+        <translation>有Pro工具正在运行计划，因此操作会等待其结束。</translation>
+    </message>
+    <message>
+        <location line="+260"/>
+        <source>Pro tools</source>
+        <translation>Pro工具</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Show the Pro tools found on this computer</source>
+        <translation>显示在本计算机上找到的Pro工具</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Choose the archive folder</source>
+        <translation>选择归档文件夹</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Choose a load plan</source>
+        <translation>选择加载计划</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Load plans (*.adlplan)</source>
+        <translation>加载计划 (*.adlplan)</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>All files (*)</source>
+        <translation>所有文件 (*)</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>A Pro tool is running</source>
+        <translation>有Pro工具正在运行</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Stop and close</source>
+        <translation>停止并关闭</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Closing now stops it: the tool is asked to stop, and the window ends it if it does not.</source>
+        <translation>现在关闭会将其停止：先请求工具停止，若它未停止，窗口会将其结束。</translation>
+    </message>
+    <message>
+        <location line="+65"/>
         <source>OK</source>
         <translation>确定</translation>
     </message>
@@ -1007,7 +1078,22 @@
         <translation>传输</translation>
     </message>
     <message>
-        <location line="+156"/>
+        <location line="+26"/>
+        <source>A plan cannot run while an operation is running.</source>
+        <translation>操作正在运行时无法运行计划。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Run a plan...</source>
+        <translation>运行计划...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Check a load plan with a Pro tool and run it</source>
+        <translation>用Pro工具检查加载计划并运行</translation>
+    </message>
+    <message>
+        <location line="+146"/>
         <source>Downloading...</source>
         <translation>正在下载...</translation>
     </message>
@@ -1017,8 +1103,8 @@
         <translation>从目标机下载</translation>
     </message>
     <message>
-        <location line="-149"/>
-        <location line="+146"/>
+        <location line="-176"/>
+        <location line="+173"/>
         <source>Download</source>
         <translation>下载</translation>
     </message>
@@ -1033,30 +1119,30 @@
         <translation>读取目标信息</translation>
     </message>
     <message>
-        <location line="-130"/>
-        <location line="+137"/>
+        <location line="-157"/>
+        <location line="+164"/>
         <source>Upload</source>
         <translation>上传</translation>
     </message>
     <message>
-        <location line="-1084"/>
+        <location line="-1241"/>
         <source>RUNNING</source>
         <translation>运行中</translation>
     </message>
     <message numerus="yes">
-        <location line="+20"/>
+        <location line="+23"/>
         <source>Ready: %n load(s) to %1</source>
         <translation>
             <numerusform>就绪：将%n个加载件上载到%1</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+208"/>
+        <location line="+232"/>
         <source>An ARINC 615A and ARINC 665 engineering load console: media sets, targets, the Information, Upload and Download operations, and the evidence of what happened.</source>
         <translation>ARINC 615A和ARINC 665工程加载控制台：介质集、目标机、信息、上载和下载操作，以及操作过程的记录。</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+116"/>
         <source>Abort and close</source>
         <translation>中止并关闭</translation>
     </message>
@@ -1078,7 +1164,7 @@
         <translation>传输操作</translation>
     </message>
     <message>
-        <location line="+109"/>
+        <location line="+136"/>
         <source>working</source>
         <translation>工作中</translation>
     </message>
@@ -1103,7 +1189,7 @@
         <translation>中止操作</translation>
     </message>
     <message>
-        <location line="-972"/>
+        <location line="-1110"/>
         <source>Idle</source>
         <translation>空闲</translation>
     </message>
@@ -1121,7 +1207,7 @@
 <context>
     <name>MediaSetPropertiesDialog</name>
     <message>
-        <location filename="../qml/MediaSetPropertiesDialog.qml" line="+12"/>
+        <location filename="../qml/MediaSetPropertiesDialog.qml" line="+13"/>
         <source>Media set properties</source>
         <translation>媒体集属性</translation>
     </message>
@@ -1217,7 +1303,7 @@
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../qml/PreferencesDialog.qml" line="+17"/>
+        <location filename="../qml/PreferencesDialog.qml" line="+18"/>
         <source>Preferences</source>
         <translation>首选项</translation>
     </message>
@@ -1379,9 +1465,376 @@
     </message>
 </context>
 <context>
+    <name>ProToolAuditDialog</name>
+    <message>
+        <location filename="../qml/ProToolAuditDialog.qml" line="+21"/>
+        <source>Compare with a baseline</source>
+        <translation>与基线比较</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Compare</source>
+        <translation>比较</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Choose the baseline</source>
+        <translation>选择基线</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Baselines (*.adlbase)</source>
+        <translation>基线 (*.adlbase)</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>All files (*)</source>
+        <translation>所有文件 (*)</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>The Pro tool compares the record of the operation that just ended with one target of a baseline. It asks no target and changes nothing.</source>
+        <translation>此Pro工具会将刚结束的操作的记录与基线中的一个目标机进行比较。它不会询问任何目标机，也不会更改任何内容。</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Baseline file</source>
+        <translation>基线文件</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>not chosen</source>
+        <translation>未选择</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Choose...</source>
+        <translation>选择...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Choose the baseline file</source>
+        <translation>选择基线文件</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Target in the baseline</source>
+        <translation>基线中的目标机</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>e.g. unit-1</source>
+        <translation>例如：unit-1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The id of the target in the baseline</source>
+        <translation>基线中目标机的标识</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The id is written in the baseline: lower-case letters, digits and hyphens.</source>
+        <translation>标识写在基线中：小写字母、数字和连字符。</translation>
+    </message>
+</context>
+<context>
+    <name>ProToolRunDialog</name>
+    <message>
+        <location filename="../qml/ProToolRunDialog.qml" line="+21"/>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>End it now</source>
+        <translation>立即结束</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>Asked the tool to stop. Press End it now to end it at once.</source>
+        <translation>已请求工具停止。要立即结束它，请按“立即结束”。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Ending the tool...</source>
+        <translation>正在结束工具...</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>What the tool reports:</source>
+        <translation>工具报告的内容：</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>What the tool reports</source>
+        <translation>工具报告的内容</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>The tool says:</source>
+        <translation>工具表示：</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>Show the licence</source>
+        <translation>显示许可证</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Open the Licence window</source>
+        <translation>打开许可证窗口</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Open the folder</source>
+        <translation>打开文件夹</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Open the folder the tool wrote to</source>
+        <translation>打开工具写入的文件夹</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Open the report</source>
+        <translation>打开报告</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Open the report of the comparison</source>
+        <translation>打开比较报告</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Keep the records</source>
+        <translation>保存记录</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Keep the records of this run in the archive</source>
+        <translation>将本次运行的记录保存到归档中</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Hide details</source>
+        <translation>隐藏详细信息</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Show details</source>
+        <translation>显示详细信息</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show the exit code and what was compared</source>
+        <translation>显示退出代码和比较的内容</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Copy details</source>
+        <translation>复制详细信息</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Copy the details to the clipboard</source>
+        <translation>将详细信息复制到剪贴板</translation>
+    </message>
+</context>
+<context>
+    <name>ProToolsDialog</name>
+    <message>
+        <location filename="../qml/ProToolsDialog.qml" line="+18"/>
+        <source>Pro tools</source>
+        <translation>Pro工具</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Check again</source>
+        <translation>重新检查</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <location line="+252"/>
+        <source>Choose the archive folder</source>
+        <translation>选择归档文件夹</translation>
+    </message>
+    <message>
+        <location line="-245"/>
+        <source>Choose the key file</source>
+        <translation>选择密钥文件</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Key files (*.adlkey)</source>
+        <translation>密钥文件 (*.adlkey)</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>All files (*)</source>
+        <translation>所有文件 (*)</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>Pro tools are separate programs that this window can start. It looks for them in the folders below when it starts, checks that their files are the ones that were signed, and starts one only when you ask. It never downloads anything.</source>
+        <translation>Pro工具是此窗口可以启动的独立程序。窗口启动时会在下列文件夹中查找它们，检查其文件是否为已签名的文件，并且仅在您要求时才启动。它不会下载任何内容。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>On this computer</source>
+        <translation>本计算机上</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Looking for Pro tools...</source>
+        <translation>正在查找Pro工具...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No Pro tools were found on this computer.</source>
+        <translation>在本计算机上未找到Pro工具。</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>%1, version %2</source>
+        <translation>%1，版本 %2</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Found and checked</source>
+        <translation>已找到并检查</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Not used</source>
+        <translation>未使用</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Not used: failed a check</source>
+        <translation>未使用：未通过检查</translation>
+    </message>
+    <message>
+        <location line="+71"/>
+        <source>This window does not start these tools. The programs can still be run at a command line.</source>
+        <translation>此窗口不会启动这些工具。这些程序仍可在命令行中运行。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Hide details</source>
+        <translation>隐藏详细信息</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Show details</source>
+        <translation>显示详细信息</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show what was compared</source>
+        <translation>显示比较的内容</translation>
+    </message>
+    <message>
+        <location line="+32"/>
+        <source>Folders searched:</source>
+        <translation>已搜索的文件夹：</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Keeping records</source>
+        <translation>保存记录</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>A Pro tool can keep the record of an operation in an archive. The record is the file that adl_load writes with --record. This window makes it when an operation ends.</source>
+        <translation>Pro工具可以将操作的记录保存到归档中。记录是adl_load使用--record写出的文件。此窗口会在操作结束时生成记录。</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Archive folder</source>
+        <translation>归档文件夹</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>not set</source>
+        <translation>未设置</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location line="+29"/>
+        <source>Choose...</source>
+        <translation>选择...</translation>
+    </message>
+    <message>
+        <location line="-17"/>
+        <source>Key file</source>
+        <translation>密钥文件</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>none</source>
+        <translation>无</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Choose the key file that signs the copies</source>
+        <translation>选择用于为副本签名的密钥文件</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Clear</source>
+        <translation>清除</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Keep the copies unsigned</source>
+        <translation>不对副本签名</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <location line="+11"/>
+        <source>Signed by</source>
+        <translation>签名者</translation>
+    </message>
+    <message>
+        <location line="-2"/>
+        <source>e.g. Test bench 4</source>
+        <translation>例如：试验台4</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Keep the record of every operation when it ends</source>
+        <translation>每次操作结束时保存记录</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Off unless you turn it on. It asks nothing; how it went is a line of the activity log.</source>
+        <translation>除非您开启，否则为关闭状态。它不会询问任何内容；结果会记录为活动日志中的一行。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>What a tool writes when it compares a record or runs a plan goes to %1.</source>
+        <translation>工具在比较记录或运行计划时写出的内容会保存到%1。</translation>
+    </message>
+</context>
+<context>
     <name>TargetPropertiesDialog</name>
     <message>
-        <location filename="../qml/TargetPropertiesDialog.qml" line="+12"/>
+        <location filename="../qml/TargetPropertiesDialog.qml" line="+13"/>
         <source>Target properties</source>
         <translation>目标属性</translation>
     </message>
@@ -1451,7 +1904,7 @@
 <context>
     <name>UploadPanel</name>
     <message>
-        <location filename="../qml/UploadPanel.qml" line="+24"/>
+        <location filename="../qml/UploadPanel.qml" line="+25"/>
         <source>no target</source>
         <translation>无目标机</translation>
     </message>
@@ -1739,19 +2192,19 @@
 <context>
     <name>Wording</name>
     <message>
-        <location filename="../core/src/wording.cpp" line="+18"/>
-        <location line="+59"/>
+        <location filename="../core/src/wording.cpp" line="+22"/>
+        <location line="+62"/>
         <source>running</source>
         <translation>运行中</translation>
     </message>
     <message>
-        <location line="-57"/>
-        <location line="+35"/>
+        <location line="-60"/>
+        <location line="+36"/>
         <source>completed</source>
         <translation>已完成</translation>
     </message>
     <message>
-        <location line="-33"/>
+        <location line="-34"/>
         <source>denied by the target</source>
         <translation>被目标机拒绝</translation>
     </message>
@@ -1762,24 +2215,24 @@
     </message>
     <message>
         <location line="+2"/>
-        <location line="+41"/>
+        <location line="+42"/>
         <source>aborted by the operator</source>
         <translation>被操作员中止</translation>
     </message>
     <message>
-        <location line="-39"/>
-        <location line="+37"/>
+        <location line="-40"/>
+        <location line="+38"/>
         <source>aborted by the data loader</source>
         <translation>被数据加载器中止</translation>
     </message>
     <message>
-        <location line="-35"/>
-        <location line="+33"/>
+        <location line="-36"/>
+        <location line="+34"/>
         <source>aborted by the target</source>
         <translation>被目标机中止</translation>
     </message>
     <message>
-        <location line="-31"/>
+        <location line="-32"/>
         <source>unsupported protocol version</source>
         <translation>协议版本不受支持</translation>
     </message>
@@ -1794,30 +2247,30 @@
         <translation>数据加载协议超时</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>the target was silent longer than its exception timer</source>
         <translation>目标机静默时间超过其异常定时器</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+50"/>
+        <location line="+54"/>
         <source>protocol error</source>
         <translation>协议错误</translation>
     </message>
     <message>
-        <location line="-48"/>
+        <location line="-52"/>
         <source>local error</source>
         <translation>本地错误</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+54"/>
-        <location line="+35"/>
+        <location line="+58"/>
+        <location line="+34"/>
         <source>unknown</source>
         <translation>未知</translation>
     </message>
     <message>
-        <location line="-83"/>
+        <location line="-84"/>
         <source>accepted</source>
         <translation>已接受</translation>
     </message>
@@ -1852,7 +2305,7 @@
         <translation>未知状态码</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+10"/>
         <source>succeeded</source>
         <translation>成功</translation>
     </message>
@@ -1897,7 +2350,7 @@
         <translation>已中止</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+10"/>
         <source>status files lost</source>
         <translation>状态文件丢失</translation>
     </message>
@@ -1922,7 +2375,7 @@
         <translation>校验和不匹配</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>checksum algorithm not supported</source>
         <translation>不支持该校验和算法</translation>
     </message>
@@ -1947,12 +2400,12 @@
         <translation>目标机请求等待</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>options refused, asked again without them</source>
         <translation>选项被拒绝，已去掉选项重新请求</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>port option not taken by the target</source>
         <translation>目标机未采用端口选项</translation>
     </message>
@@ -1962,7 +2415,7 @@
         <translation>缺少所请求的文件</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+25"/>
         <source> (%1 s)</source>
         <translation>（%1 s）</translation>
     </message>
@@ -1973,9 +2426,281 @@
     </message>
 </context>
 <context>
+    <name>adl::app::CompanionModel</name>
+    <message numerus="yes">
+        <location filename="../core/src/companion_model.cpp" line="+218"/>
+        <source>Only the first %n folder(s) were looked at.</source>
+        <translation>
+            <numerusform>仅搜索了前%n个文件夹。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>These Pro tools need a newer version of ARINC Data Loader. This is version %1.</source>
+        <translation>这些Pro工具需要更新版本的ARINC Data Loader。当前版本为%1。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>A file of these Pro tools was changed after it was signed, or is not there. Copy the Pro package again.</source>
+        <translation>这些Pro工具中的某个文件在签名后被更改，或不存在。请重新复制Pro软件包。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The signature does not match their files.</source>
+        <translation>签名与其文件不匹配。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>These Pro tools have no signature.</source>
+        <translation>这些Pro工具没有签名。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The key that signed these tools was withdrawn.</source>
+        <translation>为这些工具签名的密钥已被撤销。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>These Pro tools are for another system than this computer&apos;s (%1).</source>
+        <translation>这些Pro工具适用于与本计算机（%1）不同的系统。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The list of the files of these Pro tools cannot be read.</source>
+        <translation>无法读取这些Pro工具的文件列表。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A file or folder of these Pro tools could not be read.</source>
+        <translation>无法读取这些Pro工具的某个文件或文件夹。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+432"/>
+        <source>These Pro tools cannot be used.</source>
+        <translation>无法使用这些Pro工具。</translation>
+    </message>
+    <message>
+        <location line="-423"/>
+        <source>Keeps the record of an operation in the archive</source>
+        <translation>将操作的记录保存到归档中</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Compares the record of an operation with a baseline</source>
+        <translation>将操作的记录与基线进行比较</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Runs a load plan</source>
+        <translation>运行加载计划</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Signed with the key %1.</source>
+        <translation>已使用密钥%1签名。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Another copy of these tools, in %1, is used instead.</source>
+        <translation>改为使用位于%1的这些工具的另一份副本。</translation>
+    </message>
+    <message>
+        <location line="+75"/>
+        <source>The copies in the archive are not signed.</source>
+        <translation>归档中的副本未签名。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The copies in the archive are signed with the key file.</source>
+        <translation>归档中的副本已用密钥文件签名。</translation>
+    </message>
+    <message>
+        <location line="+56"/>
+        <source>The record was not kept: no archive folder is set in the Pro tools.</source>
+        <translation>记录未保存：Pro工具中未设置归档文件夹。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>The record was not kept: a Pro tool was already running.</source>
+        <translation>记录未保存：已有Pro工具正在运行。</translation>
+    </message>
+    <message>
+        <location line="+163"/>
+        <source>Pro tool: %1</source>
+        <translation>Pro工具：%1</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Keep the record</source>
+        <translation>保存记录</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Compare with a baseline</source>
+        <translation>与基线比较</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Run a plan</source>
+        <translation>运行计划</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Checking the files of the Pro tools...</source>
+        <translation>正在检查Pro工具的文件...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Asking the tool for its version...</source>
+        <translation>正在向工具询问其版本...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Checking the plan...</source>
+        <translation>正在检查计划...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Running...</source>
+        <translation>正在运行...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Starting...</source>
+        <translation>正在启动...</translation>
+    </message>
+    <message>
+        <location line="+40"/>
+        <source>Another Pro tool is already running.</source>
+        <translation>已有另一个Pro工具正在运行。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>There is no record to keep.</source>
+        <translation>没有可保存的记录。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This window could not make a command for the tool. This is a fault of the window.</source>
+        <translation>此窗口无法为工具生成命令。这是窗口自身的故障。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>The Pro tool could not be started: %1.</source>
+        <translation>无法启动Pro工具：%1。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The Pro tool could not be started (%1).</source>
+        <translation>无法启动Pro工具（%1）。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The Pro tool did not do what its contract says. It ended with exit code %1.</source>
+        <translation>该Pro工具未按其约定执行。它以退出代码%1结束。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Stopped.</source>
+        <translation>已停止。</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>The tool did not take the options that this window gave it. This is a fault of the window or of the tool. Copy the details and report it.</source>
+        <translation>工具未接受此窗口传给它的选项。这是窗口或工具的故障。请复制详细信息并报告。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The plan is not valid.</source>
+        <translation>计划无效。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The tool read a file and found it not valid.</source>
+        <translation>工具读取了一个文件，发现其无效。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The tool could not find adl_load, or adl_load speaks an events number that the tool does not know.</source>
+        <translation>工具找不到adl_load，或者adl_load使用了工具不认识的事件编号。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The licence does not cover this tool.</source>
+        <translation>许可证不涵盖此工具。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The tool could not read or make a file or folder.</source>
+        <translation>工具无法读取或创建文件或文件夹。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The tool ended with exit code %1, which this window does not know.</source>
+        <translation>工具以退出代码%1结束，此窗口不认识该代码。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The tool was ended by the system.</source>
+        <translation>工具已被系统结束。</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+8"/>
+        <source>Kept %n record(s) in the archive.</source>
+        <translation>
+            <numerusform>已将%n条记录保存到归档中。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
+        <source>%n of them were already there.</source>
+        <translation>
+            <numerusform>其中%n条已经存在。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The copies are signed.</source>
+        <translation>副本已签名。</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>The copies are not signed.</source>
+        <translation>副本未签名。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>The record matches the baseline.</source>
+        <translation>记录与基线一致。</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>%n finding(s) against the baseline.</source>
+        <translation>
+            <numerusform>与基线相比有%n个检查发现项。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 completed, %2 failed, %3 skipped, %4 not done.</source>
+        <translation>已完成%1，失败%2，已跳过%3，未执行%4。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>The plan ran.</source>
+        <translation>计划已运行。</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>The plan ran, and not every step went well.</source>
+        <translation>计划已运行，但并非每个步骤都顺利。</translation>
+    </message>
+</context>
+<context>
     <name>adl::app::DownloadModel</name>
     <message>
-        <location filename="../core/src/models.cpp" line="+539"/>
+        <location filename="../core/src/models.cpp" line="+617"/>
         <source>waiting</source>
         <translation>等待中</translation>
     </message>
@@ -1983,17 +2708,17 @@
 <context>
     <name>adl::app::EngineWorker</name>
     <message>
-        <location filename="../core/src/engine_worker.cpp" line="+109"/>
+        <location filename="../core/src/engine_worker.cpp" line="+183"/>
         <source>Looking for targets (broadcast, three seconds)...</source>
         <translation>正在查找目标（广播，三秒）...</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
         <source>Looking for a target at %1 (three seconds)...</source>
         <translation>正在 %1 查找目标（三秒）...</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+11"/>
         <source>FIND could not run (%1).</source>
         <translation>FIND 无法运行（%1）。</translation>
     </message>
@@ -2005,110 +2730,110 @@
         </translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+21"/>
         <source>Asking %1 (%2) for its configuration...</source>
         <translation>正在向 %1（%2）请求其配置...</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+21"/>
         <source>No media set has been read, so there is nothing to upload.</source>
         <translation>尚未读取媒体集，因此没有可上传的内容。</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="-121"/>
         <source>No load was chosen.</source>
         <translation>未选择任何加载项。</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+150"/>
         <source>The media set changed after it was checked: %1.</source>
         <translation>介质集在检查后发生了变化：%1。</translation>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+246"/>
+        <location line="+264"/>
         <source>the media set changed after it was checked</source>
         <translation>介质集在检查后发生了变化</translation>
     </message>
     <message numerus="yes">
-        <location line="-235"/>
+        <location line="-254"/>
         <source>Uploading %n load(s) to %1 (%2)...</source>
         <translation>
             <numerusform>正在向%1（%2）上载%n个加载件...</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="-163"/>
         <source>No file was named.</source>
         <translation>未指定任何文件。</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+2"/>
         <source>&quot;%1&quot; is not a safe file name.</source>
         <translation>“%1”不是安全的文件名。</translation>
     </message>
     <message numerus="yes">
-        <location line="+13"/>
+        <location line="+192"/>
         <source>Downloading %n file(s) from %1 (%2)...</source>
         <translation>
             <numerusform>正在从%1（%2）下载%n个文件...</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+32"/>
         <source>&quot;%1&quot; is not a THW_ID_POS a download can be made for.</source>
         <translation>“%1”不是可进行下载的THW_ID_POS。</translation>
     </message>
     <message numerus="yes">
-        <location line="+125"/>
+        <location line="+156"/>
         <source>completed, %n file(s) failed</source>
         <translation>
             <numerusform>已完成，%n个文件失败</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+2"/>
+        <location line="+1"/>
         <source>completed, %n load(s) failed</source>
         <translation>
             <numerusform>已完成，%n个加载件失败</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+8"/>
+        <location line="+10"/>
         <source>completed, %n file(s) missing</source>
         <translation>
             <numerusform>已完成，%n个文件缺失</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+21"/>
         <source>The media set changed after it was checked: %1. (The upload ended: %2.)</source>
         <translation>介质集在检查后发生了变化：%1。（上载已结束：%2。）</translation>
     </message>
     <message numerus="yes">
-        <location line="+7"/>
+        <location line="+8"/>
         <source>The target read %n file(s).</source>
         <translation>
             <numerusform>目标机读取了%n个文件。</numerusform>
         </translation>
     </message>
     <message>
-        <location line="-178"/>
+        <location line="-211"/>
         <source>Asking %1 (%2) for the files it can download...</source>
         <translation>正在向 %1（%2）请求其可下载的文件...</translation>
     </message>
     <message>
-        <location line="+99"/>
+        <location line="+139"/>
         <source>the request was refused (%1)</source>
         <translation>请求被拒绝（%1）</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+4"/>
         <source>the loader&apos;s port could not be opened (%1)</source>
         <translation>加载器的端口无法打开（%1）</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
         <source>waiting for the network failed (%1)</source>
         <translation>等待网络失败（%1）</translation>
     </message>
@@ -2118,27 +2843,27 @@
         <translation>操作无法运行：%1。</translation>
     </message>
     <message>
-        <location line="+154"/>
+        <location line="+158"/>
         <source>Checked media set %1: %2, %3.</source>
         <translation>已检查介质集%1：%2，%3。</translation>
     </message>
     <message>
-        <location line="-112"/>
+        <location line="-121"/>
         <source>The target confirmed that it stopped.</source>
         <translation>目标已确认其停止。</translation>
     </message>
     <message>
-        <location line="-128"/>
+        <location line="-159"/>
         <source>The download folder could not be used: %1.</source>
         <translation>无法使用下载文件夹：%1。</translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+95"/>
         <source>Nothing was received, so the empty download folder %1 was removed.</source>
         <translation>未收到任何内容，因此已删除空的下载文件夹%1。</translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+65"/>
         <source>The target did not confirm that it stopped.</source>
         <translation>目标未确认其停止。</translation>
     </message>
@@ -2148,7 +2873,7 @@
         <translation>已接收文件：%1，请求 %2。</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+12"/>
         <source>Finished: %1.</source>
         <translation>已完成：%1。</translation>
     </message>
@@ -2158,19 +2883,19 @@
         <translation>正在读取 %1 中的媒体集...</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+19"/>
         <source>media set read</source>
         <translation>媒体集已读取</translation>
     </message>
     <message numerus="yes">
-        <location line="+4"/>
+        <location line="+3"/>
         <source>Read media set %1: %n load(s).</source>
         <translation>
             <numerusform>已读取介质集%1：%n个加载件。</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>The media set could not be read: %1.</source>
         <translation>媒体集无法读取：%1。</translation>
     </message>
@@ -2180,7 +2905,7 @@
         <translation>正在检查 %1 中的媒体集...</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+23"/>
         <source>media set checked</source>
         <translation>媒体集已检查</translation>
     </message>
@@ -2192,7 +2917,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+2"/>
+        <location line="+1"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n个文件</numerusform>
@@ -2207,7 +2932,7 @@
 <context>
     <name>adl::app::LoadModel</name>
     <message>
-        <location filename="../core/src/models.cpp" line="-313"/>
+        <location filename="../core/src/models.cpp" line="-362"/>
         <source>no target ID</source>
         <translation>无目标机标识</translation>
     </message>
@@ -2224,14 +2949,14 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+2"/>
+        <location line="+1"/>
         <source>%n support file(s)</source>
         <translation>
             <numerusform>%n个支持文件</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+116"/>
+        <location line="+132"/>
         <source>waiting</source>
         <translation>等待中</translation>
     </message>
@@ -2239,56 +2964,56 @@
 <context>
     <name>adl::app::LoaderModel</name>
     <message>
-        <location filename="../core/src/loader_model.cpp" line="+68"/>
+        <location filename="../core/src/loader_model.cpp" line="+78"/>
         <source>%1, %2, all check values verified</source>
         <translation>%1，%2，所有校验值均已验证</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
-        <location line="+148"/>
+        <location line="+171"/>
         <source>%n load(s)</source>
         <translation>
             <numerusform>%n个加载件</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-146"/>
+        <location line="-170"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n个文件</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+7"/>
+        <location line="+6"/>
         <source>; %n warning(s) against the standard&apos;s recommendations</source>
         <translation>
             <numerusform>；有%n条与标准建议不符的警告</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+61"/>
+        <location line="+78"/>
         <source>Looking for targets...</source>
         <translation>正在查找目标...</translation>
     </message>
     <message>
         <location line="+2"/>
+        <location line="+2"/>
         <location line="+3"/>
-        <location line="+4"/>
         <source>Stopping the operation...</source>
         <translation>正在停止操作...</translation>
     </message>
     <message>
-        <location line="-6"/>
+        <location line="-5"/>
         <source>Reading the target&apos;s configuration...</source>
         <translation>正在读取目标的配置...</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Uploading to the target...</source>
         <translation>正在上传到目标...</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+3"/>
         <source>Downloading from the target...</source>
         <translation>正在从目标下载...</translation>
     </message>
@@ -2303,7 +3028,7 @@
         <translation>正在检查媒体集...</translation>
     </message>
     <message>
-        <location line="+60"/>
+        <location line="+72"/>
         <source>%1: %2, %3</source>
         <translation>%1：%2，%3</translation>
     </message>
@@ -2315,7 +3040,7 @@
         </translation>
     </message>
     <message>
-        <location line="+318"/>
+        <location line="+450"/>
         <source>Choose the target from the list, then run the operation again.</source>
         <translation>请从列表中选择目标，然后再次运行操作。</translation>
     </message>
@@ -2325,17 +3050,17 @@
         <translation>应答的目标机无法使用：其THW_ID_POS为“%1”。</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
         <source>A download goes into a folder named for the THW_ID_POS, so the name cannot hold a colon, an asterisk, a question mark, quotes, angle brackets or a bar.</source>
         <translation>下载会写入以THW_ID_POS命名的文件夹，因此该名称不能含有冒号、星号、问号、引号、尖括号或竖线。</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+4"/>
         <source>A THW_ID_POS is 1 to 240 characters, none of them a control character, a slash or a backslash.</source>
         <translation>THW_ID_POS为1至240个字符，其中不得含有控制字符、斜杠或反斜杠。</translation>
     </message>
     <message>
-        <location line="-433"/>
+        <location line="-575"/>
         <source>No target is selected; looking for one first.</source>
         <translation>未选择目标；先查找一个目标。</translation>
     </message>
@@ -2343,7 +3068,7 @@
 <context>
     <name>adl::app::TargetModel</name>
     <message>
-        <location filename="../core/src/models.cpp" line="-326"/>
+        <location filename="../core/src/models.cpp" line="-364"/>
         <source>%1 at %2</source>
         <translation>%1（位于 %2）</translation>
     </message>

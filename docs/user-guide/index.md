@@ -40,6 +40,7 @@ This guide is for the person who prepares loads and puts them into equipment. Th
 | Use another language, or the dark colours | [Languages and colour](languages-and-colour.md) |
 | Work without the mouse | [Keyboard](keyboard.md) |
 | See which edition I have, import a licence file, or find what the licence includes | [Your licence and edition](licence.md) |
+| Keep the record of an operation in an archive, compare it with a baseline, or run a load plan, with the Pro tools | [Pro tools](pro-tools.md) |
 | Run the command-line program, or look up an exit code | [Command line and exit codes](command-line.md) |
 | Fix something that does not work | [Troubleshooting](troubleshooting.md) |
 | Look up a number, a port, a file name | [Quick reference](quick-reference.md) |

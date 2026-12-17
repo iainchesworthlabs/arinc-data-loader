@@ -4,7 +4,7 @@
 <context>
     <name>ActivityDock</name>
     <message>
-        <location filename="../qml/ActivityDock.qml" line="+40"/>
+        <location filename="../qml/ActivityDock.qml" line="+48"/>
         <source>ACTIVITY</source>
         <translation>טעטיקײט</translation>
     </message>
@@ -19,7 +19,27 @@
         <translation>באַווײַז־פּאַנעל</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+12"/>
+        <source>Keep the record</source>
+        <translation>אָפּהיטן דעם רעקאָרד</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Keep the record of the operation that just ended in the archive</source>
+        <translation>אָפּהיטן אין דעם אַרכיװ דעם רעקאָרד פֿון דער אָפּעראַציע װאָס האָט זיך נאָר װאָס געענדיקט</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Compare with a baseline...</source>
+        <translation>פֿאַרגלײַכן מיט אַ באַזע־ליניע...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Compare the record of the Information operation with a baseline</source>
+        <translation>פֿאַרגלײַכן דעם רעקאָרד פֿון דער אינפֿאָרמאַציע־אָפּעראַציע מיט אַ באַזע־ליניע</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Clear</source>
         <translation>אויסמעקן</translation>
     </message>
@@ -77,7 +97,7 @@
 <context>
     <name>AddressProblem</name>
     <message>
-        <location filename="../core/src/engine_worker.cpp" line="+114"/>
+        <location filename="../core/src/engine_worker.cpp" line="+124"/>
         <source>&quot;%1&quot; is not an IPv4 address.</source>
         <translation>&quot;%1&quot; איז ניט קײן IPv4־אַדרעס.</translation>
     </message>
@@ -85,22 +105,22 @@
 <context>
     <name>DirectoryProblem</name>
     <message>
-        <location filename="../core/src/download_directory.cpp" line="+22"/>
+        <location filename="../core/src/download_directory.cpp" line="+27"/>
         <source>%1 is not a folder</source>
         <translation>%1 איז ניט קײן פּאַפּקע</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>cannot look at %1 (%2)</source>
         <translation>מען קען ניט קוקן אויף %1 (%2)</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>cannot create %1 (%2)</source>
         <translation>מען קען ניט באַשאַפֿן %1 (%2)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>there are already %1 download folders for %2 in %3</source>
         <translation>עס זענען שױן פֿאַראַן %1 אַראָפּלאָד־פּאַפּקעס פֿאַר %2 אין %3</translation>
     </message>
@@ -108,7 +128,7 @@
 <context>
     <name>DownloadPanel</name>
     <message>
-        <location filename="../qml/DownloadPanel.qml" line="+123"/>
+        <location filename="../qml/DownloadPanel.qml" line="+124"/>
         <source>Media defined</source>
         <translation>מעדיע־באַשטימט</translation>
     </message>
@@ -350,7 +370,7 @@
 <context>
     <name>FirstRunScreen</name>
     <message>
-        <location filename="../qml/FirstRunScreen.qml" line="+41"/>
+        <location filename="../qml/FirstRunScreen.qml" line="+42"/>
         <source>FIRST RUN</source>
         <translation>ערשטער אָנהײב</translation>
     </message>
@@ -552,7 +572,7 @@
 <context>
     <name>Hint</name>
     <message>
-        <location filename="../core/src/engine_worker.cpp" line="-53"/>
+        <location filename="../core/src/engine_worker.cpp" line="-55"/>
         <source>The loader could not use the network or its port. Check that no other copy of the loader is running, and that no other program holds the control port (Preferences).</source>
         <translation>דער לאָודער האָט ניט געקענט ניצן דאָס נעצװערק אָדער זײַן פּאָרט. פּרוּפֿט אַז קײן אַנדער עקזעמפּלאַר פֿונעם לאָודער לױפֿט ניט, און אַז קײן אַנדער פּראָגראַם האַלט ניט דעם קאָנטראָל־פּאָרט (פּרעפֿערענצן).</translation>
     </message>
@@ -587,7 +607,7 @@
         <translation>ניצט דעם THW_ID_POS פֿון דעם ציל אַזױ װי ער רופֿט זיך אַלײן: פֿון 1 ביז 240 צײכנס, קײנס פֿון זײ איז ניט קײן קאָנטראָל־צײכן, קײן סלעש, קײן פֿאַרקערטער סלעש אָדער אַ צײכן װאָס אַ פּאַפּקע־נאָמען קען ניט אַנטהאַלטן (אַ צװײפּינטל, אַ שטערן, אַ פֿראַגצײכן, ציטירצײכנס, ווינקל־קלאַמערן אָדער אַ שטריך).</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+9"/>
         <source>Name the file as the target knows it: a plain name of at most 254 characters, without a path.</source>
         <translation>באַנענט די טעקע װי דער ציל װײסט זי: אַ פּשוטער נאָמען פֿון העכסטנס 254 צײכנס, אָן אַ װעג.</translation>
     </message>
@@ -600,7 +620,7 @@
 <context>
     <name>HostAccess</name>
     <message>
-        <location filename="../core/src/host_access.cpp" line="+24"/>
+        <location filename="../core/src/host_access.cpp" line="+29"/>
         <source>The system services could not be started (%1).</source>
         <translation>די סיסטעם־סערװיסן האָבן ניט געקענט אָנגעהױבן װערן (%1).</translation>
     </message>
@@ -608,18 +628,18 @@
 <context>
     <name>JobListener</name>
     <message>
-        <location filename="../core/src/engine_worker.cpp" line="+35"/>
+        <location filename="../core/src/engine_worker.cpp" line="+37"/>
         <source>The target answered: %1</source>
         <translation>דער ציל האָט געענטפֿערט: %1</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+13"/>
         <source>Status %1: %2</source>
         <translation>סטאַטוס %1: %2</translation>
     </message>
     <message>
-        <location line="+12"/>
-        <location line="+40"/>
+        <location line="+13"/>
+        <location line="+42"/>
         <source>Status %1: %2, %3% of the list</source>
         <translation>סטאַטוס %1: %2, %3% פֿון דער רשימה</translation>
     </message>
@@ -629,7 +649,7 @@
         <translation>דער ציל איז דורכגעפֿאַלן אויף לאַסט %1 (%2)%3</translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+42"/>
         <source>The target failed file %1%2</source>
         <translation>דער ציל איז דורכגעפֿאַלן אויף טעקע %1%2</translation>
     </message>
@@ -639,17 +659,17 @@
         <translation>דער ציל האָט געלייענט %1 (%2 בײַט)</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+10"/>
         <source>Received %1 (%2 bytes)</source>
         <translation>באַקומען %1 (%2 בײַט)</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>serial number %1</source>
         <translation>סעריע־נומער %1</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+15"/>
         <source>The target listed its configuration.</source>
         <translation>דער ציל האָט אויסגערעכנט זײַן קאָנפֿיגוראַציע.</translation>
     </message>
@@ -662,7 +682,7 @@
         </translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+19"/>
         <source>, about %1 s left</source>
         <translation>, נאָך אַרום %1 s</translation>
     </message>
@@ -670,14 +690,14 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="+59"/>
-        <location line="+62"/>
-        <location line="+136"/>
+        <location filename="../qml/Main.qml" line="+112"/>
+        <location line="+70"/>
+        <location line="+152"/>
         <source>ARINC Data Loader</source>
         <translation>ARINC Data Loader</translation>
     </message>
     <message>
-        <location line="+51"/>
+        <location line="+154"/>
         <source>The operation failed</source>
         <translation>די אָפּעראַציע איז דורכגעפֿאַלן</translation>
     </message>
@@ -773,7 +793,7 @@
         <translation>געפֿינען צילן</translation>
     </message>
     <message>
-        <location line="-404"/>
+        <location line="-534"/>
         <source>SETUP</source>
         <translation>אײַנשטעלונג</translation>
     </message>
@@ -798,7 +818,7 @@
         <translation>ניט גרײט</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+20"/>
         <source>Upload needs a checked media set, at least one ticked load and a target.</source>
         <translation>אַן אַרױפֿלאָד דאַרף אַ געפּרוּפֿטן מעדיע־סעט, װײניקסטנס איין אָנגעצײכנטן לאַסט און אַ ציל.</translation>
     </message>
@@ -813,18 +833,18 @@
         <translation>אַן אַראָפּלאָד דאַרף אַ ציל, אַ באַשטימונגס־אָרט און - אין מעדיע־באַשטימטן מאָדוס - אַ טעקע־נאָמען.</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="+74"/>
         <source>ARINC 615A · ARINC 665 · engineering load console</source>
         <translation>ARINC 615A · ARINC 665 · אינזשעניר־לאָד־קאָנסאָל</translation>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+100"/>
+        <location line="+116"/>
         <source>Preferences</source>
         <translation>פּרעפֿערענצן</translation>
     </message>
     <message>
-        <location line="-98"/>
+        <location line="-114"/>
         <source>Open preferences</source>
         <translation>עפֿענען די פּרעפֿערענצן</translation>
     </message>
@@ -839,7 +859,7 @@
         <translation>װעגן דעם דאַטן־לאָודער</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+30"/>
         <source>Complete</source>
         <translation>פֿאַרענדיקט</translation>
     </message>
@@ -849,18 +869,18 @@
         <translation>דורכגעפֿאַלן</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+53"/>
         <source>v%1</source>
         <translation>v%1</translation>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+474"/>
+        <location line="+577"/>
         <source>Choose the media set folder</source>
         <translation>אויסקלײַבן די מעדיע־סעט־פּאַפּקע</translation>
     </message>
     <message>
-        <location line="-454"/>
+        <location line="-557"/>
         <source>Media set properties</source>
         <translation>מעדיע־סעט־אײגנשאַפֿטן</translation>
     </message>
@@ -870,17 +890,68 @@
         <translation>ציל־אײגנשאַפֿטן</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+125"/>
         <source>An operation is running</source>
         <translation>אַן אָפּעראַציע לױפֿט</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-35"/>
+        <location line="+37"/>
         <source>Keep working</source>
         <translation>װײַטער אַרבעטן</translation>
     </message>
     <message>
-        <location line="+37"/>
+        <location line="-352"/>
+        <source>A Pro tool is running a plan, so operations wait until it ends.</source>
+        <translation>אַ Pro־געצײג לאָזט לױפֿן אַ פּלאַן, דערפֿאַר װאַרטן אָפּעראַציעס ביז עס ענדיקט זיך.</translation>
+    </message>
+    <message>
+        <location line="+260"/>
+        <source>Pro tools</source>
+        <translation>Pro־געצײגן</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Show the Pro tools found on this computer</source>
+        <translation>װײַזן די Pro־געצײגן װאָס זענען געפֿונען געװאָרן אױף דעם דאָזיקן קאָמפּיוטער</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Choose the archive folder</source>
+        <translation>אויסקלײַבן די אַרכיװ־פּאַפּקע</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Choose a load plan</source>
+        <translation>אויסקלײַבן אַ לאַסט־פּלאַן</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Load plans (*.adlplan)</source>
+        <translation>לאַסט־פּלענער (*.adlplan)</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>All files (*)</source>
+        <translation>אַלע טעקעס (*)</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>A Pro tool is running</source>
+        <translation>אַ Pro־געצײג לױפֿט</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Stop and close</source>
+        <translation>אָפּשטעלן און שליסן</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Closing now stops it: the tool is asked to stop, and the window ends it if it does not.</source>
+        <translation>אױב מען מאַכט צו איצט װערט עס אָפּגעשטעלט: דאָס געצײג װערט געבעטן זיך אָפּצושטעלן, און דאָס פֿענצטער באַענדיקט עס אױב עס שטעלט זיך ניט אָפּ.</translation>
+    </message>
+    <message>
+        <location line="+65"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
@@ -1012,7 +1083,22 @@
         <translation>איבערגעבונג</translation>
     </message>
     <message>
-        <location line="+156"/>
+        <location line="+26"/>
+        <source>A plan cannot run while an operation is running.</source>
+        <translation>אַ פּלאַן קען ניט לױפֿן װען אַן אָפּעראַציע לױפֿט.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Run a plan...</source>
+        <translation>לאָזן לױפֿן אַ פּלאַן...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Check a load plan with a Pro tool and run it</source>
+        <translation>פּרוּפֿן אַ לאַסט־פּלאַן מיט אַ Pro־געצײג און לאָזן אים לױפֿן</translation>
+    </message>
+    <message>
+        <location line="+146"/>
         <source>Downloading...</source>
         <translation>מען לאָדט אַראָפּ...</translation>
     </message>
@@ -1022,8 +1108,8 @@
         <translation>אַראָפּלאָדן פֿונעם ציל</translation>
     </message>
     <message>
-        <location line="-149"/>
-        <location line="+146"/>
+        <location line="-176"/>
+        <location line="+173"/>
         <source>Download</source>
         <translation>אַראָפּלאָדן</translation>
     </message>
@@ -1038,18 +1124,18 @@
         <translation>לייענען די ציל־אינפֿאָרמאַציע</translation>
     </message>
     <message>
-        <location line="-130"/>
-        <location line="+137"/>
+        <location line="-157"/>
+        <location line="+164"/>
         <source>Upload</source>
         <translation>אַרויפֿלאָדן</translation>
     </message>
     <message>
-        <location line="-1084"/>
+        <location line="-1241"/>
         <source>RUNNING</source>
         <translation>לױפֿט</translation>
     </message>
     <message numerus="yes">
-        <location line="+20"/>
+        <location line="+23"/>
         <source>Ready: %n load(s) to %1</source>
         <translation>
             <numerusform>גרײט: %n לאַסט צו %1</numerusform>
@@ -1057,12 +1143,12 @@
         </translation>
     </message>
     <message>
-        <location line="+208"/>
+        <location line="+232"/>
         <source>An ARINC 615A and ARINC 665 engineering load console: media sets, targets, the Information, Upload and Download operations, and the evidence of what happened.</source>
         <translation>אַן אינזשעניר־לאָד־קאָנסאָל לויט ARINC 615A און ARINC 665: מעדיע־סעטן, צילן, די אָפּעראַציעס אינפֿאָרמאַציע, אַרויפֿלאָדן און אַראָפּלאָדן, און דער באַווײַז פֿון וואָס איז געשען.</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+116"/>
         <source>Abort and close</source>
         <translation>אָפּברעכן און שליסן</translation>
     </message>
@@ -1085,7 +1171,7 @@
         <translation>איבערגעבונג־אָפּעראַציע</translation>
     </message>
     <message>
-        <location line="+109"/>
+        <location line="+136"/>
         <source>working</source>
         <translation>אַרבעט</translation>
     </message>
@@ -1110,7 +1196,7 @@
         <translation>אָפּברעכן די אָפּעראַציע</translation>
     </message>
     <message>
-        <location line="-972"/>
+        <location line="-1110"/>
         <source>Idle</source>
         <translation>אין רו</translation>
     </message>
@@ -1128,7 +1214,7 @@
 <context>
     <name>MediaSetPropertiesDialog</name>
     <message>
-        <location filename="../qml/MediaSetPropertiesDialog.qml" line="+12"/>
+        <location filename="../qml/MediaSetPropertiesDialog.qml" line="+13"/>
         <source>Media set properties</source>
         <translation>מעדיע־סעט־אייגנשאַפֿטן</translation>
     </message>
@@ -1227,7 +1313,7 @@
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../qml/PreferencesDialog.qml" line="+17"/>
+        <location filename="../qml/PreferencesDialog.qml" line="+18"/>
         <source>Preferences</source>
         <translation>פּרעפֿערענצן</translation>
     </message>
@@ -1389,9 +1475,376 @@
     </message>
 </context>
 <context>
+    <name>ProToolAuditDialog</name>
+    <message>
+        <location filename="../qml/ProToolAuditDialog.qml" line="+21"/>
+        <source>Compare with a baseline</source>
+        <translation>פֿאַרגלײַכן מיט אַ באַזע־ליניע</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Compare</source>
+        <translation>פֿאַרגלײַכן</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cancel</source>
+        <translation>אַנולירן</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Choose the baseline</source>
+        <translation>אויסקלײַבן די באַזע־ליניע</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Baselines (*.adlbase)</source>
+        <translation>באַזע־ליניעס (*.adlbase)</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>All files (*)</source>
+        <translation>אַלע טעקעס (*)</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>The Pro tool compares the record of the operation that just ended with one target of a baseline. It asks no target and changes nothing.</source>
+        <translation>דאָס Pro־געצײג פֿאַרגלײַכט דעם רעקאָרד פֿון דער אָפּעראַציע װאָס האָט זיך נאָר װאָס געענדיקט מיט אײן ציל פֿון אַ באַזע־ליניע. עס פֿרעגט קײן ציל ניט און ענדערט גאָרנישט.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Baseline file</source>
+        <translation>באַזע־ליניע־טעקע</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>not chosen</source>
+        <translation>ניט אויסגעקליבן</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Choose...</source>
+        <translation>אויסקלײַבן...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Choose the baseline file</source>
+        <translation>אויסקלײַבן די באַזע־ליניע־טעקע</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Target in the baseline</source>
+        <translation>ציל אין דער באַזע־ליניע</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>e.g. unit-1</source>
+        <translation>צום בײַשפּיל unit-1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The id of the target in the baseline</source>
+        <translation>דער אידענטיפֿיקאַטאָר פֿון דעם ציל אין דער באַזע־ליניע</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The id is written in the baseline: lower-case letters, digits and hyphens.</source>
+        <translation>דער אידענטיפֿיקאַטאָר שטײט אין דער באַזע־ליניע: קלײנע אותיות, ציפֿערן און בינדשטריכלעך.</translation>
+    </message>
+</context>
+<context>
+    <name>ProToolRunDialog</name>
+    <message>
+        <location filename="../qml/ProToolRunDialog.qml" line="+21"/>
+        <source>Close</source>
+        <translation>צומאַכן</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>End it now</source>
+        <translation>באַענדיקן באַלד</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Stop</source>
+        <translation>אָפּשטעלן</translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>Asked the tool to stop. Press End it now to end it at once.</source>
+        <translation>דאָס געצײג איז געבעטן געװאָרן זיך אָפּצושטעלן. דריקט „באַענדיקן באַלד“ כּדי עס באַלד צו באַענדיקן.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Ending the tool...</source>
+        <translation>מען באַענדיקט דאָס געצײג...</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>What the tool reports:</source>
+        <translation>װאָס דאָס געצײג באַריכטעט:</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>What the tool reports</source>
+        <translation>װאָס דאָס געצײג באַריכטעט</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>The tool says:</source>
+        <translation>דאָס געצײג זאָגט:</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>Show the licence</source>
+        <translation>װײַזן די ליצענץ</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Open the Licence window</source>
+        <translation>עפֿענען דאָס ליצענץ־פֿענצטער</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Open the folder</source>
+        <translation>עפֿענען די פּאַפּקע</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Open the folder the tool wrote to</source>
+        <translation>עפֿענען די פּאַפּקע אין װעלכער דאָס געצײג האָט געשריבן</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Open the report</source>
+        <translation>עפֿענען דעם באַריכט</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Open the report of the comparison</source>
+        <translation>עפֿענען דעם באַריכט פֿון דער פֿאַרגלײַכונג</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Keep the records</source>
+        <translation>אָפּהיטן די רעקאָרדס</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Keep the records of this run in the archive</source>
+        <translation>אָפּהיטן די רעקאָרדס פֿון דעם דאָזיקן לױף אין דעם אַרכיװ</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Hide details</source>
+        <translation>באַהאַלטן די דעטאַלן</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Show details</source>
+        <translation>װײַזן די דעטאַלן</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show the exit code and what was compared</source>
+        <translation>װײַזן דעם אַרױסגאַנג־קאָד און װאָס איז פֿאַרגליכן געװאָרן</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Copy details</source>
+        <translation>קאָפּירן די דעטאַלן</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Copy the details to the clipboard</source>
+        <translation>קאָפּירן די דעטאַלן אין דעם קליפּבאָרד</translation>
+    </message>
+</context>
+<context>
+    <name>ProToolsDialog</name>
+    <message>
+        <location filename="../qml/ProToolsDialog.qml" line="+18"/>
+        <source>Pro tools</source>
+        <translation>Pro־געצײגן</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Close</source>
+        <translation>צומאַכן</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Check again</source>
+        <translation>איבערפּרוּפֿן</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <location line="+252"/>
+        <source>Choose the archive folder</source>
+        <translation>אויסקלײַבן די אַרכיװ־פּאַפּקע</translation>
+    </message>
+    <message>
+        <location line="-245"/>
+        <source>Choose the key file</source>
+        <translation>אויסקלײַבן די שליסל־טעקע</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Key files (*.adlkey)</source>
+        <translation>שליסל־טעקעס (*.adlkey)</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>All files (*)</source>
+        <translation>אַלע טעקעס (*)</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>Pro tools are separate programs that this window can start. It looks for them in the folders below when it starts, checks that their files are the ones that were signed, and starts one only when you ask. It never downloads anything.</source>
+        <translation>Pro־געצײגן זענען באַזונדערע פּראָגראַמען װאָס דאָס פֿענצטער קען אָנהײבן. עס זוכט זײ אין די פּאַפּקעס אונטן װען עס הײבט זיך אָן, פּרוּפֿט אַז זײערע טעקעס זענען די װאָס זענען אונטערגעשריבן געװאָרן, און הײבט אָן אײנס נאָר װען איר בעט עס. עס לאָדט קײנמאָל גאָרנישט אַראָפּ.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>On this computer</source>
+        <translation>אױף דעם דאָזיקן קאָמפּיוטער</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Looking for Pro tools...</source>
+        <translation>מען זוכט Pro־געצײגן...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No Pro tools were found on this computer.</source>
+        <translation>קײן Pro־געצײגן זענען ניט געפֿונען געװאָרן אױף דעם דאָזיקן קאָמפּיוטער.</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>%1, version %2</source>
+        <translation>%1, װערסיע %2</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Found and checked</source>
+        <translation>געפֿונען און געפּרוּפֿט</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Not used</source>
+        <translation>ניט גענוצט</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Not used: failed a check</source>
+        <translation>ניט גענוצט: אַ פּרוּפֿונג איז דורכגעפֿאַלן</translation>
+    </message>
+    <message>
+        <location line="+71"/>
+        <source>This window does not start these tools. The programs can still be run at a command line.</source>
+        <translation>דאָס פֿענצטער הײבט ניט אָן די דאָזיקע געצײגן. די פּראָגראַמען קען מען אָבער נאָך אַלץ לאָזן לױפֿן אין אַ באַפֿעל־שורה.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Hide details</source>
+        <translation>באַהאַלטן די דעטאַלן</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Show details</source>
+        <translation>װײַזן די דעטאַלן</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show what was compared</source>
+        <translation>װײַזן װאָס איז פֿאַרגליכן געװאָרן</translation>
+    </message>
+    <message>
+        <location line="+32"/>
+        <source>Folders searched:</source>
+        <translation>דורכגעזוכטע פּאַפּקעס:</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Keeping records</source>
+        <translation>אָפּהיטן רעקאָרדס</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>A Pro tool can keep the record of an operation in an archive. The record is the file that adl_load writes with --record. This window makes it when an operation ends.</source>
+        <translation>אַ Pro־געצײג קען אָפּהיטן דעם רעקאָרד פֿון אַן אָפּעראַציע אין אַן אַרכיװ. דער רעקאָרד איז די טעקע װאָס adl_load שרײַבט מיט --record. דאָס פֿענצטער מאַכט עס װען אַן אָפּעראַציע ענדיקט זיך.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Archive folder</source>
+        <translation>אַרכיװ־פּאַפּקע</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>not set</source>
+        <translation>ניט באַשטימט</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location line="+29"/>
+        <source>Choose...</source>
+        <translation>אויסקלײַבן...</translation>
+    </message>
+    <message>
+        <location line="-17"/>
+        <source>Key file</source>
+        <translation>שליסל־טעקע</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>none</source>
+        <translation>קײנע</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Choose the key file that signs the copies</source>
+        <translation>אויסקלײַבן די שליסל־טעקע װאָס אונטערשרײַבט די קאָפּיעס</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Clear</source>
+        <translation>אויסמעקן</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Keep the copies unsigned</source>
+        <translation>לאָזן די קאָפּיעס אָן אַן אונטערשריפֿט</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <location line="+11"/>
+        <source>Signed by</source>
+        <translation>אונטערגעשריבן פֿון</translation>
+    </message>
+    <message>
+        <location line="-2"/>
+        <source>e.g. Test bench 4</source>
+        <translation>צום בײַשפּיל טעסט־באַנק 4</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Keep the record of every operation when it ends</source>
+        <translation>אָפּהיטן דעם רעקאָרד פֿון יעדער אָפּעראַציע װען זי ענדיקט זיך</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Off unless you turn it on. It asks nothing; how it went is a line of the activity log.</source>
+        <translation>אָפּגעשטעלט סײַדן איר שאַלט עס אָן. עס פֿרעגט גאָרנישט; װי עס איז געגאַנגען איז אײן שורה אין טעטיקײט־לאָג.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>What a tool writes when it compares a record or runs a plan goes to %1.</source>
+        <translation>װאָס אַ געצײג שרײַבט װען עס פֿאַרגלײַכט אַ רעקאָרד אָדער לאָזט לױפֿן אַ פּלאַן גײט אין %1.</translation>
+    </message>
+</context>
+<context>
     <name>TargetPropertiesDialog</name>
     <message>
-        <location filename="../qml/TargetPropertiesDialog.qml" line="+12"/>
+        <location filename="../qml/TargetPropertiesDialog.qml" line="+13"/>
         <source>Target properties</source>
         <translation>ציל־אייגנשאַפֿטן</translation>
     </message>
@@ -1461,7 +1914,7 @@
 <context>
     <name>UploadPanel</name>
     <message>
-        <location filename="../qml/UploadPanel.qml" line="+24"/>
+        <location filename="../qml/UploadPanel.qml" line="+25"/>
         <source>no target</source>
         <translation>קײן ציל</translation>
     </message>
@@ -1754,19 +2207,19 @@
 <context>
     <name>Wording</name>
     <message>
-        <location filename="../core/src/wording.cpp" line="+18"/>
-        <location line="+59"/>
+        <location filename="../core/src/wording.cpp" line="+22"/>
+        <location line="+62"/>
         <source>running</source>
         <translation>לױפֿט</translation>
     </message>
     <message>
-        <location line="-57"/>
-        <location line="+35"/>
+        <location line="-60"/>
+        <location line="+36"/>
         <source>completed</source>
         <translation>פֿאַרענדיקט</translation>
     </message>
     <message>
-        <location line="-33"/>
+        <location line="-34"/>
         <source>denied by the target</source>
         <translation>פֿאַרװערט פֿון דעם ציל</translation>
     </message>
@@ -1777,24 +2230,24 @@
     </message>
     <message>
         <location line="+2"/>
-        <location line="+41"/>
+        <location line="+42"/>
         <source>aborted by the operator</source>
         <translation>אָפּגעבראָכן פֿון דעם אָפּעראַטאָר</translation>
     </message>
     <message>
-        <location line="-39"/>
-        <location line="+37"/>
+        <location line="-40"/>
+        <location line="+38"/>
         <source>aborted by the data loader</source>
         <translation>אָפּגעבראָכן פֿון דעם דאַטן־לאָודער</translation>
     </message>
     <message>
-        <location line="-35"/>
-        <location line="+33"/>
+        <location line="-36"/>
+        <location line="+34"/>
         <source>aborted by the target</source>
         <translation>אָפּגעבראָכן פֿון דעם ציל</translation>
     </message>
     <message>
-        <location line="-31"/>
+        <location line="-32"/>
         <source>unsupported protocol version</source>
         <translation>ניט אונטערגעשטיצטע פּראָטאָקאָל־װערסיע</translation>
     </message>
@@ -1809,30 +2262,30 @@
         <translation>טײַמאַוט פֿונעם דאַטן־לאָד־פּראָטאָקאָל</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>the target was silent longer than its exception timer</source>
         <translation>דער ציל איז געװען שטיל לענגער װי זײַן אויסנאַם־טײַמער</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+50"/>
+        <location line="+54"/>
         <source>protocol error</source>
         <translation>פּראָטאָקאָל־טעות</translation>
     </message>
     <message>
-        <location line="-48"/>
+        <location line="-52"/>
         <source>local error</source>
         <translation>לאָקאַלער טעות</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+54"/>
-        <location line="+35"/>
+        <location line="+58"/>
+        <location line="+34"/>
         <source>unknown</source>
         <translation>אומבאַקאַנט</translation>
     </message>
     <message>
-        <location line="-83"/>
+        <location line="-84"/>
         <source>accepted</source>
         <translation>אָנגענומען</translation>
     </message>
@@ -1867,7 +2320,7 @@
         <translation>אומבאַקאַנטער סטאַטוס־קאָד</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+10"/>
         <source>succeeded</source>
         <translation>געלונגען</translation>
     </message>
@@ -1912,7 +2365,7 @@
         <translation>אָפּגעבראָכן</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+10"/>
         <source>status files lost</source>
         <translation>סטאַטוס־טעקעס פֿאַרלאָרן</translation>
     </message>
@@ -1937,7 +2390,7 @@
         <translation>פּרוּפֿ־סומע האָט ניט געשטימט</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>checksum algorithm not supported</source>
         <translation>פּרוּפֿ־סומע־אַלגאָריטם ניט אונטערגעשטיצט</translation>
     </message>
@@ -1962,12 +2415,12 @@
         <translation>דער ציל האָט געבעטן צו װאַרטן</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>options refused, asked again without them</source>
         <translation>אָפּציעס אָפּגעזאָגט, װידער געבעטן אָן זײ</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>port option not taken by the target</source>
         <translation>פּאָרט־אָפּציע ניט אָנגענומען פֿון דעם ציל</translation>
     </message>
@@ -1977,7 +2430,7 @@
         <translation>געבעטענע טעקעס פֿעלן</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+25"/>
         <source> (%1 s)</source>
         <translation> (%1 s)</translation>
     </message>
@@ -1988,9 +2441,285 @@
     </message>
 </context>
 <context>
+    <name>adl::app::CompanionModel</name>
+    <message numerus="yes">
+        <location filename="../core/src/companion_model.cpp" line="+218"/>
+        <source>Only the first %n folder(s) were looked at.</source>
+        <translation>
+            <numerusform>נאָר %n פּאַפּקע איז דורכגעזוכט געװאָרן.</numerusform>
+            <numerusform>נאָר די ערשטע %n פּאַפּקעס זענען דורכגעזוכט געװאָרן.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>These Pro tools need a newer version of ARINC Data Loader. This is version %1.</source>
+        <translation>די דאָזיקע Pro־געצײגן דאַרפֿן אַ נײערע װערסיע פֿון ARINC Data Loader. דאָס איז װערסיע %1.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>A file of these Pro tools was changed after it was signed, or is not there. Copy the Pro package again.</source>
+        <translation>אַ טעקע פֿון די דאָזיקע Pro־געצײגן איז געענדערט געװאָרן נאָך דעם װי זי איז אונטערגעשריבן געװאָרן, אָדער זי פֿעלט. קאָפּירט װידער דעם Pro־פּעקל.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The signature does not match their files.</source>
+        <translation>די אונטערשריפֿט שטימט ניט מיט זײערע טעקעס.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>These Pro tools have no signature.</source>
+        <translation>די דאָזיקע Pro־געצײגן האָבן קײן אונטערשריפֿט ניט.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The key that signed these tools was withdrawn.</source>
+        <translation>דער שליסל װאָס האָט אונטערגעשריבן די דאָזיקע געצײגן איז צוריקגערופֿן געװאָרן.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>These Pro tools are for another system than this computer&apos;s (%1).</source>
+        <translation>די דאָזיקע Pro־געצײגן זענען פֿאַר אַן אַנדער סיסטעם װי דעם פֿון דעם דאָזיקן קאָמפּיוטער (%1).</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The list of the files of these Pro tools cannot be read.</source>
+        <translation>מען קען ניט לײענען די רשימה פֿון טעקעס פֿון די דאָזיקע Pro־געצײגן.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A file or folder of these Pro tools could not be read.</source>
+        <translation>מען האָט ניט געקענט לײענען אַ טעקע אָדער אַ פּאַפּקע פֿון די דאָזיקע Pro־געצײגן.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+432"/>
+        <source>These Pro tools cannot be used.</source>
+        <translation>מען קען ניט נוצן די דאָזיקע Pro־געצײגן.</translation>
+    </message>
+    <message>
+        <location line="-423"/>
+        <source>Keeps the record of an operation in the archive</source>
+        <translation>היט אָפּ דעם רעקאָרד פֿון אַן אָפּעראַציע אין דעם אַרכיװ</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Compares the record of an operation with a baseline</source>
+        <translation>פֿאַרגלײַכט דעם רעקאָרד פֿון אַן אָפּעראַציע מיט אַ באַזע־ליניע</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Runs a load plan</source>
+        <translation>לאָזט לױפֿן אַ לאַסט־פּלאַן</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Signed with the key %1.</source>
+        <translation>אונטערגעשריבן מיט דעם שליסל %1.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Another copy of these tools, in %1, is used instead.</source>
+        <translation>אַן אַנדער קאָפּיע פֿון די דאָזיקע געצײגן, אין %1, װערט גענוצט אַנשטאָט.</translation>
+    </message>
+    <message>
+        <location line="+75"/>
+        <source>The copies in the archive are not signed.</source>
+        <translation>די קאָפּיעס אין דעם אַרכיװ זענען ניט אונטערגעשריבן.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The copies in the archive are signed with the key file.</source>
+        <translation>די קאָפּיעס אין דעם אַרכיװ זענען אונטערגעשריבן מיט דער שליסל־טעקע.</translation>
+    </message>
+    <message>
+        <location line="+56"/>
+        <source>The record was not kept: no archive folder is set in the Pro tools.</source>
+        <translation>דער רעקאָרד איז ניט אָפּגעהיט געװאָרן: קײן אַרכיװ־פּאַפּקע איז ניט באַשטימט אין די Pro־געצײגן.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>The record was not kept: a Pro tool was already running.</source>
+        <translation>דער רעקאָרד איז ניט אָפּגעהיט געװאָרן: אַ Pro־געצײג איז שױן געלאָפֿן.</translation>
+    </message>
+    <message>
+        <location line="+163"/>
+        <source>Pro tool: %1</source>
+        <translation>Pro־געצײג: %1</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Keep the record</source>
+        <translation>אָפּהיטן דעם רעקאָרד</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Compare with a baseline</source>
+        <translation>פֿאַרגלײַכן מיט אַ באַזע־ליניע</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Run a plan</source>
+        <translation>לאָזן לױפֿן אַ פּלאַן</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Checking the files of the Pro tools...</source>
+        <translation>מען פּרוּפֿט די טעקעס פֿון די Pro־געצײגן...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Asking the tool for its version...</source>
+        <translation>מען פֿרעגט דאָס געצײג װעגן זײַן װערסיע...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Checking the plan...</source>
+        <translation>מען פּרוּפֿט דעם פּלאַן...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Running...</source>
+        <translation>לױפֿט...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Starting...</source>
+        <translation>הײבט זיך אָן...</translation>
+    </message>
+    <message>
+        <location line="+40"/>
+        <source>Another Pro tool is already running.</source>
+        <translation>אַן אַנדער Pro־געצײג לױפֿט שױן.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>There is no record to keep.</source>
+        <translation>עס איז ניטאָ קײן רעקאָרד װאָס מען זאָל אָפּהיטן.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This window could not make a command for the tool. This is a fault of the window.</source>
+        <translation>דאָס פֿענצטער האָט ניט געקענט מאַכן אַ באַפֿעל פֿאַר דעם געצײג. דאָס איז אַ פֿעלער פֿון דעם פֿענצטער.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>The Pro tool could not be started: %1.</source>
+        <translation>מען האָט ניט געקענט אָנהײבן דאָס Pro־געצײג: %1.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The Pro tool could not be started (%1).</source>
+        <translation>מען האָט ניט געקענט אָנהײבן דאָס Pro־געצײג (%1).</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The Pro tool did not do what its contract says. It ended with exit code %1.</source>
+        <translation>דאָס Pro־געצײג האָט ניט געטאָן װאָס זײַן קאָנטראַקט זאָגט. עס האָט זיך געענדיקט מיט אַרױסגאַנג־קאָד %1.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Stopped.</source>
+        <translation>אָפּגעשטעלט.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>The tool did not take the options that this window gave it. This is a fault of the window or of the tool. Copy the details and report it.</source>
+        <translation>דאָס געצײג האָט ניט אָנגענומען די אָפּציעס װאָס דאָס פֿענצטער האָט אים געגעבן. דאָס איז אַ פֿעלער פֿון דעם פֿענצטער אָדער פֿון דעם געצײג. קאָפּירט די דעטאַלן און מעלדט עס.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The plan is not valid.</source>
+        <translation>דער פּלאַן איז ניט גילטיק.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The tool read a file and found it not valid.</source>
+        <translation>דאָס געצײג האָט געלײענט אַ טעקע און געפֿונען אַז זי איז ניט גילטיק.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The tool could not find adl_load, or adl_load speaks an events number that the tool does not know.</source>
+        <translation>דאָס געצײג האָט ניט געקענט געפֿינען adl_load, אָדער adl_load נוצט אַ געשעענישן־נומער װאָס דאָס געצײג קענט ניט.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The licence does not cover this tool.</source>
+        <translation>די ליצענץ דעקט ניט דאָס דאָזיקע געצײג.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The tool could not read or make a file or folder.</source>
+        <translation>דאָס געצײג האָט ניט געקענט לײענען אָדער מאַכן אַ טעקע אָדער אַ פּאַפּקע.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The tool ended with exit code %1, which this window does not know.</source>
+        <translation>דאָס געצײג האָט זיך געענדיקט מיט אַרױסגאַנג־קאָד %1, װאָס דאָס פֿענצטער קען ניט.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The tool was ended by the system.</source>
+        <translation>דאָס געצײג איז באַענדיקט געװאָרן דורך דער סיסטעם.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+8"/>
+        <source>Kept %n record(s) in the archive.</source>
+        <translation>
+            <numerusform>%n רעקאָרד איז אָפּגעהיט געװאָרן אין דעם אַרכיװ.</numerusform>
+            <numerusform>%n רעקאָרדס זענען אָפּגעהיט געװאָרן אין דעם אַרכיװ.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
+        <source>%n of them were already there.</source>
+        <translation>
+            <numerusform>%n פֿון זײ איז שױן געװען דאָרט.</numerusform>
+            <numerusform>%n פֿון זײ זענען שױן געװען דאָרט.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The copies are signed.</source>
+        <translation>די קאָפּיעס זענען אונטערגעשריבן.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>The copies are not signed.</source>
+        <translation>די קאָפּיעס זענען ניט אונטערגעשריבן.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>The record matches the baseline.</source>
+        <translation>דער רעקאָרד שטימט מיט דער באַזע־ליניע.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>%n finding(s) against the baseline.</source>
+        <translation>
+            <numerusform>%n באַפֿונט קעגן דער באַזע־ליניע.</numerusform>
+            <numerusform>%n באַפֿונטן קעגן דער באַזע־ליניע.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 completed, %2 failed, %3 skipped, %4 not done.</source>
+        <translation>%1 פֿאַרענדיקט, %2 דורכגעפֿאַלן, %3 איבערגעשפּרונגען, %4 ניט געטאָן.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>The plan ran.</source>
+        <translation>דער פּלאַן איז געלאָפֿן.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>The plan ran, and not every step went well.</source>
+        <translation>דער פּלאַן איז געלאָפֿן, אָבער ניט יעדער שריט איז גוט געגאַנגען.</translation>
+    </message>
+</context>
+<context>
     <name>adl::app::DownloadModel</name>
     <message>
-        <location filename="../core/src/models.cpp" line="+539"/>
+        <location filename="../core/src/models.cpp" line="+617"/>
         <source>waiting</source>
         <translation>וואַרט</translation>
     </message>
@@ -1998,17 +2727,17 @@
 <context>
     <name>adl::app::EngineWorker</name>
     <message>
-        <location filename="../core/src/engine_worker.cpp" line="+109"/>
+        <location filename="../core/src/engine_worker.cpp" line="+183"/>
         <source>Looking for targets (broadcast, three seconds)...</source>
         <translation>מען זוכט צילן (בראָדקאַסט, דרײַ סעקונדעס)...</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
         <source>Looking for a target at %1 (three seconds)...</source>
         <translation>מען זוכט אַ ציל אויף %1 (דרײַ סעקונדעס)...</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+11"/>
         <source>FIND could not run (%1).</source>
         <translation>FIND האָט ניט געקענט לויפֿן (%1).</translation>
     </message>
@@ -2021,33 +2750,33 @@
         </translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+21"/>
         <source>Asking %1 (%2) for its configuration...</source>
         <translation>מען פֿרעגט %1 (%2) נאָך זײַן קאָנפֿיגוראַציע...</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+21"/>
         <source>No media set has been read, so there is nothing to upload.</source>
         <translation>קיין מעדיע־סעט איז ניט געלייענט געוואָרן, דעריבער איז ניטאָ וואָס אַרויפֿצולאָדן.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="-121"/>
         <source>No load was chosen.</source>
         <translation>קיין לאַסט איז ניט אויסגעקליבן געוואָרן.</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+150"/>
         <source>The media set changed after it was checked: %1.</source>
         <translation>דער מעדיע־סעט האָט זיך געביטן נאָך דער פּרוּפֿונג: %1.</translation>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+246"/>
+        <location line="+264"/>
         <source>the media set changed after it was checked</source>
         <translation>דער מעדיע־סעט האָט זיך געביטן נאָך דער פּרוּפֿונג</translation>
     </message>
     <message numerus="yes">
-        <location line="-235"/>
+        <location line="-254"/>
         <source>Uploading %n load(s) to %1 (%2)...</source>
         <translation>
             <numerusform>מען לאָדט אַרױף %n לאַסט צו %1 (%2)...</numerusform>
@@ -2055,17 +2784,17 @@
         </translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="-163"/>
         <source>No file was named.</source>
         <translation>קיין טעקע איז ניט באַנענט געוואָרן.</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+2"/>
         <source>&quot;%1&quot; is not a safe file name.</source>
         <translation>&quot;%1&quot; איז ניט קיין זיכערער טעקע־נאָמען.</translation>
     </message>
     <message numerus="yes">
-        <location line="+13"/>
+        <location line="+192"/>
         <source>Downloading %n file(s) from %1 (%2)...</source>
         <translation>
             <numerusform>מען לאָדט אַראָפּ %n טעקע פֿון %1 (%2)...</numerusform>
@@ -2073,12 +2802,12 @@
         </translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+32"/>
         <source>&quot;%1&quot; is not a THW_ID_POS a download can be made for.</source>
         <translation>&quot;%1&quot; איז ניט קײן THW_ID_POS װאָס מען קען מאַכן אַן אַראָפּלאָדן פֿאַר.</translation>
     </message>
     <message numerus="yes">
-        <location line="+125"/>
+        <location line="+156"/>
         <source>completed, %n file(s) failed</source>
         <translation>
             <numerusform>פֿאַרענדיקט, %n טעקע דורכגעפֿאַלן</numerusform>
@@ -2086,7 +2815,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+2"/>
+        <location line="+1"/>
         <source>completed, %n load(s) failed</source>
         <translation>
             <numerusform>פֿאַרענדיקט, %n לאַסט דורכגעפֿאַלן</numerusform>
@@ -2094,7 +2823,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+8"/>
+        <location line="+10"/>
         <source>completed, %n file(s) missing</source>
         <translation>
             <numerusform>פֿאַרענדיקט, %n טעקע פֿעלט</numerusform>
@@ -2102,12 +2831,12 @@
         </translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+21"/>
         <source>The media set changed after it was checked: %1. (The upload ended: %2.)</source>
         <translation>דער מעדיע־סעט האָט זיך געביטן נאָך דער פּרוּפֿונג: %1. (די אַרױפֿלאָדונג האָט זיך געענדיקט: %2.)</translation>
     </message>
     <message numerus="yes">
-        <location line="+7"/>
+        <location line="+8"/>
         <source>The target read %n file(s).</source>
         <translation>
             <numerusform>דער ציל האָט געלייענט %n טעקע.</numerusform>
@@ -2115,22 +2844,22 @@
         </translation>
     </message>
     <message>
-        <location line="-178"/>
+        <location line="-211"/>
         <source>Asking %1 (%2) for the files it can download...</source>
         <translation>מען פֿרעגט %1 (%2) נאָך די טעקעס וואָס ער קען אַראָפּלאָדן...</translation>
     </message>
     <message>
-        <location line="+99"/>
+        <location line="+139"/>
         <source>the request was refused (%1)</source>
         <translation>די בקשה איז אָפּגעווויזן געוואָרן (%1)</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+4"/>
         <source>the loader&apos;s port could not be opened (%1)</source>
         <translation>מען האָט ניט געקענט עפֿנען דעם לאָודער־פּאָרט (%1)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
         <source>waiting for the network failed (%1)</source>
         <translation>מען האָט ניט געקענט וואַרטן אויף דאָס נעצווערק (%1)</translation>
     </message>
@@ -2140,27 +2869,27 @@
         <translation>די אָפּעראַציע האָט ניט געקענט לויפֿן: %1.</translation>
     </message>
     <message>
-        <location line="+154"/>
+        <location line="+158"/>
         <source>Checked media set %1: %2, %3.</source>
         <translation>געפּרוּפֿט מעדיע־סעט %1: %2, %3.</translation>
     </message>
     <message>
-        <location line="-112"/>
+        <location line="-121"/>
         <source>The target confirmed that it stopped.</source>
         <translation>דער ציל האָט באַשטעטיקט אַז ער האָט זיך אָפּגעשטעלט.</translation>
     </message>
     <message>
-        <location line="-128"/>
+        <location line="-159"/>
         <source>The download folder could not be used: %1.</source>
         <translation>מען האָט נישט געקענט באַניצן די אַראָפּלאָד־פּאַפּקע: %1.</translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+95"/>
         <source>Nothing was received, so the empty download folder %1 was removed.</source>
         <translation>גאָרנישט איז נישט אָנגענומען געװאָרן, דעריבער איז די ליידיקע אַראָפּלאָד־פּאַפּקע %1 אַװעקגענומען געװאָרן.</translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+65"/>
         <source>The target did not confirm that it stopped.</source>
         <translation>דער ציל האָט ניט באַשטעטיקט אַז ער האָט זיך אָפּגעשטעלט.</translation>
     </message>
@@ -2170,7 +2899,7 @@
         <translation>טעקעס עמפֿאַנגען: %1 פֿון %2 געבעטענע.</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+12"/>
         <source>Finished: %1.</source>
         <translation>פֿאַרטיק: %1.</translation>
     </message>
@@ -2180,12 +2909,12 @@
         <translation>מען לייענט דעם מעדיע־סעט אין %1...</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+19"/>
         <source>media set read</source>
         <translation>מעדיע־סעט געלייענט</translation>
     </message>
     <message numerus="yes">
-        <location line="+4"/>
+        <location line="+3"/>
         <source>Read media set %1: %n load(s).</source>
         <translation>
             <numerusform>מעדיע־סעט %1 געלייענט: %n לאַסט.</numerusform>
@@ -2193,7 +2922,7 @@
         </translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>The media set could not be read: %1.</source>
         <translation>מען האָט ניט געקענט לייענען דעם מעדיע־סעט: %1.</translation>
     </message>
@@ -2203,7 +2932,7 @@
         <translation>מען פּרוּפֿט דעם מעדיע־סעט אין %1...</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+23"/>
         <source>media set checked</source>
         <translation>מעדיע־סעט געפּרוּפֿט</translation>
     </message>
@@ -2216,7 +2945,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+2"/>
+        <location line="+1"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n טעקע</numerusform>
@@ -2232,7 +2961,7 @@
 <context>
     <name>adl::app::LoadModel</name>
     <message>
-        <location filename="../core/src/models.cpp" line="-313"/>
+        <location filename="../core/src/models.cpp" line="-362"/>
         <source>no target ID</source>
         <translation>קײן אידענטיפֿיקאַטאָר פֿון ציל</translation>
     </message>
@@ -2250,7 +2979,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+2"/>
+        <location line="+1"/>
         <source>%n support file(s)</source>
         <translation>
             <numerusform>%n הילף־טעקע</numerusform>
@@ -2258,7 +2987,7 @@
         </translation>
     </message>
     <message>
-        <location line="+116"/>
+        <location line="+132"/>
         <source>waiting</source>
         <translation>וואַרט</translation>
     </message>
@@ -2266,13 +2995,13 @@
 <context>
     <name>adl::app::LoaderModel</name>
     <message>
-        <location filename="../core/src/loader_model.cpp" line="+68"/>
+        <location filename="../core/src/loader_model.cpp" line="+78"/>
         <source>%1, %2, all check values verified</source>
         <translation>%1, %2, אַלע פּרוּפֿ־װערטן באַשטעטיקט</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
-        <location line="+148"/>
+        <location line="+171"/>
         <source>%n load(s)</source>
         <translation>
             <numerusform>%n לאַסט</numerusform>
@@ -2280,7 +3009,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-146"/>
+        <location line="-170"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n טעקע</numerusform>
@@ -2288,7 +3017,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+7"/>
+        <location line="+6"/>
         <source>; %n warning(s) against the standard&apos;s recommendations</source>
         <translation>
             <numerusform>; %n װאָרענונג קעגן די רעקאָמענדאַציעס פֿונעם סטאַנדאַרט</numerusform>
@@ -2296,29 +3025,29 @@
         </translation>
     </message>
     <message>
-        <location line="+61"/>
+        <location line="+78"/>
         <source>Looking for targets...</source>
         <translation>מען זוכט צילן...</translation>
     </message>
     <message>
         <location line="+2"/>
+        <location line="+2"/>
         <location line="+3"/>
-        <location line="+4"/>
         <source>Stopping the operation...</source>
         <translation>מען שטעלט אָפּ די אָפּעראַציע...</translation>
     </message>
     <message>
-        <location line="-6"/>
+        <location line="-5"/>
         <source>Reading the target&apos;s configuration...</source>
         <translation>מען לייענט די ציל־קאָנפֿיגוראַציע...</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Uploading to the target...</source>
         <translation>מען לאָדט אַרויף צום ציל...</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+3"/>
         <source>Downloading from the target...</source>
         <translation>מען לאָדט אַראָפּ פֿונעם ציל...</translation>
     </message>
@@ -2333,7 +3062,7 @@
         <translation>מען פּרוּפֿט דעם מעדיע־סעט...</translation>
     </message>
     <message>
-        <location line="+60"/>
+        <location line="+72"/>
         <source>%1: %2, %3</source>
         <translation>%1: %2, %3</translation>
     </message>
@@ -2346,7 +3075,7 @@
         </translation>
     </message>
     <message>
-        <location line="+318"/>
+        <location line="+450"/>
         <source>Choose the target from the list, then run the operation again.</source>
         <translation>קלײַבט אויס דעם ציל פֿון דער רשימה, און לויפֿט די אָפּעראַציע נאָך אַ מאָל.</translation>
     </message>
@@ -2356,17 +3085,17 @@
         <translation>דער ציל װאָס האָט געענטפֿערט קען ניט גענוצט װערן: זײַן THW_ID_POS איז &quot;%1&quot;.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
         <source>A download goes into a folder named for the THW_ID_POS, so the name cannot hold a colon, an asterisk, a question mark, quotes, angle brackets or a bar.</source>
         <translation>אַן אַראָפּלאָדן גײט אין אַ פּאַפּקע מיט אַ נאָמען לױט דעם THW_ID_POS, דעריבער קען דער נאָמען ניט אַנטהאַלטן אַ צװײפּינטל, אַ שטערן, אַ פֿראַגצײכן, ציטירצײכנס, ווינקל־קלאַמערן אָדער אַ שטריך.</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+4"/>
         <source>A THW_ID_POS is 1 to 240 characters, none of them a control character, a slash or a backslash.</source>
         <translation>אַ THW_ID_POS איז פֿון 1 ביז 240 צײכנס, קײנס פֿון זײ איז ניט קײן קאָנטראָל־צײכן, קײן סלעש אָדער קײן פֿאַרקערטער סלעש.</translation>
     </message>
     <message>
-        <location line="-433"/>
+        <location line="-575"/>
         <source>No target is selected; looking for one first.</source>
         <translation>קיין ציל איז ניט אויסגעקליבן; מען זוכט קודם איינעם.</translation>
     </message>
@@ -2374,7 +3103,7 @@
 <context>
     <name>adl::app::TargetModel</name>
     <message>
-        <location filename="../core/src/models.cpp" line="-326"/>
+        <location filename="../core/src/models.cpp" line="-364"/>
         <source>%1 at %2</source>
         <translation>%1 אויף %2</translation>
     </message>
