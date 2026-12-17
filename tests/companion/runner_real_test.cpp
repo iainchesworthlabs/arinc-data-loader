@@ -64,6 +64,62 @@ const std::string version_ok = section("--version", {"out\tadl_records 0.1.0 eve
 const std::string started_line = R"(out	{"event":"started","events":1})";
 const std::string finished_0 = R"(out	{"event":"finished","exit_code":0})";
 
+// Ends a call that does not end: after `limit` it presses Stop twice, every second, until the call is over.
+class Watchdog
+{
+public:
+    Watchdog(comp::Runner& runner, std::chrono::seconds limit)
+        : thread_(
+              [this, &runner, limit]
+              {
+                  std::unique_lock lock(mutex_);
+                  if (condition_.wait_for(lock, limit, [this] { return done_; }))
+                  {
+                      return;
+                  }
+                  fired_ = true;
+                  while (!condition_.wait_for(lock, 1s, [this] { return done_; }))
+                  {
+                      runner.stop();
+                      runner.stop();
+                  }
+              })
+    {
+    }
+    Watchdog(const Watchdog&) = delete;
+    Watchdog& operator=(const Watchdog&) = delete;
+    ~Watchdog()
+    {
+        finish();
+    }
+
+    void finish()
+    {
+        {
+            const std::lock_guard lock(mutex_);
+            done_ = true;
+        }
+        condition_.notify_all();
+        if (thread_.joinable())
+        {
+            thread_.join();
+        }
+    }
+
+    [[nodiscard]] bool fired()
+    {
+        const std::lock_guard lock(mutex_);
+        return fired_;
+    }
+
+private:
+    std::mutex mutex_;
+    std::condition_variable condition_;
+    bool done_ = false;
+    bool fired_ = false;
+    std::thread thread_;
+};
+
 // A companion folder on the disk with the fake program as `adl_records` (and `adl_rig`), a script, and a window's
 // runner for it. The folder's name holds characters outside any code page.
 struct Disk
@@ -105,6 +161,27 @@ struct Disk
         std::error_code ignored;
         std::filesystem::remove_all(folder, ignored);
         adl::test::write_to_disk(adl::test::build_companion("adl-pro", system_name, tools, std::move(files)), folder);
+        // A file that is written is not one that can be run, on a system that has the right to: the tools are.
+        for (const adl::test::ToolSpec& tool : tools)
+        {
+            std::filesystem::permissions(folder / std::filesystem::path(tool.file),
+                                         std::filesystem::perms::owner_exec | std::filesystem::perms::group_exec |
+                                             std::filesystem::perms::others_exec,
+                                         std::filesystem::perm_options::add);
+        }
+    }
+
+    // One call, with a watchdog: a program that does not end is asked to stop after 40 seconds and then ended, so
+    // that a hang is a failed test with a message and never an hour of waiting.
+    [[nodiscard]] comp::Report run(comp::Runner& runner, const comp::Target& target, const comp::Call& call,
+                                   comp::Observer* observer = nullptr)
+    {
+        Watchdog dog(runner, 40s);
+        comp::Report report = runner.run(target, call, observer);
+        dog.finish();
+        INFO("the call did not end in 40 seconds and was ended by the test");
+        CHECK_FALSE(dog.fired());
+        return report;
     }
 
     [[nodiscard]] comp::Target target(std::string tool = "adl_records") const
@@ -160,7 +237,7 @@ TEST_CASE("real runner: a tool is started by its path with the arguments whole, 
     disk.install(version_ok + section("keep", {started_line, "report", finished_0}));
     comp::Runner runner = disk.make_runner();
     const comp::KeepRecord keep = disk.keep();
-    const comp::Report report = runner.run(disk.target(), keep);
+    const comp::Report report = disk.run(runner, disk.target(), keep);
 
     REQUIRE(report.outcome == comp::CallResult::ran);
     CHECK(report.meaning == comp::ExitMeaning::good);
@@ -204,7 +281,7 @@ TEST_CASE("real runner: the exit code and the tool's own sentence", "[companion]
     SECTION("exit code 5 with one sentence on standard error and no event")
     {
         disk.install(version_ok + section("keep", {"err\tYour licence ended on 2026-11-01.", "exit\t5"}));
-        const auto report = runner.run(disk.target(), disk.keep());
+        const auto report = disk.run(runner, disk.target(), disk.keep());
         CHECK(report.outcome == comp::CallResult::ran);
         CHECK(report.meaning == comp::ExitMeaning::not_licensed);
         CHECK(report.first_error_line() == "Your licence ended on 2026-11-01.");
@@ -214,14 +291,14 @@ TEST_CASE("real runner: the exit code and the tool's own sentence", "[companion]
     {
         disk.install(version_ok +
                      section("keep", {started_line, R"(out	{"event":"finished","exit_code":1})", "exit\t1"}));
-        const auto report = runner.run(disk.target(), disk.keep());
+        const auto report = disk.run(runner, disk.target(), disk.keep());
         CHECK(report.outcome == comp::CallResult::ran);
         CHECK(report.meaning == comp::ExitMeaning::not_good);
     }
     SECTION("a finished that says another code than the program's")
     {
         disk.install(version_ok + section("keep", {started_line, finished_0, "exit\t1"}));
-        const auto report = runner.run(disk.target(), disk.keep());
+        const auto report = disk.run(runner, disk.target(), disk.keep());
         CHECK(report.outcome == comp::CallResult::contract_broken);
         CHECK(report.exit == plat::ProcessExit{false, 1});
     }
@@ -241,7 +318,7 @@ TEST_CASE("real runner: a program that is not a program, and one that does not a
                                        {{"bin/adl_records", "this is a text file and not a program"}}),
             disk.folder);
         comp::Runner runner = disk.make_runner();
-        const auto report = runner.run(disk.target(), disk.keep());
+        const auto report = disk.run(runner, disk.target(), disk.keep());
         CHECK(report.outcome == comp::CallResult::start_failed);
         CHECK(report.start_error.has_value());
     }
@@ -251,7 +328,7 @@ TEST_CASE("real runner: a program that is not a program, and one that does not a
         disk.settings.version_timeout = 500ms;
         comp::Runner runner = disk.make_runner();
         const auto begun = std::chrono::steady_clock::now();
-        const auto report = runner.run(disk.target(), disk.keep());
+        const auto report = disk.run(runner, disk.target(), disk.keep());
         CHECK(report.outcome == comp::CallResult::contract_broken);
         CHECK(report.killed);
         CHECK(std::chrono::steady_clock::now() - begun < 15s);
@@ -260,7 +337,7 @@ TEST_CASE("real runner: a program that is not a program, and one that does not a
     {
         disk.install(section("--version", {"out\tadl_records 3.0.0 events 7"}));
         comp::Runner runner = disk.make_runner();
-        const auto report = runner.run(disk.target(), disk.keep());
+        const auto report = disk.run(runner, disk.target(), disk.keep());
         CHECK(report.outcome == comp::CallResult::check_failed);
         CHECK(report.failure->reason == comp::Reason::needs_newer_window);
     }
@@ -275,8 +352,8 @@ TEST_CASE("real runner: Stop reaches a program as the system's request to stop",
 
     SECTION("a program that handles it ends with its own answer")
     {
-        disk.install(version_ok +
-                     section("keep", {started_line, R"(on-stop	{"event":"finished","exit_code":1}	1)", "wait"}));
+        disk.install(version_ok + section("keep", {R"(on-stop	{"event":"finished","exit_code":1}	1)",
+                                                   started_line, "wait"}));
         watcher.on_event = [&](const comp::Event& event)
         {
             if (event.name == "started")
@@ -284,7 +361,7 @@ TEST_CASE("real runner: Stop reaches a program as the system's request to stop",
                 runner.stop();
             }
         };
-        const auto report = runner.run(disk.target(), disk.keep(), &watcher);
+        const auto report = disk.run(runner, disk.target(), disk.keep(), &watcher);
         CHECK(report.stop_requested);
         CHECK_FALSE(report.killed);
         CHECK(report.outcome == comp::CallResult::ran);
@@ -294,10 +371,11 @@ TEST_CASE("real runner: Stop reaches a program as the system's request to stop",
     }
     SECTION("a program that ignores it is ended by the second press, from another thread")
     {
-        disk.install(version_ok + section("keep", {started_line, "ignore-stop", "wait"}));
+        disk.install(version_ok + section("keep", {"ignore-stop", started_line, "wait"}));
         std::mutex mutex;
         std::condition_variable started;
         bool has_started = false;
+        bool run_ended = false;
         watcher.on_event = [&](const comp::Event& event)
         {
             if (event.name == "started")
@@ -311,16 +389,28 @@ TEST_CASE("real runner: Stop reaches a program as the system's request to stop",
             [&]
             {
                 std::unique_lock lock(mutex);
-                started.wait(lock, [&] { return has_started; });
+                // Not for ever: a call that ends without the program having started it is a failed test.
+                started.wait_for(lock, 30s, [&] { return has_started || run_ended; });
+                const bool go = has_started;
                 lock.unlock();
+                if (!go)
+                {
+                    return;
+                }
                 // Give the program time to install its handler, then press twice, apart.
                 std::this_thread::sleep_for(500ms);
                 runner.stop();
                 std::this_thread::sleep_for(500ms);
                 runner.stop();
             });
-        const auto report = runner.run(disk.target(), disk.keep(), &watcher);
+        const auto report = disk.run(runner, disk.target(), disk.keep(), &watcher);
+        {
+            const std::lock_guard lock(mutex);
+            run_ended = true;
+        }
+        started.notify_all();
         presser.join();
+        REQUIRE(has_started);
         CHECK(report.stop_requested);
         CHECK(report.killed);
         CHECK(report.outcome == comp::CallResult::stopped);
@@ -336,7 +426,7 @@ TEST_CASE("real runner: a program that floods standard error does not stop the r
     Disk disk;
     disk.install(version_ok + section("keep", {started_line, "flood\terr\t3000000", finished_0}));
     comp::Runner runner = disk.make_runner();
-    const auto report = runner.run(disk.target(), disk.keep());
+    const auto report = disk.run(runner, disk.target(), disk.keep());
     CHECK(report.outcome == comp::CallResult::ran);
     CHECK(report.standard_error_cut);
     CHECK(report.standard_error.size() <= comp::max_kept_error_bytes);
@@ -361,7 +451,7 @@ TEST_CASE("real runner: a plan is checked and then run", "[companion][runner][re
                          run_events,
                      true);
         comp::Runner runner = disk.make_runner();
-        const auto report = runner.run(disk.target("adl_rig"), plan);
+        const auto report = disk.run(runner, disk.target("adl_rig"), plan);
         CHECK(report.outcome == comp::CallResult::ran);
         CHECK(report.phase == comp::Phase::checking_plan);
         CHECK(report.meaning == comp::ExitMeaning::file_not_valid);
@@ -372,7 +462,7 @@ TEST_CASE("real runner: a plan is checked and then run", "[companion][runner][re
     {
         disk.install(rig_version + section("check", {"out\tvalid"}) + run_events, true);
         comp::Runner runner = disk.make_runner();
-        const auto report = runner.run(disk.target("adl_rig"), plan);
+        const auto report = disk.run(runner, disk.target("adl_rig"), plan);
         CHECK(report.outcome == comp::CallResult::ran);
         CHECK(report.phase == comp::Phase::running);
         CHECK(report.plan_check_lines == std::vector<std::string>{"valid"});

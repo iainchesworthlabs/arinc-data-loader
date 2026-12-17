@@ -31,7 +31,8 @@ target_link_libraries(adl_companion_unit_tests
 
 adl_deploy_sanitizer_runtime(adl_companion_unit_tests)
 
-catch_discover_tests(adl_companion_unit_tests PROPERTIES LABELS "unit")
+# A test that does not end fails after 30 seconds (the unit tests start no program).
+catch_discover_tests(adl_companion_unit_tests PROPERTIES LABELS "unit" TIMEOUT 30)
 
 # The test program that stands in for a Pro tool, for the runner's tests on the real host. Tests only: it has no
 # install rule.
@@ -73,4 +74,6 @@ target_link_libraries(adl_companion_integration_tests
 
 adl_deploy_sanitizer_runtime(adl_companion_integration_tests)
 
-catch_discover_tests(adl_companion_integration_tests PROPERTIES LABELS "integration")
+# The tests of the runner on the real host start programs: one that does not end fails after a minute (the test itself
+# ends a call that lasts 40 seconds), and never holds a run for an hour.
+catch_discover_tests(adl_companion_integration_tests PROPERTIES LABELS "integration" TIMEOUT 60)
