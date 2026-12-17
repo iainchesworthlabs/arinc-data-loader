@@ -281,6 +281,7 @@ The program that ran the operation sets `result`, `reason` and `detail`. The lib
 | `target_aborted` | `failed` | The target ended the operation |
 | `load_failed` | `failed` | The upload ended and the target failed at least one load |
 | `missing_files` | `failed` | The download ended with fewer files than were asked for, or a file failed |
+| `checksum_mismatch` | `failed` | The download received every file, and the check value of at least one did not match the one the target sent. The files are kept |
 | `protocol_error` | `failed` | The loader could not understand what the target sent, or the protocol version of the target is not supported |
 | `aborted` | `failed` | This side aborted the operation. The loader window can do that. `adl_load` does it for a `cancel` request to `serve`, or for an `abort` step of a scenario file |
 | `media_set_unreadable` | `failed` | The media set could not be read or checked |

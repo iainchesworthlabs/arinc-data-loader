@@ -105,14 +105,17 @@ copy of the loader is running, and that no other program holds the control port 
 - **"completed, 1 file missing"** (download): you asked for a file that the target did not send. Compare the name
   with the files that the target can give. The target's list shows in
   [operator defined mode](download.md#operator-defined-the-target-lists-you-pick). Also check the log.
+- **"completed, 1 file with a wrong checksum"** (download): every file arrived, and the check value of the file named in
+  the detail is not the one the target sent with it. The loader keeps the file. Download it again. If the check value
+  is wrong again, compare the file with the target's own copy.
 - **A refusal** ("denied by the target"): the target does not do the operation now. It can be busy
   with another operation, or it can refuse the operation. The log gives the reason after "The target answered: denied".
 
 ## Check values
 
 - `checksum did not match` in the log (a **NOTE** line): a file arrived with a different check value from the one
-  that the target sent. **The loader keeps the file and the operation still
-  completes.** This line is the only warning, so do not trust that file. The mock target does this
+  that the target sent. **The loader keeps the file and does not fail the transfer**, as the standard has it. The
+  download ends as a failure all the same, with "completed, 1 file with a wrong checksum". Do not trust that file. The mock target does this
   on purpose with *Send a wrong checksum option*. *Corrupt served files* also damages the protocol files. This
   usually ends the operation at once with "unsupported protocol version".
 - You can load a generated set whose chip says **NO CHECK VALUES**. The set still lists every file with
