@@ -72,7 +72,7 @@ The outcome of an operation is one of these. It shows in the receipt and in `Fin
 | the target was silent longer than its exception timer | The target said that it will be quiet for a while. It stayed quiet for longer |
 | protocol error | A file had an invalid structure, or a file arrived out of turn |
 | local error | The loader cannot read or write something that it needs (a file or the download folder) |
-| the media set changed after it was checked | Upload only: a file of the set was edited, replaced or removed after the check. The detail names the file. See [Upload](upload.md#which-files-the-target-gets) |
+| the media set changed after it was checked | Upload only: a file of the set was edited, replaced or removed after the check, before it was sent or while it was being read. The detail names the file. See [Upload](upload.md#which-files-the-target-gets) |
 
 ## The receipt
 
