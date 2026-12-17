@@ -352,8 +352,8 @@ TEST_CASE("real runner: Stop reaches a program as the system's request to stop",
 
     SECTION("a program that handles it ends with its own answer")
     {
-        disk.install(version_ok + section("keep", {R"(on-stop	{"event":"finished","exit_code":1}	1)",
-                                                   started_line, "wait"}));
+        disk.install(version_ok +
+                     section("keep", {R"(on-stop	{"event":"finished","exit_code":1}	1)", started_line, "wait"}));
         watcher.on_event = [&](const comp::Event& event)
         {
             if (event.name == "started")
