@@ -108,7 +108,7 @@ the envelope, which names the manifest by the hash of its bytes. `inspect` does 
 does, and `verify` is for licences.
 
 The tool checks against three kinds of key. The first is the list of this build, which has the four public keys of ADL, in
-`libs/licence/src/trusted_keys.cpp` (and, for a list of signing keys, its root keys, which are none yet). The second is the test key, with `--test`. The third is each public key file that you
+`libs/licence/src/trusted_keys.cpp` (and, for a list of signing keys, its root keys, `root-a` and `root-b`). The second is the test key, with `--test`. The third is each public key file that you
 give with `--trust`.
 
 ### verify
@@ -523,7 +523,7 @@ On the offline computer that keeps the other keys, as [the steps above](#making-
 "$tool" keygen --key-id comp-2026-b --purpose companion --out "$keys" --seed-file "$keys/comp-2026-b.seed"
 ```
 
-The public halves of the two root keys go into `builtin_root_keys()`, in a pull request, in the form that the comment there shows.
+The public halves of the two root keys go into `builtin_root_keys()`, in a pull request, in the form that the comment there shows. The release 1.0.0-rc.1 holds `root-a` and `root-b`.
 The two signing keys are not compiled in: they go into the first list. Destroy the seed files, and keep the private halves as the
 others are kept.
 
