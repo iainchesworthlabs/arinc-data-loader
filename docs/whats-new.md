@@ -9,6 +9,14 @@ layout: prose
 
 This page lists what changed in each release, in short. The dates are the dates in the [changelog](../CHANGELOG.md). The changelog has the full list. The [releases page on GitHub](https://github.com/iainchesworthlabs/arinc-data-loader/releases) has the packages, their checksums and their signatures. [Downloads](downloads.md) says which package to choose.
 
+## 1.0.0-rc.1 (17 December 2026)
+
+This is a preliminary release. The changelog lists it as 1.0.0.
+
+- **The Pro tools in the loader.** When the Pro tools are installed on the computer and their signature and files check out, the loader can keep the record of an operation in an archive, compare it with a baseline, and run a load plan. They are reached from the Licence window, in a new **Pro tools** list. Nothing about the loader changes when the Pro tools are not there.
+- **Keys for the Pro tools that can be changed.** The loader checks the Pro tools against a list of keys that is itself signed. A key can be added, replaced or withdrawn by publishing a new list, with no new release of the loader. The list is in the `adl_licence_owner` tool's pages.
+- **A way for the loader to start a program.** `adl::platform` has a new interface that starts a program and asks it to stop. Windows, Linux and macOS have it.
+
 ## 1.0.0-alpha.2 (16 December 2026)
 
 This is a preliminary release. The changelog lists it as 1.0.0.
