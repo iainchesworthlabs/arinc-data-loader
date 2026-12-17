@@ -9,8 +9,15 @@ Item {
     id: root
 
     required property var app
+    // The Pro tools (CompanionModel), or null where there are none. A button for a Pro tool is here only when a tool
+    // that was found and checked fills its role, and a licence has nothing to do with it.
+    property var companions: null
     property bool expanded: true
     property int tab: 0
+
+    // The window asks for the record of the operation that just ended to be kept, or compared with a baseline.
+    signal keepRecordRequested()
+    signal compareRecordRequested()
 
     implicitHeight: root.expanded ? 260 : 44
 
@@ -48,6 +55,27 @@ Item {
 
                 Item {
                     Layout.fillWidth: true
+                }
+
+                AppButton {
+                    objectName: "keepRecordButton"
+
+                    visible: root.companions !== null && root.companions.canKeepRecord && root.app.hasRecord
+                    enabled: !root.companions.busy
+                    text: qsTr("Keep the record")
+                    onClicked: root.keepRecordRequested()
+                    Accessible.description: qsTr("Keep the record of the operation that just ended in the archive")
+                }
+
+                AppButton {
+                    objectName: "compareRecordButton"
+
+                    visible: root.companions !== null && root.companions.canAuditRecord && root.app.hasRecord
+                             && root.app.recordOperation === "information"
+                    enabled: !root.companions.busy
+                    text: qsTr("Compare with a baseline...")
+                    onClicked: root.compareRecordRequested()
+                    Accessible.description: qsTr("Compare the record of the Information operation with a baseline")
                 }
 
                 AppButton {

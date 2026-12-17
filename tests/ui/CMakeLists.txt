@@ -27,6 +27,9 @@ set(ADL_UI_TEST_WINDOW_QML
     "${PROJECT_SOURCE_DIR}/apps/app/qml/PreferencesDialog.qml"
     "${PROJECT_SOURCE_DIR}/apps/app/qml/MediaSetPropertiesDialog.qml"
     "${PROJECT_SOURCE_DIR}/apps/app/qml/TargetPropertiesDialog.qml"
+    "${PROJECT_SOURCE_DIR}/apps/app/qml/ProToolsDialog.qml"
+    "${PROJECT_SOURCE_DIR}/apps/app/qml/ProToolRunDialog.qml"
+    "${PROJECT_SOURCE_DIR}/apps/app/qml/ProToolAuditDialog.qml"
 )
 file(WRITE "${ADL_UI_TEST_QML_DIR}/qmldir" "singleton Theme 1.0 Theme.qml\n")
 add_custom_target(adl_ui_test_qml ALL
@@ -37,6 +40,8 @@ add_custom_target(adl_ui_test_qml ALL
 
 add_executable(adl_ui_tests
     main.cpp
+    companion_rig.cpp
+    companion_rig.hpp
     licence_fixtures.hpp
     licence_rig.hpp
     ui_harness.cpp
@@ -47,6 +52,7 @@ target_include_directories(adl_ui_tests PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${PROJECT_SOURCE_DIR}/tests/support"
     "${PROJECT_SOURCE_DIR}/tests/licence"
+    "${PROJECT_SOURCE_DIR}/tests/companion"
     "${PROJECT_SOURCE_DIR}/apps/app/tests")
 
 target_compile_definitions(adl_ui_tests PRIVATE
@@ -59,6 +65,7 @@ add_dependencies(adl_ui_tests adl_ui_test_qml)
 target_link_libraries(adl_ui_tests
     PRIVATE
         adl::app_core
+        adl_fake_platform
         adl_sim_target
         adl::arinc665
         adl::licence_test_keys
@@ -85,11 +92,16 @@ add_dependencies(adl_ui_tests adl_app_tests)
 # holding the run. The offscreen platform plugin is not one the deployment step copies beside the
 # program, so it is looked for in the Qt kit's own plugin directory.
 foreach(test_file tst_main_window tst_dialogs tst_first_run tst_window_close tst_right_to_left
-                 tst_keyboard tst_navigation tst_accessibility tst_layout tst_tones tst_licence)
+                 tst_keyboard tst_navigation tst_accessibility tst_layout tst_tones tst_licence tst_pro_tools)
     add_test(NAME ui.${test_file}
         COMMAND adl_ui_tests -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/${test_file}.qml")
+    # The Pro tools suite runs a good many operations and calls: it has more time.
+    set(_adl_ui_timeout 300)
+    if(test_file STREQUAL "tst_pro_tools")
+        set(_adl_ui_timeout 900)
+    endif()
     set_tests_properties(ui.${test_file} PROPERTIES
-        TIMEOUT 300
+        TIMEOUT ${_adl_ui_timeout}
         LABELS "ui;system"
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_QUICK_CONTROLS_STYLE=Fusion;QT_PLUGIN_PATH=${QT6_INSTALL_PREFIX}/${QT6_INSTALL_PLUGINS}")
 endforeach()

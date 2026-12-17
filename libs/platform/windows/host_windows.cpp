@@ -35,7 +35,8 @@ public:
         }
         network_ = std::move(*network);
         ipc_ = detail::make_unique_nothrow<RingIpc>(*threads_);
-        if (!ipc_)
+        processes_ = windows::make_processes(*clock_);
+        if (!ipc_ || !processes_)
         {
             return fail(ErrorCode::resource_exhausted);
         }
@@ -70,6 +71,10 @@ public:
     {
         return *ipc_;
     }
+    Processes& processes() noexcept override
+    {
+        return *processes_;
+    }
 
 private:
     // In the order they depend on each other; destroyed in the reverse.
@@ -79,6 +84,7 @@ private:
     std::unique_ptr<Threading> threads_;
     std::unique_ptr<Network> network_;
     std::unique_ptr<RingIpc> ipc_;
+    std::unique_ptr<Processes> processes_;
 };
 
 } // namespace

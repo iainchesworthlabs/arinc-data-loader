@@ -5,5 +5,8 @@
 #
 #   licence    the signed envelope, the licence payload, a revocation list, the clock file and the dates
 #   companion  the manifest of a companion (companion.json) and the file that signs it (companion.sig)
+#   companion_keys  the list of the keys that sign companions (companion-keys.json), the file that signs it
+#              (companion-keys.sig) and the file of the highest serial seen
 adl_add_fuzz_target(licence adl::licence_test_keys)
 adl_add_fuzz_target(companion adl::licence_test_keys)
+adl_add_fuzz_target(companion_keys adl::licence_test_keys)

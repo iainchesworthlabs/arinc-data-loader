@@ -18,6 +18,7 @@
 #include <cstdint>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace adl::companion
 {
@@ -62,6 +63,21 @@ struct FileHash
 // and for everything else the reasons of `lc::check_signed_manifest` and `check_files`.
 [[nodiscard]] Outcome<lc::Verified> check_folder(platform::FileSystem& files, std::string_view folder,
                                                  const lc::Expect& expect);
+
+// Removes a folder and what is in it, as far as `max_folder_depth` folders down and at most 10,000 entries of a
+// folder, and says nothing of what it could not remove. For the folders that a caller made for its own work.
+void remove_tree(platform::FileSystem& files, std::string_view folder) noexcept;
+
+// The files below `folder` (as far as `max_folder_depth` folders down, at most `max_count`) whose name ends in
+// `suffix`, as paths: the folder, '/' and the path below it, in byte order of those paths. A folder that cannot be
+// listed is skipped. `cut_short` says that there were more.
+struct FoundFiles
+{
+    std::vector<std::string> paths;
+    bool cut_short = false;
+};
+[[nodiscard]] FoundFiles find_files(platform::FileSystem& files, std::string_view folder, std::string_view suffix,
+                                    std::size_t max_count);
 
 // `folder` and `relative` joined with one '/'.
 [[nodiscard]] std::string join(std::string_view folder, std::string_view relative);

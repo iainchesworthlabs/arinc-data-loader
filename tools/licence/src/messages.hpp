@@ -25,6 +25,11 @@ inline constexpr std::string_view companion_test_note =
     "NOTE: --test uses the throwaway key test-companion of RFC 8032. No ARINC Data Loader program accepts what it "
     "signs.";
 
+// The first line of the output of sign-keylist and check-keylist given --test.
+inline constexpr std::string_view root_test_note =
+    "NOTE: --test uses the throwaway key test-companion-root of RFC 8032. No ARINC Data Loader program accepts what "
+    "it signs.";
+
 // What --help prints.
 inline constexpr std::string_view usage = R"(usage: adl_licence_owner <command> [options]
 
@@ -36,6 +41,11 @@ commands:
   issue            sign a licence request into a licence file
   revocations      sign a revocation list request into a revocation list file
   sign-manifest    sign the manifest of a companion into its companion.sig
+  sign-keylist     sign a list of companion signing keys into its companion-keys.sig
+  check-keylist    check a list of companion signing keys, and its signature
+  new-keylist      write an empty list of companion signing keys
+  add-key          write a new list that adds a signing key to a list (a rotation)
+  revoke-key       write a new list that withdraws a signing key from a time
   keygen           make a key pair for signing
 
 options:
@@ -46,10 +56,17 @@ options:
   revocations --request <file> --out <file> (--test | --key-id <id> --key-file <file>) [--dry-run]
   sign-manifest --manifest <file> --out <file> [--issued-at <time>] [--dry-run]
                 (--test | --key-id <id> --key-file <file> --public-key <file>)
-  keygen --key-id <id> --purpose licence|revocations|companion --out <folder> [--seed-file <file>]
+  sign-keylist --list <file> --out <file> [--dry-run]
+               (--test | --key-id <id> --key-file <file> --public-key <file>)
+  check-keylist --list <file> [--signature <file>] [--test] [--trust <file>]...
+  new-keylist --out <file> [--issued-at <time>]
+  add-key --list <file> --out <file> --public-key <file> [--not-before <time>] [--not-after <time>]
+          [--note <text>] [--issued-at <time>]
+  revoke-key --list <file> --out <file> --key-id <id> --from <time> [--issued-at <time>]
+  keygen --key-id <id> --purpose licence|revocations|companion|companion-root --out <folder> [--seed-file <file>]
 
 --test signs and checks with the throwaway key test-rfc8032-1, which no program accepts. For sign-manifest it is the
-throwaway key test-companion.
+throwaway key test-companion, and for sign-keylist and check-keylist it is the throwaway key test-companion-root.
 Times are written like 2026-11-13T02:10:00Z. File names and output are UTF-8.
 Exit codes: 0 done, 1 could not be done, 2 the command line is wrong.
 )";
@@ -69,7 +86,8 @@ inline constexpr std::string_view needs_key_pair = "%1 needs --test, or --key-id
 inline constexpr std::string_view bad_time = "%1 is not a time like 2026-11-13T02:10:00Z";
 inline constexpr std::string_view bad_key_id =
     "%1 is not a key id: use lower-case letters, digits and hyphens, 64 characters at most";
-inline constexpr std::string_view bad_purpose = "%1 is not a purpose: use licence, revocations or companion";
+inline constexpr std::string_view bad_purpose =
+    "%1 is not a purpose: use licence, revocations, companion or companion-root";
 inline constexpr std::string_view bad_argument = "an argument is not text that can be used as a file name";
 
 // Files.
@@ -127,6 +145,26 @@ inline constexpr std::string_view public_key_other_half =
     "the public key file %1 does not hold the public half of the key file";
 inline constexpr std::string_view manifest_not_accepted = "a window would not accept it (%1)";
 
+// The lists of companion signing keys: sign-keylist, check-keylist, new-keylist, add-key and revoke-key.
+inline constexpr std::string_view key_not_for_root =
+    "the key %1 is for the purpose %2, and a list of signing keys is signed only with a key for the purpose "
+    "companion-root";
+inline constexpr std::string_view list_refused = "the list %1 is refused: %2";
+inline constexpr std::string_view key_not_for_list =
+    "the key %1 is for the purpose %2, and a list holds keys for the purpose companion only";
+inline constexpr std::string_view key_in_list_already =
+    "the key %1 is in the list already: withdraw it with revoke-key, or give the new key another id";
+inline constexpr std::string_view key_not_in_list = "the key %1 is not in the list";
+inline constexpr std::string_view list_is_full = "the list holds %1 keys already, which is the most a window reads";
+inline constexpr std::string_view serial_at_limit = "the serial is %1, the highest there is: no list can follow it";
+inline constexpr std::string_view revoke_needs_from =
+    "revoke-key needs --from, the time from which the key is withdrawn";
+inline constexpr std::string_view check_needs_roots =
+    "check-keylist --signature needs --test or --trust <public key file of a companion-root key>";
+inline constexpr std::string_view signature_not_given = "not checked: no signature file was given";
+inline constexpr std::string_view list_checked = "List: %1";
+inline constexpr std::string_view signature_checked_with_list = "Signature file: %1";
+
 // keygen.
 inline constexpr std::string_view folder_missing =
     "the folder %1 does not exist: make it first, on the drive that will keep the key";
@@ -146,6 +184,15 @@ inline constexpr std::string_view key_trust_advice1 =
     "To make programs accept licences signed with this key, add its public half to builtin_keys() in";
 inline constexpr std::string_view key_trust_advice2 =
     "libs/licence/src/trusted_keys.cpp, with this key id, this purpose and the public key above, and build a release.";
+inline constexpr std::string_view key_trust_advice_root1 =
+    "To make programs accept lists of signing keys signed with this key, add its public half to builtin_root_keys() in";
+inline constexpr std::string_view key_trust_advice_root2 =
+    "libs/licence/src/trusted_keys.cpp, with this key id, this purpose and the public key above, and build a release.";
+inline constexpr std::string_view key_trust_advice_signing1 =
+    "This key is not compiled into a program. To make programs accept manifests signed with it, add it to the list of";
+inline constexpr std::string_view key_trust_advice_signing2 =
+    "signing keys (add-key), sign the list with a companion-root key (sign-keylist), and put the list where it is "
+    "read.";
 inline constexpr std::string_view key_standby_advice =
     "Make a standby key now with the same command and another id, and add its public half to the same list, so "
     "that a leak of this key can be answered at once.";

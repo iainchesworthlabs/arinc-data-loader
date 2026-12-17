@@ -57,8 +57,9 @@ apps/app/
   main.cpp            creates the QGuiApplication, one LoaderModel, the QML engine and the language manager
   frame_profiler      the window's frame loop for a profiling build (docs/profiling.md)
   qml/                Main.qml (the shell), UploadPanel.qml, DownloadPanel.qml, ActivityDock.qml,
-                      FirstRunScreen.qml, and the preferences, media set properties and target
-                      properties dialogs (the About and Licences dialogs are in libs/ui)
+                      FirstRunScreen.qml, the preferences, media set properties and target
+                      properties dialogs, and the Pro tools dialogs (ProToolsDialog.qml, ProToolRunDialog.qml,
+                      ProToolAuditDialog.qml) (the About and Licences dialogs are in libs/ui)
   translations/       the catalogues (adl_app_<code>.ts for the seven languages, adl_app_en.ts for the
                       English plural forms), compiled into the window's module; the shared
                       components' are in libs/ui/translations. LanguageManager is libs/ui's.
@@ -72,6 +73,8 @@ apps/app/
     notice_text       an engine notice as a line for the operator
     events, address   plain values, and the IPv4 parser's Qt strings (adl::loader_core has the parser)
     host_access       where the worker gets the platform from
+    companion_model   the Pro tools (the companion seam): the list, the three roles, the settings, one call at a time on a
+                      thread of its own (companion_worker), over adl::companion
 libs/loader_core/     adl_loader_core, no Qt: the media set's files and their index (media_source), the media
                       set check, the download folder, the target's address, the operation plan, the run and the
                       operator's gate (architecture.md)
@@ -86,8 +89,8 @@ libs/ui/               the shared design system: Theme, the controls, the header
 properties and the six models (`targets`, `events`, `configuration`, `loads`, `files` and
 `downloads`) and calls its functions. The window gets the model as a required initial property
 (`app`), so there is no global and no singleton. The only context properties are the language manager
-(`languageManager`), the About text (`appVersionDetails`) and the licence notices
-(`appLicenceNotices`), because they belong to the process rather than to the loader. The QML is a static library of its
+(`languageManager`), the licence model (`licence`), the Pro tools (`companions`), the About text (`appVersionDetails`)
+and the licence notices (`appLicenceNotices`), because they belong to the process rather than to the loader. The QML is a static library of its
 own (`adl_app_qml`), linked whole into the application and into the window's test, so the test loads the
 same compiled module the application does.
 
@@ -269,6 +272,51 @@ carries no per-file figure), with the target's status word and description. `suc
 `completed` with nothing failed and every requested file received; otherwise the failure names
 the failed or missing files, with a hint. The detail says how many files arrived of how many
 requested, and where.
+
+## The Pro tools and the record of an operation
+
+The loader can start the Pro programs that are installed beside it or in the user's data folder (`adl_records` and `adl_rig`,
+the companions of `docs/plan/companion-seam.md`, which is not published; the guide's page is [Pro tools](user-guide/pro-tools.md)).
+`CompanionModel` (`apps/app/core`) is the window's side of it, and `adl::companion` (`libs/companion`, no Qt) does the work.
+
+```text
+   window's thread                           companion thread (QThread "companion")
+   ---------------                           ----------------------------------------
+   CompanionModel --- queued call ---------> CompanionWorker::scan / run
+        ^                                         |  companion::search, companion::Runner::run:
+        |                                         |  the checks, `--version`, the program through
+        +------ queued signals, in order ---------+  adl::platform::Processes, its lines and its exit code
+        |         scanned, phase, line, finished
+        +--- CompanionModel::stop() -> Runner::stop()  (the first press asks, the second ends)
+```
+
+- **A search is made when the window starts and when the person asks.** A release holds the two keys of the purpose `companion-root` (`builtin_root_keys()` in
+  `libs/licence/src/trusted_keys.cpp`), and with no Pro tools on the computer the search finds nothing and says nothing. The worker finds the signed list of signing keys (`companion::choose_key_list`: a companion's
+  folder and the user's data folder, the highest serial), gives its keys to the search and to the runner, and chooses again for
+  each call. It remembers the highest serial in `companion-keys-seen.json`, as the licence clock is kept. With no valid list the
+  companions that are there are listed as `keys_unavailable`. `CompanionEnvironment::keys` is used only when there is no root key,
+  which is how a test gives its test key.
+- **A call is one queued request and ends with one `finished` signal.** The three roles are `keep_record`, `audit_record` and
+  `run_plan`. A button for a role exists only where `canKeepRecord`, `canAuditRecord` or `canRunPlan` says that a tool that was found and
+  checked fills it. The model never reads a licence.
+- **The window's record.** `EngineWorker` gives what the engine reports to the window's listener and to an `OperationRecorder`
+  (`adl::loader_core`, the code that `adl_load --record` uses), so that when an Information, Upload or Download operation ends there
+  is the same record as the one `adl_load` writes (`LoaderModel::recordText`, with the program, its version and the licence in
+  force that `main.cpp` gives). The window writes no file of it: the worker writes a copy into a folder of the call, for the tool to
+  read, and removes it afterwards.
+- **The loader's port.** A plan that a tool runs uses the loader's control port, so `LoaderModel::externalBusy` (set from
+  `CompanionModel::holdsLoaderPort`) keeps every operation from starting while it runs, and the window does not start a plan while
+  an operation runs.
+- **Closing** while a tool runs asks first (`A Pro tool is running`). The model's destructor ends a tool that is still running.
+
+The Pro tools' keys in the settings (`AppSettings`):
+
+| Key | Default | What it holds |
+| --- | --- | --- |
+| `pro/archiveFolder` | empty | the folder that `keep_record` keeps records in; chosen when first needed |
+| `pro/keyFile` | empty | the key file that signs the copies (its name, never its content); empty keeps them unsigned |
+| `pro/signedBy` | empty | the text for `--signed-by`, used only with a key file |
+| `pro/keepAfterOperation` | false | keep the record of every operation when it ends, with no question |
 
 ## Where the settings are kept
 

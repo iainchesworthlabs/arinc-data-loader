@@ -86,6 +86,10 @@ public:
     {
         return inner_.ipc();
     }
+    adl::platform::Processes& processes() noexcept override
+    {
+        return inner_.processes();
+    }
 
     [[nodiscard]] FaultyNetwork& faulty_network() noexcept
     {

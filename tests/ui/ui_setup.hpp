@@ -9,6 +9,7 @@
 #include "adl/ui/fonts.hpp"
 #include "adl/ui/language_manager.hpp"
 #include "adl/ui/version.hpp"
+#include "companion_rig.hpp"
 #include "licence_rig.hpp"
 #include "scratch_settings.hpp"
 #include "ui_harness.hpp"
@@ -49,6 +50,7 @@ public Q_SLOTS:
         QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
         harness_ = std::make_unique<Harness>();
         licence_rig_ = std::make_unique<LicenceRig>();
+        companion_rig_ = std::make_unique<CompanionRig>();
     }
 
     void qmlEngineAvailable(QQmlEngine* engine)
@@ -67,6 +69,11 @@ public Q_SLOTS:
                          &adl::ui::LicenceModel::retranslate);
         engine->rootContext()->setContextProperty(QStringLiteral("licence"), &licence_rig_->model());
         engine->rootContext()->setContextProperty(QStringLiteral("licenceRig"), licence_rig_.get());
+        // The Pro tools: a companion held in memory, whose tools are scripted programs on the fake platform.
+        QObject::connect(languages, &adl::ui::LanguageManager::currentLanguageChanged, &companion_rig_->model(),
+                         &adl::app::CompanionModel::retranslate);
+        engine->rootContext()->setContextProperty(QStringLiteral("companions"), &companion_rig_->model());
+        engine->rootContext()->setContextProperty(QStringLiteral("companionRig"), companion_rig_.get());
         adl::ui::set_about_properties(*engine->rootContext(), QStringLiteral("ARINC Data Loader"));
         engine->rootContext()->setContextProperty(QStringLiteral("mainQmlUrl"),
                                                   QUrl::fromLocalFile(QString::fromUtf8(ADL_MAIN_QML)));
@@ -76,6 +83,7 @@ public Q_SLOTS:
     // application is torn down.
     void cleanupTestCase()
     {
+        companion_rig_.reset();
         licence_rig_.reset();
         harness_.reset();
     }
@@ -84,6 +92,7 @@ private:
     std::unique_ptr<adl::test::ScratchSettings> scratch_;
     std::unique_ptr<Harness> harness_;
     std::unique_ptr<LicenceRig> licence_rig_;
+    std::unique_ptr<CompanionRig> companion_rig_;
 };
 
 } // namespace adl::ui_test

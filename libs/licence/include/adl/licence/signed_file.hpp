@@ -41,7 +41,8 @@ using TimePoint = std::chrono::sys_seconds;
 struct TrustedKey
 {
     std::string key_id;
-    std::string purpose; // "licence", "revocations" or "companion"
+    std::string purpose; // "licence", "revocations", "companion" (a signing key, which a key list names) or
+                         // "companion-root" (a key that signs the list of signing keys)
     PublicKey key{};
     // The window of signing times (`issued_at`) the key may sign for.
     TimePoint not_before = TimePoint::min();
@@ -95,6 +96,14 @@ struct Envelope
 
 // The keys compiled in (trusted_keys.cpp). Use `product_trust_list` instead; this is exposed for its test.
 [[nodiscard]] std::span<const TrustedKey> builtin_keys();
+
+// The trust anchor of the companion seam: the public keys of the purpose `companion-root`, compiled in
+// (trusted_keys.cpp). A root key signs the list of the keys that sign companions (companion_keys.hpp) and nothing
+// else, and no key of the purpose `companion` is compiled in. Use `product_root_keys`; this is exposed for its test.
+[[nodiscard]] std::span<const TrustedKey> builtin_root_keys();
+
+// `builtin_root_keys` without any test key. It holds `root-a` and `root-b`.
+[[nodiscard]] std::vector<TrustedKey> product_root_keys();
 
 // `keys` without the test keys.
 [[nodiscard]] std::vector<TrustedKey> without_test_keys(std::span<const TrustedKey> keys);

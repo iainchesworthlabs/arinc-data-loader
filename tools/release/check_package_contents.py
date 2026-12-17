@@ -43,12 +43,13 @@ from typing import IO
 # A file of a package: its name, its size (-1 for a folder) and a stream of its bytes (None for a folder).
 Entry = tuple[str, int, IO[bytes] | None]
 
-# RFC 8032, section 7.1, tests 1 and 2: the private halves of the two keys the library holds for tests, the first for
-# licences and revocation lists and the second for companion manifests. They protect nothing, and no program may carry
-# them.
+# RFC 8032, section 7.1, tests 1 to 3: the private halves of the three keys the library holds for tests, the first for
+# licences and revocation lists, the second for companion manifests and the third for the list of the keys that sign
+# companions. They protect nothing, and no program may carry them.
 TEST_SEEDS = (
     bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60"),
     bytes.fromhex("4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb"),
+    bytes.fromhex("c5aa8df43f9f837bedb7442f31dcb7b166d38535076f094b85ce3a2e0b4458f7"),
 )
 
 SIGNING_NAMES = {

@@ -6,9 +6,11 @@
 // UTF-8 and UTF-16 with U+FFFD for what is not valid text. They read no system state and throw
 // nothing for bad text, so every case, including the odd ones, is tested on every host. Only
 // windows/arguments_windows.cpp, which fetches the wide command line from the system, is Windows'
-// own; the other platforms use copy_arguments and nothing else of this file.
+// own; the other platforms use copy_arguments and nothing else of this file. The way back, the command line
+// that gives a program its arguments (emit_command_line), is for Windows' CreateProcess and is tested here too.
 
 #include <cstddef>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -155,6 +157,24 @@ inline void append_utf8(std::string& text, char32_t code_point)
     return code_point;
 }
 
+// Whether `text` is well-formed UTF-8: no stray or missing continuation byte, no overlong form, no surrogate and
+// nothing above U+10FFFF. A NUL is valid UTF-8 and is valid here. (A literal U+FFFD is valid; next_code_point
+// gives the same code point for what is not, so it is told apart by the bytes themselves: only EF BF BD is U+FFFD.
+// A four-byte start that is cut after three bytes also takes three, and is not.)
+[[nodiscard]] inline bool is_valid_utf8(std::string_view text) noexcept
+{
+    for (std::size_t index = 0; index < text.size();)
+    {
+        const std::size_t start = index;
+        const char32_t code_point = next_code_point(text, index);
+        if (code_point == replacement_character && text.substr(start, index - start) != "\xEF\xBF\xBD")
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
 // UTF-8 as UTF-16, with U+FFFD for what is not UTF-8.
 [[nodiscard]] inline std::u16string utf8_to_utf16(std::string_view text)
 {
@@ -276,6 +296,99 @@ inline void append_utf8(std::string& text, char32_t code_point)
         }
         arguments.push_back(utf16_to_utf8(argument));
     }
+}
+
+// The text of a command line, as UTF-16 units handed one at a time to `put(char16_t)`, that gives `program` and
+// `arguments` back to a program whose C run-time splits it as arguments_from_command_line does: the program's
+// path is quoted as one token (a path may have a space; '/' is written as '\\', the Windows separator) and each
+// argument is quoted by the rule that undoes the split: an argument with a space, a tab, a quote or a line
+// break, and an empty one, is put in quotes, a quote in it is written \" , and backslashes that come before a
+// quote, or before the closing quote, are doubled. The arguments are separated by one space. `program` and
+// every argument must be valid UTF-8 (is_valid_utf8) and have no NUL; the program no quote. Returns false, with
+// nothing meaningful put, if one is not. Reads no state and allocates nothing: call it once with a counter
+// for `put` to learn the length, and again with one that stores.
+template <class Put>
+[[nodiscard]] bool emit_command_line(std::string_view program, std::span<const std::string_view> arguments,
+                                     Put&& put) noexcept(noexcept(put(u'x')))
+{
+    const auto clean = [](std::string_view text)
+    { return is_valid_utf8(text) && text.find('\0') == std::string_view::npos; };
+    if (program.empty() || !clean(program) || program.find('"') != std::string_view::npos)
+    {
+        return false;
+    }
+    for (const std::string_view argument : arguments)
+    {
+        if (!clean(argument))
+        {
+            return false;
+        }
+    }
+
+    const auto put_code_point = [&put](char32_t code_point)
+    {
+        if (code_point >= 0x10000)
+        {
+            const char32_t offset = code_point - 0x10000;
+            put(static_cast<char16_t>(0xD800 + (offset >> 10)));
+            put(static_cast<char16_t>(0xDC00 + (offset & 0x3FF)));
+        }
+        else
+        {
+            put(static_cast<char16_t>(code_point));
+        }
+    };
+
+    put(u'"');
+    for (std::size_t index = 0; index < program.size();)
+    {
+        const char32_t code_point = next_code_point(program, index);
+        put_code_point(code_point == U'/' ? U'\\' : code_point);
+    }
+    put(u'"');
+
+    for (const std::string_view argument : arguments)
+    {
+        put(u' ');
+        bool quote = argument.empty();
+        for (const char c : argument)
+        {
+            quote = quote || c == ' ' || c == '\t' || c == '\n' || c == '\v' || c == '"';
+        }
+        if (!quote)
+        {
+            for (std::size_t index = 0; index < argument.size();)
+            {
+                put_code_point(next_code_point(argument, index));
+            }
+            continue;
+        }
+        put(u'"');
+        std::size_t backslashes = 0;
+        for (std::size_t index = 0; index < argument.size();)
+        {
+            const char32_t code_point = next_code_point(argument, index);
+            if (code_point == U'\\')
+            {
+                ++backslashes;
+                continue;
+            }
+            // A quote, and what is in front of it, takes one more backslash than it has.
+            const std::size_t doubling = code_point == U'"' ? backslashes * 2 + 1 : backslashes;
+            for (std::size_t i = 0; i < doubling; ++i)
+            {
+                put(u'\\');
+            }
+            backslashes = 0;
+            put_code_point(code_point);
+        }
+        for (std::size_t i = 0; i < backslashes * 2; ++i) // in front of the closing quote
+        {
+            put(u'\\');
+        }
+        put(u'"');
+    }
+    return true;
 }
 
 } // namespace adl::platform::detail

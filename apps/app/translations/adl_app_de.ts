@@ -4,7 +4,7 @@
 <context>
     <name>ActivityDock</name>
     <message>
-        <location filename="../qml/ActivityDock.qml" line="+40"/>
+        <location filename="../qml/ActivityDock.qml" line="+48"/>
         <source>ACTIVITY</source>
         <translation>AKTIVITÄT</translation>
     </message>
@@ -19,7 +19,27 @@
         <translation>Nachweisbereich</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+12"/>
+        <source>Keep the record</source>
+        <translation>Aufzeichnung aufbewahren</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Keep the record of the operation that just ended in the archive</source>
+        <translation>Die Aufzeichnung des soeben beendeten Vorgangs im Archiv aufbewahren</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Compare with a baseline...</source>
+        <translation>Mit einer Baseline vergleichen...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Compare the record of the Information operation with a baseline</source>
+        <translation>Die Aufzeichnung des Vorgangs „Information“ mit einer Baseline vergleichen</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Clear</source>
         <translation>Leeren</translation>
     </message>
@@ -77,7 +97,7 @@
 <context>
     <name>AddressProblem</name>
     <message>
-        <location filename="../core/src/engine_worker.cpp" line="+114"/>
+        <location filename="../core/src/engine_worker.cpp" line="+124"/>
         <source>&quot;%1&quot; is not an IPv4 address.</source>
         <translation>„%1“ ist keine IPv4-Adresse.</translation>
     </message>
@@ -85,22 +105,22 @@
 <context>
     <name>DirectoryProblem</name>
     <message>
-        <location filename="../core/src/download_directory.cpp" line="+22"/>
+        <location filename="../core/src/download_directory.cpp" line="+27"/>
         <source>%1 is not a folder</source>
         <translation>%1 ist kein Ordner</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>cannot look at %1 (%2)</source>
         <translation>Zugriff auf %1 nicht möglich (%2)</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>cannot create %1 (%2)</source>
         <translation>%1 kann nicht erstellt werden (%2)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>there are already %1 download folders for %2 in %3</source>
         <translation>in %3 gibt es bereits %1 Download-Ordner für %2</translation>
     </message>
@@ -108,7 +128,7 @@
 <context>
     <name>DownloadPanel</name>
     <message>
-        <location filename="../qml/DownloadPanel.qml" line="+123"/>
+        <location filename="../qml/DownloadPanel.qml" line="+124"/>
         <source>Media defined</source>
         <translation>Durch Medium bestimmt</translation>
     </message>
@@ -350,7 +370,7 @@
 <context>
     <name>FirstRunScreen</name>
     <message>
-        <location filename="../qml/FirstRunScreen.qml" line="+41"/>
+        <location filename="../qml/FirstRunScreen.qml" line="+42"/>
         <source>FIRST RUN</source>
         <translation>ERSTER START</translation>
     </message>
@@ -552,7 +572,7 @@
 <context>
     <name>Hint</name>
     <message>
-        <location filename="../core/src/engine_worker.cpp" line="-53"/>
+        <location filename="../core/src/engine_worker.cpp" line="-55"/>
         <source>The loader could not use the network or its port. Check that no other copy of the loader is running, and that no other program holds the control port (Preferences).</source>
         <translation>Der Loader konnte das Netzwerk oder seinen Port nicht verwenden. Prüfen, ob keine andere Instanz des Loaders läuft und kein anderes Programm den Steuerport belegt (Einstellungen).</translation>
     </message>
@@ -587,7 +607,7 @@
         <translation>Verwenden Sie die THW_ID_POS des Zielgeräts so, wie es sich selbst nennt: 1 bis 240 Zeichen, keines davon ein Steuerzeichen, ein Schrägstrich, ein umgekehrter Schrägstrich oder ein Zeichen, das ein Ordnername nicht enthalten kann (Doppelpunkt, Stern, Fragezeichen, Anführungszeichen, spitze Klammern oder senkrechter Strich).</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+9"/>
         <source>Name the file as the target knows it: a plain name of at most 254 characters, without a path.</source>
         <translation>Die Datei so benennen, wie das Zielgerät sie kennt: ein einfacher Name mit höchstens 254 Zeichen, ohne Pfad.</translation>
     </message>
@@ -600,7 +620,7 @@
 <context>
     <name>HostAccess</name>
     <message>
-        <location filename="../core/src/host_access.cpp" line="+24"/>
+        <location filename="../core/src/host_access.cpp" line="+29"/>
         <source>The system services could not be started (%1).</source>
         <translation>Die Systemdienste konnten nicht gestartet werden (%1).</translation>
     </message>
@@ -608,18 +628,18 @@
 <context>
     <name>JobListener</name>
     <message>
-        <location filename="../core/src/engine_worker.cpp" line="+35"/>
+        <location filename="../core/src/engine_worker.cpp" line="+37"/>
         <source>The target answered: %1</source>
         <translation>Das Zielgerät antwortete: %1</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+13"/>
         <source>Status %1: %2</source>
         <translation>Status %1: %2</translation>
     </message>
     <message>
-        <location line="+12"/>
-        <location line="+40"/>
+        <location line="+13"/>
+        <location line="+42"/>
         <source>Status %1: %2, %3% of the list</source>
         <translation>Status %1: %2, %3 % der Liste</translation>
     </message>
@@ -629,7 +649,7 @@
         <translation>Load %1 ist auf dem Zielgerät fehlgeschlagen (%2)%3</translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+42"/>
         <source>The target failed file %1%2</source>
         <translation>Datei %1 ist auf dem Zielgerät fehlgeschlagen%2</translation>
     </message>
@@ -639,17 +659,17 @@
         <translation>Das Zielgerät hat %1 gelesen (%2 Bytes)</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+10"/>
         <source>Received %1 (%2 bytes)</source>
         <translation>%1 empfangen (%2 Bytes)</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>serial number %1</source>
         <translation>Seriennummer %1</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+15"/>
         <source>The target listed its configuration.</source>
         <translation>Das Zielgerät hat seine Konfiguration aufgelistet.</translation>
     </message>
@@ -662,7 +682,7 @@
         </translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+19"/>
         <source>, about %1 s left</source>
         <translation>, noch ca. %1 s</translation>
     </message>
@@ -670,14 +690,14 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="+59"/>
-        <location line="+62"/>
-        <location line="+136"/>
+        <location filename="../qml/Main.qml" line="+112"/>
+        <location line="+70"/>
+        <location line="+152"/>
         <source>ARINC Data Loader</source>
         <translation>ARINC Data Loader</translation>
     </message>
     <message>
-        <location line="+51"/>
+        <location line="+154"/>
         <source>The operation failed</source>
         <translation>Der Vorgang ist fehlgeschlagen</translation>
     </message>
@@ -773,7 +793,7 @@
         <translation>Ziele suchen</translation>
     </message>
     <message>
-        <location line="-404"/>
+        <location line="-534"/>
         <source>SETUP</source>
         <translation>EINRICHTUNG</translation>
     </message>
@@ -798,7 +818,7 @@
         <translation>NICHT BEREIT</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+20"/>
         <source>Upload needs a checked media set, at least one ticked load and a target.</source>
         <translation>Ein Upload erfordert ein geprüftes Medienset, mindestens einen markierten Load und ein Zielgerät.</translation>
     </message>
@@ -813,18 +833,18 @@
         <translation>Ein Download erfordert ein Zielgerät, einen Speicherort und - im mediendefinierten Modus - einen Dateinamen.</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="+74"/>
         <source>ARINC 615A · ARINC 665 · engineering load console</source>
         <translation>ARINC 615A · ARINC 665 · Engineering-Ladekonsole</translation>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+100"/>
+        <location line="+116"/>
         <source>Preferences</source>
         <translation>Einstellungen</translation>
     </message>
     <message>
-        <location line="-98"/>
+        <location line="-114"/>
         <source>Open preferences</source>
         <translation>Einstellungen öffnen</translation>
     </message>
@@ -839,7 +859,7 @@
         <translation>Über den Data Loader</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+30"/>
         <source>Complete</source>
         <translation>Abgeschlossen</translation>
     </message>
@@ -849,18 +869,18 @@
         <translation>Fehlgeschlagen</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+53"/>
         <source>v%1</source>
         <translation>v%1</translation>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+474"/>
+        <location line="+577"/>
         <source>Choose the media set folder</source>
         <translation>Medienset-Ordner wählen</translation>
     </message>
     <message>
-        <location line="-454"/>
+        <location line="-557"/>
         <source>Media set properties</source>
         <translation>Medienset-Eigenschaften</translation>
     </message>
@@ -870,17 +890,68 @@
         <translation>Zielgerät-Eigenschaften</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+125"/>
         <source>An operation is running</source>
         <translation>Eine Operation läuft</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-35"/>
+        <location line="+37"/>
         <source>Keep working</source>
         <translation>Weiterarbeiten</translation>
     </message>
     <message>
-        <location line="+37"/>
+        <location line="-352"/>
+        <source>A Pro tool is running a plan, so operations wait until it ends.</source>
+        <translation>Ein Pro-Tool führt einen Plan aus, daher warten Vorgänge, bis es endet.</translation>
+    </message>
+    <message>
+        <location line="+260"/>
+        <source>Pro tools</source>
+        <translation>Pro-Tools</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Show the Pro tools found on this computer</source>
+        <translation>Die auf diesem Computer gefundenen Pro-Tools anzeigen</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Choose the archive folder</source>
+        <translation>Archivordner wählen</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Choose a load plan</source>
+        <translation>Load-Plan wählen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Load plans (*.adlplan)</source>
+        <translation>Load-Pläne (*.adlplan)</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>All files (*)</source>
+        <translation>Alle Dateien (*)</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>A Pro tool is running</source>
+        <translation>Ein Pro-Tool läuft</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Stop and close</source>
+        <translation>Stoppen und schließen</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Closing now stops it: the tool is asked to stop, and the window ends it if it does not.</source>
+        <translation>Wenn Sie jetzt schließen, wird es gestoppt: Das Tool wird zum Stoppen aufgefordert, und das Fenster beendet es, falls es nicht stoppt.</translation>
+    </message>
+    <message>
+        <location line="+65"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
@@ -1012,7 +1083,22 @@
         <translation>ÜBERTRAGUNG</translation>
     </message>
     <message>
-        <location line="+156"/>
+        <location line="+26"/>
+        <source>A plan cannot run while an operation is running.</source>
+        <translation>Ein Plan kann nicht ausgeführt werden, solange ein Vorgang läuft.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Run a plan...</source>
+        <translation>Plan ausführen...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Check a load plan with a Pro tool and run it</source>
+        <translation>Einen Load-Plan mit einem Pro-Tool prüfen und ausführen</translation>
+    </message>
+    <message>
+        <location line="+146"/>
         <source>Downloading...</source>
         <translation>Download läuft...</translation>
     </message>
@@ -1022,8 +1108,8 @@
         <translation>Download vom Zielgerät</translation>
     </message>
     <message>
-        <location line="-149"/>
-        <location line="+146"/>
+        <location line="-176"/>
+        <location line="+173"/>
         <source>Download</source>
         <translation>Herunterladen</translation>
     </message>
@@ -1038,18 +1124,18 @@
         <translation>Die Zielinformationen lesen</translation>
     </message>
     <message>
-        <location line="-130"/>
-        <location line="+137"/>
+        <location line="-157"/>
+        <location line="+164"/>
         <source>Upload</source>
         <translation>Hochladen</translation>
     </message>
     <message>
-        <location line="-1084"/>
+        <location line="-1241"/>
         <source>RUNNING</source>
         <translation>LÄUFT</translation>
     </message>
     <message numerus="yes">
-        <location line="+20"/>
+        <location line="+23"/>
         <source>Ready: %n load(s) to %1</source>
         <translation>
             <numerusform>Bereit: %n Load auf %1</numerusform>
@@ -1057,12 +1143,12 @@
         </translation>
     </message>
     <message>
-        <location line="+208"/>
+        <location line="+232"/>
         <source>An ARINC 615A and ARINC 665 engineering load console: media sets, targets, the Information, Upload and Download operations, and the evidence of what happened.</source>
         <translation>Eine Engineering-Ladekonsole für ARINC 615A und ARINC 665: Mediensets, Zielgeräte, die Operationen Information, Upload und Download sowie der Nachweis dessen, was geschehen ist.</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+116"/>
         <source>Abort and close</source>
         <translation>Abbrechen und schließen</translation>
     </message>
@@ -1085,7 +1171,7 @@
         <translation>Übertragungsoperation</translation>
     </message>
     <message>
-        <location line="+109"/>
+        <location line="+136"/>
         <source>working</source>
         <translation>arbeitet</translation>
     </message>
@@ -1110,7 +1196,7 @@
         <translation>Den Vorgang abbrechen</translation>
     </message>
     <message>
-        <location line="-972"/>
+        <location line="-1110"/>
         <source>Idle</source>
         <translation>Bereit</translation>
     </message>
@@ -1128,7 +1214,7 @@
 <context>
     <name>MediaSetPropertiesDialog</name>
     <message>
-        <location filename="../qml/MediaSetPropertiesDialog.qml" line="+12"/>
+        <location filename="../qml/MediaSetPropertiesDialog.qml" line="+13"/>
         <source>Media set properties</source>
         <translation>Eigenschaften des Mediensatzes</translation>
     </message>
@@ -1227,7 +1313,7 @@
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../qml/PreferencesDialog.qml" line="+17"/>
+        <location filename="../qml/PreferencesDialog.qml" line="+18"/>
         <source>Preferences</source>
         <translation>Einstellungen</translation>
     </message>
@@ -1389,9 +1475,376 @@
     </message>
 </context>
 <context>
+    <name>ProToolAuditDialog</name>
+    <message>
+        <location filename="../qml/ProToolAuditDialog.qml" line="+21"/>
+        <source>Compare with a baseline</source>
+        <translation>Mit einer Baseline vergleichen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Compare</source>
+        <translation>Vergleichen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Choose the baseline</source>
+        <translation>Baseline wählen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Baselines (*.adlbase)</source>
+        <translation>Baselines (*.adlbase)</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>All files (*)</source>
+        <translation>Alle Dateien (*)</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>The Pro tool compares the record of the operation that just ended with one target of a baseline. It asks no target and changes nothing.</source>
+        <translation>Das Pro-Tool vergleicht die Aufzeichnung des soeben beendeten Vorgangs mit einem Zielgerät einer Baseline. Es fragt kein Zielgerät ab und ändert nichts.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Baseline file</source>
+        <translation>Baseline-Datei</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>not chosen</source>
+        <translation>nicht gewählt</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Choose...</source>
+        <translation>Wählen...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Choose the baseline file</source>
+        <translation>Baseline-Datei wählen</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Target in the baseline</source>
+        <translation>Zielgerät in der Baseline</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>e.g. unit-1</source>
+        <translation>z. B. unit-1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The id of the target in the baseline</source>
+        <translation>Die ID des Zielgeräts in der Baseline</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The id is written in the baseline: lower-case letters, digits and hyphens.</source>
+        <translation>Die ID steht in der Baseline: Kleinbuchstaben, Ziffern und Bindestriche.</translation>
+    </message>
+</context>
+<context>
+    <name>ProToolRunDialog</name>
+    <message>
+        <location filename="../qml/ProToolRunDialog.qml" line="+21"/>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>End it now</source>
+        <translation>Sofort beenden</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Stop</source>
+        <translation>Stoppen</translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>Asked the tool to stop. Press End it now to end it at once.</source>
+        <translation>Das Tool wurde zum Stoppen aufgefordert. Drücken Sie „Sofort beenden“, um es sofort zu beenden.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Ending the tool...</source>
+        <translation>Das Tool wird beendet...</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>What the tool reports:</source>
+        <translation>Was das Tool meldet:</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>What the tool reports</source>
+        <translation>Was das Tool meldet</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>The tool says:</source>
+        <translation>Das Tool sagt:</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>Show the licence</source>
+        <translation>Lizenz anzeigen</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Open the Licence window</source>
+        <translation>Lizenzfenster öffnen</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Open the folder</source>
+        <translation>Ordner öffnen</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Open the folder the tool wrote to</source>
+        <translation>Den Ordner öffnen, in den das Tool geschrieben hat</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Open the report</source>
+        <translation>Bericht öffnen</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Open the report of the comparison</source>
+        <translation>Den Vergleichsbericht öffnen</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Keep the records</source>
+        <translation>Aufzeichnungen aufbewahren</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Keep the records of this run in the archive</source>
+        <translation>Die Aufzeichnungen dieses Laufs im Archiv aufbewahren</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Hide details</source>
+        <translation>Details ausblenden</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Show details</source>
+        <translation>Details einblenden</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show the exit code and what was compared</source>
+        <translation>Den Exit-Code und das Verglichene anzeigen</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Copy details</source>
+        <translation>Angaben kopieren</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Copy the details to the clipboard</source>
+        <translation>Die Angaben in die Zwischenablage kopieren</translation>
+    </message>
+</context>
+<context>
+    <name>ProToolsDialog</name>
+    <message>
+        <location filename="../qml/ProToolsDialog.qml" line="+18"/>
+        <source>Pro tools</source>
+        <translation>Pro-Tools</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Check again</source>
+        <translation>Erneut prüfen</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <location line="+278"/>
+        <source>Choose the archive folder</source>
+        <translation>Archivordner wählen</translation>
+    </message>
+    <message>
+        <location line="-271"/>
+        <source>Choose the key file</source>
+        <translation>Schlüsseldatei wählen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Key files (*.adlkey)</source>
+        <translation>Schlüsseldateien (*.adlkey)</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>All files (*)</source>
+        <translation>Alle Dateien (*)</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>Pro tools are separate programs that this window can start. It looks for them in the folders below when it starts, checks that their files are the ones that were signed, and starts one only when you ask. It never downloads anything.</source>
+        <translation>Pro-Tools sind eigenständige Programme, die dieses Fenster starten kann. Es sucht sie beim Start in den unten genannten Ordnern, prüft, ob ihre Dateien die signierten sind, und startet eines nur auf Ihren Wunsch. Es lädt nie etwas herunter.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>On this computer</source>
+        <translation>Auf diesem Computer</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Looking for Pro tools...</source>
+        <translation>Pro-Tools werden gesucht...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No Pro tools were found on this computer.</source>
+        <translation>Auf diesem Computer wurden keine Pro-Tools gefunden.</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>%1, version %2</source>
+        <translation>%1, Version %2</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Found and checked</source>
+        <translation>Gefunden und geprüft</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Not used</source>
+        <translation>Nicht verwendet</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Not used: failed a check</source>
+        <translation>Nicht verwendet: eine Prüfung ist fehlgeschlagen</translation>
+    </message>
+    <message>
+        <location line="+71"/>
+        <source>This window does not start these tools. The programs can still be run at a command line.</source>
+        <translation>Dieses Fenster startet diese Tools nicht. Die Programme lassen sich weiterhin in der Befehlszeile ausführen.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Hide details</source>
+        <translation>Details ausblenden</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Show details</source>
+        <translation>Details einblenden</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show what was compared</source>
+        <translation>Anzeigen, was verglichen wurde</translation>
+    </message>
+    <message>
+        <location line="+58"/>
+        <source>Folders searched:</source>
+        <translation>Durchsuchte Ordner:</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Keeping records</source>
+        <translation>Aufzeichnungen aufbewahren</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>A Pro tool can keep the record of an operation in an archive. The record is the file that adl_load writes with --record. This window makes it when an operation ends.</source>
+        <translation>Ein Pro-Tool kann die Aufzeichnung eines Vorgangs in einem Archiv aufbewahren. Die Aufzeichnung ist die Datei, die adl_load mit --record schreibt. Dieses Fenster erstellt sie, wenn ein Vorgang endet.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Archive folder</source>
+        <translation>Archivordner</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>not set</source>
+        <translation>nicht gesetzt</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location line="+29"/>
+        <source>Choose...</source>
+        <translation>Wählen...</translation>
+    </message>
+    <message>
+        <location line="-17"/>
+        <source>Key file</source>
+        <translation>Schlüsseldatei</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>none</source>
+        <translation>keine</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Choose the key file that signs the copies</source>
+        <translation>Die Schlüsseldatei wählen, mit der die Kopien signiert werden</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Clear</source>
+        <translation>Leeren</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Keep the copies unsigned</source>
+        <translation>Die Kopien unsigniert lassen</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <location line="+11"/>
+        <source>Signed by</source>
+        <translation>Signiert von</translation>
+    </message>
+    <message>
+        <location line="-2"/>
+        <source>e.g. Test bench 4</source>
+        <translation>z. B. Prüfstand 4</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Keep the record of every operation when it ends</source>
+        <translation>Die Aufzeichnung jedes Vorgangs am Ende aufbewahren</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Off unless you turn it on. It asks nothing; how it went is a line of the activity log.</source>
+        <translation>Aus, solange Sie es nicht einschalten. Es fragt nichts; wie es ausgegangen ist, steht als Zeile im Aktivitätsprotokoll.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>What a tool writes when it compares a record or runs a plan goes to %1.</source>
+        <translation>Was ein Tool beim Vergleichen einer Aufzeichnung oder beim Ausführen eines Plans schreibt, kommt nach %1.</translation>
+    </message>
+</context>
+<context>
     <name>TargetPropertiesDialog</name>
     <message>
-        <location filename="../qml/TargetPropertiesDialog.qml" line="+12"/>
+        <location filename="../qml/TargetPropertiesDialog.qml" line="+13"/>
         <source>Target properties</source>
         <translation>Zieleigenschaften</translation>
     </message>
@@ -1461,7 +1914,7 @@
 <context>
     <name>UploadPanel</name>
     <message>
-        <location filename="../qml/UploadPanel.qml" line="+24"/>
+        <location filename="../qml/UploadPanel.qml" line="+25"/>
         <source>no target</source>
         <translation>kein Zielgerät</translation>
     </message>
@@ -1754,19 +2207,19 @@
 <context>
     <name>Wording</name>
     <message>
-        <location filename="../core/src/wording.cpp" line="+18"/>
-        <location line="+59"/>
+        <location filename="../core/src/wording.cpp" line="+22"/>
+        <location line="+62"/>
         <source>running</source>
         <translation>läuft</translation>
     </message>
     <message>
-        <location line="-57"/>
-        <location line="+35"/>
+        <location line="-60"/>
+        <location line="+36"/>
         <source>completed</source>
         <translation>abgeschlossen</translation>
     </message>
     <message>
-        <location line="-33"/>
+        <location line="-34"/>
         <source>denied by the target</source>
         <translation>vom Zielgerät abgelehnt</translation>
     </message>
@@ -1777,24 +2230,24 @@
     </message>
     <message>
         <location line="+2"/>
-        <location line="+41"/>
+        <location line="+42"/>
         <source>aborted by the operator</source>
         <translation>vom Bediener abgebrochen</translation>
     </message>
     <message>
-        <location line="-39"/>
-        <location line="+37"/>
+        <location line="-40"/>
+        <location line="+38"/>
         <source>aborted by the data loader</source>
         <translation>vom Data Loader abgebrochen</translation>
     </message>
     <message>
-        <location line="-35"/>
-        <location line="+33"/>
+        <location line="-36"/>
+        <location line="+34"/>
         <source>aborted by the target</source>
         <translation>vom Zielgerät abgebrochen</translation>
     </message>
     <message>
-        <location line="-31"/>
+        <location line="-32"/>
         <source>unsupported protocol version</source>
         <translation>nicht unterstützte Protokollversion</translation>
     </message>
@@ -1809,30 +2262,30 @@
         <translation>Zeitüberschreitung im Datenlade-Protokoll</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>the target was silent longer than its exception timer</source>
         <translation>das Zielgerät war länger still als sein Ausnahme-Timer</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+50"/>
+        <location line="+54"/>
         <source>protocol error</source>
         <translation>Protokollfehler</translation>
     </message>
     <message>
-        <location line="-48"/>
+        <location line="-52"/>
         <source>local error</source>
         <translation>lokaler Fehler</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+54"/>
-        <location line="+35"/>
+        <location line="+58"/>
+        <location line="+34"/>
         <source>unknown</source>
         <translation>unbekannt</translation>
     </message>
     <message>
-        <location line="-83"/>
+        <location line="-84"/>
         <source>accepted</source>
         <translation>akzeptiert</translation>
     </message>
@@ -1867,7 +2320,7 @@
         <translation>unbekannter Statuscode</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+10"/>
         <source>succeeded</source>
         <translation>erfolgreich</translation>
     </message>
@@ -1912,7 +2365,7 @@
         <translation>abgebrochen</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+10"/>
         <source>status files lost</source>
         <translation>Statusdateien verloren</translation>
     </message>
@@ -1937,7 +2390,7 @@
         <translation>Prüfsumme stimmt nicht überein</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>checksum algorithm not supported</source>
         <translation>Prüfsummenalgorithmus nicht unterstützt</translation>
     </message>
@@ -1962,12 +2415,12 @@
         <translation>Zielgerät hat um Warten gebeten</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>options refused, asked again without them</source>
         <translation>Optionen abgelehnt, erneut ohne sie angefragt</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>port option not taken by the target</source>
         <translation>Port-Option vom Zielgerät nicht übernommen</translation>
     </message>
@@ -1977,7 +2430,7 @@
         <translation>angeforderte Dateien fehlen</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+25"/>
         <source> (%1 s)</source>
         <translation> (%1 s)</translation>
     </message>
@@ -1988,9 +2441,345 @@
     </message>
 </context>
 <context>
+    <name>adl::app::CompanionModel</name>
+    <message numerus="yes">
+        <location filename="../core/src/companion_model.cpp" line="+213"/>
+        <source>Only the first %n folder(s) were looked at.</source>
+        <translation>
+            <numerusform>Nur %n Ordner wurde durchsucht.</numerusform>
+            <numerusform>Nur die ersten %n Ordner wurden durchsucht.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>No list of signing keys was found, or none is valid.</source>
+        <translation>Es wurde keine Liste von Signaturschlüsseln gefunden, oder keine ist gültig.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The keys that sign Pro tools are in list number %1, in %2.</source>
+        <translation>Die Schlüssel, die Pro-Tools signieren, stehen in der Liste Nummer %1 in %2.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>%1 was not used. %2</source>
+        <translation>%1 wurde nicht verwendet. %2</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>The list has no signature.</source>
+        <translation>Die Liste hat keine Signatur.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>It was made for a newer version of ARINC Data Loader, or signed with a key that this version does not know.</source>
+        <translation>Sie wurde für eine neuere Version von ARINC Data Loader erstellt oder mit einem Schlüssel signiert, den diese Version nicht kennt.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The signature does not match the list.</source>
+        <translation>Die Signatur passt nicht zur Liste.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The key that signed the list was withdrawn.</source>
+        <translation>Der Schlüssel, mit dem die Liste signiert wurde, wurde zurückgezogen.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The list cannot be read.</source>
+        <translation>Die Liste kann nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A newer list was seen before.</source>
+        <translation>Es wurde schon früher eine neuere Liste gesehen.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A file of the list could not be read.</source>
+        <translation>Eine Datei der Liste konnte nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The list cannot be used.</source>
+        <translation>Die Liste kann nicht verwendet werden.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>These Pro tools need a newer version of ARINC Data Loader. This is version %1.</source>
+        <translation>Diese Pro-Tools benötigen eine neuere Version von ARINC Data Loader. Dies ist Version %1.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>A file of these Pro tools was changed after it was signed, or is not there. Copy the Pro package again.</source>
+        <translation>Eine Datei dieser Pro-Tools wurde nach dem Signieren geändert oder fehlt. Kopieren Sie das Pro-Paket erneut.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The signature does not match their files.</source>
+        <translation>Die Signatur passt nicht zu ihren Dateien.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>These Pro tools have no signature.</source>
+        <translation>Diese Pro-Tools haben keine Signatur.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The key that signed these tools was withdrawn.</source>
+        <translation>Der Schlüssel, mit dem diese Tools signiert wurden, wurde zurückgezogen.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>These Pro tools are for another system than this computer&apos;s (%1).</source>
+        <translation>Diese Pro-Tools sind für ein anderes System als das dieses Computers (%1).</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The list of the files of these Pro tools cannot be read.</source>
+        <translation>Die Dateiliste dieser Pro-Tools kann nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A file or folder of these Pro tools could not be read.</source>
+        <translation>Eine Datei oder ein Ordner dieser Pro-Tools konnte nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>No list of signing keys was found, or none is valid, so these Pro tools cannot be checked.</source>
+        <translation>Es wurde keine Liste von Signaturschlüsseln gefunden, oder keine ist gültig. Diese Pro-Tools können daher nicht geprüft werden.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+435"/>
+        <source>These Pro tools cannot be used.</source>
+        <translation>Diese Pro-Tools können nicht verwendet werden.</translation>
+    </message>
+    <message>
+        <location line="-426"/>
+        <source>Keeps the record of an operation in the archive</source>
+        <translation>Bewahrt die Aufzeichnung eines Vorgangs im Archiv auf</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Compares the record of an operation with a baseline</source>
+        <translation>Vergleicht die Aufzeichnung eines Vorgangs mit einer Baseline</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Runs a load plan</source>
+        <translation>Führt einen Load-Plan aus</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Signed with the key %1.</source>
+        <translation>Mit dem Schlüssel %1 signiert.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Another copy of these tools, in %1, is used instead.</source>
+        <translation>Stattdessen wird eine andere Kopie dieser Tools in %1 verwendet.</translation>
+    </message>
+    <message>
+        <location line="+75"/>
+        <source>The copies in the archive are not signed.</source>
+        <translation>Die Kopien im Archiv sind nicht signiert.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The copies in the archive are signed with the key file.</source>
+        <translation>Die Kopien im Archiv sind mit der Schlüsseldatei signiert.</translation>
+    </message>
+    <message>
+        <location line="+56"/>
+        <source>The record was not kept: no archive folder is set in the Pro tools.</source>
+        <translation>Die Aufzeichnung wurde nicht aufbewahrt: In den Pro-Tools ist kein Archivordner festgelegt.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>The record was not kept: a Pro tool was already running.</source>
+        <translation>Die Aufzeichnung wurde nicht aufbewahrt: Es lief bereits ein Pro-Tool.</translation>
+    </message>
+    <message>
+        <location line="+164"/>
+        <source>Pro tool: %1</source>
+        <translation>Pro-Tool: %1</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Keep the record</source>
+        <translation>Aufzeichnung aufbewahren</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Compare with a baseline</source>
+        <translation>Mit einer Baseline vergleichen</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Run a plan</source>
+        <translation>Plan ausführen</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Checking the files of the Pro tools...</source>
+        <translation>Die Dateien der Pro-Tools werden geprüft...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Asking the tool for its version...</source>
+        <translation>Das Tool wird nach seiner Version gefragt...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Checking the plan...</source>
+        <translation>Der Plan wird geprüft...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Running...</source>
+        <translation>Wird ausgeführt...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Starting...</source>
+        <translation>Wird gestartet...</translation>
+    </message>
+    <message>
+        <location line="+40"/>
+        <source>Another Pro tool is already running.</source>
+        <translation>Es läuft bereits ein anderes Pro-Tool.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>There is no record to keep.</source>
+        <translation>Es gibt keine Aufzeichnung zum Aufbewahren.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This window could not make a command for the tool. This is a fault of the window.</source>
+        <translation>Dieses Fenster konnte keinen Befehl für das Tool erstellen. Das ist ein Fehler des Fensters.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>The Pro tool could not be started: %1.</source>
+        <translation>Das Pro-Tool konnte nicht gestartet werden: %1.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The Pro tool could not be started (%1).</source>
+        <translation>Das Pro-Tool konnte nicht gestartet werden (%1).</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The Pro tool did not do what its contract says. It ended with exit code %1.</source>
+        <translation>Das Pro-Tool hat nicht getan, was sein Vertrag vorsieht. Es endete mit dem Exit-Code %1.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Stopped.</source>
+        <translation>Gestoppt.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>The tool did not take the options that this window gave it. This is a fault of the window or of the tool. Copy the details and report it.</source>
+        <translation>Das Tool hat die Optionen, die dieses Fenster ihm übergeben hat, nicht angenommen. Das ist ein Fehler des Fensters oder des Tools. Kopieren Sie die Angaben und melden Sie ihn.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The plan is not valid.</source>
+        <translation>Der Plan ist ungültig.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The tool read a file and found it not valid.</source>
+        <translation>Das Tool hat eine Datei gelesen und sie als ungültig befunden.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The tool could not find adl_load, or adl_load speaks an events number that the tool does not know.</source>
+        <translation>Das Tool konnte adl_load nicht finden, oder adl_load verwendet eine Ereignisnummer, die das Tool nicht kennt.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The licence does not cover this tool.</source>
+        <translation>Die Lizenz deckt dieses Tool nicht ab.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The tool could not read or make a file or folder.</source>
+        <translation>Das Tool konnte eine Datei oder einen Ordner nicht lesen oder erstellen.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The tool ended with exit code %1, which this window does not know.</source>
+        <translation>Das Tool endete mit dem Exit-Code %1, den dieses Fenster nicht kennt.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The tool was ended by the system.</source>
+        <translation>Das Tool wurde vom System beendet.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+8"/>
+        <source>Kept %n record(s) in the archive.</source>
+        <translation>
+            <numerusform>%n Aufzeichnung im Archiv aufbewahrt.</numerusform>
+            <numerusform>%n Aufzeichnungen im Archiv aufbewahrt.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
+        <source>%n of them were already there.</source>
+        <translation>
+            <numerusform>%n davon war schon vorhanden.</numerusform>
+            <numerusform>%n davon waren schon vorhanden.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The copies are signed.</source>
+        <translation>Die Kopien sind signiert.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>The copies are not signed.</source>
+        <translation>Die Kopien sind nicht signiert.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>The record matches the baseline.</source>
+        <translation>Die Aufzeichnung stimmt mit der Baseline überein.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>%n finding(s) against the baseline.</source>
+        <translation>
+            <numerusform>%n Befund gegenüber der Baseline.</numerusform>
+            <numerusform>%n Befunde gegenüber der Baseline.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 completed, %2 failed, %3 skipped, %4 not done.</source>
+        <translation>%1 abgeschlossen, %2 fehlgeschlagen, %3 übersprungen, %4 nicht ausgeführt.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>The plan ran.</source>
+        <translation>Der Plan wurde ausgeführt.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>The plan ran, and not every step went well.</source>
+        <translation>Der Plan wurde ausgeführt, aber nicht jeder Schritt ist gut verlaufen.</translation>
+    </message>
+</context>
+<context>
     <name>adl::app::DownloadModel</name>
     <message>
-        <location filename="../core/src/models.cpp" line="+539"/>
+        <location filename="../core/src/models.cpp" line="+617"/>
         <source>waiting</source>
         <translation>wartend</translation>
     </message>
@@ -1998,17 +2787,17 @@
 <context>
     <name>adl::app::EngineWorker</name>
     <message>
-        <location filename="../core/src/engine_worker.cpp" line="+109"/>
+        <location filename="../core/src/engine_worker.cpp" line="+183"/>
         <source>Looking for targets (broadcast, three seconds)...</source>
         <translation>Suche nach Zielen (Rundruf, drei Sekunden)...</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
         <source>Looking for a target at %1 (three seconds)...</source>
         <translation>Suche nach einem Ziel unter %1 (drei Sekunden)...</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+11"/>
         <source>FIND could not run (%1).</source>
         <translation>FIND konnte nicht ausgeführt werden (%1).</translation>
     </message>
@@ -2021,33 +2810,33 @@
         </translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+21"/>
         <source>Asking %1 (%2) for its configuration...</source>
         <translation>Frage Konfiguration von %1 (%2) ab...</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+21"/>
         <source>No media set has been read, so there is nothing to upload.</source>
         <translation>Es wurde kein Mediensatz gelesen, daher gibt es nichts hochzuladen.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="-121"/>
         <source>No load was chosen.</source>
         <translation>Es wurde keine Ladeeinheit gewählt.</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+150"/>
         <source>The media set changed after it was checked: %1.</source>
         <translation>Das Medienset hat sich nach der Prüfung geändert: %1.</translation>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+246"/>
+        <location line="+264"/>
         <source>the media set changed after it was checked</source>
         <translation>das Medienset hat sich nach der Prüfung geändert</translation>
     </message>
     <message numerus="yes">
-        <location line="-235"/>
+        <location line="-254"/>
         <source>Uploading %n load(s) to %1 (%2)...</source>
         <translation>
             <numerusform>%n Load wird auf %1 (%2) hochgeladen...</numerusform>
@@ -2055,17 +2844,17 @@
         </translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="-163"/>
         <source>No file was named.</source>
         <translation>Es wurde keine Datei benannt.</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+2"/>
         <source>&quot;%1&quot; is not a safe file name.</source>
         <translation>&quot;%1&quot; ist kein sicherer Dateiname.</translation>
     </message>
     <message numerus="yes">
-        <location line="+13"/>
+        <location line="+192"/>
         <source>Downloading %n file(s) from %1 (%2)...</source>
         <translation>
             <numerusform>%n Datei wird von %1 (%2) heruntergeladen...</numerusform>
@@ -2073,12 +2862,12 @@
         </translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+32"/>
         <source>&quot;%1&quot; is not a THW_ID_POS a download can be made for.</source>
         <translation>„%1“ ist keine THW_ID_POS, für die ein Download möglich ist.</translation>
     </message>
     <message numerus="yes">
-        <location line="+125"/>
+        <location line="+156"/>
         <source>completed, %n file(s) failed</source>
         <translation>
             <numerusform>abgeschlossen, %n Datei fehlgeschlagen</numerusform>
@@ -2086,7 +2875,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+2"/>
+        <location line="+1"/>
         <source>completed, %n load(s) failed</source>
         <translation>
             <numerusform>abgeschlossen, %n Load fehlgeschlagen</numerusform>
@@ -2094,7 +2883,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+8"/>
+        <location line="+10"/>
         <source>completed, %n file(s) missing</source>
         <translation>
             <numerusform>abgeschlossen, %n Datei fehlt</numerusform>
@@ -2102,12 +2891,12 @@
         </translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+21"/>
         <source>The media set changed after it was checked: %1. (The upload ended: %2.)</source>
         <translation>Das Medienset hat sich nach der Prüfung geändert: %1. (Der Upload endete: %2.)</translation>
     </message>
     <message numerus="yes">
-        <location line="+7"/>
+        <location line="+8"/>
         <source>The target read %n file(s).</source>
         <translation>
             <numerusform>Das Zielgerät hat %n Datei gelesen.</numerusform>
@@ -2115,22 +2904,22 @@
         </translation>
     </message>
     <message>
-        <location line="-178"/>
+        <location line="-211"/>
         <source>Asking %1 (%2) for the files it can download...</source>
         <translation>Frage bei %1 (%2) die herunterladbaren Dateien ab...</translation>
     </message>
     <message>
-        <location line="+99"/>
+        <location line="+139"/>
         <source>the request was refused (%1)</source>
         <translation>die Anfrage wurde abgelehnt (%1)</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+4"/>
         <source>the loader&apos;s port could not be opened (%1)</source>
         <translation>der Port des Laders konnte nicht geöffnet werden (%1)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
         <source>waiting for the network failed (%1)</source>
         <translation>das Warten auf das Netzwerk ist fehlgeschlagen (%1)</translation>
     </message>
@@ -2140,27 +2929,27 @@
         <translation>Der Vorgang konnte nicht ausgeführt werden: %1.</translation>
     </message>
     <message>
-        <location line="+154"/>
+        <location line="+157"/>
         <source>Checked media set %1: %2, %3.</source>
         <translation>Medienset %1 geprüft: %2, %3.</translation>
     </message>
     <message>
-        <location line="-112"/>
+        <location line="-120"/>
         <source>The target confirmed that it stopped.</source>
         <translation>Das Ziel hat bestätigt, dass es angehalten hat.</translation>
     </message>
     <message>
-        <location line="-128"/>
+        <location line="-159"/>
         <source>The download folder could not be used: %1.</source>
         <translation>Der Download-Ordner konnte nicht verwendet werden: %1.</translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+95"/>
         <source>Nothing was received, so the empty download folder %1 was removed.</source>
         <translation>Es wurde nichts empfangen, daher wurde der leere Download-Ordner %1 entfernt.</translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+65"/>
         <source>The target did not confirm that it stopped.</source>
         <translation>Das Ziel hat nicht bestätigt, dass es angehalten hat.</translation>
     </message>
@@ -2170,7 +2959,7 @@
         <translation>Dateien empfangen: %1 von %2 angeforderten.</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+12"/>
         <source>Finished: %1.</source>
         <translation>Abgeschlossen: %1.</translation>
     </message>
@@ -2180,12 +2969,12 @@
         <translation>Mediensatz in %1 wird gelesen...</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+18"/>
         <source>media set read</source>
         <translation>Mediensatz gelesen</translation>
     </message>
     <message numerus="yes">
-        <location line="+4"/>
+        <location line="+3"/>
         <source>Read media set %1: %n load(s).</source>
         <translation>
             <numerusform>Medienset %1 gelesen: %n Load.</numerusform>
@@ -2193,7 +2982,7 @@
         </translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>The media set could not be read: %1.</source>
         <translation>Der Mediensatz konnte nicht gelesen werden: %1.</translation>
     </message>
@@ -2203,7 +2992,7 @@
         <translation>Mediensatz in %1 wird geprüft...</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+23"/>
         <source>media set checked</source>
         <translation>Mediensatz geprüft</translation>
     </message>
@@ -2216,7 +3005,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+2"/>
+        <location line="+1"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n Datei</numerusform>
@@ -2232,7 +3021,7 @@
 <context>
     <name>adl::app::LoadModel</name>
     <message>
-        <location filename="../core/src/models.cpp" line="-313"/>
+        <location filename="../core/src/models.cpp" line="-362"/>
         <source>no target ID</source>
         <translation>keine Zielgeräte-ID</translation>
     </message>
@@ -2250,7 +3039,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+2"/>
+        <location line="+1"/>
         <source>%n support file(s)</source>
         <translation>
             <numerusform>%n Support-Datei</numerusform>
@@ -2258,7 +3047,7 @@
         </translation>
     </message>
     <message>
-        <location line="+116"/>
+        <location line="+132"/>
         <source>waiting</source>
         <translation>wartend</translation>
     </message>
@@ -2266,13 +3055,13 @@
 <context>
     <name>adl::app::LoaderModel</name>
     <message>
-        <location filename="../core/src/loader_model.cpp" line="+68"/>
+        <location filename="../core/src/loader_model.cpp" line="+78"/>
         <source>%1, %2, all check values verified</source>
         <translation>%1, %2, alle Prüfwerte verifiziert</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
-        <location line="+148"/>
+        <location line="+171"/>
         <source>%n load(s)</source>
         <translation>
             <numerusform>%n Load</numerusform>
@@ -2280,7 +3069,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-146"/>
+        <location line="-170"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n Datei</numerusform>
@@ -2288,7 +3077,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+7"/>
+        <location line="+6"/>
         <source>; %n warning(s) against the standard&apos;s recommendations</source>
         <translation>
             <numerusform>; %n Warnung gegenüber den Empfehlungen der Norm</numerusform>
@@ -2296,29 +3085,29 @@
         </translation>
     </message>
     <message>
-        <location line="+61"/>
+        <location line="+78"/>
         <source>Looking for targets...</source>
         <translation>Suche nach Zielen...</translation>
     </message>
     <message>
         <location line="+2"/>
+        <location line="+2"/>
         <location line="+3"/>
-        <location line="+4"/>
         <source>Stopping the operation...</source>
         <translation>Vorgang wird angehalten...</translation>
     </message>
     <message>
-        <location line="-6"/>
+        <location line="-5"/>
         <source>Reading the target&apos;s configuration...</source>
         <translation>Konfiguration des Ziels wird gelesen...</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Uploading to the target...</source>
         <translation>Upload zum Ziel...</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+3"/>
         <source>Downloading from the target...</source>
         <translation>Download vom Ziel...</translation>
     </message>
@@ -2333,7 +3122,7 @@
         <translation>Mediensatz wird geprüft...</translation>
     </message>
     <message>
-        <location line="+60"/>
+        <location line="+72"/>
         <source>%1: %2, %3</source>
         <translation>%1: %2, %3</translation>
     </message>
@@ -2346,7 +3135,7 @@
         </translation>
     </message>
     <message>
-        <location line="+318"/>
+        <location line="+448"/>
         <source>Choose the target from the list, then run the operation again.</source>
         <translation>Wählen Sie das Ziel aus der Liste und führen Sie den Vorgang dann erneut aus.</translation>
     </message>
@@ -2356,17 +3145,17 @@
         <translation>Das Zielgerät, das geantwortet hat, ist nicht verwendbar: Seine THW_ID_POS lautet &quot;%1&quot;.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
         <source>A download goes into a folder named for the THW_ID_POS, so the name cannot hold a colon, an asterisk, a question mark, quotes, angle brackets or a bar.</source>
         <translation>Ein Download wird in einen Ordner geschrieben, der nach der THW_ID_POS benannt ist; der Name darf daher weder Doppelpunkt, Stern, Fragezeichen, Anführungszeichen, spitze Klammern noch senkrechten Strich enthalten.</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+4"/>
         <source>A THW_ID_POS is 1 to 240 characters, none of them a control character, a slash or a backslash.</source>
         <translation>Eine THW_ID_POS hat 1 bis 240 Zeichen, keines davon ein Steuerzeichen, ein Schrägstrich oder ein umgekehrter Schrägstrich.</translation>
     </message>
     <message>
-        <location line="-433"/>
+        <location line="-573"/>
         <source>No target is selected; looking for one first.</source>
         <translation>Kein Ziel ausgewählt; es wird zuerst eines gesucht.</translation>
     </message>
@@ -2374,7 +3163,7 @@
 <context>
     <name>adl::app::TargetModel</name>
     <message>
-        <location filename="../core/src/models.cpp" line="-326"/>
+        <location filename="../core/src/models.cpp" line="-364"/>
         <source>%1 at %2</source>
         <translation>%1 unter %2</translation>
     </message>

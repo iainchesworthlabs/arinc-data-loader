@@ -20,6 +20,10 @@ const auto key_download_directory = QStringLiteral("download/directory");
 const auto key_auto_find = QStringLiteral("target/autoFindBeforeOperation");
 const auto key_validate_on_open = QStringLiteral("mediaSet/validateOnOpen");
 const auto key_log_capacity = QStringLiteral("log/capacity");
+const auto key_pro_archive = QStringLiteral("pro/archiveFolder");
+const auto key_pro_key_file = QStringLiteral("pro/keyFile");
+const auto key_pro_signed_by = QStringLiteral("pro/signedBy");
+const auto key_pro_keep_after = QStringLiteral("pro/keepAfterOperation");
 
 } // namespace
 
@@ -148,6 +152,46 @@ void AppSettings::setLogCapacity(int capacity)
     {
         save(key_log_capacity, capacity);
     }
+}
+
+QString AppSettings::proArchiveFolder() const
+{
+    return text(key_pro_archive, {});
+}
+
+void AppSettings::setProArchiveFolder(const QString& folder)
+{
+    save(key_pro_archive, folder);
+}
+
+QString AppSettings::proKeyFile() const
+{
+    return text(key_pro_key_file, {});
+}
+
+void AppSettings::setProKeyFile(const QString& file)
+{
+    save(key_pro_key_file, file);
+}
+
+QString AppSettings::proSignedBy() const
+{
+    return text(key_pro_signed_by, {});
+}
+
+void AppSettings::setProSignedBy(const QString& text)
+{
+    save(key_pro_signed_by, text);
+}
+
+bool AppSettings::proKeepAfterOperation() const
+{
+    return flag(key_pro_keep_after, false);
+}
+
+void AppSettings::setProKeepAfterOperation(bool enabled)
+{
+    save(key_pro_keep_after, enabled);
 }
 
 QString AppSettings::text(const QString& key, const QString& fallback) const

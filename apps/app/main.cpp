@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "adl/app/companion_model.hpp"
 #include "adl/app/loader_model.hpp"
 #include "adl/ui/build_info.hpp"
 #include "adl/ui/fonts.hpp"
@@ -48,6 +49,31 @@ int main(int argc, char* argv[])
     // windows read it until they are gone.
     adl::ui::LicenceModel licence_model;
 
+    // The operation record that the window makes when an operation ends says which program and which licence it ran
+    // under, as the record of adl_load does (the licence in force, with its number).
+    model.setRecordContext(QString::fromLatin1(adl::ui::kVersion),
+                           [&licence_model]() -> std::optional<adl::loader_core::RecordedLicence>
+                           {
+                               adl::loader_core::RecordedLicence recorded;
+                               recorded.edition = licence_model.edition().toStdString();
+                               recorded.state = licence_model.state().toStdString();
+                               const QString state = licence_model.state();
+                               const bool in_force = state == QLatin1String("valid") ||
+                                                     state == QLatin1String("expiring") ||
+                                                     state == QLatin1String("grace");
+                               if (in_force && !licence_model.licenceNumber().isEmpty())
+                               {
+                                   recorded.number = licence_model.licenceNumber().toStdString();
+                               }
+                               return recorded;
+                           });
+
+    // The Pro tools of this computer: the programs that the window can start, found and checked on a thread of their
+    // own. A release holds the two root keys that sign the list of keys that sign them. With no Pro tools on the
+    // computer, nothing is found and nothing is said. Declared before the engine too: the windows read it until they
+    // are gone.
+    adl::app::CompanionModel companions(adl::app::CompanionModel::system_environment());
+
     // Held in an optional so it can be destroyed explicitly, before the language manager: the
     // window's bindings read that manager, and a binding still evaluated while the QML tree is
     // being torn down would see it as null. The tree goes first, the manager after it.
@@ -65,6 +91,9 @@ int main(int argc, char* argv[])
     QObject::connect(&language_manager, &adl::ui::LanguageManager::currentLanguageChanged, &licence_model,
                      &adl::ui::LicenceModel::retranslate);
     engine->rootContext()->setContextProperty(QStringLiteral("licence"), &licence_model);
+    QObject::connect(&language_manager, &adl::ui::LanguageManager::currentLanguageChanged, &companions,
+                     &adl::app::CompanionModel::retranslate);
+    engine->rootContext()->setContextProperty(QStringLiteral("companions"), &companions);
     adl::ui::set_about_properties(*engine->rootContext(), QStringLiteral("ARINC Data Loader"));
 
     QObject::connect(

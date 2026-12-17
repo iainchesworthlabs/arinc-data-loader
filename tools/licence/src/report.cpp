@@ -82,9 +82,25 @@ SignatureCheck check_signature(const sf::Envelope& file, std::string_view purpos
     return result;
 }
 
+std::vector<sf::TrustedKey> roots_as_signers(std::span<const sf::TrustedKey> keys)
+{
+    std::vector<sf::TrustedKey> offered;
+    for (const sf::TrustedKey& key : keys)
+    {
+        if (key.purpose == lic::companion_keys::root_purpose)
+        {
+            offered.push_back(key);
+            offered.back().purpose = std::string(lic::companion_keys::purpose);
+        }
+    }
+    return offered;
+}
+
 bool trusted_by_this_build(const sf::TrustedKey& key)
 {
-    const std::vector<sf::TrustedKey> own = sf::product_trust_list();
+    std::vector<sf::TrustedKey> own = sf::product_trust_list();
+    const std::vector<sf::TrustedKey> roots = sf::product_root_keys();
+    own.insert(own.end(), roots.begin(), roots.end());
     return std::ranges::any_of(
         own, [&key](const sf::TrustedKey& entry)
         { return entry.key_id == key.key_id && entry.purpose == key.purpose && entry.key == key.key; });
@@ -181,6 +197,41 @@ void print_companion_payload(std::ostream& out, const lic::companion::Payload& v
     out << "Version: " << value.version << '\n';
     out << "Issued: " << lic::format_time(value.issued_at) << '\n';
     out << "Manifest SHA-512: " << value.manifest_sha512 << '\n';
+}
+
+void print_key_list_payload(std::ostream& out, const lic::companion_keys::Payload& value)
+{
+    out << "Serial: " << value.serial << '\n';
+    out << "Issued: " << lic::format_time(value.issued_at) << '\n';
+    out << "List SHA-512: " << value.list_sha512 << '\n';
+}
+
+void print_key_list(std::ostream& out, const lic::companion_keys::KeyList& value)
+{
+    out << "Serial: " << value.serial << '\n';
+    out << "Issued: " << lic::format_time(value.issued_at) << '\n';
+    out << "Signing keys: " << value.keys.size() << '\n';
+    for (const lic::companion_keys::ListedKey& key : value.keys)
+    {
+        out << "Signing key: " << key.id << '\n';
+        out << "  Public key: " << sf::base64url_encode(key.key) << '\n';
+        if (key.not_before)
+        {
+            out << "  Not before: " << lic::format_time(*key.not_before) << '\n';
+        }
+        if (key.not_after)
+        {
+            out << "  Not after: " << lic::format_time(*key.not_after) << '\n';
+        }
+        if (key.revoked_from)
+        {
+            out << "  Withdrawn from: " << lic::format_time(*key.revoked_from) << '\n';
+        }
+        if (!key.note.empty())
+        {
+            out << "  Note: " << key.note << '\n';
+        }
+    }
 }
 
 void print_revocations(std::ostream& out, const lic::RevocationList& value)
