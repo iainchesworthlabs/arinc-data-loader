@@ -465,7 +465,9 @@ std::string replaced(std::string text, std::string_view from, std::string_view t
 std::string read_text(const fs::path& path)
 {
     std::ifstream in(path, std::ios::binary);
-    return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+    std::ostringstream text;
+    text << in.rdbuf();
+    return text.str();
 }
 
 // A key of the owner's, as keygen would write the two files, for a seed and a purpose, without making one: keygen
