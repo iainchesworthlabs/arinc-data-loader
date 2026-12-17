@@ -20,7 +20,7 @@ This document says what each program and library of ARINC Data Loader is for, wh
 How to read it:
 
 - Statements marked IU-nn say what the tool is for. Each one names the page or file in the repository that supports it.
-- A line that starts with `Open:` is a question for the owner. The repository does not answer it.
+- A line that starts with `Open:` is a question for the owner. The repository does not answer it. A line that starts with `Project:` is a blank for the project that uses the tool.
 - The text says only what the repository shows. It does not say that the tool is certified, qualified, compliant or approved. It is none of these as far as the repository shows.
 
 ## 2. What the repository says today
@@ -42,7 +42,7 @@ The same page tells the user not to rely on the programs for five things, unless
 
 The statements in section 4 are written to fit this page. They do not widen it.
 
-Open: Is the intended use of the Enterprise edition the same as this page, or wider? A project that uses the tool in certification work will want a use that is wider than "on a bench". The owner has to decide how wide, and `docs/user-guide/safety-of-use.md` has to be changed with it. This draft does not make that choice.
+The intended use of the Enterprise edition is the same as this page. It is not wider. This is the default that this draft proposes, and the owner confirms it when signing. The kit does not widen the use. It gives a programme the evidence to assess a wider use for itself, which is the exception that `docs/user-guide/safety-of-use.md` already makes ("unless the user's own programme has assessed them for that use"). A project that uses the tool in certification work states its own wider use in its own plan (item 4, section 3), and the maker does not state it for the project. If the owner later widens the use, `docs/user-guide/safety-of-use.md` is changed first.
 
 ## 3. Programs and libraries
 
@@ -73,7 +73,7 @@ Not covered by this draft:
 
 - The Pro and Enterprise tools (`adl_rig`, `adl_records`, `adl_lab`, `adl_media`, `adl_conformance`, `adl_qualkit`, `adl_platform`). They are built in a private repository (`docs/status.md`, section "The paid tools"). This draft does not describe them.
 - The example targets for Zephyr and FreeRTOS (`examples/zephyr`, `examples/freertos`) are mentioned only as users of `adl::arinc615a_target`.
-- Open: Which of the paid tools belong in the intended use of the kit? The repository does not say, and the private repository was not used for this draft.
+- The owner decided on 2026-12-17 that the kit covers the Pro and Enterprise tools too. Their intended use is not in this folder, because the private repository holds their detail. It is in the addendum in the private repository (`docs/assurance/`, from the pull request "Pro addendum to the qualification kit drafts"). The tool list in this section is the public one.
 
 ## 4. Intended use, by program and function
 
@@ -106,7 +106,7 @@ Not covered by this draft:
 
 - **IU-14.** `adl_licence` shows and manages the licence file on a computer. `docs/user-guide/command-line.md` says that no program needs a licence file to work. This command does not take part in the writing or loading of a load. Its function is out of the scope of tool use for loads.
 
-Open: Should the kit's intended use be stated for each function in the same table (as above) or for each use case of a project? The plan asks for "a statement written as an intended use, per program and per function" (`docs/plan/assurance-data-pack.md`, section 4). This draft uses the first form.
+The statements are given for each program and function, in the one table above. The plan asks for "a statement written as an intended use, per program and per function" (`docs/plan/assurance-data-pack.md`, section 4). A project states its own use cases in its own plan (item 4, section 3), using the ready-made narrow statements of section 9.
 
 ## 5. Operational environment
 
@@ -125,15 +125,17 @@ The sources are `docs/status.md` (section "Operating systems and RTOS ports"), `
 | VxWorks | Port written | The Enterprise target example builds. It has never run. This repository has no VxWorks code |
 | INTEGRITY 5.0.8 and INTEGRITY-178B | Port written, unbuilt | Code exists. Nobody compiled it |
 
+The compilers and runners that CI uses at the time of writing (`.github/workflows`): on Linux (Ubuntu 26.04) GCC 16, Clang 23 with AddressSanitizer and UndefinedBehaviorSanitizer, and Clang 23 with ThreadSanitizer; on macOS (macos-26) AppleClang, whose version is not pinned; on Windows (windows-2025-vs2026) MSVC toolset 14.51, in Release and with AddressSanitizer. Each build leg builds and runs all CTest tests. The tests of the windows run only when a change touches the paths of the windows. The Zephyr and FreeRTOS simulators run outside the required checks. A pack names the exact versions in its baseline.
+
 Build requirements (`docs/building.md`): CMake 4.0 or newer, a C++23 compiler (MSVC from Visual Studio 2022 17.x or Visual Studio 2026, GCC 14 or newer, or AppleClang 16 or newer), and Qt 6.12 for the windowed applications only.
 
 Network (`docs/user-guide/limits.md`): IPv4 and UDP only. The programs do not authenticate a target and do not encrypt anything. FIND does not reach a target on the same computer, does not cross routers, and cannot work on a network with no broadcast such as AFDX.
 
-Versions: the repository is at commit b79a57f, which is one commit after the tag `v1.0.0-alpha.2`. `README.md` calls the release a preliminary release. The CMake project version is 1.0.0 (`CMakeLists.txt`).
+Versions: when this draft was written, the repository was at commit b79a57f, which is one commit after the tag `v1.0.0-alpha.2`. A pack is made again from the tag that it is for. The CMake project version is 1.0.0 (`CMakeLists.txt`).
 
-Open: Which versions does the kit cover? The plan says "for each supported version" (`docs/qualification-kit.md`). The repository does not say which versions are supported.
+Which versions the kit covers. The kit covers the latest 1.0.x release. `SECURITY.md` ("Supported versions") says that only the latest release receives fixes, so the kit offers nothing for an older one. This draft proposes it as the default, and the owner confirms it when signing. The terms of support for the paid editions are not decided (`docs/plan/editions.md`, decision 5), and this line follows what `SECURITY.md` says today.
 
-Open: Which systems and compilers are in the intended use of a kit? The repository shows what CI runs. It does not say which of these the Enterprise edition offers to a project.
+Which systems and compilers the kit covers. The kit covers the systems that CI builds and tests: Windows x86-64 (MSVC), Linux x86-64 (GCC and Clang) and macOS on Apple silicon (AppleClang). The FreeRTOS, Zephyr, QNX, VxWorks and INTEGRITY ports are in the table for information. They are outside the intended use of the kit, because only simulators or a virtual machine ran them, or nothing did. The platform packs of the Enterprise edition have their own addendum in the private repository.
 
 ### Where the programs have not been run
 
@@ -189,7 +191,7 @@ The repository says these things are not done or not covered:
 - Hardware sections of ARINC 615A-3 (sections 1 to 4 and Attachments 1 and 5) (`docs/arinc615a-coverage.md`).
 - Media sets of many gigabytes, a very slow or lossy network, and a target busy with another loader (`docs/status.md`, "Conditions not tried").
 
-Open: ARINC 615A Supplements 2 and 4 are named in `docs/status.md` as not exercised in the run against another implementation. Does the code implement them, or are they out of scope? The repository does not say.
+ARINC 615A Supplements 2 and 4 are out of scope. The code implements ARINC 615A-3 and the protocol version string of Supplement 3 (`"A4"`, `libs/arinc615a/include/adl/arinc615a/limits.hpp`; `libs/arinc615a/src/protocol_files.cpp`). Any other version string is refused (`libs/arinc615a/src/data_loader_operations.cpp`). Do not read `"A4"` as "Supplement 4": it is the string of Supplement 3. No code or test names Supplement 2 or 4. The repository cannot say whether either supplement would change anything on the wire or in the files, and the run against another implementation did not exercise them (`docs/status.md`).
 
 ## 9. What a project can adopt or narrow
 
@@ -200,7 +202,12 @@ This section lists the choices that a project makes. The repository has no answe
 - Whether the project relies on the loader's media set check, or on the generator's read-back, to show that a load is correct. The repository tells users not to, unless their programme has assessed the tool for it (`docs/user-guide/safety-of-use.md`).
 - Whether the project relies on the loader to leave a load unchanged between the file chosen and the file that the target receives.
 
-Open: Which of these should the kit offer as ready-made narrow statements? For example, "the generator is used only to write a load, and a second tool of the project checks it".
+The kit offers these four ready-made narrow statements. A project picks the ones that fit and writes them into its plan:
+
+- **N-1.** The generator is used only to write a load, and a second tool of the project checks the load. The project does not rely on the generator's read-back to show that a load is correct.
+- **N-2.** The loader is used only to move a load, and the project checks the bytes that the target received by another route. The project does not rely on the loader to leave a load unchanged.
+- **N-3.** The loader and the mock target are used only on a bench, to test other tools or a target. Nothing is loaded into equipment in service.
+- **N-4.** Only the libraries are used (`adl::arinc665`, `adl::arinc615a`, `adl::arinc615a_target`) and the project's own program makes every decision that the loader would make.
 
 ## 10. What has not been checked
 
@@ -215,7 +222,7 @@ This list comes from `docs/status.md` and `docs/user-guide/limits.md`.
 - The FreeRTOS and Zephyr ports are experimental. Only simulators ran them.
 - The Pro and Enterprise tools are in a private repository.
 
-Open: Does the owner want the sections of the list above that concern the windows and translations in the intended use of a kit, or are they out of scope for a project that uses only the commands?
+The points about the windows and the translations stay in the intended use as limits. They matter only to a project that uses the windows. A project that uses only the commands (`adl_load`, `adl_make_set`, `adl_mock`) states in its plan that the windows and the translations are not used, and those two points do not apply to it. The translations are not part of the evidence of the kit.
 
 ## 11. Sources read for this draft
 

@@ -13,15 +13,15 @@ Status: DRAFT. Drafted on 2026-12-17, from the repository at commit b79a57f. No 
 
 Item 4 of the qualification kit. The plan for the kit is `docs/plan/assurance-data-pack.md` (sections 2, 3, 4 and 8).
 
-Note to the writer. The project that uses the tool, and not the maker of the tool, proposes the qualification to its authority. The level depends on the criterion that applies and on the software level of what the tool is used on. The project decides both. This draft therefore holds what the maker can say about the tool and what the maker's evidence is. The parts that only the project can fill in are blank and marked `Open:`.
+Note to the writer. The project that uses the tool, and not the maker of the tool, proposes the qualification to its authority. The level depends on the criterion that applies and on the software level of what the tool is used on. The project decides both. This draft therefore holds what the maker can say about the tool and what the maker's evidence is. The parts that only the project can fill in are blank and marked `Project:`. They are not open questions of the maker.
 
 ## 1. Purpose and scope
 
 This plan says how the evidence about ARINC Data Loader is made, kept and given to a project, and what the project adds. It does not say that the tool is qualified. It does not say that the tool meets any standard. The repository shows neither (`docs/assurance.md`).
 
-Open: Is this plan written by the maker for the project to adopt, or does the project write its own plan and cite this one? The plan for the kit says that the project proposes the qualification and that the maker may supply evidence (`docs/plan/assurance-data-pack.md`, section 2).
+Who writes the plan. The maker writes this plan as the evidence of the maker. The project writes its own plan, which proposes the qualification to its authority, and cites this one. The plan for the kit says that the project proposes the qualification and that the maker may supply evidence (`docs/plan/assurance-data-pack.md`, section 2). The project may adopt this plan as its own if its authority accepts that.
 
-Open: Which programs and functions does this plan cover? The draft of item 1 (`docs/plan/assurance-drafts/01-intended-use/intended-use.md`) lists them. The project may narrow the list.
+What the plan covers. It covers the programs and functions listed in item 1 (`docs/plan/assurance-drafts/01-intended-use/intended-use.md`), and the Pro and Enterprise tools listed in the addendum of the private repository. The project may narrow the list in its own plan.
 
 ## 2. The tool
 
@@ -29,10 +29,10 @@ Open: Which programs and functions does this plan cover? The draft of item 1 (`d
 | --- | --- |
 | Name | ARINC Data Loader (ADL) |
 | Programs in scope | See item 1, section 3 |
-| Version | Open: which version or versions. The plan for the kit says a pack is for one version, as a tag (`docs/plan/assurance-data-pack.md`, section 7) |
+| Version | The latest 1.0.x release, as one tag for each pack (`docs/plan/assurance-data-pack.md`, section 7). `SECURITY.md` says that only the latest release receives fixes. The tag is written in the pack when it is made |
 | Baseline | The commit, the tag, the hash of each file, the compiler and tool versions and the bill of materials. The generator `adl_qualkit` writes them (item folders `00-baseline` and `06-configuration-management`). This draft has none. |
 | Editions | Community (free), Pro, Enterprise. The kit is part of Enterprise (`docs/qualification-kit.md`) |
-| Maker | Open: the legal name and the contact of the maker, as the project's plan should name them |
+| Maker | Iain Chesworth Labs, the name that `SECURITY.md` gives for the signing key. The legal name of the maker is entered in the pack when it is issued, as is the contact. The channel that exists today is GitHub issues (`docs/support.md`); no support address is set up |
 
 ## 3. The tool's place in the project
 
@@ -40,11 +40,11 @@ This section is for the project to complete. The maker does not know where the p
 
 | Question | Answer |
 | --- | --- |
-| Which project and which software or data does the tool touch? | Open: the project |
-| What is the software level of that software or data? | Open: the project |
-| What does the project use the tool for? (write a load, check a load, move a load, test a target) | Open: the project |
-| Does the project check the output of the tool by another route? | Open: the project |
-| Does the project rely on the tool to find an error, or to leave a load unchanged? | Open: the project. The repository tells every user not to, unless the user's programme has assessed the tool for it (`docs/user-guide/safety-of-use.md`) |
+| Which project and which software or data does the tool touch? | Project: |
+| What is the software level of that software or data? | Project: |
+| What does the project use the tool for? (write a load, check a load, move a load, test a target) | Project: |
+| Does the project check the output of the tool by another route? | Project: |
+| Does the project rely on the tool to find an error, or to leave a load unchanged? | Project: The repository tells every user not to, unless the user's programme has assessed the tool for it (`docs/user-guide/safety-of-use.md`) |
 
 ## 4. The criterion, the level and the claim
 
@@ -52,26 +52,26 @@ The plan for the kit gives the two questions that decide the need and the level 
 
 | Decision | Entry |
 | --- | --- |
-| The criterion that applies to each function | Open: the project |
-| The tool qualification level for each function | Open: the project decides. The maker's offer, if any, is also open. The repository names no level |
-| Whether qualification is needed at all | Open: the project |
+| The criterion that applies to each function | Project: |
+| The tool qualification level for each function | Project: the project decides. The maker offers no level, and the repository names none |
+| Whether qualification is needed at all | Project: |
 | What this plan claims | It claims that the evidence listed in section 6 exists and says where it is. It claims nothing more |
 
-Open: The statements of the plan for the kit about the standards (its sections 2 and 3) are not checked against the standards. The standards are not in the repository. Nothing in this plan may rest on those statements until a person has checked them.
+Check of the standards. The statements of the plan for the kit about the standards (its sections 2 and 3) are not checked against the standards. The standards are not in the repository. Nothing in this plan may rest on those statements until a person who holds the standards has checked them. The owner proposes that the owner or the independent reviewer (section 5) does this before the plan is signed, and the check is recorded in item 5 (`07-quality-assurance/qa-record.md`, section 4).
 
 ## 5. Roles
 
 | Role | What it does | Who |
 | --- | --- | --- |
-| Author of the tool | Writes and changes the code and the pages | Open: who. The repository shows one maintainer (`docs/plan/assurance-data-pack.md`, section 4, row "Quality assurance") |
-| Author of the kit items | Writes items 1 to 4 and 6 | Open: who |
-| Reviewer | Reads and corrects each item that people write | Open: who |
-| Quality assurance | Checks that the process was followed. Not the person who did the work | Open: who. One maintainer cannot give it alone |
-| Owner | Decides the open points of this kit | Open: the person. `AGENTS.md` says that secrets, tags, releases and repository settings are the owner's, and `tools/docs/claims_exceptions.json` says that the owner approves each claims exception |
+| Author of the tool | Writes and changes the code and the pages | The owner, with automated contributors that work under `AGENTS.md`. The repository shows one maintainer (`docs/plan/assurance-data-pack.md`, section 4, row "Quality assurance") |
+| Author of the kit items | Writes items 1 to 4 and 6 | The owner. The drafts of items 1 to 6 were first written by an automated contributor and are for the owner to read, correct and sign |
+| Reviewer | Reads and corrects each item that people write | A person other than the writer, named when the pack is made (see below) |
+| Quality assurance | Checks that the process was followed. Not the person who did the work | A person other than the one who did the work, named when the pack is made. One maintainer cannot give it alone |
+| Owner | Decides the open points of this kit | The owner of the repository. `AGENTS.md` says that secrets, tags, releases and repository settings are the owner's, and `tools/docs/claims_exceptions.json` says that the owner approves each claims exception |
 | Project's tool qualification lead | Proposes the qualification to the authority, with this evidence | The project |
 | Project's certification liaison | Deals with the authority | The project |
 
-Open: Does the maker offer independent review, and who does it? The plan puts this as a decision for the owner (`docs/plan/editions.md`, decision 9). The draft does not answer it.
+Independent review. The owner decided on 2026-12-17 (decision 9 of `docs/plan/editions.md`): the maker offers independent review as a paid extra of the Enterprise edition. No reviewer is named, no price is set, and nobody has done such a review. A pack states the reviewer by name. Without that name the pack states that no review in it is independent. The project may supply its own independent reviewer instead.
 
 ## 6. The evidence, and where each item comes from
 
@@ -120,7 +120,7 @@ The generator, `adl_qualkit`, is in a private repository. It was run once on the
 
 - GitHub issues, a bug report form and a security policy (`SECURITY.md`; `docs/support.md`). Nothing classifies a problem by its effect (`docs/plan/assurance-data-pack.md`, section 4).
 
-Open: What classes of problem does the maker use, and who assigns them? The generator leaves the class for people (`docs/qualification-kit.md`, row "Problem reports").
+Classes of problem. The maker proposes three classes, and the owner confirms them when the plan is signed and assigns one to each problem when a pack is made: **A**, a problem that can make the tool insert an error in a load or miss an error (the two things item 2 analyses); **B**, a problem that makes the tool stop, refuse or report wrongly while the output stays right; **C**, any other problem (a page, a message, a window). The generator leaves the class for people (`docs/qualification-kit.md`, row "Problem reports"). The owner may change these classes by changing this section.
 
 ### Quality assurance
 
@@ -141,15 +141,15 @@ The verification of the tool is the tests and records of section 7. The reposito
 
 ## 9. Problems found and deviations
 
-Open: Are there deviations from the process of section 7 that a project should know? For example, a change that went into `develop` without a test. The repository has no list of them.
+The repository keeps no list of deviations from the process of section 7. The merge queue and the required checks stop a change that fails a check, but no check shows whether a change that alters behaviour came with a test; `CONTRIBUTING.md` asks for it. A pack lists the deviations that the owner knows of at that time, in item 6, section 5, and says "none known" only if the owner has looked.
 
 ## 10. Schedule
 
-Open: The dates of the plan, the review and the sign-off. The repository has no schedule.
+There is no schedule in the repository. The dates of the plan, of the review and of the sign-off are the dates written on the first page of this item and on the sign-off page, when a pack is made.
 
 ## 11. Independence
 
-Open: Whether any of the reviews or checks is independent of the author, and the way the project will judge that. The repository shows one maintainer and no independent review.
+Nothing in the repository today is independent of its author. The repository shows one maintainer, no required approving review, and no independent review. The maker's paid independent review (section 5) is the way to get one. The project judges independence for itself, from the names in the sign-off page and the column "Independent of the writer?".
 
 ## 12. What the project adds
 
@@ -170,11 +170,11 @@ From `docs/plan/assurance-data-pack.md` (section 9), with the answer as far as t
 | Decision | Answer in the repository |
 | --- | --- |
 | 1. Whether to build the generator | Built on 2026-12-05 |
-| 2. Who writes and who reviews the items, and whether independence is offered | Not decided |
-| 3. The first requirements: which topics | Not decided. Item 3 is a proposal |
-| 4. Whether to tag tests with requirement identifiers | Not decided |
-| 5. How long evidence is kept | Not decided |
-| 6. Who checks the statements about the standards, and when | Not decided |
-| 7. Whether a pack is a document set, a repository or a service | Not decided |
+| 2. Who writes and who reviews the items, and whether independence is offered | Decided 2026-12-17: the owner writes and signs; independent review is a paid extra of Enterprise; the project may bring its own reviewer (section 5, and `sign-off.md`) |
+| 3. The first requirements: which topics | Item 3 is a proposal. The owner decided on 2026-12-17 to keep its numbering, `ADL-TOR-nnn` |
+| 4. Whether to tag tests with requirement identifiers | Decided 2026-12-17: yes. The tags are made in a separate change to the test code |
+| 5. How long evidence is kept | Not decided (decision 8 of `docs/plan/editions.md`). A pack states the retention that applies when it is made |
+| 6. Who checks the statements about the standards, and when | Proposed in section 4 of this plan: the owner or the independent reviewer, before the plan is signed. The owner confirms it when signing |
+| 7. Whether a pack is a document set, a repository or a service | Not decided. The trial pack was a folder of files and a signature (`docs/qualification-kit.md`) |
 
-Open: The decisions in the table that are not decided. They have to be decided before this plan can be signed.
+Decisions 5 and 7 are not decided. They are carried to the accomplishment summary (section 4) if they are still not decided when a pack is signed.

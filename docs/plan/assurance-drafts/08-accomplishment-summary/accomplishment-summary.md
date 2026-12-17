@@ -19,13 +19,13 @@ This summary does not say that the tool has been through any certification, qual
 
 | Fact | Entry |
 | --- | --- |
-| Version | Open: the version of the pack. This draft was written at commit b79a57f, one commit after the tag `v1.0.0-alpha.2` |
-| Tag and commit | Open: to be filled from the baseline of the pack (`00-baseline`) |
-| Editions covered | Open: which editions |
-| Programs and libraries covered | Open: which ones. Item 1 lists the candidates (`docs/plan/assurance-drafts/01-intended-use/intended-use.md`) |
-| Platforms covered | Open: which ones. Item 1 lists what CI runs |
-| Date and place of the build that made the results | Open: from `05-verification/results` |
-| Generated facts | Open: `generated-facts.txt` of the pack goes here. The generator `adl_qualkit` makes it. This draft has none |
+| Version | The latest 1.0.x release, as one tag for each pack. This draft was written at commit b79a57f, one commit after the tag `v1.0.0-alpha.2` |
+| Tag and commit | Pack: filled from the baseline of the pack (`00-baseline`) |
+| Editions covered | Enterprise. The kit is part of Enterprise (`docs/qualification-kit.md`) |
+| Programs and libraries covered | The programs and libraries of item 1 (`docs/plan/assurance-drafts/01-intended-use/intended-use.md`, section 3), and the Pro and Enterprise tools of the addendum in the private repository |
+| Platforms covered | Windows x86-64 (MSVC), Linux x86-64 (GCC and Clang) and macOS on Apple silicon (AppleClang). The RTOS ports are outside the intended use (item 1, section 5) |
+| Date and place of the build that made the results | Pack: from `05-verification/results` |
+| Generated facts | Pack: `generated-facts.txt` of the pack goes here. The generator `adl_qualkit` makes it. This draft has none |
 
 ## 2. What was done
 
@@ -38,8 +38,8 @@ All lines in this section come from the repository. A person must check each aga
 | 1 Intended use | A draft exists |
 | 2 Analysis of how the tool could insert or miss an error | A draft exists. 23 functions are covered |
 | 3 Tool operational requirements | A draft exists. It proposes requirements `ADL-TOR-001` to `ADL-TOR-131` that name tests that exist. No person agreed them |
-| 4 Tool qualification plan | A draft exists. Most of the decisions are open |
-| 5 Quality assurance record | A draft exists. No quality assurance check has been done |
+| 4 Tool qualification plan | A draft exists. Two decisions are not made (how long evidence is kept, and the form of the delivery). The others are made or proposed |
+| 5 Quality assurance record | A draft exists. No quality assurance check has been done, and no independent reviewer is named |
 | 6 This summary | A draft |
 | 7 Sign-off | A draft. Nobody has signed |
 | Generated items (baseline, verification cases and results, configuration index, problem reports) | Not made for this commit |
@@ -57,7 +57,7 @@ These records exist in the repository (`docs/status.md`; `docs/testing.md`; `doc
 - Static analysis every night: clang-tidy, MSVC Code Analysis, CodeQL.
 - Releases that are signed, with checksums, build attestations and a bill of materials in SPDX and CycloneDX (`docs/assurance.md`).
 
-The test counts on the pages differ. The plan says "about 556" (at 0.1.1, measured 19 November 2026). The kit page says that the trial pack took the results of 551 tests of the command-line build on Windows at `v0.1.2`, and all 551 passed. The assurance page says "1,300+". Open: Which count is true for the version of the pack? The pack's results give it. No count should be copied into the summary from a page.
+The test counts on the pages differ. The plan says "about 556" (at 0.1.1, measured 19 November 2026). The kit page says that the trial pack took the results of 551 tests of the command-line build on Windows at `v0.1.2`, and all 551 passed. The assurance page says "1,300+". The counts are for different versions. A count of Catch2 `TEST_CASE` entries on 2026-12-17, without the 6 `[perf]` cases, gave 556 at v0.1.1, 557 at v0.1.2 and 1,527 at v1.0.0-rc.1, with QtTest and QML test functions on top; the 551 run is not in the repository. Pack: the count for the version of the pack is the one that the pack's results give. No count should be copied into the summary from a page.
 
 ### What ran on which system
 
@@ -104,7 +104,17 @@ The drafter read the code for the failure analysis and noted these points. A per
 - A file that changes after the target has opened it is not compared again (F-13).
 - The mock target stores a file that fails its check value (F-23).
 
-Open: Which of these are problems of the tool, and which are the intended behaviour? Each needs a decision by the owner, and some need a change to the code. This draft makes no change.
+What each point is, after a second reading of the code and the tests on 2026-12-17. This draft makes no change to code.
+
+| Point | What it is | Class (proposed) | What follows |
+| --- | --- | --- | --- |
+| F-08: the read-back of the generator has no test that makes it fail | A gap in the evidence. The behaviour is as `make.cpp` says | B | A test with a fault in the read-back; a change to code and tests, not made |
+| F-16: a download whose check value does not match ends with exit code 0 and reason `completed` | The tool's behaviour today. A script that reads only the exit code misses the error | A | Read the log events, or decide a new exit code later (a change to code, to `docs/load-command.md` and to the tests) |
+| F-02, F-11, F-22: a check value of an unknown type is not checked and the operator is told nothing | The tool's behaviour today, and tested as such | A | State it in the plan of a project that uses a check value of a type the library does not know |
+| F-13: a file that changes after the target has opened it is not compared again | The intended depth, as the pages describe it | B | Narrow statement N-2 (item 1, section 9) |
+| F-23: the mock target stores a file that fails its check value and ends 0x0003 | Intended, and documented in `docs/mock-target.md`. Tests exist | C | None. The mock target is a test aid |
+
+The classes are proposals of item 4, section 7, and the owner confirms them at signing.
 
 ### Known problems in the repository
 
@@ -118,7 +128,7 @@ From `docs/user-guide/limits.md`, "Known problems". The dates are the dates of t
 | No speaker read 7 of the 8 translations | Use English |
 | The loader reads a batch file and counts it, and does nothing more | Tick the loads to send |
 
-Open: The problem reports of the version, with a class for each, belong here. The generator makes a snapshot of the issues (`06-configuration-management/problem-reports.*`). This draft has none.
+Pack: The problem reports of the version, with a class for each (A, B or C, from item 4, section 7), belong here. The generator makes a snapshot of the issues (`06-configuration-management/problem-reports.*`). This draft has none, because it is not made from a tag.
 
 ## 4. What remains open
 
@@ -136,15 +146,21 @@ From `docs/status.md`, "What is not done":
 
 ### The open points of the drafts
 
-Each draft holds `Open:` lines for the owner. Together they are the list of open points of this kit. Open: Carry each `Open:` line that is not answered into this section at sign-off. The README of the drafts counts them (`docs/plan/assurance-drafts/README.md`).
+Each draft holds `Open:` lines for the owner. Together they are the list of open points of this kit. At sign-off, each `Open:` line that is not answered is written into the table of section 4 of `sign-off.md` and listed here, with its item. The owner decided this rule on 2026-12-17. The README of the drafts counts the lines (`docs/plan/assurance-drafts/README.md`).
+
+List at sign-off:
+
+| Item | Point |
+| --- | --- |
+| | |
 
 ### Decisions not made
 
-The decisions of `docs/plan/assurance-data-pack.md`, section 9: who writes and reviews the items, and whether independence is offered; the first requirements; whether to tag the tests with requirement identifiers; how long evidence is kept; who checks the statements about the standards; the form of the delivery. The repository records none of these as decided, except that the generator was built.
+The decisions of `docs/plan/assurance-data-pack.md`, section 9. The owner decided on 2026-12-17: who writes and reviews the items, and that independence is offered as a paid extra (item 4, section 5); that the first requirements keep the numbering `ADL-TOR-nnn`; and that the tests are tagged with requirement identifiers (a separate change to the test code). Not decided: how long evidence is kept (decision 8 of `docs/plan/editions.md`) and the form of the delivery (a document set, a repository or a service). Who checks the statements about the standards is proposed in item 4, section 4, and the owner confirms it at signing.
 
 ## 5. Deviations
 
-Open: Deviations from the plan of item 4, if any. This draft knows of none and cannot know.
+Pack: Deviations from the plan of item 4, written by the owner when the pack is made. This draft has none to list and cannot know of any. The deviations from the process of item 4, section 7 are also listed here.
 
 ## 6. What this summary does not say
 
