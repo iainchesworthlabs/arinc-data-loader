@@ -386,6 +386,49 @@ def write_companion() -> int:
     return count
 
 
+# What a companion writes with --json (libs/companion/fuzz, target events): the lines of a whole run of each role, and the
+# ways in which a program breaks its contract. The first byte of an input says how the harness gives the bytes to the
+# line reader and what the exit code is; it is written here as a byte, then the text.
+_KEEP_STARTED = '{"event":"started","t":"2026-12-17T10:00:00.000Z","program":"adl_records","version":"0.1.0","events":1,"command":"keep","archive":"/a","signed":false,"records":1,"from_run":null}'
+_KEEP_KEPT = '{"event":"record_kept","t":"2026-12-17T10:00:00.100Z","file":"/r/1.json","path":"/a/x/1.json","relative":"x/1.json","already_kept":false,"signed":false}'
+_KEEP_FINISHED = '{"event":"finished","t":"2026-12-17T10:00:00.200Z","result":"completed","reason":"completed","detail":null,"exit_code":0,"kept":1,"already_kept":0,"not_records":null,"archive":"/a"}'
+_RIG_STEP = '{"event":"step_ended","t":"2026-12-17T10:00:01.000Z","target_id":"t1","step":1,"try":1,"result":"completed","reason":"completed","detail":null,"exit_code":0,"status_code":0,"retry":false,"record":null,"duration_ms":120}'
+_AUDIT_TARGET = '{"event":"target_ended","t":"2026-12-17T10:00:01.000Z","target_id":"t1","result":"findings","findings":2,"reason":null,"detail":null,"record":null}'
+SEEDS_COMPANION_EVENTS = {
+    "keep_run": "\x03" + "\n".join([_KEEP_STARTED, _KEEP_KEPT, _KEEP_FINISHED]) + "\n",
+    "keep_run_crlf_pieces": "\x01" + "\r\n".join([_KEEP_STARTED, _KEEP_KEPT, _KEEP_FINISHED]) + "\r\n",
+    "audit_run": "\x00" + "\n".join([_KEEP_STARTED.replace("keep", "audit"), _AUDIT_TARGET, _KEEP_FINISHED.replace('"exit_code":0', '"exit_code":1')]) + "\n",
+    "plan_run": "\x05" + "\n".join([_KEEP_STARTED.replace("adl_records", "adl_rig"), _RIG_STEP, _KEEP_FINISHED]) + "\n",
+    "no_events_exit_5": "\x05",
+    "no_finished": "\x00" + _KEEP_STARTED + "\n",
+    "finished_first": "\x00" + _KEEP_FINISHED + "\n",
+    "started_twice": "\x00" + "\n".join([_KEEP_STARTED, _KEEP_STARTED, _KEEP_FINISHED]) + "\n",
+    "event_after_finished": "\x00" + "\n".join([_KEEP_STARTED, _KEEP_FINISHED, _KEEP_KEPT]) + "\n",
+    "unknown_events_number": "\x00" + _KEEP_STARTED.replace('"events":1', '"events":2') + "\n" + _KEEP_FINISHED + "\n",
+    "exit_code_text": "\x00" + _KEEP_STARTED + "\n" + _KEEP_FINISHED.replace('"exit_code":0', '"exit_code":"0"') + "\n",
+    "event_not_first": '\x00{"t":"x","event":"started","events":1}\n',
+    "event_not_a_word": '\x00{"event":"Started Now","events":1}\n{"event":3}\n{"event":null}\n',
+    "not_an_object": '\x00[1,2,3]\n"text"\n42\nnull\n',
+    "plain_text": "\x00kept: /a/x/1.json\nalready kept: /a/x/2.json\n",
+    "repeated_key": '\x00{"event":"started","event":"finished"}\n',
+    "too_deep": '\x00{"event":"started","x":[[[[[[[[1]]]]]]]]}\n',
+    "fraction_number": '\x00{"event":"started","events":1.5}\n',
+    "overlong_line": "\x00" + '{"event":"started","events":1,"x":"' + "a" * 700 + '"}\n' + _KEEP_FINISHED + "\n",
+    "line_at_limit": "\x00" + "a" * 512 + "\n" + "b" * 513 + "\n" + "c" * 511 + "\r\n",
+    "no_final_newline": "\x07" + _KEEP_STARTED + "\n" + _KEEP_FINISHED,
+    "signalled": "\x80" + _KEEP_STARTED + "\n",
+    "empty": "",
+}
+
+
+def write_companion_events() -> int:
+    out = ROOT / "libs" / "companion" / "fuzz" / "corpus" / "events"
+    out.mkdir(parents=True, exist_ok=True)
+    for name, text in SEEDS_COMPANION_EVENTS.items():
+        (out / (name + ".bin")).write_bytes(text.encode("latin-1"))
+    return len(SEEDS_COMPANION_EVENTS)
+
+
 # The description file of adl_make_set (libs/set_maker/fuzz, target description): a good one, the smallest one, and a
 # refusal of each kind, so that the fuzzer starts on both sides of every check.
 _DESCRIPTION_HEAD = '{"format":1,"kind":"adl-media-set-description",'
@@ -701,6 +744,7 @@ def main() -> int:
     total += write_text("load", "serve_request", SEEDS_SERVE, root="apps")
     total += write_licence_cli()
     total += write_companion()
+    total += write_companion_events()
     print(f"{total} seed file(s) written")
     return 0
 

@@ -362,4 +362,99 @@ Outcome<lc::Verified> check_folder(platform::FileSystem& files, std::string_view
     return verified;
 }
 
+namespace
+{
+
+struct Entries
+{
+    std::vector<std::pair<std::string, platform::FileKind>> entries;
+};
+
+[[nodiscard]] bool list_entries(platform::FileSystem& files, std::string_view folder, Entries& out)
+{
+    constexpr std::size_t max_entries = 10'000;
+    const auto listed = platform::for_each_entry(files, folder,
+                                                 [&](std::string_view name, platform::FileKind kind)
+                                                 {
+                                                     if (out.entries.size() >= max_entries)
+                                                     {
+                                                         return false;
+                                                     }
+                                                     out.entries.emplace_back(std::string(name), kind);
+                                                     return true;
+                                                 });
+    std::ranges::sort(out.entries);
+    return listed.has_value();
+}
+
+void remove_below(platform::FileSystem& files, const std::string& folder, std::size_t depth) noexcept
+{
+    Entries entries;
+    if (list_entries(files, folder, entries))
+    {
+        for (const auto& [name, kind] : entries.entries)
+        {
+            const std::string child = join(folder, name);
+            if (kind == platform::FileKind::directory)
+            {
+                if (depth < max_folder_depth)
+                {
+                    remove_below(files, child, depth + 1);
+                }
+            }
+            else
+            {
+                (void)files.remove(child);
+            }
+        }
+    }
+    (void)files.remove(folder);
+}
+
+void find_below(platform::FileSystem& files, const std::string& folder, std::string_view suffix, std::size_t depth,
+                std::size_t max_count, FoundFiles& found)
+{
+    Entries entries;
+    if (!list_entries(files, folder, entries))
+    {
+        return;
+    }
+    for (const auto& [name, kind] : entries.entries)
+    {
+        const std::string child = join(folder, name);
+        if (kind == platform::FileKind::directory)
+        {
+            if (depth < max_folder_depth)
+            {
+                find_below(files, child, suffix, depth + 1, max_count, found);
+            }
+        }
+        else if (kind == platform::FileKind::regular && name.size() >= suffix.size() && name.ends_with(suffix))
+        {
+            if (found.paths.size() >= max_count)
+            {
+                found.cut_short = true;
+                return;
+            }
+            found.paths.push_back(child);
+        }
+    }
+}
+
+} // namespace
+
+void remove_tree(platform::FileSystem& files, std::string_view folder) noexcept
+{
+    remove_below(files, std::string(folder), 0);
+}
+
+FoundFiles find_files(platform::FileSystem& files, std::string_view folder, std::string_view suffix,
+                      std::size_t max_count)
+{
+    FoundFiles found;
+    find_below(files, std::string(folder), suffix, 0, max_count, found);
+    std::ranges::sort(found.paths);
+    return found;
+}
+
 } // namespace adl::companion
