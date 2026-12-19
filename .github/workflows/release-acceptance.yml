@@ -1,0 +1,161 @@
+name: Release acceptance
+
+# Takes a published release as a user downloads it and checks it on the three desktops: the signatures,
+# sums and attestations (tools/release/verify_release.sh, Linux), the windowed programs start from the
+# unpacked package (tools/release/Test-Package.ps1), and the command-line programs do what the guide says
+# over real sockets (tools/release/acceptance.py). The build's own tests ran before the release was drafted;
+# this is what a person would otherwise do by hand after it was published.
+#
+#   release published / prereleased   checks that release
+#   workflow_dispatch                 checks the tag given (`gh workflow run release-acceptance.yml -f tag=v1.0.0-rc.1`)
+#   pull_request                      checks the newest release, when a change touches these checks
+#
+# It only reads: the release's files and this repository. Nothing is published or changed.
+
+on:
+  release:
+    types: [published, prereleased]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The release tag to check (for example v1.0.0-rc.1)"
+        required: true
+        type: string
+  pull_request:
+    branches: [develop]
+    paths:
+      - ".github/workflows/release-acceptance.yml"
+      - "tools/release/acceptance.py"
+      - "tools/release/Test-Package.ps1"
+      - "tools/release/verify_release.sh"
+
+concurrency:
+  group: release-acceptance-${{ github.ref }}-${{ github.event.release.tag_name || inputs.tag || 'latest' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  acceptance:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      attestations: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - leg: windows
+            name: Windows
+            os: windows-2025-vs2026
+            pattern: "arinc-data-loader-[0-9]*-windows-x86_64-*.zip"
+          - leg: linux
+            name: Linux
+            os: ubuntu-26.04
+            pattern: "arinc-data-loader-[0-9]*-linux-x86_64.tar.gz"
+          - leg: macos
+            name: macOS
+            os: macos-26
+            pattern: "arinc-data-loader-[0-9]*-macos-arm64.dmg"
+            # An unprivileged program on macOS could not open port 59 on 127.0.0.2 in the first run.
+            options: --high-ports
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Choose the release
+        id: release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          tag="${EVENT_TAG:-$INPUT_TAG}"
+          if [ -z "$tag" ]; then
+              # A pull request: the newest release, pre-releases included.
+              tag=$(gh api "repos/$REPOSITORY/releases?per_page=1" --jq '.[0].tag_name')
+          fi
+          if ! printf '%s' "$tag" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
+              echo "not a release tag: $tag" >&2
+              exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Checking $tag"
+
+      - name: Download the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          TAG: ${{ steps.release.outputs.tag }}
+          LEG: ${{ matrix.leg }}
+          PATTERN: ${{ matrix.pattern }}
+        run: |
+          mkdir -p download
+          if [ "$LEG" = linux ]; then
+              # Every file, for verify_release.sh.
+              gh release download "$TAG" --repo "$REPOSITORY" --dir download
+          else
+              gh release download "$TAG" --repo "$REPOSITORY" --dir download \
+                  --pattern "$PATTERN" --pattern SHA512SUMS
+          fi
+          ls -l download
+
+      - name: Check the signatures, sums and attestations
+        if: matrix.leg == 'linux'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/release/verify_release.sh download docs/signing-key.asc
+
+      - name: Let the programs use the loopback addresses and ports of a target
+        shell: bash
+        env:
+          LEG: ${{ matrix.leg }}
+        run: |
+          case "$LEG" in
+              linux)
+                  # Ports 59 and 1001, as the standard has them, without root; and what Qt's offscreen
+                  # platform needs at run time, which a desktop has and a runner does not.
+                  sudo sysctl -w net.ipv4.ip_unprivileged_port_start=0
+                  sudo apt-get update
+                  sudo apt-get install --yes --no-install-recommends libegl1 libgl1 libopengl0 libxkbcommon0 \
+                      libfontconfig1 libdbus-1-3 libglib2.0-0t64
+                  ;;
+              macos)
+                  # Only 127.0.0.1 is up on macOS until an alias is added.
+                  sudo ifconfig lo0 alias 127.0.0.2 up
+                  sudo ifconfig lo0 alias 127.0.0.3 up
+                  ;;
+          esac
+
+      - name: Start the windowed programs from the package
+        shell: pwsh
+        env:
+          PATTERN: ${{ matrix.pattern }}
+        run: |
+          $package = Get-ChildItem download -File | Where-Object { $_.Name -like $env:PATTERN } | Select-Object -First 1
+          if (-not $package) { Write-Error "no package matches $env:PATTERN"; exit 1 }
+          ./tools/release/Test-Package.ps1 -Package $package.FullName -Settle 5
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Run the command-line programs as a user does
+        shell: bash
+        env:
+          PATTERN: ${{ matrix.pattern }}
+          OPTIONS: ${{ matrix.options }}
+        run: |
+          python="$(command -v python3 || command -v python)"
+          shopt -s nullglob
+          packages=(download/$PATTERN)
+          if [ ${#packages[@]} -ne 1 ]; then
+              echo "expected one package matching $PATTERN, found ${#packages[@]}" >&2
+              exit 1
+          fi
+          "$python" -I tools/release/acceptance.py --package "${packages[0]}" --sums download/SHA512SUMS \
+              --work "$RUNNER_TEMP/acceptance" $OPTIONS
