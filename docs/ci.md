@@ -462,7 +462,7 @@ from the build, so it checks what a user gets:
 
 On Linux the job lets an unprivileged user open ports 59 and 1001 (`net.ipv4.ip_unprivileged_port_start=0`) and
 installs the libraries that Qt's offscreen platform needs. On macOS it adds `127.0.0.2` and `127.0.0.3` to the loopback
-interface. FIND is not checked here, because a loader and a target on one computer cannot share port 1001
+interface and runs the script with `--high-ports`, which gives the mocks and the loader ports above 1024. FIND is not checked here, because a loader and a target on one computer cannot share port 1001
 ([the mock target](mock-target.md)). What needs a person, the windows themselves and a real network, stays in a
 manual check before a final release.
 

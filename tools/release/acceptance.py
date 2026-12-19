@@ -34,8 +34,9 @@ What it checks:
   odd_names   A media set folder with a file named in Japanese ends with a documented exit code, not a crash.
 
 The loader listens on UDP port 59 and FIND uses port 1001. On Linux an unprivileged user needs
-`sysctl net.ipv4.ip_unprivileged_port_start=0`; on macOS the second loopback address needs
-`ifconfig lo0 alias 127.0.0.3`. The workflow does both.
+`sysctl net.ipv4.ip_unprivileged_port_start=0`. Where that cannot be done, --high-ports gives the mocks and the loader
+ports above 1024 (--tftp-port, --find-port, --target-port, --control-port), which the workflow uses on macOS. macOS also
+needs `ifconfig lo0 alias 127.0.0.2` and `127.0.0.3`.
 
 Exit status: 0 = every check passed, 1 = a check failed (each is printed), 2 = bad invocation or a package that
 could not be unpacked.
@@ -163,6 +164,22 @@ class Runner:
         self.env = {key: value for key, value in os.environ.items()
                     if not re.match(r"^(QT_|QML|LD_LIBRARY_PATH|DYLD_|ADL_|ADLPRO_)", key)}
         self.env["ADL_SETTINGS_DIR"] = str(settings)
+        # With --high-ports: what adl_mock and adl_load get so that neither needs a port below 1024.
+        self.mock_ports: list[str] = []
+        self.target_ports: list[str] = []
+        self.control_ports: list[str] = []
+
+    def use_high_ports(self) -> None:
+        self.mock_ports = ["--tftp-port", "5959", "--find-port", "5960"]
+        self.target_ports = ["--target-port", "5959"]
+        self.control_ports = ["--control-port", "5961"]
+
+    def load(self, command: str, *args: str, timeout: float = OPERATION_SECONDS) -> subprocess.CompletedProcess[str]:
+        """adl_load <command> with the ports of this run."""
+        return self.run("adl_load", command, *args, *self.target_ports, *self.control_ports, timeout=timeout)
+
+    def start_load(self, command: str, *args: str) -> subprocess.Popen[str]:
+        return self.start("adl_load", command, *args, *self.target_ports, *self.control_ports)
 
     def run(self, name: str, *args: str, timeout: float = OPERATION_SECONDS, env: dict[str, str] | None = None,
             stdin: str | None = None) -> subprocess.CompletedProcess[str]:
@@ -199,13 +216,17 @@ class Mock:
 
     def __init__(self, runner: Runner, address: str, *extra: str, seconds: int = 300) -> None:
         self.process = runner.start("adl_mock", "--address", address, "--think-time-ms", "100", "--status-period",
-                                    "1", "--seconds", str(seconds), "--json", *extra)
+                                    "1", "--seconds", str(seconds), "--json", *runner.mock_ports, *extra)
         self.events: queue.Queue[dict] = queue.Queue()
         self.all: list[dict] = []
         self.stderr = ""
         self._reader = threading.Thread(target=self._read, daemon=True)
         self._reader.start()
         self.started = self.wait_for(lambda event: event.get("event") == "started", 15)
+        if self.started is None:
+            # Say why: what the program wrote on standard error, and its exit code.
+            self.stop()
+            self.stderr = f"exit {self.process.returncode}: {self.stderr.strip()}"
 
     def _read(self) -> None:
         assert self.process.stdout is not None
@@ -385,7 +406,7 @@ def check_operations(report: Report, runner: Runner, address: str, media_set: Pa
                      "adl_load find runs and reports a count (exit 0)", f"exit {result.returncode}: {result.stderr.strip()}")
 
         record = runner.work / "information record.json"
-        result = runner.run("adl_load", "information", "--target", address, "--position", POSITION, "--json",
+        result = runner.load("information", "--target", address, "--position", POSITION, "--json",
                             "--record", str(record))
         finished = last_finished(result.stdout)
         report.check(result.returncode == 0 and finished is not None and finished.get("result") == "completed",
@@ -402,7 +423,7 @@ def check_operations(report: Report, runner: Runner, address: str, media_set: Pa
                      "the record's licence key says the edition is Community", json.dumps(licence))
 
         if media_set is not None:
-            result = runner.run("adl_load", "upload", "--target", address, "--position", POSITION, "--media-set",
+            result = runner.load("upload", "--target", address, "--position", POSITION, "--media-set",
                                 str(media_set), "--all-loads", "--json")
             finished = last_finished(result.stdout)
             report.check(result.returncode == 0 and finished is not None and finished.get("result") == "completed",
@@ -412,7 +433,7 @@ def check_operations(report: Report, runner: Runner, address: str, media_set: Pa
                          "the mock received the load", json.dumps(received))
 
         into = runner.work / "downloads"
-        result = runner.run("adl_load", "download", "--target", address, "--position", POSITION, "--into", str(into),
+        result = runner.load("download", "--target", address, "--position", POSITION, "--into", str(into),
                             "--pick-all", "--json")
         finished = last_finished(result.stdout)
         folder = Path(finished["download_folder"]) if finished and finished.get("download_folder") else None
@@ -422,23 +443,23 @@ def check_operations(report: Report, runner: Runner, address: str, media_set: Pa
         report.check(result.returncode == 0 and bool(files), "download of every file completes and writes the files",
                      f"exit {result.returncode}: {finished}")
 
-        result = runner.run("adl_load", "upload", "--target", address, "--position", POSITION, "--media-set",
+        result = runner.load("upload", "--target", address, "--position", POSITION, "--media-set",
                             str(runner.work / "no such set"), "--all-loads", "--json")
         report.check(result.returncode == 3, "upload of a media set that is not there ends with 3", f"exit {result.returncode}")
 
         bad = runner.work / "bad scenario.json"
         bad.write_text('{"kind": "adl-load-scenario", "format": 1, "steps": [ {"when": ', encoding="utf-8")
-        result = runner.run("adl_load", "information", "--target", address, "--position", POSITION, "--scenario",
+        result = runner.load("information", "--target", address, "--position", POSITION, "--scenario",
                             str(bad), "--json")
         report.check(result.returncode == 5, "a scenario file that cannot be read ends with 5", f"exit {result.returncode}")
 
-        result = runner.run("adl_load", "information", "--target", address, "--json")
+        result = runner.load("information", "--target", address, "--json")
         report.check(result.returncode == 2, "information with no --position is wrong usage (exit 2)", f"exit {result.returncode}")
     finally:
         mock.stop()
 
     # Nothing listens here: the operation times out by the standard's rules.
-    result = runner.run("adl_load", "information", "--target", address, "--position", POSITION, "--json", timeout=120)
+    result = runner.load("information", "--target", address, "--position", POSITION, "--json", timeout=120)
     report.check(result.returncode == 4, "a target that does not answer ends with 4", f"exit {result.returncode}")
 
 
@@ -458,7 +479,7 @@ def check_scenario(report: Report, runner: Runner, address: str) -> None:
         try:
             if not report.check(mock.started is not None, f"adl_mock takes the scenario file (run {attempt})", mock.stderr):
                 return
-            result = runner.run("adl_load", "information", "--target", address, "--position", POSITION, "--json")
+            result = runner.load("information", "--target", address, "--position", POSITION, "--json")
             report.check(result.returncode == 1, f"the refused operation fails with 1 (run {attempt})",
                          f"exit {result.returncode}: {last_finished(result.stdout)}")
             mock.wait_for(lambda event: event.get("event") == "operation_ended", 10)
@@ -481,10 +502,10 @@ def check_serve(report: Report, runner: Runner, address_a: str, address_b: str) 
     serve = None
     try:
         if not all(mock.started for mock in mocks):
-            report.fail(f"two mocks start on {address_a} and {address_b}")
+            report.fail(f"two mocks start on {address_a} and {address_b}: " + "; ".join(mock.stderr for mock in mocks if not mock.started))
             return
         # Listening on every interface fails while a mock holds port 59 on one of them (docs/load-command.md).
-        serve = runner.start("adl_load", "serve", "--local-address", "127.0.0.1", stdin=True)
+        serve = runner.start("adl_load", "serve", "--local-address", "127.0.0.1", *runner.control_ports, stdin=True)
         assert serve.stdin is not None and serve.stdout is not None
         lines: queue.Queue[dict] = queue.Queue()
         collected: list[dict] = []
@@ -512,10 +533,12 @@ def check_serve(report: Report, runner: Runner, address_a: str, address_b: str) 
                     return event
             return None
 
-        report.check(wait(lambda event: event.get("event") == "started", 15) is not None, "adl_load serve starts")
-        for request in (f"run\ta\tinformation\t--target\t{address_a}\t--position\t{POSITION}",
-                        f"run\tb\tinformation\t--target\t{address_b}\t--position\t{POSITION}",
-                        f"run\tc\tinformation\t--target\t{address_a}\t--position\t{POSITION}"):
+        if not report.check(wait(lambda event: event.get("event") == "started", 15) is not None, "adl_load serve starts"):
+            return
+        ports = "".join(f"\t{value}" for value in runner.target_ports)
+        for request in (f"run\ta\tinformation\t--target\t{address_a}\t--position\t{POSITION}{ports}",
+                        f"run\tb\tinformation\t--target\t{address_b}\t--position\t{POSITION}{ports}",
+                        f"run\tc\tinformation\t--target\t{address_a}\t--position\t{POSITION}{ports}"):
             serve.stdin.write(request + "\n")
         serve.stdin.flush()
         refused = wait(lambda event: event.get("event") == "request_refused" and event.get("id") == "c", 15)
@@ -557,7 +580,7 @@ def check_abandoned(report: Report, runner: Runner, address: str) -> None:
         return
     mock = Mock(runner, address)
     try:
-        loader = runner.start("adl_load", "upload", "--target", address, "--position", POSITION, "--media-set",
+        loader = runner.start_load("upload", "--target", address, "--position", POSITION, "--media-set",
                               str(big), "--all-loads", "--json")
         began = mock.wait_for(lambda event: event.get("event") == "operation_began" and event.get("operation") == "upload", 60)
         time.sleep(1.0)
@@ -572,7 +595,7 @@ def check_abandoned(report: Report, runner: Runner, address: str) -> None:
         ended = mock.wait_for(lambda event: event.get("event") == "operation_ended", 30)
         report.check(ended is not None and ended.get("status") == 0x1003,
                      "the mock ends the abandoned upload with 0x1003", json.dumps(ended))
-        result = runner.run("adl_load", "information", "--target", address, "--position", POSITION, "--json")
+        result = runner.load("information", "--target", address, "--position", POSITION, "--json")
         report.check(result.returncode == 0, "the mock serves the next operation", f"exit {result.returncode}")
     finally:
         mock.stop()
@@ -608,6 +631,8 @@ def main() -> int:
     parser.add_argument("--address-a", default="127.0.0.2")
     parser.add_argument("--address-b", default="127.0.0.3")
     parser.add_argument("--skip", action="append", default=[], help="a check to leave out, by its name")
+    parser.add_argument("--high-ports", action="store_true",
+                        help="give the mocks and the loader ports above 1024, for a system where an unprivileged program cannot open 59")
     parser.add_argument("--keep", action="store_true", help="keep the work folder")
     args = parser.parse_args()
 
@@ -647,6 +672,8 @@ def main() -> int:
         settings = work / "settings"
         settings.mkdir(exist_ok=True)
         runner = Runner(programs, settings, work)
+        if args.high_ports:
+            runner.use_high_ports()
 
         checks = [
             ("versions", lambda: check_versions(report, runner, version)),

@@ -59,6 +59,8 @@ jobs:
             name: macOS
             os: macos-26
             pattern: "arinc-data-loader-[0-9]*-macos-arm64.dmg"
+            # An unprivileged program on macOS could not open port 59 on 127.0.0.2 in the first run.
+            options: --high-ports
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -146,6 +148,7 @@ jobs:
         shell: bash
         env:
           PATTERN: ${{ matrix.pattern }}
+          OPTIONS: ${{ matrix.options }}
         run: |
           python="$(command -v python3 || command -v python)"
           shopt -s nullglob
@@ -155,4 +158,4 @@ jobs:
               exit 1
           fi
           "$python" -I tools/release/acceptance.py --package "${packages[0]}" --sums download/SHA512SUMS \
-              --work "$RUNNER_TEMP/acceptance"
+              --work "$RUNNER_TEMP/acceptance" $OPTIONS
