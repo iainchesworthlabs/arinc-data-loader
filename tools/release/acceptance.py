@@ -597,6 +597,9 @@ def check_odd_names(report: Report, runner: Runner, media_set: Path | None) -> N
 
 
 def main() -> int:
+    # The paths have letters outside ASCII; a Windows console's code page cannot print them.
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--package", required=True, type=Path)
     parser.add_argument("--sums", type=Path, help="the release's SHA512SUMS")
