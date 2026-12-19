@@ -37,6 +37,7 @@ work only.
 | `docs.yml` | Builds the site and deploys it to the company site when the branch `site` moves, previews a pull request that changes the documentation, and publishes the pages that forward the old GitHub Pages addresses when `main` moves ([Documentation site](#documentation-site)) | yes |
 | `publish-site.yml` | On a push to `develop` that changes a site file, and by hand: lists what would change, then adds one commit of site files to the branch `site`, which publishes the documentation without a release ([Publishing the site between releases](#publishing-the-site-between-releases)) | yes - it stops at the first job when there is no `site` branch |
 | `codeql.yml` | CodeQL static analysis of the C++, Python and workflows, nightly and on a ready pull request that changes them; not a required check | no - skipped |
+| `release-acceptance.yml` | After a release is published (and by hand, `-f tag=<tag>`), downloads it on the three systems and checks it as a user would: signatures, sums and attestations, the windowed programs start, and the command-line programs work against the mock target over real sockets ([The release acceptance](#the-release-acceptance)); it reads and publishes nothing | yes |
 | `release.yml` | The Release build on the three systems, packages, SBOM, signing, attestations and the draft release; a rehearsal on manual runs and on packaging pull requests ([Releasing](releasing.md)) | yes |
 | `static-analysis.yml` | The nightly clang-tidy, MSVC Code Analysis, Clang ASan/UBSan and optional SonarQube runs | yes |
 | `scorecard.yml` | OpenSSF Scorecard score, from the default branch | no - skipped |
@@ -441,6 +442,29 @@ This is the one command that uses the network. The site build, its checks and th
   has no required reviewer, so it does not wait.
 - Every action in it is pinned like the others, `permissions: {}` is the workflow's default and each job
   names what it needs, and nothing in it runs on `pull_request_target`.
+
+## The release acceptance
+
+`release-acceptance.yml` runs when a release or pre-release is published, by hand for a tag
+(`gh workflow run release-acceptance.yml -f tag=v1.0.0-rc.1`), and on a pull request that changes the checks it runs,
+where it takes the newest release. On each of the three systems it downloads the runtime package from the release, not
+from the build, so it checks what a user gets:
+
+- Linux only: `tools/release/verify_release.sh` over every file of the release (signatures, sums, attestations).
+- `tools/release/Test-Package.ps1`: the windowed programs start from the unpacked package.
+- `tools/release/acceptance.py`: the package's sum, then `adl_load`, `adl_mock`, `adl_make_set` and `adl_licence` from a
+  folder whose name has a space and letters outside ASCII. It checks the versions, the Community edition with no
+  licence, that a licence signed with the test key is refused, media sets made twice with the same bytes, Information,
+  upload and download against `adl_mock` with their exit codes and the record, a mock scenario run twice,
+  `adl_load serve` with two targets, a loader killed during an upload, and a media set with a Japanese file name.
+  The script prints one line for each check and a summary. Run it on a package you downloaded with
+  `python3 -I tools/release/acceptance.py --package <file> --sums SHA512SUMS`.
+
+On Linux the job lets an unprivileged user open ports 59 and 1001 (`net.ipv4.ip_unprivileged_port_start=0`) and
+installs the libraries that Qt's offscreen platform needs. On macOS it adds `127.0.0.2` and `127.0.0.3` to the loopback
+interface. FIND is not checked here, because a loader and a target on one computer cannot share port 1001
+([the mock target](mock-target.md)). What needs a person, the windows themselves and a real network, stays in a
+manual check before a final release.
 
 ## The jobs in `ci.yml`
 

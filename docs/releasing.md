@@ -121,6 +121,9 @@ The workflow stops, and says why, when:
    The site is the documentation of the release, so build it (`mkdocs serve`) and read the pages that
    changed before you push the tag.
 5. **Publish the draft** on the Releases page after reading it.
+6. **Check what was published.** Publishing starts `release-acceptance.yml`, which downloads the release on the three
+   systems and runs the programs from it as a user would ([The release acceptance](ci.md#the-release-acceptance)).
+   A red run means a new patch version or release candidate, not a change to the published one.
 
 A hotfix is the same, with its own fragment, tagged from `develop`.
 
