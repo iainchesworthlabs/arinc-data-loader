@@ -145,6 +145,36 @@ void EngineWorkerTest::a_download_that_received_a_file_keeps_its_directory()
     QVERIFY(rig.loader_host.fake_files().get("/downloads/DNLD_DATA_HNPFMS_L_1/A.BIN").has_value());
 }
 
+void EngineWorkerTest::a_download_with_a_wrong_check_value_keeps_the_file_and_is_a_failure()
+{
+    adl::test::SimPlan plan;
+    plan.files = {adl::test::DownloadItem{"A.BIN", adl::test::bytes_of("aaa"), "first"},
+                  adl::test::DownloadItem{"B.BIN", adl::test::bytes_of("bbb"), "second"}};
+    plan.checksum = adl::test::ChecksumMode::wrong;
+    adl::test::Rig rig(plan);
+    EngineWorker worker(host_of(rig.loader_host));
+    QSignalSpy finished(&worker, &EngineWorker::finished);
+    QSignalSpy record(&worker, &EngineWorker::record_ready);
+    worker.download_media(target_address, QStringLiteral("HNPFMS_L"),
+                          QStringList{QStringLiteral("A.BIN"), QStringLiteral("B.BIN")}, downloads, 59);
+
+    const OperationSummary summary = finished_with(finished);
+    // The target said it finished and every file came, and the window does not call that a success.
+    QVERIFY(!summary.success);
+    QCOMPARE(summary.outcome.text(), QStringLiteral("completed, 2 files with a wrong checksum"));
+    QVERIFY2(summary.detail.text().contains(QStringLiteral("The checksum of these files did not match: A.BIN, B.BIN.")),
+             qPrintable(summary.detail.text()));
+    QCOMPARE(summary.files_received, 2u);
+    // The files are kept.
+    QVERIFY(rig.loader_host.fake_files().get("/downloads/DNLD_DATA_HNPFMS_L_1/A.BIN").has_value());
+    QVERIFY(rig.loader_host.fake_files().get("/downloads/DNLD_DATA_HNPFMS_L_1/B.BIN").has_value());
+    // The record says so too.
+    QCOMPARE(record.count(), 1);
+    const QString json = record.at(0).at(0).toString();
+    QVERIFY(json.contains(QStringLiteral("\"reason\": \"checksum_mismatch\"")));
+    QVERIFY(json.contains(QStringLiteral("\"result\": \"failed\"")));
+}
+
 void EngineWorkerTest::a_download_stopped_with_a_file_in_the_directory_keeps_it()
 {
     // The directory is not removed when anything is in it, even a file that is not the target's

@@ -167,7 +167,8 @@ struct ChecksumOption
 };
 
 // The options this library knows, read from the list of a request or an OACK. Options it
-// does not know are ignored, as the standard says (section 5.3.2.3.8).
+// does not know are ignored, as the standard says (section 5.3.2.3.8). The one exception is
+// the number of a checksum algorithm it does not know: that is kept in unsupported_checksum.
 struct TransferOptions
 {
     std::optional<std::uint16_t> block_size;    // "blksize", 8 to 65464
@@ -175,6 +176,10 @@ struct TransferOptions
     std::optional<std::uint8_t> timeout;        // "timeout" in seconds, 1 to 255
     std::optional<std::uint16_t> port;          // "port", 1 to 65535 (615A-3 5.3.2.3.8.6)
     std::optional<ChecksumOption> checksum;     // "checksum_<n>"
+    // "checksum_<n>" for an algorithm this library does not know (<n> is not 1 to 5): the first such <n>. The
+    // option is not acknowledged and does not fail the request, as for any option that is not known (5.3.2.3.8);
+    // it is kept so that the operator can be told that the file was not checked.
+    std::optional<std::uint32_t> unsupported_checksum;
 
     friend bool operator==(const TransferOptions&, const TransferOptions&) = default;
 };

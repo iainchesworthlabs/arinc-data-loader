@@ -585,7 +585,7 @@ Write an option as `--name value`, with a space. Give an option that takes sever
 
 Every event has `event` first and `t` second. `t` is the seconds since the program started. The events are `started` (first), `target_found`, `media_set_checked`, `log`, `configuration`, `progress`, `file_list`, `file_received` and `finished` (last). With `--scenario` there is also `scenario_step`.
 
-`finished` carries the `result` (`completed` or `failed`), the `reason`, the `status_code` that the target last reported (or `null`), a `detail` sentence and the `exit_code`. The reasons are `completed`, `target_refused`, `target_aborted`, `load_failed`, `missing_files`, `protocol_error`, `aborted`, `usage`, `media_set_unreadable`, `media_set_changed`, `no_answer` and `local_error`.
+`finished` carries the `result` (`completed` or `failed`), the `reason`, the `status_code` that the target last reported (or `null`), a `detail` sentence and the `exit_code`. The reasons are `completed`, `target_refused`, `target_aborted`, `load_failed`, `missing_files`, `checksum_mismatch`, `protocol_error`, `aborted`, `usage`, `media_set_unreadable`, `media_set_changed`, `no_answer` and `local_error`.
 
 If you kill `adl_load`, it abandons the operation. A target that was in an operation times out by itself. One `adl_load` is one operation on one target, with no retries. [`adl_load serve`](#adl_load-serve-one-loader-several-targets) runs several operations from one process.
 
@@ -612,9 +612,9 @@ For a trigger that counts requests and status files, the same scenario file agai
 | Code | Reason | Meaning |
 | --- | --- | --- |
 | 0 | `completed` | The operation completed. For an upload, every load completed. For `find`, the command ran. It can end with 0 when it found no target. `--help` and `--version` also end with 0. |
-| 1 | `target_refused`, `target_aborted`, `load_failed`, `missing_files`, `protocol_error`, `aborted` | The operation ran and ended in a failure. The target refused the operation or ended it. Or the target failed a load, or a download ended with fewer files than were asked for. Or the loader could not understand what the target sent. |
+| 1 | `target_refused`, `target_aborted`, `load_failed`, `missing_files`, `checksum_mismatch`, `protocol_error`, `aborted` | The operation ran and ended in a failure. The target refused the operation or ended it. Or the target failed a load, or a download ended with fewer files than were asked for. Or every file of a download came and the check value of at least one did not match. The loader keeps the file all the same. Or the loader could not understand what the target sent. |
 | 2 | `usage` | The command line could not be used. Nothing was sent and no event was written. The reason is on the error output, with the usage after it. |
-| 3 | `media_set_unreadable`, `media_set_changed` | The media set could not be read or checked, or a file of it changed after it was checked. Not a byte of a changed file is sent. |
+| 3 | `media_set_unreadable`, `media_set_changed` | The media set could not be read or checked, or a file of it changed after it was checked. Not a byte of a file that changed before the target asked for it is sent. A file that changes after the target opened it is found when its transfer ends. |
 | 4 | `no_answer` | The target did not answer. |
 | 5 | `local_error` | The program could not open a port, make a folder or write the record. Or the program could not read the scenario file, or refused it. In this last case the program writes no event. |
 
@@ -672,13 +672,14 @@ With `--json` the sentences of what happened are in the events. In a `finished` 
 | `The target failed <n> file(s).` | `missing_files` | Added to the one above when the target said that files failed. |
 | `Received <n> of <n> picked file(s). The target does not list <names>.` | `missing_files` | A name that `--pick` gave and the target does not list. The files that it lists were taken. |
 | `The target listed no file to download.` | `missing_files` | `--pick-all` or `--pick` found nothing to take in the target's list. |
+| `Received <n> file(s). The checksum of <n> file(s) did not match: <names>. The files were kept.` | `checksum_mismatch` | Every file of a download came, and the check value of the files named did not match the one the target sent with them. The files are in the folder. The same sentence is added to the `missing_files` ones above when that happens in a download that is short as well. |
 | `The target's protocol version is not supported.` | `protocol_error` | The target's files are not the version this loader speaks. |
 | `What the target sent could not be understood: <how it ended>.` | `protocol_error` | A file of an invalid structure, or one sent out of turn. |
 | `The operation was aborted: <how it ended>.` | `aborted` | Ended from this side: by a `cancel` request to `serve`, or by an `abort` step of a scenario file. |
 | `The target did not answer: a file transfer timed out.` | `no_answer` | A request got no reply. |
 | `The target did not answer: <how it ended>.` | `no_answer` | `data load protocol time-out`, or `the target was silent longer than its exception timer`. |
 | `The media set could not be read: <why>.` | `media_set_unreadable` | The folder is not there. Or a file of the set is damaged or missing. Or a file or folder in a member has a name that a media set cannot hold (anything but printable ASCII). The sentence names it. |
-| `The media set changed after it was checked: <file>.` | `media_set_changed` | A file was edited, replaced or removed after the check, before or while it was being sent. |
+| `The media set changed after it was checked: <file>.` | `media_set_changed` | A file was edited, replaced or removed after the check, before it was sent or while it was being sent. A file that changes while it is being read is found when its transfer ends. |
 | `The download folder could not be used: <why>.` | `local_error` | The folder named is a file, or cannot be made. |
 | `The operation could not run: the request was refused (<why>).` | `local_error` | The loader did not make the request. |
 | `The operation could not run: the loader's port could not be opened (<code>).` | `local_error` | Another program holds the port. Choose another with `--control-port`. |
@@ -705,6 +706,7 @@ The text after `Finished: ` is one of these:
 - `completed`
 - `completed, <n> load(s) failed`
 - `completed, <n> file(s) missing`
+- `completed, <n> file(s) with a wrong checksum`
 - `the target listed no file to download`
 - `the target did not answer`
 - `the media set could not be read`

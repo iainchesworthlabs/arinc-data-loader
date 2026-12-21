@@ -70,4 +70,9 @@ A download counts as **failed** if the target reports a failed file. It also cou
 for** ("completed, 1 file missing"). The loader shows the hint "The target did not give back every file that was asked
 for. Check the names against what the target can give, and ask it why a file failed."
 
+A download in which every file arrived and the check value of a file did not match the one the target sent is also **failed**
+("completed, 1 file with a wrong checksum"). The standard has the loader keep such a file, and the loader keeps it in the
+folder. The receipt names the files, and the log has a "checksum did not match" line for each. Do not trust those files until you
+have compared them with the target's copy.
+
 Next: [the log, the receipt and failures](log-and-receipt.md).

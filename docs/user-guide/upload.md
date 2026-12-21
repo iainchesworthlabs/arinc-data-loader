@@ -75,6 +75,12 @@ If a file changed after the check (edited, replaced or removed), the loader does
 change before it contacts the target, it sends nothing at all. If it finds the change when the target opens a file, the
 loader refuses that file and the upload ends.
 
+A file can also change after the target opened it, while the target is reading it. The loader cannot take back the bytes
+that it has sent. It compares the file with the check once more when the target's transfer of that file ends. If the file
+differs, the upload counts as failed ("the media set changed after it was checked"), even when the target said that it
+completed, and the result names the file. The target may have the file as it was when the transfer began, or part of a
+changed file. Check the media set again and upload again.
+
 In both cases the result says "the media set changed after it was checked" and names the file. The media set goes back
 to unchecked. Press **Re-check**. Then upload again. See [Re-checking](choose-a-media-set.md#re-checking).
 

@@ -679,7 +679,7 @@ TEST_CASE("a notice is a line of the note kind, with its number in its own unit"
     CHECK(line(Notice::status_duplicate, "", 0) == "status file repeated");
     CHECK(line(Notice::request_refused, "X", 0) == "request refused: X");
     CHECK(line(Notice::status_stale, "", 7) == "status file out of order");
-    CHECK(line(Notice::checksum_unsupported, "A.BIN", 9) == "checksum algorithm not supported: A.BIN");
+    CHECK(line(Notice::checksum_unsupported, "A.BIN", 9) == "checksum algorithm not supported: A.BIN (algorithm 9)");
     CHECK(line(Notice::option_fallback, "", 0) == "options refused, asked again without them");
 }
 

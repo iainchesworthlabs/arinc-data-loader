@@ -329,6 +329,12 @@ std::expected<BuiltSet, MakeFailure> build(const SetPlan& plan, std::vector<Sour
     return built;
 }
 
+// "1 load", "2 loads".
+std::string counted(std::size_t count, std::string_view noun)
+{
+    return std::to_string(count) + ' ' + std::string{noun} + (count == 1 ? "" : "s");
+}
+
 // What the written set holds is what the plan said: the loads and their files, the batch, the members. It
 // cannot differ unless a library is wrong, which is why it is looked at.
 std::string differs_from_plan(const SetPlan& plan, const adl::loader_core::MediaSetReport& report)
@@ -339,15 +345,15 @@ std::string differs_from_plan(const SetPlan& plan, const adl::loader_core::Media
     }
     if (report.members != plan.members)
     {
-        return "it has " + std::to_string(report.members) + " members";
+        return "it has " + counted(report.members, "member");
     }
     if (report.loads.size() != plan.loads.size())
     {
-        return "it has " + std::to_string(report.loads.size()) + " loads";
+        return "it has " + counted(report.loads.size(), "load");
     }
     if (report.batches != (plan.batch ? 1U : 0U))
     {
-        return "it has " + std::to_string(report.batches) + " batches";
+        return "it has " + counted(report.batches, "batch");
     }
     for (std::size_t i = 0; i < plan.loads.size(); ++i)
     {

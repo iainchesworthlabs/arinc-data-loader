@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "adl/arinc665/header_file.hpp"
 
+#include "adl/arinc665/integrity_checker.hpp"
 #include "adl/arinc665/naming.hpp"
 #include "wire.hpp"
 
@@ -151,6 +152,18 @@ void add(Findings& findings, std::string clause, std::string message)
 void append(Findings& findings, Findings more)
 {
     findings.insert(findings.end(), std::make_move_iterator(more.begin()), std::make_move_iterator(more.end()));
+}
+
+// A check value of a type this library cannot calculate is read and kept, and nothing compares it with the bytes.
+// The finding says so, so that the check is not taken for done.
+void check_calculable(Findings& findings, const OptionalCheckValue& value, const std::string& what)
+{
+    if (value && !IntegrityChecker::make(value->type))
+    {
+        add(findings, "5.1",
+            "the check value of " + what + " is of type " + std::to_string(static_cast<unsigned>(value->type)) +
+                ", which this program cannot calculate, so it is not checked");
+    }
 }
 
 } // namespace
@@ -448,6 +461,7 @@ Findings check_header_file(const HeaderFile& header)
     {
         append(findings, check_data_file_name(file.file_name));
         check_listed(file, "data file", "2.2.3.1.36", false);
+        check_calculable(findings, file.check_value, "the data file " + file.file_name);
         if (file.length % 2 != 0)
         {
             add(findings, "2.2.3.2", "the data file " + file.file_name + " is not a whole number of 16-bit words");
@@ -457,7 +471,9 @@ Findings check_header_file(const HeaderFile& header)
     {
         append(findings, check_support_file_name(file.file_name));
         check_listed(file, "support file", "2.2.3.1.49", true);
+        check_calculable(findings, file.check_value, "the support file " + file.file_name);
     }
+    check_calculable(findings, header.load_check_value, "the load");
     return findings;
 }
 

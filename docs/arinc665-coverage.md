@@ -183,7 +183,8 @@ The decoders do not refuse any of these:
 - the value of the NUL that pads an odd-length text
 - a part number, file name or target hardware ID that is not in the recommended form (these are findings)
 - a Load Check Value or file check value of a type that the library cannot calculate. The decoders read and keep it.
-  They do not check it
+  They do not check it, and the checks of the header file and of FILES.LUM report it as a finding (clause 5.1) that
+  names the type, so that a set is not taken for checked when part of it was not
 
 ## Not yet verified
 

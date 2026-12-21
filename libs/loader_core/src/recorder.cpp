@@ -91,6 +91,9 @@ void append_description(std::string& line, std::string_view description)
     case Notice::port_option_ignored:
         line += " (port " + number(value) + ")";
         break;
+    case Notice::checksum_unsupported:
+        line += " (algorithm " + number(value) + ")";
+        break;
     case Notice::transfer_failed:
     case Notice::status_file_failed:
         // The value is how the transfer ended (a TransferOutcome); a number that is no outcome is left out.
@@ -102,7 +105,6 @@ void append_description(std::string& line, std::string_view description)
     case Notice::status_duplicate:
     case Notice::status_stale:
     case Notice::checksum_mismatch:
-    case Notice::checksum_unsupported:
     case Notice::request_refused:
     case Notice::option_fallback:
         break;
@@ -267,6 +269,10 @@ OperationRecorder::on_download_list(const adl::arinc615a::DownloadList& list,
 
 void OperationRecorder::on_file_received(std::string_view name, const adl::arinc615a::ReceivedFile& file) noexcept
 {
+    if (file.checksum == adl::arinc615a::ChecksumVerdict::mismatched)
+    {
+        checksum_mismatch_files_.push_back(text_of(name));
+    }
     RecordedFile recorded{text_of(name), file.size, {}};
     if (record_.download_folder)
     {

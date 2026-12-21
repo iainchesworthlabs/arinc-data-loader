@@ -128,6 +128,92 @@ TEST_CASE("a file the target does not have is missing_files, and the files that 
     CHECK(adl::test::fake_text(rig.rig.loader_host, "/dl/DNLD_DATA_HNPFMS_L_1/A.BIN") == "content of A.BIN");
 }
 
+TEST_CASE("a file whose check value does not match is kept, and the command says the download did not go well",
+          "[load][integration][download][checksum]")
+{
+    SimPlan plan = holding({"A.BIN", "B.BIN"});
+    plan.checksum = adl::test::ChecksumMode::wrong;
+
+    SECTION("with the files named")
+    {
+        CommandRig rig(plan);
+        const CommandRun run = download(rig, {"--file", "A.BIN", "--file", "B.BIN"});
+        INFO(run.out);
+        CHECK(run.exit_code == 1);
+        adl::test::check_stream(run);
+        const Json finished = run.finished();
+        CHECK(finished.at("result").text == "failed");
+        CHECK(finished.at("reason").text == "checksum_mismatch");
+        CHECK(finished.at("exit_code").as_number() == 1);
+        CHECK(finished.at("status_code").as_number() == 3); // the target finished without error
+        CHECK(finished.at("detail").text == "Received 2 file(s). The checksum of 2 file(s) did not match: A.BIN, "
+                                            "B.BIN. The files were kept.");
+        CHECK(finished.at("download_folder").text == made_folder());
+        // Every file came, and each is where its event says, with its own bytes: the file is kept.
+        CHECK(run.events_named("file_received").size() == 2);
+        CHECK(adl::test::fake_text(rig.rig.loader_host, "/dl/DNLD_DATA_HNPFMS_L_1/A.BIN") == "content of A.BIN");
+        CHECK(adl::test::fake_text(rig.rig.loader_host, "/dl/DNLD_DATA_HNPFMS_L_1/B.BIN") == "content of B.BIN");
+        // The notice of the engine is in the log, and the last line says how it ended.
+        std::vector<std::string> lines;
+        for (const Json& log : run.events_named("log"))
+        {
+            lines.push_back(log.at("text").text);
+        }
+        CHECK(has_event(lines, "checksum did not match: A.BIN"));
+        CHECK(lines.back() == "Finished: completed, 2 file(s) with a wrong checksum.");
+    }
+    SECTION("with the files picked from the target's list")
+    {
+        CommandRig rig(plan);
+        const CommandRun run = download(rig, {"--pick", "B.BIN"});
+        CHECK(run.exit_code == 1);
+        const Json finished = run.finished();
+        CHECK(finished.at("reason").text == "checksum_mismatch");
+        CHECK(finished.at("detail").text ==
+              "Received 1 file(s). The checksum of 1 file(s) did not match: B.BIN. The files were kept.");
+        CHECK(adl::test::fake_text(rig.rig.loader_host, "/dl/DNLD_DATA_HNPFMS_L_1/B.BIN") == "content of B.BIN");
+    }
+    SECTION("a file that is missing is the more important thing to say, and the detail still names the others")
+    {
+        CommandRig rig(plan);
+        const CommandRun run = download(rig, {"--file", "A.BIN", "--file", "NOT-HELD.BIN"});
+        CHECK(run.exit_code == 1);
+        const Json finished = run.finished();
+        CHECK(finished.at("reason").text == "missing_files");
+        CHECK(finished.at("detail").text == "Received 1 of 2 requested file(s). The checksum of 1 file(s) did not "
+                                            "match: A.BIN. The files were kept.");
+    }
+    SECTION("a record says the same")
+    {
+        CommandRig rig(plan);
+        const CommandRun run = download(rig, {"--file", "A.BIN", "--record", "/rec.json"});
+        CHECK(run.exit_code == 1);
+        const std::string text = adl::test::fake_text(rig.rig.loader_host, "/rec.json");
+        CHECK(text.find("\"reason\": \"checksum_mismatch\"") != std::string::npos);
+        CHECK(text.find("\"result\": \"failed\"") != std::string::npos);
+        CHECK(text.find("checksum did not match: A.BIN") != std::string::npos);
+    }
+}
+
+TEST_CASE("a download in which every check value matches, or none is given, completes",
+          "[load][integration][download][checksum]")
+{
+    SimPlan plan = holding({"A.BIN"});
+    SECTION("matching")
+    {
+        CommandRig rig(plan);
+        CHECK(download(rig, {"--file", "A.BIN"}).exit_code == 0);
+    }
+    SECTION("none given")
+    {
+        plan.checksum = adl::test::ChecksumMode::none;
+        CommandRig rig(plan);
+        const CommandRun run = download(rig, {"--file", "A.BIN"});
+        CHECK(run.exit_code == 0);
+        CHECK(run.finished().at("reason").text == "completed");
+    }
+}
+
 TEST_CASE("a download that received nothing leaves no folder, and says so", "[load][integration][download]")
 {
     SECTION("the target holds none of what was asked")

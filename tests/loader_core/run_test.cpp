@@ -8,6 +8,7 @@
 #include "adl/loader_core/gate.hpp"
 #include "adl/loader_core/media_source.hpp"
 #include "adl/loader_core/operation_plan.hpp"
+#include "adl/loader_core/recorder.hpp"
 #include "adl/loader_core/run.hpp"
 #include "bytes.hpp"
 #include "faulty_host.hpp"
@@ -334,6 +335,77 @@ TEST_CASE("a media defined download keeps its folder, and is short when the targ
     }
 }
 
+TEST_CASE("a download whose check value does not match is checksum_mismatch, and the files are kept",
+          "[loader_core][run][checksum]")
+{
+    SECTION("every file came")
+    {
+        SimPlan target_plan = with_files({"A.BIN", "B.BIN"});
+        target_plan.checksum = adl::test::ChecksumMode::wrong;
+        Rig rig(target_plan);
+        const std::string folder = make_folder(rig);
+        adl::arinc615a::DirectoryFileSink sink(rig.loader_host.files(), folder);
+        const auto plan = OperationPlan::download_media(std::vector<std::string>{"A.BIN", "B.BIN"});
+        REQUIRE(plan.has_value());
+        RunServices services;
+        services.listener = &rig.recorder;
+        services.download_sink = &sink;
+        services.download_folder = folder;
+
+        const OperationResult result = run_operation(rig.loader_host, target_of(), plan->operation(), services);
+        CHECK_FALSE(result.success());
+        CHECK(result.reason == Reason::checksum_mismatch);
+        CHECK(to_string(result.reason) == "checksum_mismatch");
+        // The engine ended as it does for a download that went well: the target said it finished.
+        CHECK(result.outcome.code == OutcomeCode::completed);
+        CHECK(result.outcome.files_received == 2);
+        CHECK(result.outcome.checksum_mismatches == 2);
+        CHECK_FALSE(result.missing_files);
+        CHECK(result.download_folder == folder);
+        CHECK(rig.loader_host.fake_files().get(folder + "/A.BIN").has_value());
+        CHECK(rig.loader_host.fake_files().get(folder + "/B.BIN").has_value());
+    }
+
+    SECTION("a file short as well is missing_files, which is the one to say first")
+    {
+        SimPlan target_plan = with_files({"A.BIN"});
+        target_plan.checksum = adl::test::ChecksumMode::wrong;
+        Rig rig(target_plan);
+        const std::string folder = make_folder(rig);
+        adl::arinc615a::DirectoryFileSink sink(rig.loader_host.files(), folder);
+        const auto plan = OperationPlan::download_media(std::vector<std::string>{"A.BIN", "D.BIN"});
+        REQUIRE(plan.has_value());
+        RunServices services;
+        services.listener = &rig.recorder;
+        services.download_sink = &sink;
+        services.download_folder = folder;
+
+        const OperationResult result = run_operation(rig.loader_host, target_of(), plan->operation(), services);
+        CHECK(result.reason == Reason::missing_files);
+        CHECK(result.outcome.checksum_mismatches == 1);
+    }
+
+    SECTION("the recorder names the files")
+    {
+        SimPlan target_plan = with_files({"A.BIN", "B.BIN"});
+        target_plan.checksum = adl::test::ChecksumMode::wrong;
+        Rig rig(target_plan);
+        const std::string folder = make_folder(rig);
+        adl::arinc615a::DirectoryFileSink sink(rig.loader_host.files(), folder);
+        const auto plan = OperationPlan::download_media(std::vector<std::string>{"A.BIN", "B.BIN"});
+        REQUIRE(plan.has_value());
+        OperationRecorder recorder(adl::arinc615a::OperationKind::download_media, "10.0.0.2", "HNPFMS_L",
+                                   wall_clock_of(rig.loader_host.clock()));
+        RunServices services;
+        services.listener = &recorder;
+        services.download_sink = &sink;
+        services.download_folder = folder;
+
+        static_cast<void>(run_operation(rig.loader_host, target_of(), plan->operation(), services));
+        CHECK(recorder.checksum_mismatch_files() == std::vector<std::string>{"A.BIN", "B.BIN"});
+    }
+}
+
 TEST_CASE("an operator defined download brings back the files chosen, and none cancels it", "[loader_core][run]")
 {
     const OperationPlan plan = OperationPlan::download_operator();
@@ -570,6 +642,7 @@ TEST_CASE("the reasons have the words a command prints", "[loader_core][run]")
     CHECK(to_string(Reason::target_aborted) == "target_aborted");
     CHECK(to_string(Reason::load_failed) == "load_failed");
     CHECK(to_string(Reason::missing_files) == "missing_files");
+    CHECK(to_string(Reason::checksum_mismatch) == "checksum_mismatch");
     CHECK(to_string(Reason::protocol_error) == "protocol_error");
     CHECK(to_string(Reason::aborted) == "aborted");
     CHECK(to_string(Reason::media_set_changed) == "media_set_changed");
