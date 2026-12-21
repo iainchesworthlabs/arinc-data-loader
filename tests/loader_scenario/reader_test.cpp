@@ -531,6 +531,14 @@ TEST_CASE("what the writer writes is read back as the same scenario", "[loader_s
             step.fault.max_milliseconds = 50;
             step.per_mille = 300;
         });
+    add(Action::delay,
+        [](Step& step)
+        {
+            // A range of 0 to 0 is no draw, and "ms" cannot say 0: it goes out as the range it came in as.
+            step.fault.milliseconds = 0;
+            step.fault.min_milliseconds = 0;
+            step.fault.max_milliseconds = 0;
+        });
     add(Action::reorder, [](Step& step) { step.fault.milliseconds = 250; });
     add(Action::corrupt,
         [](Step& step)
