@@ -381,6 +381,42 @@ TEST_CASE("a wrong checksum is reported and the file is kept all the same",
                               [](ChecksumVerdict v) { return v == ChecksumVerdict::mismatched; }));
 }
 
+TEST_CASE("a checksum of an algorithm the loader does not know is told, and the file is kept",
+          "[engine][operation][download][checksum]")
+{
+    SimPlan plan;
+    plan.files = three_files();
+    plan.checksum = ChecksumMode::unknown_algorithm;
+    plan.unknown_checksum_algorithm = 42;
+    Rig rig(plan);
+    std::vector<FileRequest> storage;
+    const auto outcome = rig.run(MediaDownloadOperation{request_for(plan.files, storage)});
+    REQUIRE(outcome);
+    // The loader cannot check the files, and says so. It does not fail the transfer or the operation, and it
+    // does not count a mismatch: nothing was compared.
+    CHECK(outcome->code == OutcomeCode::completed);
+    CHECK(outcome->files_received == 3);
+    CHECK(outcome->checksum_mismatches == 0);
+    CHECK(rig.recorder.count(Notice::checksum_unsupported) == 3);
+    CHECK(rig.recorder.count(Notice::checksum_mismatch) == 0);
+    for (const auto& record : rig.recorder.notices)
+    {
+        if (record.notice == Notice::checksum_unsupported)
+        {
+            CAPTURE(record.subject);
+            CHECK(record.value == 42); // the algorithm's number, so the notice can name it
+        }
+    }
+    for (const DownloadItem& file : plan.files)
+    {
+        CAPTURE(file.name);
+        REQUIRE(rig.sink.files.contains(file.name));
+        CHECK(rig.sink.files.at(file.name) == file.content);
+    }
+    CHECK(std::ranges::all_of(rig.recorder.received_checksums,
+                              [](ChecksumVerdict v) { return v == ChecksumVerdict::unsupported; }));
+}
+
 TEST_CASE("a file with no checksum has none to check", "[engine][operation][download][checksum]")
 {
     SimPlan plan;

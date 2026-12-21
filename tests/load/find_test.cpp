@@ -73,6 +73,10 @@ public:
     {
         return inner_.ipc();
     }
+    adl::platform::Processes& processes() noexcept override
+    {
+        return inner_.processes();
+    }
 
 private:
     class Network final : public adl::platform::Network

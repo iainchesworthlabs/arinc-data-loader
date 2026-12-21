@@ -15,7 +15,7 @@ Green Hills is the vendor, INTEGRITY the operating system, MULTI (with `ccppc`,
 | Platform | Status | What that means |
 | --- | --- | --- |
 | `ghs508` (INTEGRITY 5.0.8) | **unbuilt** | The port is written on the shared `posix/` sources plus a small INTEGRITY delta. No GHS toolchain or INTEGRITY 5.0.8 headers were available when it was written, so it has never been compiled |
-| `ghs178b` (INTEGRITY-178B) | **unbuilt** | A native port written against the supplied tree's application API, following the timing pattern of the vendor's own ARINC 615A module. Two interfaces say `unsupported` on purpose: `Threading::spawn` and the whole `FileSystem` (see below). Never compiled |
+| `ghs178b` (INTEGRITY-178B) | **unbuilt** | A native port written against the supplied tree's application API, following the timing pattern of the vendor's own ARINC 615A module. Three interfaces say `unsupported` on purpose: `Threading::spawn`, the whole `FileSystem` and `Processes::start` (see below). Never compiled |
 
 Neither is a desktop: no Qt, no installers, and the tests are not built for
 them (`ADL_BUILD_TESTS=OFF`). The selector refuses both until
@@ -102,6 +102,12 @@ shape that is not POSIX. That module is the evidence the port builds on:
 
 The two deliberate `unsupported`s (spawning a thread, and files) are the parts
 a product has to supply: the tree declares no API for them, so the port says `unsupported` and does not pretend.
+
+`Processes::start` (starting another program, `process.hpp`) is `unsupported` on both ports as well. The 178B image is
+fixed when it is built, and the port holds an `UnsupportedProcesses` (`unsupported_processes.hpp`). INTEGRITY 5.0.8 is
+POSIX, but this project assumes it has no `fork` (its programs are part of the image). The assumption was not checked
+against the headers. The fragment of `ghs508` names `posix/process_unsupported.cpp` in place of
+`posix/process_posix.cpp`. The tests of processes warn and return on both.
 
 ## The shape
 
@@ -191,6 +197,7 @@ The port:
 | `FileSystem` | Every method returns `unsupported`. The tree declares no application file API (`fcntl.h` has `open`/`creat`/`fcntl` and nothing else); a product supplies the storage adapter the design doc describes for targets without one |
 | `Network` | `ipflite`: non-blocking `recvfrom` + `select` for the waits, `socket_close`, `getsockname`; `wait_readable` is one `select` over the sockets. Broadcast and port reuse cannot be asked of the stack (the header declares no `SO_BROADCAST`/`SO_REUSEADDR`), which is commented at each place it matters |
 | `Ipc` | `detail::RingIpc` over the native semaphores |
+| `Processes` | `UnsupportedProcesses`: `start` returns `unsupported`. The image is fixed when it is built |
 | `paths` | Empty, as on 5.0.8 |
 
 The port is a working skeleton of everything the interfaces need except those

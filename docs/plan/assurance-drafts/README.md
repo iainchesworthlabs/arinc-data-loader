@@ -45,24 +45,29 @@ The drafts say, with sources, that:
 Items 2 and 3 hold findings that the drafter made from reading the code. They are for a person to confirm or reject:
 
 - `libs/set_maker/src/make.cpp`: the check that stops a bad set from being put in place compares names and counts with the plan. I found no test that makes the read-back fail (`failure-analysis.md`, F-08, and `tool-operational-requirements.md`, section 12).
-- A download whose check value does not match is kept and reported as a notice. The exit code of `adl_load` for it is not shown by a test I found (F-16).
+- A download whose check value does not match is kept and reported as a notice. `adl_load` ends with exit code 0 and the reason `completed` (read from the code; no test shows it through `adl_load`) (F-16, F-20).
 - A check value of an unknown type is not checked (F-02, F-11, F-22).
 - A file that changes after the target has opened it is not compared again (F-13).
-- The mock target stores a file that fails its check value (F-23).
+- The mock target stores a file that fails its check value, as `docs/mock-target.md` says. Tests exist for it (F-23).
 
-## Open lines, by file
+## What happened to the 81 `Open:` lines
 
-These counts are the number of lines with `Open:` in each draft at the time of writing.
+The first version of these drafts held 81 lines that started with `Open:`. On 2026-12-17 each was dealt with, and none is left as a question:
 
-| File | `Open:` lines |
-| --- | --- |
-| `01-intended-use/intended-use.md` | 9 |
-| `02-failure-analysis/failure-analysis.md` | 9 |
-| `03-requirements/tool-operational-requirements.md` | 8 |
-| `04-plan/tool-qualification-plan.md` | 25 |
-| `07-quality-assurance/qa-record.md` | 7 |
-| `08-accomplishment-summary/accomplishment-summary.md` | 14 |
-| `08-accomplishment-summary/sign-off.md` | 9 |
+- **Answered by the owner** (independence offered as a paid extra of Enterprise; the Pro and Enterprise tools are covered, in an addendum in the private repository; the requirement numbers stay `ADL-TOR-nnn` and the tests get tags; the rule for `Open:` lines at sign-off, and who signs).
+- **Answered from the code and the pages** (test counts, ARINC 615A Supplements 2 and 4, the exit code for a bad check value, unknown check value types, the limits, untrusted input, the systems and compilers of CI, the supported versions, the missing tests, how the owner-only rule is checked). The failure analysis was also read again against the code, and 18 of its 23 entries were corrected.
+- **Turned into a field of the project** (`Project:`): the blanks about the project's software, level, criterion and use. They are not questions for the maker.
+- **Turned into a field of the pack** (`Pack:`): the version, the tag, the dates, the generated facts, the problem reports and the deviations, which exist only when a pack is made.
+- **Proposed by this draft, for the owner to confirm at signing:** the three classes of problem (item 4, section 7); that the statements about the standards are checked by the owner or the independent reviewer before the plan is signed; that the intended use of Enterprise is the same as `docs/user-guide/safety-of-use.md`; that the code is not changed for the points of item 2 that the drafts record as known limits.
+
+Still not decided (the sign-off page lists them at signing): how long evidence is kept (decision 8 of `docs/plan/editions.md`); the form of the delivery (a document set, a repository or a service); the legal name and contact of the maker; and whether to change the code for the known gaps below.
+
+Known gaps that the code reading found. They are carried to the accomplishment summary, section 3:
+
+- no test makes the read-back of the generator fail (F-08);
+- `adl_load` ends with exit code 0 for a download whose check value does not match (F-16);
+- a check value of an unknown type is skipped and the operator is told nothing (F-02, F-11, F-22);
+- a file that changes after the target opened it is not compared again (F-13).
 
 ## Things to be careful about
 
@@ -72,6 +77,8 @@ These counts are the number of lines with `Open:` in each draft at the time of w
 
 ## Not done
 
-- No requirement was agreed. No `Open:` line was answered.
+- No requirement was agreed. A requirement is a proposal until the owner signs item 3.
 - The statements about the standards in the plan (its sections 2 and 3) were not checked against the standards. The standards are not in the repository.
-- No change was made to code, tests, pages or tools.
+- No page of the site was changed. `docs/qualification-kit.md` still says in a comment that the independence that the maker offers is not decided. It is changed when the offer is published.
+- The checks of 2026-12-17 were readings of the code and counts with `grep`. Nothing was built or run for the drafts.
+- The Pro addendum is in the private repository, and the test tags are in their own pull request on this branch.

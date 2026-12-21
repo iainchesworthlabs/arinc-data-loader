@@ -35,6 +35,7 @@ add_executable(adl_unit_tests
     unit/portable_name_test.cpp
     unit/part_number_test.cpp
     unit/paths_test.cpp
+    unit/process_rules_test.cpp
     unit/protocol_files_test.cpp
     unit/public_api_test.cpp
     unit/robustness_test.cpp
@@ -104,6 +105,7 @@ endif()
 add_library(adl_fake_platform STATIC
     fake/fake_host.cpp
     fake/fake_network.cpp
+    fake/fake_processes.cpp
     fake/fake_storage.cpp
     fake/fake_threading.cpp
     fake/fake_world.cpp)
@@ -428,8 +430,10 @@ add_executable(adl_platform_tests
     conformance/clock_memory_test.cpp
     conformance/files_test.cpp
     conformance/network_test.cpp
+    conformance/process_test.cpp
     conformance/threads_ipc_test.cpp
     unit/fake_platform_test.cpp
+    unit/fake_process_test.cpp
     unit/memory_test.cpp
     unit/platform_types_test.cpp)
 
@@ -437,9 +441,16 @@ target_include_directories(adl_platform_tests PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/support"
     "${CMAKE_CURRENT_SOURCE_DIR}/conformance")
 
+# The program that the process tests start (tests/process_child), which is built first and found by its path.
+add_subdirectory(process_child)
+add_dependencies(adl_platform_tests adl_process_child)
+target_compile_definitions(adl_platform_tests PRIVATE
+    "ADL_PROCESS_CHILD_PROGRAM=\"$<TARGET_FILE:adl_process_child>\"")
+
 target_link_libraries(adl_platform_tests
     PRIVATE
         adl_fake_platform
+        adl::licence_platform
         adl::platform
         adl::warnings
         adl::sanitizers
@@ -450,7 +461,12 @@ adl_deploy_sanitizer_runtime(adl_platform_tests)
 
 # The contract checks run against the real host as well as the fake, so the program is both a
 # unit suite (the fake and the portable types) and an integration suite (the real host).
-catch_discover_tests(adl_platform_tests PROPERTIES LABELS "unit;integration")
+# ADL_PROCESS_TEST_VALUE is a variable that the process tests ask the child to read back (the environment is the
+# caller's own).
+catch_discover_tests(adl_platform_tests
+    PROPERTIES
+        LABELS "unit;integration"
+        ENVIRONMENT "ADL_PROCESS_TEST_VALUE=a value with spaces and a = sign")
 
 # Every platform fragment satisfies the platform contract, on whichever host
 # this runs (a build only includes the one fragment for its own platform).

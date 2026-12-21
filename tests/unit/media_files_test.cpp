@@ -444,6 +444,19 @@ TEST_CASE("the list files are checked against the recommendations", "[media-file
         CHECK(mentions(findings, "3.2.3.2.18"));
         CHECK(mentions(findings, "3.2.3.2.19"));
     }
+    SECTION("a check value of a type the library cannot calculate, in an entry and on FILES.LUM itself")
+    {
+        auto files = sample_files();
+        files.files[0].check_value = CheckValue{static_cast<CheckValueType>(77), {std::byte{1}, std::byte{2}}};
+        files.check_value = CheckValue{static_cast<CheckValueType>(5 + 1), {std::byte{3}, std::byte{4}}};
+        const auto findings = check_files_list(files);
+        const std::string tail = ", which this program cannot calculate, so it is not checked";
+        REQUIRE(findings.size() == 2);
+        CHECK(findings[0].clause == "5.1");
+        CHECK(findings[0].message ==
+              "the check value of the file " + files.files[0].file_name + " in FILES.LUM is of type 77" + tail);
+        CHECK(findings[1].message == "the check value of FILES.LUM is of type 6" + tail);
+    }
     SECTION("a batch with a bad name and member")
     {
         auto batches = sample_batches();

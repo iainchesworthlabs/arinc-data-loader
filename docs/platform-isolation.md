@@ -20,7 +20,7 @@ This is a rule for every contributor. A check enforces the rule (see
 libs/platform/
   interfaces/adl/platform/   what the program needs from a platform: one header each
     paths.hpp, arguments.hpp, host.hpp, files.hpp, memory.hpp, threads.hpp, time.hpp,
-    network.hpp, ipc.hpp, error.hpp, owned.hpp, ring_ipc.hpp
+    network.hpp, ipc.hpp, process.hpp, error.hpp, owned.hpp, ring_ipc.hpp, unsupported_processes.hpp
   windows/ linux/ macos/     the platform's own files and its platform.cmake (Linux and macOS
                              take the rest of their implementations from posix/)
   qnx/                       QNX Neutrino, on the shared posix/ sources
@@ -148,7 +148,7 @@ The tree already has these cases:
 | The path of the running executable | `interfaces/adl/platform/paths.hpp`, with `windows/paths_windows.cpp`, `linux/paths_linux.cpp` and `macos/paths_macos.cpp` |
 | The computer's name, the folder for a user's data, the folder for an administrator's files | The same `paths.hpp` and `paths_<name>.cpp` files. Windows asks for its known folders. Linux and macOS share `posix/locations_posix.cpp` (the host name and the home directory). They apply the rules in `detail/data_locations.hpp`, which read no environment and are tested on every host |
 | The arguments of a command-line program as UTF-8, and a path made from UTF-8 text. On Windows, `main` gets the arguments in the system's code page, which loses a character that it has no letter for | `interfaces/adl/platform/arguments.hpp` (`arguments`, `path_from_utf8`). Windows reads the wide command line in `windows/arguments_windows.cpp`. Every other platform names `detail/arguments_passthrough.cpp`, which returns `argv` as it is. `detail/command_line.hpp` has the split of a command line and the conversions between UTF-8 and UTF-16. It reads no system state and is tested on every host. A program's `main` takes its arguments from `arguments` ([architecture](architecture.md#command-line-programs)) |
-| Sockets, files, threads, a clock, memory, queues | The interfaces in `interfaces/adl/platform/`, one implementation per platform ([platform abstraction](platform-abstraction.md)) |
+| Sockets, files, threads, a clock, memory, queues, other programs | The interfaces in `interfaces/adl/platform/`, one implementation per platform ([platform abstraction](platform-abstraction.md)) |
 | `MSG_NOSIGNAL` on one system, a different condition-variable wait on another | A function in `posix/posix_os.hpp`, defined once per system in `linux/os_linux.cpp` or `macos/os_macos.cpp` |
 | An RTOS target that CMake has no name for | `-DADL_TARGET_PLATFORM=<name>`, read only by `cmake/Platform.cmake` |
 | A program with no console window on Windows, a bundle on macOS | The `adl_platform_configure_app` hook in each fragment |

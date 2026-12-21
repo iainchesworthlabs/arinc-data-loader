@@ -28,9 +28,13 @@ A signature on this page does not mean:
 
 The pack as a whole also has a signature. It is made with a key, and it shows that the files of the pack have not changed since they were signed (`docs/qualification-kit.md`, "Who does what"). That signature is not a review of what the files say.
 
-Open: Who may sign each item? The plan says that the owner decides who signs the accomplishment summary. It says nothing about the other items (`docs/plan/assurance-data-pack.md`, section 9, decision 2).
+Who may sign each item. The owner decided on 2026-12-17 (answering decision 2 of `docs/plan/assurance-data-pack.md`, section 9):
 
-Open: Does the owner want a rule that nobody signs while an `Open:` line of the item is unanswered? The drafts have `Open:` lines. This draft proposes the rule and does not apply it.
+- The owner signs items 1 to 4 and item 6 as the writer and as the owner.
+- A person who has not written an item signs it as its reviewer. Item 5 and the pack are signed by a person who does quality assurance and who did not do the work. Each of these people is named when a pack is made, and is either the project's own reviewer or the reviewer of the maker's paid independent review (section 3).
+- The owner may sign as reviewer of an item that the owner wrote only if the column "Independent of the writer?" says "no".
+
+The rule for `Open:` lines. The owner decided on 2026-12-17: nobody signs an item while an `Open:` line of that item is unanswered, unless the line is written in section 4 and carried to the accomplishment summary (`accomplishment-summary.md`, section 4, "The open points of the drafts"). A line that the project fills in for its own use (the project's software level, for example) is a blank in the plan and not an `Open:` line.
 
 ## 2. Signatures
 
@@ -48,10 +52,12 @@ Open: Does the owner want a rule that nobody signs while an `Open:` line of the 
 
 | Role | Signs | Who |
 | --- | --- | --- |
-| Writer of an item | The item they wrote | Open: who |
-| Reviewer of an item | The item they reviewed | Open: who |
-| Quality assurance | Item 5, and the pack | Open: who |
-| Owner | Item 6, and the release of the pack | Open: the person |
+| Writer of an item | The item they wrote | The owner, for items 1 to 4 and 6 |
+| Reviewer of an item | The item they reviewed | A person other than the writer, named when the pack is made: the project's reviewer, or the reviewer of the maker's paid independent review |
+| Quality assurance | Item 5, and the pack | A person other than the one who did the work, named when the pack is made. The same two sources as for the reviewer |
+| Owner | Item 6, and the release of the pack | The owner of the repository (`AGENTS.md`: secrets, tags, releases and repository settings are the owner's) |
+
+The maker offers independent review as a paid extra of the Enterprise edition. No reviewer is named in the repository and no price is set. Until a pack names an independent reviewer and the signature line says so, none of the reviews on this page is independent.
 
 ## 4. Points that stay open at signing
 

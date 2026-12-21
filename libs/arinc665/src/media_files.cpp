@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "adl/arinc665/media_files.hpp"
 
+#include "adl/arinc665/integrity_checker.hpp"
 #include "adl/arinc665/naming.hpp"
 #include "wire.hpp"
 
@@ -32,6 +33,18 @@ void add(Findings& findings, std::string clause, std::string message)
 void append(Findings& findings, Findings more)
 {
     findings.insert(findings.end(), std::make_move_iterator(more.begin()), std::make_move_iterator(more.end()));
+}
+
+// A check value of a type this library cannot calculate is read and kept, and nothing compares it with the bytes.
+// The finding says so, so that the check is not taken for done.
+void check_calculable(Findings& findings, const OptionalCheckValue& value, const std::string& what)
+{
+    if (value && !IntegrityChecker::make(value->type))
+    {
+        add(findings, "5.1",
+            "the check value of " + what + " is of type " + std::to_string(static_cast<unsigned>(value->type)) +
+                ", which this program cannot calculate, so it is not checked");
+    }
 }
 
 bool identity_is_valid(const MediaSetIdentity& identity)
@@ -460,7 +473,9 @@ Findings check_files_list(const FilesList& list)
         {
             add(findings, "3.2.3.2.13", "FILES.LUM lists itself");
         }
+        check_calculable(findings, file.check_value, "the file " + file.file_name + " in FILES.LUM");
     }
+    check_calculable(findings, list.check_value, "FILES.LUM");
     return findings;
 }
 

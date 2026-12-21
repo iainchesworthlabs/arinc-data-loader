@@ -382,4 +382,33 @@ TEST_CASE("a load's header file is checked against the recommendations", "[heade
         CHECK(mentions(findings, "2.2.1"));
         CHECK(mentions(findings, "2.2.3.1.36"));
     }
+    SECTION("a check value of a type the library cannot calculate is named, and nothing else is")
+    {
+        auto header = adl::test::sample_load().header;
+        header.data_files[0].check_value = CheckValue{static_cast<CheckValueType>(77), {std::byte{1}, std::byte{2}}};
+        header.support_files[0].check_value = CheckValue{CheckValueType::none, {std::byte{1}, std::byte{2}}};
+        header.load_check_value = CheckValue{static_cast<CheckValueType>(9), {std::byte{3}, std::byte{4}}};
+
+        const auto findings = check_header_file(header);
+        const std::string tail = ", which this program cannot calculate, so it is not checked";
+        REQUIRE(findings.size() == 4); // the odd-length data file of the sample, and these three
+        CHECK(findings[0].clause == "5.1");
+        CHECK(findings[0].message ==
+              "the check value of the data file " + header.data_files[0].file_name + " is of type 77" + tail);
+        CHECK(findings[2].message ==
+              "the check value of the support file " + header.support_files[0].file_name + " is of type 0" + tail);
+        CHECK(findings[3].clause == "5.1");
+        CHECK(findings[3].message == "the check value of the load is of type 9" + tail);
+    }
+    SECTION("every type it can calculate is left alone")
+    {
+        auto header = adl::test::sample_load().header;
+        for (const auto type : {CheckValueType::crc8, CheckValueType::crc16, CheckValueType::crc32, CheckValueType::md5,
+                                CheckValueType::sha1})
+        {
+            header.data_files[0].check_value = CheckValue{type, std::vector<std::byte>(check_value_length(type))};
+            header.load_check_value = header.data_files[0].check_value;
+            CHECK(check_header_file(header).size() == 1); // the odd-length data file of the sample
+        }
+    }
 }

@@ -171,6 +171,77 @@ TEST_CASE("a file changed after the set was checked is found and refused", "[loa
     CHECK(index->changed_file(files) == std::optional<std::string>{"DATA.BIN (member 2, \\)"});
 }
 
+TEST_CASE("a file that changes after the target opened it is found when its transfer ends",
+          "[loader_core][media_source]")
+{
+    const auto members = sample_members();
+    const auto index = MediaSetIndex::make("/set", sample_list(), members);
+    REQUIRE(index.has_value());
+
+    SECTION("a file that is as it was checked leaves nothing to say")
+    {
+        adl::fake::MemoryFileSystem files;
+        put_sample_files(files);
+        MediaTreeSource source(files, *index);
+        const auto file = source.open("DATA.BIN", crc16_option(0x1111));
+        REQUIRE(file.has_value());
+        static_cast<void>(read_all(source, *file));
+        source.close(file->handle);
+        CHECK_FALSE(source.changed_file().has_value());
+    }
+    SECTION("a file written to after it was opened")
+    {
+        adl::fake::MemoryFileSystem files;
+        put_sample_files(files);
+        MediaTreeSource source(files, *index);
+        const auto file = source.open("DATA.BIN", crc16_option(0x1111));
+        REQUIRE(file.has_value());
+        static_cast<void>(read_all(source, *file));
+        files.put("/set/member_001/LOAD/A/DATA.BIN", "edited after it was opened");
+        CHECK_FALSE(source.changed_file().has_value()); // nothing is looked at before the transfer ends
+        source.close(file->handle);
+        REQUIRE(source.changed_file().has_value());
+        CHECK(*source.changed_file() == "DATA.BIN (member 1, \\LOAD\\A\\)");
+    }
+    SECTION("a file taken away after it was opened")
+    {
+        adl::fake::MemoryFileSystem files;
+        put_sample_files(files);
+        MediaTreeSource source(files, *index);
+        const auto file = source.open("DATA.BIN", crc16_option(0x3333));
+        REQUIRE(file.has_value());
+        CHECK(files.remove("/set/member_002/DATA.BIN").has_value());
+        source.close(file->handle);
+        REQUIRE(source.changed_file().has_value());
+        CHECK(*source.changed_file() == "DATA.BIN (member 2, \\)");
+    }
+    SECTION("the first change is the one kept")
+    {
+        adl::fake::MemoryFileSystem files;
+        put_sample_files(files);
+        MediaTreeSource source(files, *index);
+        const auto first = source.open("DATA.BIN", crc16_option(0x1111));
+        const auto second = source.open("DATA.BIN", crc16_option(0x3333));
+        REQUIRE(first.has_value());
+        REQUIRE(second.has_value());
+        files.put("/set/member_002/DATA.BIN", "changed first");
+        files.put("/set/member_001/LOAD/A/DATA.BIN", "changed second");
+        source.close(second->handle);
+        source.close(first->handle);
+        REQUIRE(source.changed_file().has_value());
+        CHECK(*source.changed_file() == "DATA.BIN (member 2, \\)");
+    }
+    SECTION("a handle that is not open is closed without a word")
+    {
+        adl::fake::MemoryFileSystem files;
+        put_sample_files(files);
+        MediaTreeSource source(files, *index);
+        source.close(3);
+        source.close(1000);
+        CHECK_FALSE(source.changed_file().has_value());
+    }
+}
+
 TEST_CASE("an index made from files that are not in the set is refused", "[loader_core][media_source]")
 {
     auto members = sample_members();

@@ -370,6 +370,37 @@ TEST_CASE("a media set that changes while it is being sent stops the upload, exi
     CHECK(rig.rig.target.log().files_read.empty());
 }
 
+TEST_CASE("a media set that changes after the target read a file is a change, exit code 3",
+          "[load][integration][upload]")
+{
+    const adl::test::SampleLoad load = adl::test::make_sample_load(2'000, 4);
+    SimPlan plan;
+    plan.loads = {load.item};
+    CommandRig rig(plan);
+    const InstalledMediaSet set(rig.rig.loader_host, load.members);
+
+    // The set is as it was checked when the program opened the header file for the target. The file is edited
+    // as its transfer ends: the program looks at it once more, and the next open of a file is that look.
+    adl::test::EditingHost host(rig.rig.loader_host);
+    const auto header =
+        std::ranges::find_if(set.files(), [](const std::string& path) { return path.ends_with("ACM47.LUH"); });
+    REQUIRE(header != set.files().end());
+    host.edit_after_opens(static_cast<unsigned>(set.files().size()) + 1, *header, "edited after it was sent");
+
+    const std::string path = set.path();
+    const CommandRun run = rig.run_on(host, {"upload", "--target", "10.0.0.2", "--position", "HNPFMS_L", "--media-set",
+                                             path, "--all-loads", "--json"});
+    INFO(run.out);
+    CHECK(run.exit_code == 3);
+    adl::test::check_stream(run);
+    const Json finished = run.finished();
+    CHECK(finished.at("result").text == "failed");
+    CHECK(finished.at("reason").text == "media_set_changed");
+    CHECK(finished.at("detail").text.starts_with("The media set changed after it was checked: ACM47.LUH"));
+    // The target had the file as it was when the program opened it: the program cannot take that back.
+    CHECK(std::ranges::find(rig.rig.target.log().files_read, "ACM47.LUH") != rig.rig.target.log().files_read.end());
+}
+
 TEST_CASE("a media set with no load, or with a part number that names two, cannot be chosen from",
           "[load][integration][upload]")
 {

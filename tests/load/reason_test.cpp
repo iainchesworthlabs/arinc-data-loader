@@ -29,6 +29,7 @@ const std::vector<Row> table{
     {Reason::target_aborted, "target_aborted", 1},
     {Reason::load_failed, "load_failed", 1},
     {Reason::missing_files, "missing_files", 1},
+    {Reason::checksum_mismatch, "checksum_mismatch", 1},
     {Reason::protocol_error, "protocol_error", 1},
     {Reason::aborted, "aborted", 1},
     {Reason::usage, "usage", 2},
@@ -59,9 +60,9 @@ TEST_CASE("every reason is the contract's word with the contract's exit code", "
 TEST_CASE("the reasons of an operation that ran are the same words", "[load][reason][ADL-TOR-093]")
 {
     using adl::loader_core::Reason;
-    for (const Reason reason :
-         {Reason::completed, Reason::target_refused, Reason::target_aborted, Reason::load_failed, Reason::missing_files,
-          Reason::protocol_error, Reason::aborted, Reason::media_set_changed, Reason::no_answer, Reason::local_error})
+    for (const Reason reason : {Reason::completed, Reason::target_refused, Reason::target_aborted, Reason::load_failed,
+                                Reason::missing_files, Reason::checksum_mismatch, Reason::protocol_error,
+                                Reason::aborted, Reason::media_set_changed, Reason::no_answer, Reason::local_error})
     {
         CAPTURE(to_string(reason));
         CHECK(to_string(adl::load::reason_of(reason)) == to_string(reason));

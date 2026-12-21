@@ -173,6 +173,7 @@ nav:
           - Run the mock target: user-guide/mock-target.md
       - Reference:
           - Your licence and edition: user-guide/licence.md
+          - Pro tools: user-guide/pro-tools.md
           - Quick reference: user-guide/quick-reference.md
           - Configuration reference: user-guide/configuration.md
           - Command line and exit codes: user-guide/command-line.md

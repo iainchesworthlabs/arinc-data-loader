@@ -133,7 +133,8 @@
   (`adl_load_licence`, on a desktop, over `adl::licence_platform::stamp_of`). A platform with no licence files gets a
   source that reads none.
 - **`libs/platform`** is the only place that knows which operating system this is. The program needs these things
-  from the system: files, memory, threads and priorities, a clock, UDP sockets and message queues. Each thing is a
+  from the system: files, memory, threads and priorities, a clock, UDP sockets, message queues and the means to start another
+  program (the window runs the Pro tools as programs, and asks one to stop). Each thing is a
   header in `libs/platform/interfaces/adl/platform/`, with one implementation for each platform beside it. A `Host`
   gathers the things, and the runner receives the `Host` (a real one from `make_host()`, or the fake in
   `tests/fake`).
@@ -266,13 +267,43 @@
   section 5.3 of the plan (`docs/plan/companion-seam.md`, which is not published), steps 1 to 5. It does this over bytes. The
   answer is a reason (`Reason`: `signature_missing`, `needs_newer_window`, `signature_invalid`, `key_withdrawn`,
   `manifest_invalid`, `wrong_system`, `files_differ`, and two more), with what was compared. `builtin_keys()` holds no key
-  of the purpose `companion`: the owner makes it. The test key `test-companion` is in `adl_licence_test_keys`.
-- **`libs/companion`** is the rest of the check, step 6, which needs files. `adl::companion::check_folder` reads
-  `companion.json` and `companion.sig` through `adl::platform::FileSystem`, hands the bytes to the library above, and then
-  compares every listed file with its size and SHA-512 and looks for a file that the list does not hold. `check_file` is the
-  same for one file, for the program that is about to start. The library is under the GPL alone, because it uses
-  `adl::platform`, on a desktop only, and it is not part of the installed `adl` package. Nothing yet links it: searching the
-  roots and starting a program are the next package of the plan.
+  of the purpose `companion`, and there will be none: the keys that sign companions are in a signed list
+  (`adl/licence/companion_keys.hpp`, namespace `adl::licence::companion_keys`), two files, `companion-keys.json` and
+  `companion-keys.sig`, with the purpose `companion-keys`. A key of the purpose `companion-root` signs the list, and
+  `builtin_root_keys()` holds those keys (`root-a` and `root-b`). The library reads and writes the list, its payload and
+  the file of the highest serial seen, and checks the two files over bytes (`check_key_list`). A key is added, rotated and
+  withdrawn by a new list, with no new release; only a root key needs a release. The answer of the check is a reason
+  (`list_missing`, `signature_missing`, `unreadable`, `needs_newer_window`, `signature_invalid`, `root_key_withdrawn`,
+  `list_invalid`, `rolled_back`). The test keys `test-companion` and `test-companion-root` are in `adl_licence_test_keys`.
+- **`libs/companion`** is the rest of the companion seam that needs files and programs, with no Qt. It is under the GPL
+  alone, because it uses `adl::platform`, on a desktop only, and it is not part of the installed `adl` package. Its parts:
+  - `folder.hpp`, step 6 of the check. `adl::companion::check_folder` reads `companion.json` and `companion.sig` through
+    `adl::platform::FileSystem`, hands the bytes to the library above, and then compares every listed file with its size
+    and SHA-512 and looks for a file that the list does not hold. `check_file` is the same for one file, for the program
+    that is about to start.
+  - `search.hpp`, where a window looks (`roots_for`, `search`, `offer_for`). The two roots are `companions` beside the
+    window's program and `companions` in the user's data folder, or `companions` in `ADL_SETTINGS_DIR` and nowhere else
+    when that is set. At most 16 folders are looked at, entries that start with a dot are skipped, and the same `id`
+    in a second root is `shadowed`. With no key of the purpose `companion` in the trust list nothing is searched, and
+    `search_without_keys` lists each companion folder as `keys_unavailable` for a window that has a root key and no valid list.
+  - `keylist.hpp`, where a window finds the list of signing keys and which list it uses (`key_list_places_for`,
+    `choose_key_list`, `remember_key_list`). The two places are a companion's folder and the user's data folder (the settings
+    folder with `ADL_SETTINGS_DIR`). The valid list with the highest serial is used, a list with a lower serial than the
+    highest seen (`companion-keys-seen.json`, written only by a window) is ignored, and every list that is not used has its
+    reason.
+  - `runner.hpp`, one call of a role (`Runner::run`) on the thread that calls it. It repeats steps 1 to 6, asks
+    `<tool> --version` once for each tool, hashes the program once more just before each start, starts it through
+    `adl::platform::Processes` with a fixed list of arguments (`commands.hpp`) in a working folder made for the call, reads
+    both streams with `lines.hpp` (a line is at most 1 MiB) and holds the output to the contract of `events.hpp`: the
+    first event is `started` with an `events` number the window knows, the last is `finished`, and its `exit_code` is the
+    program's. A report keeps the last 2,000 events and the first 64 KiB of standard error. `Runner::stop` asks the
+    program to stop, and a second call ends it. One call runs at a time. `summary.hpp` reads the keys that a window shows
+    from the events of `adl_records keep` and `audit`, and `adl_rig run`. `roles.hpp` has the roles, the exit codes of
+    the Pro tools and the `reason` words that a window has sentences for.
+  - `system.hpp`, made by CMake from the platform and the processor: which `system` a manifest has to name to be for
+    this build.
+
+  The loader's window links the library (`CompanionModel`, `apps/app/core`; [the application](app.md#the-pro-tools-and-the-record-of-an-operation)). The media set generator and the mock target do not.
 - **`libs/licence_platform`** is the part of the licence work that is this product's. It has the `Files` interface of
   the store, filled in with `adl::platform::FileSystem`. It also has the folders where ARINC Data Loader keeps its
   licences and its clock file. They are below the platform's user and machine folders, or below `ADL_SETTINGS_DIR`.
@@ -301,7 +332,8 @@
   A program of the tests, `adl_licence_test_program`, runs the same commands with the test key and a clock that the
   test sets. The build never installs it.
 - **`tools/licence`** is the owner's licence tool (`adl_licence_owner`). It makes a signing key, issues a licence file,
-  checks one, writes a revocation list and signs the manifest of a companion. It builds on `adl::licence`, `adl::licence_sign`, the test key and the
+  checks one, writes a revocation list, signs the manifest of a companion and writes, checks and signs the list of the keys that
+  sign companions. It builds on `adl::licence`, `adl::licence_sign`, the test key and the
   standard library, and on nothing else of this repository.
 
   The build makes it with the other tools and never installs it. A package check fails a release that holds it. Its

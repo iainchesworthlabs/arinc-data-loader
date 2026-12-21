@@ -28,6 +28,15 @@ constexpr signed_file::PublicKey rfc8032_test2_public{0x3d, 0x40, 0x17, 0xc3, 0x
                                                       0xa7, 0x4d, 0x1b, 0x7e, 0xbc, 0x9c, 0x98, 0x2c, 0xcf, 0x2e, 0xc4,
                                                       0x96, 0x8c, 0xc0, 0xcd, 0x55, 0xf1, 0x2a, 0xf4, 0x66, 0x0c};
 
+// THROWAWAY TEST KEY: RFC 8032, section 7.1, test 3. Published in the RFC.
+constexpr signing::Seed rfc8032_test3_seed{0xc5, 0xaa, 0x8d, 0xf4, 0x3f, 0x9f, 0x83, 0x7b, 0xed, 0xb7, 0x44,
+                                           0x2f, 0x31, 0xdc, 0xb7, 0xb1, 0x66, 0xd3, 0x85, 0x35, 0x07, 0x6f,
+                                           0x09, 0x4b, 0x85, 0xce, 0x3a, 0x2e, 0x0b, 0x44, 0x58, 0xf7};
+
+constexpr signed_file::PublicKey rfc8032_test3_public{0xfc, 0x51, 0xcd, 0x8e, 0x62, 0x18, 0xa1, 0xa3, 0x8d, 0xa4, 0x7e,
+                                                      0xd0, 0x02, 0x30, 0xf0, 0x58, 0x08, 0x16, 0xed, 0x13, 0xba, 0x33,
+                                                      0x03, 0xac, 0x5d, 0xeb, 0x91, 0x15, 0x48, 0x90, 0x80, 0x25};
+
 signed_file::TrustedKey make(std::string_view purpose)
 {
     signed_file::TrustedKey key;
@@ -43,6 +52,15 @@ signed_file::TrustedKey make_companion()
     key.key_id = std::string(companion_key_id);
     key.purpose = "companion";
     key.key = rfc8032_test2_public;
+    return key;
+}
+
+signed_file::TrustedKey make_companion_root()
+{
+    signed_file::TrustedKey key;
+    key.key_id = std::string(companion_root_key_id);
+    key.purpose = "companion-root";
+    key.key = rfc8032_test3_public;
     return key;
 }
 
@@ -67,6 +85,17 @@ signing::Seed companion_private_key()
 std::span<const signed_file::TrustedKey> companion_trusted()
 {
     static const std::array<signed_file::TrustedKey, 1> keys{make_companion()};
+    return keys;
+}
+
+signing::Seed companion_root_private_key()
+{
+    return rfc8032_test3_seed;
+}
+
+std::span<const signed_file::TrustedKey> companion_root_trusted()
+{
+    static const std::array<signed_file::TrustedKey, 1> keys{make_companion_root()};
     return keys;
 }
 

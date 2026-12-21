@@ -24,7 +24,13 @@ using adl::arinc615a::OutcomeCode;
     case OutcomeCode::completed:
         if (is_download)
         {
-            return missing_files || outcome.items_failed != 0 ? Reason::missing_files : Reason::completed;
+            if (missing_files || outcome.items_failed != 0)
+            {
+                return Reason::missing_files;
+            }
+            // The standard has the file kept and the transfer go on (5.3.2.3.8.5); that is not a reason to say the
+            // download went well. A file that is short is the more important thing to report, so it comes first.
+            return outcome.checksum_mismatches != 0 ? Reason::checksum_mismatch : Reason::completed;
         }
         return outcome.items_failed != 0 ? Reason::load_failed : Reason::completed;
     case OutcomeCode::denied:

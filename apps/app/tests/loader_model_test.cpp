@@ -18,6 +18,9 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QPointer>
 #include <QSemaphore>
 #include <QSettings>
@@ -278,6 +281,99 @@ void LoaderModelTest::information_reads_the_configuration()
 
     // The target saw exactly one request for its initialization file.
     QCOMPARE(rig.target.log().init_requests_at.size(), std::size_t{1});
+}
+
+void LoaderModelTest::an_operation_leaves_its_record_for_a_pro_tool_to_keep()
+{
+    adl::test::Rig rig;
+    LoaderModel model(rig_host(rig), settings_in());
+    model.setRecordContext(QStringLiteral("9.9.9"),
+                           []() -> std::optional<adl::loader_core::RecordedLicence>
+                           {
+                               adl::loader_core::RecordedLicence licence;
+                               licence.edition = "pro";
+                               licence.state = "valid";
+                               licence.number = "ADL-2026-000123";
+                               return licence;
+                           });
+    point_at_the_target(model);
+    QVERIFY(!model.hasRecord());
+    QSignalSpy ready(&model, &LoaderModel::recordReady);
+    model.readInformation();
+    QTRY_VERIFY_WITH_TIMEOUT(!model.busy(), 20000);
+    QTRY_VERIFY(model.hasRecord());
+    QCOMPARE(ready.count(), 1);
+    QCOMPARE(model.recordOperation(), QStringLiteral("information"));
+    QCOMPARE(model.recordTarget(), QStringLiteral("HNPFMS_L"));
+
+    // The record is the file `adl_load --record` writes, made by the same code.
+    const QJsonObject record = QJsonDocument::fromJson(model.recordText().toUtf8()).object();
+    QCOMPARE(record.value("kind").toString(), QStringLiteral("adl-operation-record"));
+    QCOMPARE(record.value("operation").toString(), QStringLiteral("information"));
+    QCOMPARE(record.value("target").toObject().value("address").toString(), QStringLiteral("10.0.0.2"));
+    QCOMPARE(record.value("target").toObject().value("position").toString(), QStringLiteral("HNPFMS_L"));
+    QCOMPARE(record.value("result").toString(), QStringLiteral("completed"));
+    QCOMPARE(record.value("reason").toString(), QStringLiteral("completed"));
+    QCOMPARE(record.value("program").toObject().value("name").toString(), QStringLiteral("adl_app"));
+    QCOMPARE(record.value("program").toObject().value("version").toString(), QStringLiteral("9.9.9"));
+    // What the target held is in it, and so is the licence the window ran under.
+    QVERIFY(model.recordText().contains(QStringLiteral("ACM47-1234-5678")));
+    const QJsonObject licence = record.value("licence").toObject();
+    QCOMPARE(licence.value("edition").toString(), QStringLiteral("pro"));
+    QCOMPARE(licence.value("number").toString(), QStringLiteral("ADL-2026-000123"));
+    QVERIFY(!record.value("log").toArray().isEmpty());
+
+    // The next operation takes it away, and makes its own.
+    QSignalSpy changed(&model, &LoaderModel::recordChanged);
+    model.readInformation();
+    QVERIFY(!model.hasRecord());
+    QTRY_VERIFY_WITH_TIMEOUT(!model.busy(), 20000);
+    QTRY_VERIFY(model.hasRecord());
+    QVERIFY(changed.count() >= 2);
+}
+
+void LoaderModelTest::no_licence_is_named_in_a_record_unless_the_window_gives_one()
+{
+    adl::test::Rig rig;
+    LoaderModel model(rig_host(rig), settings_in());
+    point_at_the_target(model);
+    model.readInformation();
+    QTRY_VERIFY_WITH_TIMEOUT(!model.busy(), 20000);
+    QTRY_VERIFY(model.hasRecord());
+    QVERIFY(QJsonDocument::fromJson(model.recordText().toUtf8()).object().value("licence").isNull());
+}
+
+void LoaderModelTest::a_pro_tool_that_holds_the_port_keeps_every_operation_from_starting()
+{
+    adl::test::Rig rig;
+    LoaderModel model(rig_host(rig), settings_in());
+    point_at_the_target(model);
+    QVERIFY(model.canReadInformation());
+    QSignalSpy changed(&model, &LoaderModel::externalBusyChanged);
+    model.setExternalBusy(true);
+    QCOMPARE(changed.count(), 1);
+    QVERIFY(model.externalBusy());
+    QVERIFY(!model.canReadInformation());
+    model.readInformation();
+    QVERIFY(!model.busy());
+    QVERIFY(!model.hasRecord());
+    model.setExternalBusy(true);
+    QCOMPARE(changed.count(), 1);
+    model.setExternalBusy(false);
+    QVERIFY(model.canReadInformation());
+    model.readInformation();
+    QVERIFY(model.busy());
+    QTRY_VERIFY_WITH_TIMEOUT(!model.busy(), 20000);
+}
+
+void LoaderModelTest::a_line_from_outside_the_engine_joins_the_log()
+{
+    adl::test::Rig rig;
+    LoaderModel model(rig_host(rig), settings_in());
+    model.addNote(QStringLiteral("Pro tool: licence: ends in 12 days"), 0);
+    model.addNote(QStringLiteral("not kept"), 9);
+    QVERIFY(log_contains(model, QStringLiteral("Pro tool: licence: ends in 12 days")));
+    QVERIFY(log_contains(model, QStringLiteral("not kept")));
 }
 
 void LoaderModelTest::find_lists_the_targets()

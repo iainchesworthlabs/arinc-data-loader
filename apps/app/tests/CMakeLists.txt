@@ -10,6 +10,7 @@ set(CMAKE_AUTOMOC ON)
 # The logic: addresses, models, and whole jobs through LoaderModel on the engine's thread.
 add_executable(adl_app_tests
     address_test.cpp
+    companion_model_test.cpp
     controls_test.cpp
     download_directory_test.cpp
     engine_worker_test.cpp
@@ -29,10 +30,13 @@ add_executable(adl_app_tests
 target_include_directories(adl_app_tests PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${PROJECT_SOURCE_DIR}/tests/support"
+    "${PROJECT_SOURCE_DIR}/tests/companion"
     "${PROJECT_SOURCE_DIR}/libs/ui/include")
 target_link_libraries(adl_app_tests
     PRIVATE
         adl::app_core
+        adl_fake_platform
+        adl::licence_test_keys
         adl_sim_target
         adl::arinc665
         adl::media_tree
@@ -58,10 +62,11 @@ adl_deploy_sanitizer_runtime(adl_app_tests)
 add_dependencies(adl_app_tests adl_app)
 
 # A test that hangs (a debug runtime's dialog waiting for an answer on a machine with a desktop,
-# a job that never ends) fails after two minutes instead of holding the run.
+# a job that never ends) fails after five minutes instead of holding the run. The Pro tools tests run scripted
+# programs on the fake clock, which costs real time on a loaded machine.
 add_test(NAME app.tests COMMAND adl_app_tests)
 set_tests_properties(app.tests PROPERTIES
-    TIMEOUT 120
+    TIMEOUT 300
     LABELS "unit")
 
 # The window: the same compiled QML module the application links (adl_app_qml), loaded offscreen

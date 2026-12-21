@@ -39,7 +39,7 @@ This draft does not say that the process was followed for a version. It cannot, 
 | Every message that the code shows, and every exit code, is in the user's guide | `docs/testing.md` | The test `docs.messages` (`tools/ci/check_messages.py`) |
 | A workflow's actions are pinned to a full commit hash | `AGENTS.md` | The Policy job |
 | A release is built, tested, packaged, signed and attested by the release workflow | `docs/releasing.md` | The release workflow |
-| Nothing changes the secrets, tags, releases or rulesets except the owner | `AGENTS.md` | By rule. Open: How is this checked? |
+| Nothing changes the secrets, tags, releases or rulesets except the owner | `AGENTS.md` | By rule, and in part by files. The rulesets are in the repository as files and the tag ruleset lets only an organisation admin or the release bot create a tag. `CODEOWNERS` has one line (`* @iainchesworth`) and enforces nothing, because `develop-protection` asks for 0 approvals and no code owner review. The rulesets are applied by `admin/apply.sh` of the separate repository `icl-common-infra`, so no test compares the files with the live settings. Workflows start with `permissions: {}`. The repository does not show who the organisation admins are or who holds the secrets. Nothing checks this rule. A quality assurance check lists the live settings and the admins (section 3) |
 
 ### Review
 
@@ -48,15 +48,15 @@ This draft does not say that the process was followed for a version. It cannot, 
 - `docs/user-guide/safety-of-use.md` says: no person independent of the author reviewed any part of the programs.
 - The repository has instructions for automated contributors (`AGENTS.md`). Commit messages and pull request text carry no attribution (`CONTRIBUTING.md`), so the repository does not record which change was written by an automated contributor.
 
-Open: Which parts of the code and the pages were written by an automated contributor? The repository does not say. A person who judges independence needs to know.
+The repository does not say which parts of the code and the pages an automated contributor wrote. A person who judges independence has to assume that any part may have been written or changed with one, and that the one maintainer is the owner of every change.
 
-Open: Does the owner count the merge queue and the required checks as quality assurance for this kit? The plan says that one maintainer cannot give independent review alone (`docs/plan/assurance-data-pack.md`, section 4).
+The owner decided on 2026-12-17 how to count the merge queue and the required checks. They are automated checks of the process rules above. They are not quality assurance for this kit, because the plan says that one maintainer cannot give independent review alone (`docs/plan/assurance-data-pack.md`, section 4). They are evidence that a rule was enforced, and a quality assurance check (section 3) may use them.
 
 ### Checks that ran on the public repository
 
 The checks of `ci.yml` and the nightly workflows are in `docs/ci.md` and `docs/static-analysis.md`. They are: Policy, the planner, `clang-format`, platform isolation, the documentation build, the build legs on Windows, Linux and macOS (with the sanitizers), coverage, workflow analysis, the dependency scan, a fuzz regression replay, and the nightly clang-tidy, MSVC Code Analysis, CodeQL and fuzzing. The records of these runs are the GitHub run logs. GitHub keeps them for as long as its settings allow (`docs/plan/assurance-data-pack.md`, section 4, row "Verification results").
 
-Open: Which runs are the records for the version of the kit, and where are they kept? Nothing in the repository keeps them as a managed record.
+The records for the version of a pack are the run logs of the CI run and of the release run of the tagged commit. A pack names each of them by its run number and address. The results that the generator takes are those of a build of the tagged commit (`05-verification/results`). Nothing in the repository keeps these runs as a managed record; GitHub keeps them as long as its settings allow. How long a project's evidence is kept is decision 8 of `docs/plan/editions.md`, and it is not decided.
 
 ## 3. What a quality assurance check of a version should look at
 
@@ -75,6 +75,7 @@ This list is the drafter's proposal. It is built from the items of the plan and 
 | The problem reports of the version are classified | | | |
 | The baseline in the pack is the one intended | | | |
 | The signature of the pack verifies | | | |
+| The live settings of the rulesets and the list of organisation admins match what `docs/repository-settings.md` says (the rule that only the owner changes secrets, tags, releases and rulesets) | | | |
 | The pack says what was not run (real equipment, boards, the private repository, macOS by hand) | | | |
 
 ## 4. Review log
@@ -100,8 +101,8 @@ To be written by a person.
 | How the checker is independent of the person who did the work (not the same person, not reporting to them, and so on) | |
 | What the checker did not check | |
 
-Open: Does the maker offer independence, and in what form? The plan puts it as decision 9 of the editions plan (`docs/plan/editions.md`) and decision 2 of the plan for the kit. The kit page says that the owner has not decided "the independence that we offer" (`docs/qualification-kit.md`, the comment at the top of the file).
+The owner decided on 2026-12-17 (decision 9 of `docs/plan/editions.md`, decision 2 of the plan for the kit): the maker offers independent review as a paid extra of the Enterprise edition. No reviewer is named, no price is set, and nobody has done such a review. When a pack names an independent reviewer, the table above holds the name and the way the person is independent. When it does not, the pack states that no check in it is independent. The comment at the top of `docs/qualification-kit.md` still says that the independence that the maker offers is not decided; that page has to be changed to match.
 
 ## 6. Findings of quality assurance
 
-Open: To be written when a person has done the checks of section 3. The drafter ran no check for this draft.
+To be written by the person who does the checks of section 3. The drafter ran no check for this draft.

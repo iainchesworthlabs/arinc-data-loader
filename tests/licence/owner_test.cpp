@@ -6,6 +6,7 @@
 // change them.
 
 #include "adl/licence/companion.hpp"
+#include "adl/licence/companion_keys.hpp"
 #include "adl/licence/licence.hpp"
 #include "adl/licence/sign.hpp"
 #include "adl/licence/test_keys.hpp"
@@ -464,7 +465,9 @@ std::string replaced(std::string text, std::string_view from, std::string_view t
 std::string read_text(const fs::path& path)
 {
     std::ifstream in(path, std::ios::binary);
-    return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+    std::ostringstream text;
+    text << in.rdbuf();
+    return text.str();
 }
 
 // A key of the owner's, as keygen would write the two files, for a seed and a purpose, without making one: keygen
@@ -745,7 +748,7 @@ TEST_CASE("sign-manifest signs a companion manifest in process", "[unit][licence
         CHECK(inside.err.find("is inside a git repository") != std::string::npos);
         const Ran bad = run({"keygen", "--key-id", "comp-2026-a", "--purpose", "plugin", "--out", out});
         CHECK(bad.code == own::exit_usage);
-        CHECK(bad.err.find("use licence, revocations or companion") != std::string::npos);
+        CHECK(bad.err.find("use licence, revocations, companion or companion-root") != std::string::npos);
     }
 
     SECTION("a public key file for the purpose companion reads and writes")
@@ -758,5 +761,534 @@ TEST_CASE("sign-manifest signs a companion manifest in process", "[unit][licence
         REQUIRE(again);
         CHECK(again->purpose == "companion");
         CHECK(again->key == key.key);
+    }
+}
+
+namespace kl = adl::licence::companion_keys;
+
+namespace
+{
+
+// The list a file holds, as a window reads it.
+kl::KeyList read_list(const fs::path& path)
+{
+    const auto list = kl::parse_key_list(read_text(path));
+    REQUIRE(list);
+    return *list;
+}
+
+} // namespace
+
+TEST_CASE("new-keylist, add-key and revoke-key edit a list with the library's writer",
+          "[unit][licence][owner][companion]")
+{
+    const Scratch scratch;
+    const auto path_of = [&](std::string_view name) { return scratch.path() / std::string(name); };
+    const auto name_of = [&](std::string_view name) { return own::path_to_utf8(path_of(name)); };
+
+    const Ran made = run({"new-keylist", "--out", name_of("list-1.json"), "--issued-at", "2026-12-17T10:00:00Z"});
+    REQUIRE(made.code == own::exit_ok);
+    CHECK(made.out.find("Wrote: " + name_of("list-1.json") + "\n") != std::string::npos);
+    CHECK(made.out.find("Serial: 1\n") != std::string::npos);
+    CHECK(made.out.find("Issued: 2026-12-17T10:00:00Z\n") != std::string::npos);
+    CHECK(made.out.find("Signing keys: 0\n") != std::string::npos);
+    const kl::KeyList first = read_list(path_of("list-1.json"));
+    CHECK(first.serial == 1);
+    CHECK(first.keys.empty());
+    // The file is what the library writes and nothing else.
+    CHECK(read_text(path_of("list-1.json")) == *kl::write_key_list(first));
+    // Never over a file.
+    const Ran again = run({"new-keylist", "--out", name_of("list-1.json")});
+    CHECK(again.code == own::exit_failed);
+    CHECK(again.err.find("it exists already") != std::string::npos);
+    CHECK(read_list(path_of("list-1.json")).serial == 1);
+
+    const lic::signing::Seed seed = lic::test_keys::companion_private_key();
+    const OwnerKey key_a = write_key(scratch.path(), "companion-2026-a", "companion", seed);
+    const OwnerKey key_b = write_key(scratch.path(), "companion-2027-a", "companion", lic::test_keys::private_key());
+
+    SECTION("a key is added, with its dates and its note, and the serial goes up")
+    {
+        const Ran added =
+            run({"add-key", "--list", name_of("list-1.json"), "--out", name_of("list-2.json"), "--public-key",
+                 key_a.public_file, "--not-before", "2026-12-01T00:00:00Z", "--not-after", "2027-12-31T23:59:59Z",
+                 "--note", "Signs the Pro package", "--issued-at", "2026-12-18T09:00:00Z"});
+        REQUIRE(added.code == own::exit_ok);
+        CHECK(added.out.find("Serial: 2\n") != std::string::npos);
+        CHECK(added.out.find("Issued: 2026-12-18T09:00:00Z\n") != std::string::npos);
+        CHECK(added.out.find("Signing key: companion-2026-a\n") != std::string::npos);
+        CHECK(added.out.find("  Not before: 2026-12-01T00:00:00Z\n") != std::string::npos);
+        CHECK(added.out.find("  Note: Signs the Pro package\n") != std::string::npos);
+        CHECK(added.err.empty());
+        const kl::KeyList second = read_list(path_of("list-2.json"));
+        REQUIRE(second.keys.size() == 1);
+        CHECK(second.serial == 2);
+        CHECK(second.keys[0].id == "companion-2026-a");
+        CHECK(second.keys[0].key == lic::signing::public_key_of(seed));
+        CHECK(second.keys[0].not_after == *lic::parse_time("2027-12-31T23:59:59Z"));
+        CHECK(second.keys[0].note == "Signs the Pro package");
+        // The list it came from is as it was.
+        CHECK(read_list(path_of("list-1.json")).keys.empty());
+
+        // A rotation: a second key joins the first, and the serial goes up again.
+        const Ran rotated = run({"add-key", "--list", name_of("list-2.json"), "--out", name_of("list-3.json"),
+                                 "--public-key", key_b.public_file});
+        REQUIRE(rotated.code == own::exit_ok);
+        const kl::KeyList third = read_list(path_of("list-3.json"));
+        CHECK(third.serial == 3);
+        REQUIRE(third.keys.size() == 2);
+        CHECK(third.keys[1].id == "companion-2027-a");
+        CHECK_FALSE(third.keys[1].not_before);
+        // The clock's time is the issue time when none is given.
+        const auto now = std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
+        CHECK(third.issued_at <= now);
+        CHECK(third.issued_at >= now - std::chrono::minutes{5});
+
+        // The key that is withdrawn from a time, in a list of its own.
+        const Ran revoked =
+            run({"revoke-key", "--list", name_of("list-3.json"), "--out", name_of("list-4.json"), "--key-id",
+                 "companion-2026-a", "--from", "2027-03-01T00:00:00Z", "--issued-at", "2027-03-02T00:00:00Z"});
+        REQUIRE(revoked.code == own::exit_ok);
+        CHECK(revoked.out.find("  Withdrawn from: 2027-03-01T00:00:00Z\n") != std::string::npos);
+        const kl::KeyList fourth = read_list(path_of("list-4.json"));
+        CHECK(fourth.serial == 4);
+        CHECK(fourth.keys[0].revoked_from == *lic::parse_time("2027-03-01T00:00:00Z"));
+        CHECK_FALSE(fourth.keys[1].revoked_from);
+        // The keys that a window uses from it: the withdrawn one is withdrawn from that time.
+        const auto trusted = kl::signing_keys(fourth);
+        CHECK_FALSE(lic::signed_file::check_key_window(trusted[0], *lic::parse_time("2027-03-01T00:00:00Z")));
+        CHECK(lic::signed_file::check_key_window(trusted[0], *lic::parse_time("2027-02-28T23:59:59Z")));
+    }
+
+    SECTION("what an edit refuses leaves no file")
+    {
+        const auto refused = [&](std::vector<std::string> arguments, std::string_view says)
+        {
+            const Ran ran = run(arguments);
+            CHECK(ran.code == own::exit_failed);
+            CHECK(ran.err.find(says) != std::string::npos);
+            CHECK_FALSE(fs::exists(path_of("out.json")));
+        };
+        const OwnerKey licence_key = write_key(scratch.path(), "lic-2026-a", "licence", seed);
+        refused({"add-key", "--list", name_of("list-1.json"), "--out", name_of("out.json"), "--public-key",
+                 licence_key.public_file},
+                "is for the purpose licence, and a list holds keys for the purpose companion only");
+        const OwnerKey root_key = write_key(scratch.path(), "root-a", "companion-root", seed);
+        refused({"add-key", "--list", name_of("list-1.json"), "--out", name_of("out.json"), "--public-key",
+                 root_key.public_file},
+                "is for the purpose companion-root");
+        refused({"add-key", "--list", name_of("none.json"), "--out", name_of("out.json"), "--public-key",
+                 key_a.public_file},
+                "it does not exist");
+        refused({"add-key", "--list", name_of("list-1.json"), "--out", name_of("out.json"), "--public-key",
+                 name_of("none.adlownerpub")},
+                "it does not exist");
+        REQUIRE(own::write_new_file(path_of("bad.json"), "{\"format\": 1}", false));
+        refused(
+            {"add-key", "--list", name_of("bad.json"), "--out", name_of("out.json"), "--public-key", key_a.public_file},
+            "is refused: list_invalid");
+        // A key that is in the list already.
+        REQUIRE(run({"add-key", "--list", name_of("list-1.json"), "--out", name_of("list-2.json"), "--public-key",
+                     key_a.public_file})
+                    .code == own::exit_ok);
+        refused({"add-key", "--list", name_of("list-2.json"), "--out", name_of("out.json"), "--public-key",
+                 key_a.public_file},
+                "is in the list already");
+        refused({"revoke-key", "--list", name_of("list-2.json"), "--out", name_of("out.json"), "--key-id", "other",
+                 "--from", "2027-01-01T00:00:00Z"},
+                "the key other is not in the list");
+        // A note that a window would refuse.
+        refused({"add-key", "--list", name_of("list-1.json"), "--out", name_of("out.json"), "--public-key",
+                 key_b.public_file, "--note", std::string(kl::max_note_length + 1, 'n')},
+                "is refused: list_invalid");
+        // A key that ends before it begins.
+        refused({"add-key", "--list", name_of("list-1.json"), "--out", name_of("out.json"), "--public-key",
+                 key_b.public_file, "--not-before", "2027-01-01T00:00:00Z", "--not-after", "2026-01-01T00:00:00Z"},
+                "ends before it begins");
+    }
+
+    SECTION("the list is full, and a serial has an end")
+    {
+        kl::KeyList full;
+        full.serial = 1;
+        full.issued_at = *lic::parse_time("2026-12-17T10:00:00Z");
+        for (std::size_t i = 0; i < kl::max_keys; ++i)
+        {
+            kl::ListedKey listed;
+            listed.id = "key-" + std::to_string(i);
+            listed.key = lic::signing::public_key_of(seed);
+            full.keys.push_back(listed);
+        }
+        REQUIRE(own::write_new_file(path_of("full.json"), *kl::write_key_list(full), false));
+        const Ran too_many = run({"add-key", "--list", name_of("full.json"), "--out", name_of("out.json"),
+                                  "--public-key", key_a.public_file});
+        CHECK(too_many.code == own::exit_failed);
+        CHECK(too_many.err.find("holds 16 keys already") != std::string::npos);
+
+        kl::KeyList last = full;
+        last.keys.clear();
+        last.serial = kl::max_serial;
+        REQUIRE(own::write_new_file(path_of("last.json"), *kl::write_key_list(last), false));
+        const Ran at_limit = run({"add-key", "--list", name_of("last.json"), "--out", name_of("out.json"),
+                                  "--public-key", key_a.public_file});
+        CHECK(at_limit.code == own::exit_failed);
+        CHECK(at_limit.err.find("the highest there is") != std::string::npos);
+        CHECK_FALSE(fs::exists(path_of("out.json")));
+    }
+
+    SECTION("the command lines")
+    {
+        const auto usage = [&](std::vector<std::string> arguments, std::string_view says)
+        {
+            const Ran ran = run(arguments);
+            CHECK(ran.code == own::exit_usage);
+            CHECK(ran.err.find(says) != std::string::npos);
+            CHECK_FALSE(fs::exists(path_of("out.json")));
+        };
+        usage({"new-keylist"}, "needs --out");
+        usage({"new-keylist", "--out", name_of("out.json"), "--issued-at", "yesterday"}, "is not a time like");
+        usage({"add-key", "--out", name_of("out.json"), "--public-key", key_a.public_file}, "needs --list");
+        usage({"add-key", "--list", name_of("list-1.json"), "--public-key", key_a.public_file}, "needs --out");
+        usage({"add-key", "--list", name_of("list-1.json"), "--out", name_of("out.json")}, "needs --public-key");
+        usage({"add-key", "--list", name_of("list-1.json"), "--out", name_of("out.json"), "--public-key",
+               key_a.public_file, "--not-before", "soon"},
+              "is not a time like");
+        usage({"revoke-key", "--list", name_of("list-1.json"), "--out", name_of("out.json"), "--key-id", "a"},
+              "revoke-key needs --from");
+        usage({"revoke-key", "--list", name_of("list-1.json"), "--out", name_of("out.json"), "--from",
+               "2027-01-01T00:00:00Z"},
+              "needs --key-id");
+        usage({"revoke-key", "--list", name_of("list-1.json"), "--out", name_of("out.json"), "--key-id", "a", "--from",
+               "never"},
+              "is not a time like");
+        usage({"new-keylist", "--out", name_of("out.json"), "extra"}, "takes no file name");
+    }
+}
+
+TEST_CASE("sign-keylist signs a list with a key of the purpose companion-root", "[unit][licence][owner][companion]")
+{
+    const Scratch scratch;
+    const fs::path list_path = scratch.path() / "companion-keys.json";
+    const fs::path sig_path = scratch.path() / "companion-keys.sig";
+    const std::string list_name = own::path_to_utf8(list_path);
+    const std::string sig_name = own::path_to_utf8(sig_path);
+    kl::KeyList list;
+    list.serial = 6;
+    list.issued_at = *lic::parse_time("2026-12-17T10:00:00Z");
+    kl::ListedKey listed;
+    listed.id = "test-companion";
+    listed.key = lic::test_keys::companion_trusted()[0].key;
+    list.keys.push_back(listed);
+    const std::string list_text = *kl::write_key_list(list);
+    REQUIRE(own::write_new_file(list_path, list_text, false));
+
+    SECTION("the usage says what it takes")
+    {
+        const auto text = own::usage_text();
+        CHECK(text.find("sign-keylist --list <file> --out <file> [--dry-run]") != std::string::npos);
+        CHECK(text.find("--purpose licence|revocations|companion|companion-root") != std::string::npos);
+        for (const char* command : {"check-keylist", "new-keylist", "add-key", "revoke-key"})
+        {
+            CHECK(text.find(command) != std::string::npos);
+        }
+    }
+
+    SECTION("with the test root it writes the file that a window reads, and says what it signed")
+    {
+        const Ran signed_ = run({"sign-keylist", "--test", "--list", list_name, "--out", sig_name});
+        REQUIRE(signed_.code == own::exit_ok);
+        CHECK(signed_.out.starts_with(std::string(own::message::root_test_note)));
+        CHECK(signed_.out.find("Wrote: " + sig_name + "\n") != std::string::npos);
+        CHECK(signed_.out.find("Key: test-companion-root\n") != std::string::npos);
+        CHECK(signed_.out.find("Test key: yes\n") != std::string::npos);
+        CHECK(signed_.out.find("Signature: verifies\n") != std::string::npos);
+        CHECK(signed_.out.find("Key trusted by this build: no\n") != std::string::npos);
+        CHECK(signed_.out.find("Serial: 6\n") != std::string::npos);
+        CHECK(signed_.out.find("Signing key: test-companion\n") != std::string::npos);
+        CHECK(signed_.out.find("List SHA-512: " + cmp::sha512_hex(list_text) + "\n") != std::string::npos);
+
+        // The bytes are what the library signs, and a window with the test root accepts them.
+        const std::string written = read_text(sig_path);
+        const auto payload = kl::make_payload(list_text);
+        REQUIRE(payload);
+        CHECK(written == lic::signed_file::write(lic::signing::sign(
+                             kl::purpose, lic::test_keys::companion_root_key_id,
+                             {reinterpret_cast<const std::uint8_t*>(payload->data()), payload->size()},
+                             lic::test_keys::companion_root_private_key())));
+        CHECK(kl::check_key_list(list_text, written, lic::test_keys::companion_root_trusted()));
+        // The release's own roots do not.
+        const auto release = lic::signed_file::product_root_keys();
+        const auto refused = kl::check_key_list(list_text, written, release);
+        REQUIRE_FALSE(refused);
+        CHECK(refused.error().reason == kl::Reason::needs_newer_window);
+
+        // inspect shows it, and says how the signature stands: against the test root, and against nothing.
+        const Ran shown = run({"inspect", "--test", sig_name});
+        CHECK(shown.code == own::exit_ok);
+        CHECK(shown.out.find("Purpose: companion-keys\n") != std::string::npos);
+        CHECK(shown.out.find("Key: test-companion-root\n") != std::string::npos);
+        CHECK(shown.out.find("Signature: verifies\n") != std::string::npos);
+        CHECK(shown.out.find("Serial: 6\n") != std::string::npos);
+        CHECK(shown.out.find("Issued: 2026-12-17T10:00:00Z\n") != std::string::npos);
+        CHECK(shown.out.find("List SHA-512: " + cmp::sha512_hex(list_text) + "\n") != std::string::npos);
+        const Ran unchecked = run({"inspect", sig_name});
+        CHECK(unchecked.code == own::exit_ok);
+        CHECK(unchecked.out.find("not checked: no key with this id and purpose is known") != std::string::npos);
+
+        // It never writes over a file.
+        const Ran again = run({"sign-keylist", "--test", "--list", list_name, "--out", sig_name});
+        CHECK(again.code == own::exit_failed);
+        CHECK(again.err.find("it exists already") != std::string::npos);
+        CHECK(read_text(sig_path) == written);
+    }
+
+    SECTION("--dry-run reads the list and writes nothing, with no key")
+    {
+        const Ran dry = run({"sign-keylist", "--list", list_name, "--dry-run"});
+        CHECK(dry.code == own::exit_ok);
+        CHECK(dry.out.find("Serial: 6\n") != std::string::npos);
+        CHECK(dry.out.find(std::string(own::message::dry_run_done)) != std::string::npos);
+        CHECK(dry.out.find("Signature:") == std::string::npos);
+        CHECK_FALSE(fs::exists(sig_path));
+    }
+
+    SECTION("a list that a window would refuse is refused with the window's reason, and nothing is written")
+    {
+        const auto refuse = [&](std::string_view text, std::string_view reason)
+        {
+            const fs::path bad = scratch.path() / "bad.json";
+            fs::remove(bad);
+            REQUIRE(own::write_new_file(bad, text, false));
+            const Ran ran = run({"sign-keylist", "--test", "--list", own::path_to_utf8(bad), "--out", sig_name});
+            CHECK(ran.code == own::exit_failed);
+            CHECK(ran.err.find("is refused: " + std::string(reason)) != std::string::npos);
+            CHECK_FALSE(fs::exists(sig_path));
+        };
+        refuse("{}", "list_invalid");
+        refuse("not json", "list_invalid");
+        refuse(replaced(list_text, "\"format\": 1", "\"format\": 2"), "needs_newer_window");
+        refuse(replaced(list_text, "\"companion\"", "\"companion-root\""), "list_invalid");
+        refuse(replaced(list_text, "\"serial\": 6", "\"serial\": 0"), "list_invalid");
+    }
+
+    SECTION("with the owner's root key, which a public key file must say is for companion-root")
+    {
+        const lic::signing::Seed seed = lic::test_keys::companion_root_private_key();
+        const OwnerKey key = write_key(scratch.path(), "root-a", "companion-root", seed);
+        const Ran signed_ = run({"sign-keylist", "--list", list_name, "--out", sig_name, "--key-id", key.id,
+                                 "--key-file", key.private_file, "--public-key", key.public_file});
+        // The list names the test key, which a real root may not: the tool reads the file back as a window does.
+        CHECK(signed_.code == own::exit_failed);
+        CHECK(signed_.err.find("a window would not accept it (list_invalid") != std::string::npos);
+        CHECK_FALSE(fs::exists(sig_path));
+
+        kl::KeyList own_list = list;
+        own_list.keys[0].id = "companion-2026-a";
+        const fs::path own_path = scratch.path() / "own.json";
+        REQUIRE(own::write_new_file(own_path, *kl::write_key_list(own_list), false));
+        const Ran good = run({"sign-keylist", "--list", own::path_to_utf8(own_path), "--out", sig_name, "--key-id",
+                              key.id, "--key-file", key.private_file, "--public-key", key.public_file});
+        REQUIRE(good.code == own::exit_ok);
+        CHECK(good.out.find(std::string(own::message::root_test_note)) == std::string::npos);
+        CHECK(good.out.find("Key: root-a\n") != std::string::npos);
+        CHECK(good.out.find("Test key:") == std::string::npos);
+        CHECK(good.out.find("Signature: verifies\n") != std::string::npos);
+        CHECK(good.out.find("Key trusted by this build: no\n") != std::string::npos);
+        CHECK(good.out.find(lic::signing::format_seed(seed)) == std::string::npos);
+        lic::signed_file::TrustedKey pub;
+        pub.key_id = key.id;
+        pub.purpose = "companion-root";
+        pub.key = lic::signing::public_key_of(seed);
+        const std::array<lic::signed_file::TrustedKey, 1> keys{pub};
+        CHECK(kl::check_key_list(*kl::write_key_list(own_list), read_text(sig_path), keys));
+    }
+
+    SECTION("a key that is not for the purpose companion-root is refused before its private half is read")
+    {
+        const lic::signing::Seed seed = lic::test_keys::companion_root_private_key();
+        for (const std::string purpose : {"licence", "revocations", "companion"})
+        {
+            const OwnerKey key = write_key(scratch.path(), "key-" + purpose, purpose, seed);
+            // The key file is not named, so that reading it would be another refusal.
+            const Ran refused =
+                run({"sign-keylist", "--list", list_name, "--out", sig_name, "--key-id", key.id, "--key-file",
+                     own::path_to_utf8(scratch.path() / "nothing.adlownerkey"), "--public-key", key.public_file});
+            CHECK(refused.code == own::exit_failed);
+            CHECK(refused.err.find("is for the purpose " + purpose +
+                                   ", and a list of signing keys is signed only with a key for the purpose "
+                                   "companion-root") != std::string::npos);
+            CHECK(refused.err.find("cannot read") == std::string::npos);
+            CHECK_FALSE(fs::exists(sig_path));
+            // The same key file.
+            const Ran same = run({"sign-keylist", "--list", list_name, "--out", sig_name, "--key-id", key.id,
+                                  "--key-file", key.private_file, "--public-key", key.public_file});
+            CHECK(same.code == own::exit_failed);
+            CHECK_FALSE(fs::exists(sig_path));
+        }
+    }
+
+    SECTION("the command line")
+    {
+        const auto usage = [&](std::vector<std::string> arguments, std::string_view says)
+        {
+            arguments.insert(arguments.begin(), "sign-keylist");
+            const Ran ran = run(arguments);
+            CHECK(ran.code == own::exit_usage);
+            CHECK(ran.err.find(says) != std::string::npos);
+            CHECK_FALSE(fs::exists(sig_path));
+        };
+        usage({"--test", "--out", sig_name}, "needs --list");
+        usage({"--test", "--list", list_name}, "needs --out");
+        usage({"--list", list_name, "--out", sig_name}, "needs --test, or --key-id, --key-file and --public-key");
+        usage({"--test", "--list", list_name, "--out", sig_name, "--key-id", "root-a"},
+              "--test cannot be used with --key-id, --key-file or --public-key");
+        usage({"--list", list_name, "--out", sig_name, "--key-id", "test-root", "--key-file", "k", "--public-key", "p"},
+              "begins with test-");
+        usage({"--list", list_name, "--out", sig_name, "--key-id", "Root", "--key-file", "k", "--public-key", "p"},
+              "is not a key id");
+        usage({"--test", "--list", list_name, "--out", sig_name, "--issued-at", "2026-12-17T10:00:00Z"},
+              "unknown option --issued-at");
+    }
+
+    SECTION("keygen takes the purpose companion-root")
+    {
+        const fs::path work = scratch.path() / "work";
+        fs::create_directories(work / ".git");
+        fs::create_directories(work / "keys");
+        const Ran inside = run(
+            {"keygen", "--key-id", "root-a", "--purpose", "companion-root", "--out", own::path_to_utf8(work / "keys")});
+        CHECK(inside.code == own::exit_failed);
+        CHECK(inside.err.find("is inside a git repository") != std::string::npos);
+        const Ran bad = run({"keygen", "--key-id", "root-a", "--purpose", "plugin", "--out", sig_name});
+        CHECK(bad.code == own::exit_usage);
+        CHECK(bad.err.find("use licence, revocations, companion or companion-root") != std::string::npos);
+
+        // A public key file for the purpose reads and writes.
+        lic::signed_file::TrustedKey key;
+        key.key_id = "root-a";
+        key.purpose = "companion-root";
+        key.key = lic::signing::public_key_of(lic::test_keys::companion_root_private_key());
+        const auto again = own::parse_public_key(own::format_public_key(key));
+        REQUIRE(again);
+        CHECK(again->purpose == "companion-root");
+        CHECK(again->key == key.key);
+    }
+}
+
+TEST_CASE("check-keylist reads a list as a window does and checks its signature", "[unit][licence][owner][companion]")
+{
+    const Scratch scratch;
+    const fs::path list_path = scratch.path() / "companion-keys.json";
+    const fs::path sig_path = scratch.path() / "companion-keys.sig";
+    const std::string list_name = own::path_to_utf8(list_path);
+    const std::string sig_name = own::path_to_utf8(sig_path);
+    kl::KeyList list;
+    list.serial = 2;
+    list.issued_at = *lic::parse_time("2026-12-17T10:00:00Z");
+    kl::ListedKey listed;
+    listed.id = "test-companion";
+    listed.key = lic::test_keys::companion_trusted()[0].key;
+    listed.revoked_from = *lic::parse_time("2027-01-01T00:00:00Z");
+    listed.note = "the test key";
+    list.keys.push_back(listed);
+    const std::string list_text = *kl::write_key_list(list);
+    REQUIRE(own::write_new_file(list_path, list_text, false));
+    REQUIRE(run({"sign-keylist", "--test", "--list", list_name, "--out", sig_name}).code == own::exit_ok);
+
+    SECTION("a list on its own is read and shown, and nothing is said of a signature")
+    {
+        const Ran checked = run({"check-keylist", "--list", list_name});
+        CHECK(checked.code == own::exit_ok);
+        CHECK(checked.out.find("List: " + list_name + "\n") != std::string::npos);
+        CHECK(checked.out.find("Serial: 2\n") != std::string::npos);
+        CHECK(checked.out.find("Signing keys: 1\n") != std::string::npos);
+        CHECK(checked.out.find("  Withdrawn from: 2027-01-01T00:00:00Z\n") != std::string::npos);
+        CHECK(checked.out.find("  Note: the test key\n") != std::string::npos);
+        CHECK(checked.out.find("Signature: not checked: no signature file was given\n") != std::string::npos);
+    }
+
+    SECTION("with the test root, the signature is checked as a window does")
+    {
+        const Ran checked = run({"check-keylist", "--test", "--list", list_name, "--signature", sig_name});
+        CHECK(checked.code == own::exit_ok);
+        CHECK(checked.out.starts_with(std::string(own::message::root_test_note)));
+        CHECK(checked.out.find("Signature file: " + sig_name + "\n") != std::string::npos);
+        CHECK(checked.out.find("Key: test-companion-root\n") != std::string::npos);
+        CHECK(checked.out.find("Test key: yes\n") != std::string::npos);
+        CHECK(checked.out.find("Signature: verifies\n") != std::string::npos);
+        CHECK(checked.out.find("Key trusted by this build: no\n") != std::string::npos);
+        CHECK(checked.out.find("List SHA-512: " + cmp::sha512_hex(list_text) + "\n") != std::string::npos);
+    }
+
+    SECTION("with a public key file of a root, by --trust")
+    {
+        const OwnerKey root = write_key(scratch.path(), "test-companion-root", "companion-root",
+                                        lic::test_keys::companion_root_private_key());
+        const Ran checked =
+            run({"check-keylist", "--trust", root.public_file, "--list", list_name, "--signature", sig_name});
+        CHECK(checked.code == own::exit_ok);
+        CHECK(checked.out.find("Signature: verifies\n") != std::string::npos);
+        // A public key file of a key that is not a root does not check it.
+        const fs::path other_folder = scratch.path() / "other";
+        fs::create_directories(other_folder);
+        const OwnerKey signing =
+            write_key(other_folder, "test-companion-root", "companion", lic::test_keys::companion_root_private_key());
+        const Ran refused =
+            run({"check-keylist", "--trust", signing.public_file, "--list", list_name, "--signature", sig_name});
+        CHECK(refused.code == own::exit_failed);
+        CHECK(refused.out.find("Signature: does not verify: needs_newer_window") != std::string::npos);
+    }
+
+    SECTION("a signature that does not hold, and a list that was changed")
+    {
+        const Ran no_key = run({"check-keylist", "--list", list_name, "--signature", sig_name, "--trust",
+                                own::path_to_utf8(scratch.path() / "none.adlownerpub")});
+        CHECK(no_key.code == own::exit_failed);
+        CHECK(no_key.err.find("it does not exist") != std::string::npos);
+
+        const fs::path changed = scratch.path() / "changed.json";
+        REQUIRE(own::write_new_file(changed, replaced(list_text, "\"serial\": 2", "\"serial\": 3"), false));
+        const Ran tampered =
+            run({"check-keylist", "--test", "--list", own::path_to_utf8(changed), "--signature", sig_name});
+        CHECK(tampered.code == own::exit_failed);
+        CHECK(tampered.out.find("Signature: does not verify: signature_invalid: the signature names another") !=
+              std::string::npos);
+        CHECK(tampered.out.find("Serial: 3\n") != std::string::npos);
+
+        const Ran unsigned_ = run({"check-keylist", "--test", "--list", list_name, "--signature",
+                                   own::path_to_utf8(scratch.path() / "none.sig")});
+        CHECK(unsigned_.code == own::exit_failed);
+        CHECK(unsigned_.err.find("it does not exist") != std::string::npos);
+    }
+
+    SECTION("a list that a window would refuse")
+    {
+        const auto refuse = [&](std::string_view text, std::string_view reason)
+        {
+            const fs::path bad = scratch.path() / "bad.json";
+            fs::remove(bad);
+            REQUIRE(own::write_new_file(bad, text, false));
+            const Ran ran = run({"check-keylist", "--list", own::path_to_utf8(bad)});
+            CHECK(ran.code == own::exit_failed);
+            CHECK(ran.err.find("is refused: " + std::string(reason)) != std::string::npos);
+        };
+        refuse("{}", "list_invalid");
+        refuse(replaced(list_text, "\"companion\"", "\"companion-root\""), "list_invalid");
+        refuse(replaced(list_text, "\"format\": 1", "\"format\": 7"), "needs_newer_window");
+        refuse(replaced(list_text, "\"note\": \"the test key\"", "\"note\": \"x\", \"note\": \"y\""), "list_invalid");
+    }
+
+    SECTION("the command line")
+    {
+        const auto usage = [&](std::vector<std::string> arguments, std::string_view says)
+        {
+            arguments.insert(arguments.begin(), "check-keylist");
+            const Ran ran = run(arguments);
+            CHECK(ran.code == own::exit_usage);
+            CHECK(ran.err.find(says) != std::string::npos);
+        };
+        usage({}, "needs --list");
+        usage({"--list", list_name, "--signature", sig_name}, "needs --test or --trust");
+        usage({"--list", list_name, "extra"}, "takes no file name");
     }
 }

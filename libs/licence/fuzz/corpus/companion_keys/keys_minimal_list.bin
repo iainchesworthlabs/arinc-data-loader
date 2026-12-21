@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "serial": 1,
+  "issued_at": "2026-12-17T10:00:00Z",
+  "critical": [],
+  "keys": [
+    {
+      "id": "test-companion",
+      "purpose": "companion",
+      "public_key": "PUAXw-hDiVqStwqnTRt-vJyYLM8uxJaMwM1V8Sr0Zgw"
+    }
+  ]
+}

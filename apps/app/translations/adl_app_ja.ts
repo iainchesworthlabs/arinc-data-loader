@@ -4,7 +4,7 @@
 <context>
     <name>ActivityDock</name>
     <message>
-        <location filename="../qml/ActivityDock.qml" line="+40"/>
+        <location filename="../qml/ActivityDock.qml" line="+48"/>
         <source>ACTIVITY</source>
         <translation>アクティビティ</translation>
     </message>
@@ -19,7 +19,27 @@
         <translation>証跡パネル</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+12"/>
+        <source>Keep the record</source>
+        <translation>記録を保管</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Keep the record of the operation that just ended in the archive</source>
+        <translation>いま終了した操作の記録をアーカイブに保管</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Compare with a baseline...</source>
+        <translation>ベースラインと比較...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Compare the record of the Information operation with a baseline</source>
+        <translation>「情報」操作の記録をベースラインと比較</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Clear</source>
         <translation>クリア</translation>
     </message>
@@ -77,7 +97,7 @@
 <context>
     <name>AddressProblem</name>
     <message>
-        <location filename="../core/src/engine_worker.cpp" line="+114"/>
+        <location filename="../core/src/engine_worker.cpp" line="+124"/>
         <source>&quot;%1&quot; is not an IPv4 address.</source>
         <translation>&quot;%1&quot;はIPv4アドレスではありません。</translation>
     </message>
@@ -85,22 +105,22 @@
 <context>
     <name>DirectoryProblem</name>
     <message>
-        <location filename="../core/src/download_directory.cpp" line="+22"/>
+        <location filename="../core/src/download_directory.cpp" line="+27"/>
         <source>%1 is not a folder</source>
         <translation>%1はフォルダーではありません</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>cannot look at %1 (%2)</source>
         <translation>%1を参照できません(%2)</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>cannot create %1 (%2)</source>
         <translation>%1を作成できません(%2)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>there are already %1 download folders for %2 in %3</source>
         <translation>%3には、%2用のダウンロードフォルダーがすでに%1個あります</translation>
     </message>
@@ -108,7 +128,7 @@
 <context>
     <name>DownloadPanel</name>
     <message>
-        <location filename="../qml/DownloadPanel.qml" line="+123"/>
+        <location filename="../qml/DownloadPanel.qml" line="+124"/>
         <source>Media defined</source>
         <translation>メディア定義</translation>
     </message>
@@ -348,7 +368,7 @@
 <context>
     <name>FirstRunScreen</name>
     <message>
-        <location filename="../qml/FirstRunScreen.qml" line="+41"/>
+        <location filename="../qml/FirstRunScreen.qml" line="+42"/>
         <source>FIRST RUN</source>
         <translation>初回起動</translation>
     </message>
@@ -550,7 +570,7 @@
 <context>
     <name>Hint</name>
     <message>
-        <location filename="../core/src/engine_worker.cpp" line="-53"/>
+        <location filename="../core/src/engine_worker.cpp" line="-55"/>
         <source>The loader could not use the network or its port. Check that no other copy of the loader is running, and that no other program holds the control port (Preferences).</source>
         <translation>ローダーがネットワークまたはそのポートを使用できませんでした。ローダーの別のコピーが実行されていないこと、および他のプログラムが制御ポートを使用していないことを確認してください(環境設定)。</translation>
     </message>
@@ -585,7 +605,7 @@
         <translation>ターゲットが自ら名乗るとおりのTHW_ID_POSを使用してください。1〜240文字で、制御文字、スラッシュ、バックスラッシュ、およびフォルダー名に使えない文字（コロン、アスタリスク、疑問符、引用符、山かっこ、縦線）を含めることはできません。</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+9"/>
         <source>Name the file as the target knows it: a plain name of at most 254 characters, without a path.</source>
         <translation>ターゲットが認識しているとおりにファイル名を指定してください。パスを含まない、254文字以内の単純な名前です。</translation>
     </message>
@@ -598,7 +618,7 @@
 <context>
     <name>HostAccess</name>
     <message>
-        <location filename="../core/src/host_access.cpp" line="+24"/>
+        <location filename="../core/src/host_access.cpp" line="+29"/>
         <source>The system services could not be started (%1).</source>
         <translation>システムサービスを開始できませんでした(%1)。</translation>
     </message>
@@ -606,18 +626,18 @@
 <context>
     <name>JobListener</name>
     <message>
-        <location filename="../core/src/engine_worker.cpp" line="+35"/>
+        <location filename="../core/src/engine_worker.cpp" line="+37"/>
         <source>The target answered: %1</source>
         <translation>ターゲットの応答：%1</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+13"/>
         <source>Status %1: %2</source>
         <translation>ステータス%1：%2</translation>
     </message>
     <message>
-        <location line="+12"/>
-        <location line="+40"/>
+        <location line="+13"/>
+        <location line="+42"/>
         <source>Status %1: %2, %3% of the list</source>
         <translation>ステータス%1：%2、一覧の%3%</translation>
     </message>
@@ -627,7 +647,7 @@
         <translation>ターゲットでロード%1が失敗しました(%2)%3</translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+42"/>
         <source>The target failed file %1%2</source>
         <translation>ターゲットでファイル%1が失敗しました%2</translation>
     </message>
@@ -637,17 +657,17 @@
         <translation>ターゲットが%1を読み取りました(%2バイト)</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+10"/>
         <source>Received %1 (%2 bytes)</source>
         <translation>%1を受信しました(%2バイト)</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>serial number %1</source>
         <translation>シリアル番号%1</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+15"/>
         <source>The target listed its configuration.</source>
         <translation>ターゲットが構成を一覧しました。</translation>
     </message>
@@ -659,7 +679,7 @@
         </translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+19"/>
         <source>, about %1 s left</source>
         <translation>、残り約%1 s</translation>
     </message>
@@ -667,14 +687,14 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="+59"/>
-        <location line="+62"/>
-        <location line="+136"/>
+        <location filename="../qml/Main.qml" line="+112"/>
+        <location line="+70"/>
+        <location line="+152"/>
         <source>ARINC Data Loader</source>
         <translation>ARINC Data Loader</translation>
     </message>
     <message>
-        <location line="+51"/>
+        <location line="+154"/>
         <source>The operation failed</source>
         <translation>操作に失敗しました</translation>
     </message>
@@ -770,7 +790,7 @@
         <translation>ターゲットを検索</translation>
     </message>
     <message>
-        <location line="-404"/>
+        <location line="-534"/>
         <source>SETUP</source>
         <translation>設定</translation>
     </message>
@@ -795,7 +815,7 @@
         <translation>未準備</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+20"/>
         <source>Upload needs a checked media set, at least one ticked load and a target.</source>
         <translation>アップロードには、チェック済みのメディアセット、1つ以上の選択済みロード、およびターゲットが必要です。</translation>
     </message>
@@ -810,18 +830,18 @@
         <translation>ダウンロードには、ターゲット、保存先、およびメディア定義モードではファイル名が必要です。</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="+74"/>
         <source>ARINC 615A · ARINC 665 · engineering load console</source>
         <translation>ARINC 615A · ARINC 665 · エンジニアリング用ロードコンソール</translation>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+100"/>
+        <location line="+116"/>
         <source>Preferences</source>
         <translation>環境設定</translation>
     </message>
     <message>
-        <location line="-98"/>
+        <location line="-114"/>
         <source>Open preferences</source>
         <translation>環境設定を開く</translation>
     </message>
@@ -836,7 +856,7 @@
         <translation>データローダーのバージョン情報</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+30"/>
         <source>Complete</source>
         <translation>完了</translation>
     </message>
@@ -846,18 +866,18 @@
         <translation>失敗</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+53"/>
         <source>v%1</source>
         <translation>v%1</translation>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+474"/>
+        <location line="+577"/>
         <source>Choose the media set folder</source>
         <translation>メディアセットのフォルダーを選択</translation>
     </message>
     <message>
-        <location line="-454"/>
+        <location line="-557"/>
         <source>Media set properties</source>
         <translation>メディアセットのプロパティ</translation>
     </message>
@@ -867,17 +887,68 @@
         <translation>ターゲットのプロパティ</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+125"/>
         <source>An operation is running</source>
         <translation>操作を実行中です</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-35"/>
+        <location line="+37"/>
         <source>Keep working</source>
         <translation>作業を続ける</translation>
     </message>
     <message>
-        <location line="+37"/>
+        <location line="-352"/>
+        <source>A Pro tool is running a plan, so operations wait until it ends.</source>
+        <translation>Proツールがプランを実行中のため、操作はその終了まで待機します。</translation>
+    </message>
+    <message>
+        <location line="+260"/>
+        <source>Pro tools</source>
+        <translation>Proツール</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Show the Pro tools found on this computer</source>
+        <translation>このコンピューターで見つかったProツールを表示</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Choose the archive folder</source>
+        <translation>アーカイブフォルダーを選択</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Choose a load plan</source>
+        <translation>ロードプランを選択</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Load plans (*.adlplan)</source>
+        <translation>ロードプラン (*.adlplan)</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>All files (*)</source>
+        <translation>すべてのファイル (*)</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>A Pro tool is running</source>
+        <translation>Proツールが実行中です</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Stop and close</source>
+        <translation>停止して閉じる</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Closing now stops it: the tool is asked to stop, and the window ends it if it does not.</source>
+        <translation>今閉じると停止します。ツールに停止を求め、止まらない場合はウィンドウが終了させます。</translation>
+    </message>
+    <message>
+        <location line="+65"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
@@ -1007,7 +1078,22 @@
         <translation>転送</translation>
     </message>
     <message>
-        <location line="+156"/>
+        <location line="+26"/>
+        <source>A plan cannot run while an operation is running.</source>
+        <translation>操作の実行中はプランを実行できません。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Run a plan...</source>
+        <translation>プランを実行...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Check a load plan with a Pro tool and run it</source>
+        <translation>ロードプランをProツールでチェックして実行</translation>
+    </message>
+    <message>
+        <location line="+146"/>
         <source>Downloading...</source>
         <translation>ダウンロード中...</translation>
     </message>
@@ -1017,8 +1103,8 @@
         <translation>ターゲットからダウンロード</translation>
     </message>
     <message>
-        <location line="-149"/>
-        <location line="+146"/>
+        <location line="-176"/>
+        <location line="+173"/>
         <source>Download</source>
         <translation>ダウンロード</translation>
     </message>
@@ -1033,30 +1119,30 @@
         <translation>ターゲット情報を読み取る</translation>
     </message>
     <message>
-        <location line="-130"/>
-        <location line="+137"/>
+        <location line="-157"/>
+        <location line="+164"/>
         <source>Upload</source>
         <translation>アップロード</translation>
     </message>
     <message>
-        <location line="-1084"/>
+        <location line="-1241"/>
         <source>RUNNING</source>
         <translation>実行中</translation>
     </message>
     <message numerus="yes">
-        <location line="+20"/>
+        <location line="+23"/>
         <source>Ready: %n load(s) to %1</source>
         <translation>
             <numerusform>準備完了：%n個のロードを%1へ</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+208"/>
+        <location line="+232"/>
         <source>An ARINC 615A and ARINC 665 engineering load console: media sets, targets, the Information, Upload and Download operations, and the evidence of what happened.</source>
         <translation>ARINC 615AおよびARINC 665に対応したエンジニアリング用ロードコンソールです。メディアセット、ターゲット、情報・アップロード・ダウンロードの各操作、および実行結果の証跡を扱います。</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+116"/>
         <source>Abort and close</source>
         <translation>中止して閉じる</translation>
     </message>
@@ -1078,7 +1164,7 @@
         <translation>転送操作</translation>
     </message>
     <message>
-        <location line="+109"/>
+        <location line="+136"/>
         <source>working</source>
         <translation>処理中</translation>
     </message>
@@ -1103,7 +1189,7 @@
         <translation>操作を中止</translation>
     </message>
     <message>
-        <location line="-972"/>
+        <location line="-1110"/>
         <source>Idle</source>
         <translation>待機中</translation>
     </message>
@@ -1121,7 +1207,7 @@
 <context>
     <name>MediaSetPropertiesDialog</name>
     <message>
-        <location filename="../qml/MediaSetPropertiesDialog.qml" line="+12"/>
+        <location filename="../qml/MediaSetPropertiesDialog.qml" line="+13"/>
         <source>Media set properties</source>
         <translation>メディアセットのプロパティ</translation>
     </message>
@@ -1217,7 +1303,7 @@
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../qml/PreferencesDialog.qml" line="+17"/>
+        <location filename="../qml/PreferencesDialog.qml" line="+18"/>
         <source>Preferences</source>
         <translation>設定</translation>
     </message>
@@ -1379,9 +1465,376 @@
     </message>
 </context>
 <context>
+    <name>ProToolAuditDialog</name>
+    <message>
+        <location filename="../qml/ProToolAuditDialog.qml" line="+21"/>
+        <source>Compare with a baseline</source>
+        <translation>ベースラインと比較</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Compare</source>
+        <translation>比較</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Choose the baseline</source>
+        <translation>ベースラインを選択</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Baselines (*.adlbase)</source>
+        <translation>ベースライン (*.adlbase)</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>All files (*)</source>
+        <translation>すべてのファイル (*)</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>The Pro tool compares the record of the operation that just ended with one target of a baseline. It asks no target and changes nothing.</source>
+        <translation>このProツールは、いま終了した操作の記録を、ベースライン内の1つのターゲットと比較します。ターゲットには問い合わせず、何も変更しません。</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Baseline file</source>
+        <translation>ベースラインファイル</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>not chosen</source>
+        <translation>未選択</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Choose...</source>
+        <translation>選択...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Choose the baseline file</source>
+        <translation>ベースラインファイルを選択</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Target in the baseline</source>
+        <translation>ベースライン内のターゲット</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>e.g. unit-1</source>
+        <translation>例：unit-1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The id of the target in the baseline</source>
+        <translation>ベースライン内のターゲットのID</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The id is written in the baseline: lower-case letters, digits and hyphens.</source>
+        <translation>IDはベースラインに記載されています。使えるのは小文字の英字、数字、ハイフンです。</translation>
+    </message>
+</context>
+<context>
+    <name>ProToolRunDialog</name>
+    <message>
+        <location filename="../qml/ProToolRunDialog.qml" line="+21"/>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>End it now</source>
+        <translation>今すぐ終了</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>Asked the tool to stop. Press End it now to end it at once.</source>
+        <translation>ツールに停止を求めました。すぐに終了するには「今すぐ終了」を押してください。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Ending the tool...</source>
+        <translation>ツールを終了しています...</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>What the tool reports:</source>
+        <translation>ツールの報告内容：</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>What the tool reports</source>
+        <translation>ツールの報告内容</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>The tool says:</source>
+        <translation>ツールのメッセージ：</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>Show the licence</source>
+        <translation>ライセンスを表示</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Open the Licence window</source>
+        <translation>ライセンスのウィンドウを開く</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Open the folder</source>
+        <translation>フォルダーを開く</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Open the folder the tool wrote to</source>
+        <translation>ツールが書き込んだフォルダーを開く</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Open the report</source>
+        <translation>レポートを開く</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Open the report of the comparison</source>
+        <translation>比較のレポートを開く</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Keep the records</source>
+        <translation>記録を保管</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Keep the records of this run in the archive</source>
+        <translation>この実行の記録をアーカイブに保管</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Hide details</source>
+        <translation>詳細を非表示</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Show details</source>
+        <translation>詳細を表示</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show the exit code and what was compared</source>
+        <translation>終了コードと比較した内容を表示</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Copy details</source>
+        <translation>詳細をコピー</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Copy the details to the clipboard</source>
+        <translation>詳細をクリップボードにコピー</translation>
+    </message>
+</context>
+<context>
+    <name>ProToolsDialog</name>
+    <message>
+        <location filename="../qml/ProToolsDialog.qml" line="+18"/>
+        <source>Pro tools</source>
+        <translation>Proツール</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Check again</source>
+        <translation>再チェック</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <location line="+278"/>
+        <source>Choose the archive folder</source>
+        <translation>アーカイブフォルダーを選択</translation>
+    </message>
+    <message>
+        <location line="-271"/>
+        <source>Choose the key file</source>
+        <translation>キーファイルを選択</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Key files (*.adlkey)</source>
+        <translation>キーファイル (*.adlkey)</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>All files (*)</source>
+        <translation>すべてのファイル (*)</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>Pro tools are separate programs that this window can start. It looks for them in the folders below when it starts, checks that their files are the ones that were signed, and starts one only when you ask. It never downloads anything.</source>
+        <translation>Proツールは、このウィンドウから起動できる別個のプログラムです。起動時に下のフォルダーから探し、ファイルが署名されたものと一致することを確認し、ご指定があったときだけ起動します。何もダウンロードしません。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>On this computer</source>
+        <translation>このコンピューター上</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Looking for Pro tools...</source>
+        <translation>Proツールを探しています...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No Pro tools were found on this computer.</source>
+        <translation>このコンピューターにはProツールが見つかりませんでした。</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>%1, version %2</source>
+        <translation>%1、バージョン %2</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Found and checked</source>
+        <translation>検出・チェック済み</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Not used</source>
+        <translation>未使用</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Not used: failed a check</source>
+        <translation>未使用：チェックに失敗</translation>
+    </message>
+    <message>
+        <location line="+71"/>
+        <source>This window does not start these tools. The programs can still be run at a command line.</source>
+        <translation>このウィンドウからはこれらのツールを起動しません。プログラム自体はコマンドラインから実行できます。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Hide details</source>
+        <translation>詳細を非表示</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Show details</source>
+        <translation>詳細を表示</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show what was compared</source>
+        <translation>比較した内容を表示</translation>
+    </message>
+    <message>
+        <location line="+58"/>
+        <source>Folders searched:</source>
+        <translation>検索したフォルダー：</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Keeping records</source>
+        <translation>記録の保管</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>A Pro tool can keep the record of an operation in an archive. The record is the file that adl_load writes with --record. This window makes it when an operation ends.</source>
+        <translation>Proツールは、操作の記録をアーカイブに保管できます。記録とは、adl_loadが--recordを付けて書き出すファイルです。このウィンドウは、操作が終了したときに記録を作成します。</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Archive folder</source>
+        <translation>アーカイブフォルダー</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>not set</source>
+        <translation>未設定</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location line="+29"/>
+        <source>Choose...</source>
+        <translation>選択...</translation>
+    </message>
+    <message>
+        <location line="-17"/>
+        <source>Key file</source>
+        <translation>キーファイル</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>none</source>
+        <translation>なし</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Choose the key file that signs the copies</source>
+        <translation>コピーに署名するキーファイルを選択</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Clear</source>
+        <translation>クリア</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Keep the copies unsigned</source>
+        <translation>コピーに署名しない</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <location line="+11"/>
+        <source>Signed by</source>
+        <translation>署名者</translation>
+    </message>
+    <message>
+        <location line="-2"/>
+        <source>e.g. Test bench 4</source>
+        <translation>例：試験台4</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Keep the record of every operation when it ends</source>
+        <translation>操作が終了するたびに記録を保管</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Off unless you turn it on. It asks nothing; how it went is a line of the activity log.</source>
+        <translation>オンにしない限りオフです。確認は求めず、結果はアクティビティログの1行として残ります。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>What a tool writes when it compares a record or runs a plan goes to %1.</source>
+        <translation>ツールが記録を比較したりプランを実行したりするときに書き出す内容は、%1に保存されます。</translation>
+    </message>
+</context>
+<context>
     <name>TargetPropertiesDialog</name>
     <message>
-        <location filename="../qml/TargetPropertiesDialog.qml" line="+12"/>
+        <location filename="../qml/TargetPropertiesDialog.qml" line="+13"/>
         <source>Target properties</source>
         <translation>ターゲットのプロパティ</translation>
     </message>
@@ -1451,7 +1904,7 @@
 <context>
     <name>UploadPanel</name>
     <message>
-        <location filename="../qml/UploadPanel.qml" line="+24"/>
+        <location filename="../qml/UploadPanel.qml" line="+25"/>
         <source>no target</source>
         <translation>ターゲットなし</translation>
     </message>
@@ -1739,19 +2192,19 @@
 <context>
     <name>Wording</name>
     <message>
-        <location filename="../core/src/wording.cpp" line="+18"/>
-        <location line="+59"/>
+        <location filename="../core/src/wording.cpp" line="+22"/>
+        <location line="+62"/>
         <source>running</source>
         <translation>実行中</translation>
     </message>
     <message>
-        <location line="-57"/>
-        <location line="+35"/>
+        <location line="-60"/>
+        <location line="+36"/>
         <source>completed</source>
         <translation>完了</translation>
     </message>
     <message>
-        <location line="-33"/>
+        <location line="-34"/>
         <source>denied by the target</source>
         <translation>ターゲットにより拒否</translation>
     </message>
@@ -1762,24 +2215,24 @@
     </message>
     <message>
         <location line="+2"/>
-        <location line="+41"/>
+        <location line="+42"/>
         <source>aborted by the operator</source>
         <translation>オペレーターにより中止</translation>
     </message>
     <message>
-        <location line="-39"/>
-        <location line="+37"/>
+        <location line="-40"/>
+        <location line="+38"/>
         <source>aborted by the data loader</source>
         <translation>データローダーにより中止</translation>
     </message>
     <message>
-        <location line="-35"/>
-        <location line="+33"/>
+        <location line="-36"/>
+        <location line="+34"/>
         <source>aborted by the target</source>
         <translation>ターゲットにより中止</translation>
     </message>
     <message>
-        <location line="-31"/>
+        <location line="-32"/>
         <source>unsupported protocol version</source>
         <translation>未対応のプロトコルバージョン</translation>
     </message>
@@ -1794,30 +2247,30 @@
         <translation>データロードプロトコルのタイムアウト</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>the target was silent longer than its exception timer</source>
         <translation>ターゲットが例外タイマーより長く無応答</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+50"/>
+        <location line="+54"/>
         <source>protocol error</source>
         <translation>プロトコルエラー</translation>
     </message>
     <message>
-        <location line="-48"/>
+        <location line="-52"/>
         <source>local error</source>
         <translation>ローカルエラー</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+54"/>
-        <location line="+35"/>
+        <location line="+58"/>
+        <location line="+34"/>
         <source>unknown</source>
         <translation>不明</translation>
     </message>
     <message>
-        <location line="-83"/>
+        <location line="-84"/>
         <source>accepted</source>
         <translation>受理</translation>
     </message>
@@ -1852,7 +2305,7 @@
         <translation>不明なステータスコード</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+10"/>
         <source>succeeded</source>
         <translation>成功</translation>
     </message>
@@ -1897,7 +2350,7 @@
         <translation>中止</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+10"/>
         <source>status files lost</source>
         <translation>ステータスファイルの欠落</translation>
     </message>
@@ -1922,7 +2375,7 @@
         <translation>チェックサム不一致</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>checksum algorithm not supported</source>
         <translation>未対応のチェックサムアルゴリズム</translation>
     </message>
@@ -1947,12 +2400,12 @@
         <translation>ターゲットが待機を要求</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>options refused, asked again without them</source>
         <translation>オプションが拒否されたため、オプションなしで再要求</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>port option not taken by the target</source>
         <translation>ポートオプションをターゲットが受け付けず</translation>
     </message>
@@ -1962,7 +2415,7 @@
         <translation>要求されたファイルの欠落</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+25"/>
         <source> (%1 s)</source>
         <translation> (%1 s)</translation>
     </message>
@@ -1971,11 +2424,348 @@
         <source> (port %1)</source>
         <translation> (ポート%1)</translation>
     </message>
+    <message>
+        <location line="+3"/>
+        <source> (algorithm %1)</source>
+        <translation> (アルゴリズム%1)</translation>
+    </message>
+</context>
+<context>
+    <name>adl::app::CompanionModel</name>
+    <message numerus="yes">
+        <location filename="../core/src/companion_model.cpp" line="+213"/>
+        <source>Only the first %n folder(s) were looked at.</source>
+        <translation>
+            <numerusform>最初の%n個のフォルダーのみ検索しました。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>No list of signing keys was found, or none is valid.</source>
+        <translation>署名キーの一覧が見つからないか、有効な一覧がありません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The keys that sign Pro tools are in list number %1, in %2.</source>
+        <translation>Proツールに署名するキーは、%2 の一覧番号 %1 にあります。</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>%1 was not used. %2</source>
+        <translation>%1 は使われませんでした。%2</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>The list has no signature.</source>
+        <translation>この一覧には署名がありません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>It was made for a newer version of ARINC Data Loader, or signed with a key that this version does not know.</source>
+        <translation>ARINC Data Loader のより新しいバージョン用に作られたか、このバージョンが知らないキーで署名されています。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The signature does not match the list.</source>
+        <translation>署名が一覧と一致しません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The key that signed the list was withdrawn.</source>
+        <translation>この一覧に署名したキーは取り消されました。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The list cannot be read.</source>
+        <translation>この一覧を読み取れません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A newer list was seen before.</source>
+        <translation>これより新しい一覧が以前に確認されています。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A file of the list could not be read.</source>
+        <translation>この一覧のファイルを読み取れませんでした。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The list cannot be used.</source>
+        <translation>この一覧は使えません。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>These Pro tools need a newer version of ARINC Data Loader. This is version %1.</source>
+        <translation>このProツールにはARINC Data Loaderのより新しいバージョンが必要です。現在のバージョンは%1です。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>A file of these Pro tools was changed after it was signed, or is not there. Copy the Pro package again.</source>
+        <translation>このProツールのファイルが、署名後に変更されたか、見つかりません。Proパッケージをもう一度コピーしてください。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The signature does not match their files.</source>
+        <translation>署名がファイルと一致しません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>These Pro tools have no signature.</source>
+        <translation>このProツールには署名がありません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The key that signed these tools was withdrawn.</source>
+        <translation>これらのツールに署名したキーは取り消されました。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>These Pro tools are for another system than this computer&apos;s (%1).</source>
+        <translation>このProツールは、このコンピューターのシステム(%1)とは別のシステム用です。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The list of the files of these Pro tools cannot be read.</source>
+        <translation>このProツールのファイル一覧を読み取れません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A file or folder of these Pro tools could not be read.</source>
+        <translation>このProツールのファイルまたはフォルダーを読み取れませんでした。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>No list of signing keys was found, or none is valid, so these Pro tools cannot be checked.</source>
+        <translation>署名キーの一覧が見つからないか、有効な一覧がないため、このProツールを確認できません。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+435"/>
+        <source>These Pro tools cannot be used.</source>
+        <translation>このProツールは使用できません。</translation>
+    </message>
+    <message>
+        <location line="-426"/>
+        <source>Keeps the record of an operation in the archive</source>
+        <translation>操作の記録をアーカイブに保管します</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Compares the record of an operation with a baseline</source>
+        <translation>操作の記録をベースラインと比較します</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Runs a load plan</source>
+        <translation>ロードプランを実行します</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Signed with the key %1.</source>
+        <translation>キー%1で署名されています。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Another copy of these tools, in %1, is used instead.</source>
+        <translation>代わりに、%1にあるこれらのツールの別のコピーが使われます。</translation>
+    </message>
+    <message>
+        <location line="+75"/>
+        <source>The copies in the archive are not signed.</source>
+        <translation>アーカイブ内のコピーには署名がありません。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The copies in the archive are signed with the key file.</source>
+        <translation>アーカイブ内のコピーは、キーファイルで署名されています。</translation>
+    </message>
+    <message>
+        <location line="+56"/>
+        <source>The record was not kept: no archive folder is set in the Pro tools.</source>
+        <translation>記録は保管されませんでした：Proツールにアーカイブフォルダーが設定されていません。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>The record was not kept: a Pro tool was already running.</source>
+        <translation>記録は保管されませんでした：別のProツールがすでに実行中でした。</translation>
+    </message>
+    <message>
+        <location line="+164"/>
+        <source>Pro tool: %1</source>
+        <translation>Proツール：%1</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Keep the record</source>
+        <translation>記録を保管</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Compare with a baseline</source>
+        <translation>ベースラインと比較</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Run a plan</source>
+        <translation>プランを実行</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Checking the files of the Pro tools...</source>
+        <translation>Proツールのファイルをチェックしています...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Asking the tool for its version...</source>
+        <translation>ツールにバージョンを問い合わせています...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Checking the plan...</source>
+        <translation>プランをチェックしています...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Running...</source>
+        <translation>実行中...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Starting...</source>
+        <translation>起動しています...</translation>
+    </message>
+    <message>
+        <location line="+40"/>
+        <source>Another Pro tool is already running.</source>
+        <translation>別のProツールがすでに実行中です。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>There is no record to keep.</source>
+        <translation>保管する記録がありません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This window could not make a command for the tool. This is a fault of the window.</source>
+        <translation>このウィンドウはツール用のコマンドを作成できませんでした。これはウィンドウの不具合です。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>The Pro tool could not be started: %1.</source>
+        <translation>Proツールを起動できませんでした：%1。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The Pro tool could not be started (%1).</source>
+        <translation>Proツールを起動できませんでした(%1)。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The Pro tool did not do what its contract says. It ended with exit code %1.</source>
+        <translation>Proツールは、取り決めどおりに動作しませんでした。終了コード%1で終了しました。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Stopped.</source>
+        <translation>停止しました。</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>The tool did not take the options that this window gave it. This is a fault of the window or of the tool. Copy the details and report it.</source>
+        <translation>ツールが、このウィンドウから渡されたオプションを受け付けませんでした。ウィンドウまたはツールの不具合です。詳細をコピーして報告してください。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The plan is not valid.</source>
+        <translation>プランが無効です。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The tool read a file and found it not valid.</source>
+        <translation>ツールがファイルを読み取りましたが、無効でした。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The tool could not find adl_load, or adl_load speaks an events number that the tool does not know.</source>
+        <translation>ツールがadl_loadを見つけられなかったか、adl_loadがツールの知らないイベント番号を使っています。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The licence does not cover this tool.</source>
+        <translation>ライセンスはこのツールを対象としていません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The tool could not read or make a file or folder.</source>
+        <translation>ツールがファイルまたはフォルダーを読み取れないか、作成できませんでした。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The tool ended with exit code %1, which this window does not know.</source>
+        <translation>ツールは終了コード%1で終了しましたが、このウィンドウはそのコードを知りません。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The tool was ended by the system.</source>
+        <translation>ツールはシステムによって終了されました。</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+8"/>
+        <source>Kept %n record(s) in the archive.</source>
+        <translation>
+            <numerusform>アーカイブに%n件の記録を保管しました。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
+        <source>%n of them were already there.</source>
+        <translation>
+            <numerusform>そのうち%n件はすでにありました。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The copies are signed.</source>
+        <translation>コピーには署名があります。</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>The copies are not signed.</source>
+        <translation>コピーには署名がありません。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>The record matches the baseline.</source>
+        <translation>記録はベースラインと一致しています。</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>%n finding(s) against the baseline.</source>
+        <translation>
+            <numerusform>ベースラインに対する検出結果が%n件あります。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 completed, %2 failed, %3 skipped, %4 not done.</source>
+        <translation>完了%1、失敗%2、スキップ%3、未実行%4。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>The plan ran.</source>
+        <translation>プランを実行しました。</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>The plan ran, and not every step went well.</source>
+        <translation>プランを実行しましたが、すべてのステップが成功したわけではありません。</translation>
+    </message>
 </context>
 <context>
     <name>adl::app::DownloadModel</name>
     <message>
-        <location filename="../core/src/models.cpp" line="+539"/>
+        <location filename="../core/src/models.cpp" line="+617"/>
         <source>waiting</source>
         <translation>待機中</translation>
     </message>
@@ -1983,17 +2773,17 @@
 <context>
     <name>adl::app::EngineWorker</name>
     <message>
-        <location filename="../core/src/engine_worker.cpp" line="+109"/>
+        <location filename="../core/src/engine_worker.cpp" line="+185"/>
         <source>Looking for targets (broadcast, three seconds)...</source>
         <translation>ターゲットを検索しています (ブロードキャスト、3 秒)...</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
         <source>Looking for a target at %1 (three seconds)...</source>
         <translation>%1 のターゲットを検索しています (3 秒)...</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+11"/>
         <source>FIND could not run (%1).</source>
         <translation>FIND を実行できませんでした (%1)。</translation>
     </message>
@@ -2005,110 +2795,110 @@
         </translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+21"/>
         <source>Asking %1 (%2) for its configuration...</source>
         <translation>%1 (%2) に構成情報を要求しています...</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+21"/>
         <source>No media set has been read, so there is nothing to upload.</source>
         <translation>メディアセットが読み込まれていないため、アップロードするものはありません。</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="-121"/>
         <source>No load was chosen.</source>
         <translation>ロードが選択されていません。</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+150"/>
         <source>The media set changed after it was checked: %1.</source>
         <translation>チェックの後にメディアセットが変更されました：%1。</translation>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+246"/>
+        <location line="+264"/>
         <source>the media set changed after it was checked</source>
         <translation>チェックの後にメディアセットが変更されました</translation>
     </message>
     <message numerus="yes">
-        <location line="-235"/>
+        <location line="-254"/>
         <source>Uploading %n load(s) to %1 (%2)...</source>
         <translation>
             <numerusform>%n個のロードを%1(%2)にアップロード中...</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="-163"/>
         <source>No file was named.</source>
         <translation>ファイル名が指定されていません。</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+2"/>
         <source>&quot;%1&quot; is not a safe file name.</source>
         <translation>&quot;%1&quot; は安全なファイル名ではありません。</translation>
     </message>
     <message numerus="yes">
-        <location line="+13"/>
+        <location line="+192"/>
         <source>Downloading %n file(s) from %1 (%2)...</source>
         <translation>
             <numerusform>%n個のファイルを%1(%2)からダウンロード中...</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+32"/>
         <source>&quot;%1&quot; is not a THW_ID_POS a download can be made for.</source>
         <translation>「%1」は、ダウンロードを行えるTHW_ID_POSではありません。</translation>
     </message>
     <message numerus="yes">
-        <location line="+125"/>
+        <location line="+156"/>
         <source>completed, %n file(s) failed</source>
         <translation>
             <numerusform>完了、%n個のファイルが失敗</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+2"/>
+        <location line="+1"/>
         <source>completed, %n load(s) failed</source>
         <translation>
             <numerusform>完了、%n個のロードが失敗</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+8"/>
+        <location line="+10"/>
         <source>completed, %n file(s) missing</source>
         <translation>
             <numerusform>完了、%n個のファイルが欠落</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+21"/>
         <source>The media set changed after it was checked: %1. (The upload ended: %2.)</source>
         <translation>チェックの後にメディアセットが変更されました：%1。（アップロードは次の状態で終了しました：%2。）</translation>
     </message>
     <message numerus="yes">
-        <location line="+7"/>
+        <location line="+8"/>
         <source>The target read %n file(s).</source>
         <translation>
             <numerusform>ターゲットが%n個のファイルを読み取りました。</numerusform>
         </translation>
     </message>
     <message>
-        <location line="-178"/>
+        <location line="-211"/>
         <source>Asking %1 (%2) for the files it can download...</source>
         <translation>%1 (%2) にダウンロード可能なファイルを要求しています...</translation>
     </message>
     <message>
-        <location line="+99"/>
+        <location line="+139"/>
         <source>the request was refused (%1)</source>
         <translation>要求が拒否されました (%1)</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+4"/>
         <source>the loader&apos;s port could not be opened (%1)</source>
         <translation>ローダーのポートを開けませんでした (%1)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
         <source>waiting for the network failed (%1)</source>
         <translation>ネットワークの待機に失敗しました (%1)</translation>
     </message>
@@ -2118,37 +2908,49 @@
         <translation>操作を実行できませんでした: %1。</translation>
     </message>
     <message>
-        <location line="+154"/>
+        <location line="+178"/>
         <source>Checked media set %1: %2, %3.</source>
         <translation>メディアセット%1をチェックしました：%2、%3。</translation>
     </message>
     <message>
-        <location line="-112"/>
+        <location line="-141"/>
         <source>The target confirmed that it stopped.</source>
         <translation>ターゲットは停止を確認しました。</translation>
     </message>
     <message>
-        <location line="-128"/>
+        <location line="-159"/>
         <source>The download folder could not be used: %1.</source>
         <translation>ダウンロードフォルダーを使用できませんでした：%1。</translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+95"/>
         <source>Nothing was received, so the empty download folder %1 was removed.</source>
         <translation>何も受信されなかったため、空のダウンロードフォルダー%1を削除しました。</translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+65"/>
         <source>The target did not confirm that it stopped.</source>
         <translation>ターゲットは停止を確認しませんでした。</translation>
     </message>
+    <message numerus="yes">
+        <location line="+38"/>
+        <source>completed, %n file(s) with a wrong checksum</source>
+        <translation>
+            <numerusform>完了、チェックサムが誤っているファイル%n個</numerusform>
+        </translation>
+    </message>
     <message>
-        <location line="+32"/>
+        <location line="+4"/>
+        <source>The checksum of these files did not match: %1. The files were kept.</source>
+        <translation>これらのファイルのチェックサムが一致しませんでした：%1。ファイルは保持されました。</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Files received: %1 of %2 requested.</source>
         <translation>受信ファイル: 要求数 %2 中 %1。</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+12"/>
         <source>Finished: %1.</source>
         <translation>完了: %1。</translation>
     </message>
@@ -2158,19 +2960,19 @@
         <translation>%1 のメディアセットを読み込んでいます...</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+18"/>
         <source>media set read</source>
         <translation>メディアセット読み込み完了</translation>
     </message>
     <message numerus="yes">
-        <location line="+4"/>
+        <location line="+3"/>
         <source>Read media set %1: %n load(s).</source>
         <translation>
             <numerusform>メディアセット%1を読み取りました：%n個のロード。</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>The media set could not be read: %1.</source>
         <translation>メディアセットを読み込めませんでした: %1。</translation>
     </message>
@@ -2180,7 +2982,7 @@
         <translation>%1 のメディアセットをチェックしています...</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+23"/>
         <source>media set checked</source>
         <translation>メディアセットのチェック完了</translation>
     </message>
@@ -2192,7 +2994,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+2"/>
+        <location line="+1"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n個のファイル</numerusform>
@@ -2207,7 +3009,7 @@
 <context>
     <name>adl::app::LoadModel</name>
     <message>
-        <location filename="../core/src/models.cpp" line="-313"/>
+        <location filename="../core/src/models.cpp" line="-362"/>
         <source>no target ID</source>
         <translation>ターゲットIDなし</translation>
     </message>
@@ -2224,14 +3026,14 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+2"/>
+        <location line="+1"/>
         <source>%n support file(s)</source>
         <translation>
             <numerusform>%n個のサポートファイル</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+116"/>
+        <location line="+132"/>
         <source>waiting</source>
         <translation>待機中</translation>
     </message>
@@ -2239,56 +3041,56 @@
 <context>
     <name>adl::app::LoaderModel</name>
     <message>
-        <location filename="../core/src/loader_model.cpp" line="+68"/>
+        <location filename="../core/src/loader_model.cpp" line="+78"/>
         <source>%1, %2, all check values verified</source>
         <translation>%1、%2、すべてのチェック値を確認済み</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
-        <location line="+148"/>
+        <location line="+171"/>
         <source>%n load(s)</source>
         <translation>
             <numerusform>%n個のロード</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-146"/>
+        <location line="-170"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n個のファイル</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+7"/>
+        <location line="+6"/>
         <source>; %n warning(s) against the standard&apos;s recommendations</source>
         <translation>
             <numerusform>、規格の推奨事項に対する警告%n件</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+61"/>
+        <location line="+78"/>
         <source>Looking for targets...</source>
         <translation>ターゲットを検索しています...</translation>
     </message>
     <message>
         <location line="+2"/>
+        <location line="+2"/>
         <location line="+3"/>
-        <location line="+4"/>
         <source>Stopping the operation...</source>
         <translation>操作を停止しています...</translation>
     </message>
     <message>
-        <location line="-6"/>
+        <location line="-5"/>
         <source>Reading the target&apos;s configuration...</source>
         <translation>ターゲットの構成情報を読み取っています...</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Uploading to the target...</source>
         <translation>ターゲットにアップロードしています...</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+3"/>
         <source>Downloading from the target...</source>
         <translation>ターゲットからダウンロードしています...</translation>
     </message>
@@ -2303,7 +3105,7 @@
         <translation>メディアセットをチェックしています...</translation>
     </message>
     <message>
-        <location line="+60"/>
+        <location line="+72"/>
         <source>%1: %2, %3</source>
         <translation>%1：%2、%3</translation>
     </message>
@@ -2315,7 +3117,7 @@
         </translation>
     </message>
     <message>
-        <location line="+318"/>
+        <location line="+448"/>
         <source>Choose the target from the list, then run the operation again.</source>
         <translation>一覧からターゲットを選択し、操作を再実行してください。</translation>
     </message>
@@ -2325,17 +3127,17 @@
         <translation>応答したターゲットは使用できません。そのTHW_ID_POSは「%1」です。</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
         <source>A download goes into a folder named for the THW_ID_POS, so the name cannot hold a colon, an asterisk, a question mark, quotes, angle brackets or a bar.</source>
         <translation>ダウンロードはTHW_ID_POSにちなんだ名前のフォルダーに保存されるため、名前にはコロン、アスタリスク、疑問符、引用符、山かっこ、縦線を含めることができません。</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+4"/>
         <source>A THW_ID_POS is 1 to 240 characters, none of them a control character, a slash or a backslash.</source>
         <translation>THW_ID_POSは1〜240文字で、制御文字、スラッシュ、バックスラッシュを含めることはできません。</translation>
     </message>
     <message>
-        <location line="-433"/>
+        <location line="-573"/>
         <source>No target is selected; looking for one first.</source>
         <translation>ターゲットが選択されていません。まず検索します。</translation>
     </message>
@@ -2343,7 +3145,7 @@
 <context>
     <name>adl::app::TargetModel</name>
     <message>
-        <location filename="../core/src/models.cpp" line="-326"/>
+        <location filename="../core/src/models.cpp" line="-364"/>
         <source>%1 at %2</source>
         <translation>%2 の %1</translation>
     </message>
