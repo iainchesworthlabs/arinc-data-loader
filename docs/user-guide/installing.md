@@ -9,11 +9,19 @@ first. These are the packages:
 | System | Package | To start |
 | --- | --- | --- |
 | Windows (x86-64) | `arinc-data-loader-<version>-windows-x86_64-testsigned.zip` | Unpack the folder. Double-click `adl_app.exe` (or `adl_media_gen.exe`, `adl_mock_target.exe`) |
-| Linux (x86-64) | `arinc-data-loader-<version>-linux-x86_64.tar.gz` | Unpack the archive. Run `bin/adl_app`. The archive also has `.desktop` files and icons for a launcher |
+| Linux (x86-64, glibc 2.38 or later) | `arinc-data-loader-<version>-linux-x86_64.tar.gz` | Unpack the archive. Run `bin/adl_app`. The archive also has `.desktop` files and icons for a launcher |
 | macOS 14.4 or later (Apple silicon) | `arinc-data-loader-<version>-macos-arm64.dmg` | Open the disk image. Drag the applications onto the `Applications` link. The command-line programs are in the `tools` folder of the image |
+
+**The Linux package needs glibc 2.38 and the C++ library of GCC 13, or later versions of both.** The package has its
+own Qt, but it uses the C library and the C++ library of the system. Ubuntu 24.04, Debian 13, Fedora 39 and later
+releases have them. Ubuntu 22.04 and Debian 12 do not: the programs exit at once with a message such as
+``version `GLIBC_2.38' not found``. The project checked this on Ubuntu 22.04 and Ubuntu 26.04. On an older system,
+build the programs from the source code.
 
 The packages are **not signed for any operating system's store**. Windows SmartScreen, macOS Gatekeeper and similar
 checks can warn you the first time a program starts. The reason is that the project has no certificate that they trust.
+On Windows 10 and 11, SmartScreen says "Windows protected your PC" for a package that you downloaded with a browser.
+Press *More info*, then *Run anyway*.
 You can check a download in other ways: with a PGP signature, a checksum list, a build attestation and a bill of
 materials. [Verifying a release](../verifying-releases.md) describes these checks. If the warning matters to you, do the
 checks before the first start.
@@ -117,6 +125,11 @@ computer cannot reach a mock target with this box ticked. For that case, untick 
 
 **What you see.** Windows Defender Firewall shows "Allow *adl_mock_target* to communicate on these networks?" It shows
 this question the first time that a program at an unfamiliar path listens on a non-loopback address. Any new folder is a new path. Examples are a different build, a copy of the programs and the same programs after a move.
+
+Windows 10 shows 2 boxes, *Private networks* and *Public networks*, and ticks *Public networks* by default. For a
+loader on a private network, untick *Public networks* and tick *Private networks*, or better, press *Cancel* and make
+the narrow rule below. Windows 11 shows no boxes, and *Allow* opens both kinds of network. While the prompt waits for an answer, Windows adds
+rules that block the program on the public networks.
 
 If you press *Allow access*, Windows makes an inbound rule for that exact path. The rule is for **TCP and UDP, any port,
 on the private and public networks**. This rule is wider than the programs need. The window stays in front of other
