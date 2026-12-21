@@ -88,7 +88,7 @@ TEST_CASE("a media set on disk is read and reported", "[loader_core][media_set_c
     CHECK(check_media_set(dir.path()).error.empty());
 }
 
-TEST_CASE("a departure from a recommendation is a finding, not an error", "[loader_core][media_set_check]")
+TEST_CASE("a departure from a recommendation is a finding, not an error", "[loader_core][media_set_check][ADL-TOR-064]")
 {
     TempDir plain;
     const auto plain_findings = write_sample(plain.path());
@@ -103,7 +103,7 @@ TEST_CASE("a departure from a recommendation is a finding, not an error", "[load
     CHECK(report.part_number == "ACM-SET-000I");
 }
 
-TEST_CASE("a media set that cannot be read says why and leaves no index", "[loader_core][media_set_check]")
+TEST_CASE("a media set that cannot be read says why and leaves no index", "[loader_core][media_set_check][ADL-TOR-066]")
 {
     TempDir dir;
     write_sample(dir.path());

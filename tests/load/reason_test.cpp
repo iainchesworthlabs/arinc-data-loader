@@ -41,7 +41,7 @@ const std::vector<Row> table{
 
 } // namespace
 
-TEST_CASE("every reason is the contract's word with the contract's exit code", "[load][reason]")
+TEST_CASE("every reason is the contract's word with the contract's exit code", "[load][reason][ADL-TOR-093]")
 {
     for (const Row& row : table)
     {
@@ -57,7 +57,7 @@ TEST_CASE("every reason is the contract's word with the contract's exit code", "
     CHECK(adl::load::exit_local_error == 5);
 }
 
-TEST_CASE("the reasons of an operation that ran are the same words", "[load][reason]")
+TEST_CASE("the reasons of an operation that ran are the same words", "[load][reason][ADL-TOR-093]")
 {
     using adl::loader_core::Reason;
     for (const Reason reason : {Reason::completed, Reason::target_refused, Reason::target_aborted, Reason::load_failed,

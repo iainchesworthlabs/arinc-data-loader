@@ -349,7 +349,7 @@ TEST_CASE("inspect: a file that is on a member and not in FILES.LUM is said", "[
     CHECK(std::ranges::any_of(inspected->findings, [](const std::string& f) { return f.starts_with("3.2.1: "); }));
 }
 
-TEST_CASE("inspect: what is not a media set says why", "[inspect]")
+TEST_CASE("inspect: what is not a media set says why", "[inspect][ADL-TOR-049]")
 {
     adl::test::TempDir out;
     adl::test::TempDir sources;

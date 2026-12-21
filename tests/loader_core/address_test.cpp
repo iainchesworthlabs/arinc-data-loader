@@ -10,7 +10,7 @@
 
 using namespace adl::loader_core;
 
-TEST_CASE("an address is four decimal numbers of 0 to 255", "[loader_core][address]")
+TEST_CASE("an address is four decimal numbers of 0 to 255", "[loader_core][address][ADL-TOR-090]")
 {
     const auto octets = parse_ipv4("10.0.0.2");
     REQUIRE(octets.has_value());
@@ -21,7 +21,7 @@ TEST_CASE("an address is four decimal numbers of 0 to 255", "[loader_core][addre
     CHECK(parse_ipv4("010.001.000.002") == Ipv4Octets{10, 1, 0, 2});
 }
 
-TEST_CASE("anything else is not an address", "[loader_core][address]")
+TEST_CASE("anything else is not an address", "[loader_core][address][ADL-TOR-090]")
 {
     const std::vector<std::string> bad{"",
                                        "10.0.0",
@@ -60,7 +60,7 @@ TEST_CASE("an address is written the way it is read", "[loader_core][address]")
     CHECK(format_ipv4(*parse_ipv4("010.001.000.002")) == "10.1.0.2");
 }
 
-TEST_CASE("a target's THW_ID_POS is its hardware identifier and its position", "[loader_core][address]")
+TEST_CASE("a target's THW_ID_POS is its hardware identifier and its position", "[loader_core][address][ADL-TOR-091]")
 {
     CHECK(thw_id_pos_of("HNPFMS", "L") == "HNPFMS_L");
     CHECK(thw_id_pos_of("HNPFMS", "") == "HNPFMS");

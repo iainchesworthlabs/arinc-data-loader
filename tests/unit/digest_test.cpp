@@ -33,7 +33,7 @@ std::string sha1_hex(const std::string& text)
 } // namespace
 
 // RFC 1321 appendix A.5.
-TEST_CASE("MD5 matches the RFC 1321 test suite", "[digest]")
+TEST_CASE("MD5 matches the RFC 1321 test suite", "[digest][ADL-TOR-003]")
 {
     CHECK(md5_hex("") == "d41d8cd98f00b204e9800998ecf8427e");
     CHECK(md5_hex("a") == "0cc175b9c0f1b6a831c399e269772661");
@@ -47,7 +47,7 @@ TEST_CASE("MD5 matches the RFC 1321 test suite", "[digest]")
 }
 
 // FIPS 180-1 appendix A and B.
-TEST_CASE("SHA-1 matches the FIPS 180 test vectors", "[digest]")
+TEST_CASE("SHA-1 matches the FIPS 180 test vectors", "[digest][ADL-TOR-003]")
 {
     CHECK(sha1_hex("") == "da39a3ee5e6b4b0d3255bfef95601890afd80709");
     CHECK(sha1_hex("abc") == "a9993e364706816aba3e25717850c26c9cd0d89d");
@@ -55,7 +55,7 @@ TEST_CASE("SHA-1 matches the FIPS 180 test vectors", "[digest]")
           "84983e441c3bd26ebaae4aa1f95129e5e54670f1");
 }
 
-TEST_CASE("a million 'a' hashes as the standards say", "[digest]")
+TEST_CASE("a million 'a' hashes as the standards say", "[digest][ADL-TOR-003]")
 {
     const auto million = bytes_of(std::string(1'000'000, 'a'));
 
@@ -68,7 +68,7 @@ TEST_CASE("a million 'a' hashes as the standards say", "[digest]")
     CHECK(to_hex(sha1.digest()) == "34aa973cd4c4daa4f61eeb2bdbad27316534016f");
 }
 
-TEST_CASE("digests are right across every padding boundary", "[digest]")
+TEST_CASE("digests are right across every padding boundary", "[digest][ADL-TOR-003]")
 {
     // Lengths either side of the 56-byte point where the padding spills into a
     // second block, and of the block size itself.

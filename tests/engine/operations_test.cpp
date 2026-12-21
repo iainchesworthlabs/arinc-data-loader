@@ -294,7 +294,8 @@ TEST_CASE("a request that cannot be made is refused when the operation starts", 
     }
 }
 
-TEST_CASE("the request is repeated after two seconds and the transfer retried once", "[engine][loader][timeout]")
+TEST_CASE("the request is repeated after two seconds and the transfer retried once",
+          "[engine][loader][timeout][ADL-TOR-077]")
 {
     Harness harness;
     REQUIRE(harness.start());
@@ -496,7 +497,8 @@ TEST_CASE("when every transfer is in use the target is told error 3", "[engine][
     CHECK(harness.source.open_files() == 1);
 }
 
-TEST_CASE("the time-out of thirteen seconds runs from the end of the initialization file", "[engine][loader][timeout]")
+TEST_CASE("the time-out of thirteen seconds runs from the end of the initialization file",
+          "[engine][loader][timeout][ADL-TOR-077]")
 {
     Harness harness;
     harness.now = Instant{seconds(100)};
@@ -573,7 +575,7 @@ Bytes big_configuration_list()
 
 } // namespace
 
-TEST_CASE("a status file that says completed waits for a list still coming", "[engine][loader][status]")
+TEST_CASE("a status file that says completed waits for a list still coming", "[engine][loader][status][ADL-TOR-078]")
 {
     Harness harness;
     harness.accept();
@@ -714,7 +716,7 @@ TEST_CASE("a status file that is not a valid structure is a fatal error", "[engi
     CHECK(harness.loader->outcome().code == OutcomeCode::protocol_error);
 }
 
-TEST_CASE("status files out of order are not shown twice", "[engine][loader][status]")
+TEST_CASE("status files out of order are not shown twice", "[engine][loader][status][ADL-TOR-079]")
 {
     Harness harness;
     harness.accept();
@@ -743,7 +745,7 @@ TEST_CASE("status files out of order are not shown twice", "[engine][loader][sta
     CHECK(harness.recorder.count(Notice::status_counter_gap) == 1);
 }
 
-TEST_CASE("the counter wraps from 65535 to 0", "[engine][loader][status]")
+TEST_CASE("the counter wraps from 65535 to 0", "[engine][loader][status][ADL-TOR-079]")
 {
     Harness harness;
     harness.accept();
