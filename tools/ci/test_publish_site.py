@@ -102,6 +102,7 @@ class SitePaths(unittest.TestCase):
             "tools/ci/check_claims.py",
             "tools/ci/check_messages.py",
             "tools/ci/check_traceability.py",
+            "tools/ci/check_tor_tags.py",
             "tools/ci/test_check_claims.py",
             "docs-site/x",
             "changelog.d/a.fixed.md",
@@ -121,7 +122,7 @@ class SitePaths(unittest.TestCase):
         start = action.index("name: Check the pages against the code and the tests")
         skipped = action[start:]
         self.assertIn("if: ${{ github.ref != 'refs/heads/site' }}", skipped.split("run:")[0])
-        for script in ("check_messages.py", "check_claims.py", "check_traceability.py"):
+        for script in ("check_messages.py", "check_claims.py", "check_traceability.py", "check_tor_tags.py"):
             with self.subTest(script=script):
                 self.assertIn(script, skipped)
                 self.assertNotIn(script, action[:start])
