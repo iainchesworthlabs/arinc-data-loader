@@ -255,13 +255,14 @@ TEST_CASE("the words of the statuses, outcomes, transfers and notices are the wi
     {
         words.insert(adl::arinc615a::to_string(static_cast<Notice>(value)));
     }
-    // What is said of a number that is none of them, and the two units the window words as sentences.
+    // What is said of a number that is none of them, and the units the window words as sentences.
     CHECK(std::string{adl::arinc615a::to_string(static_cast<StatusCode>(0x7FFF))} == "unknown status code");
     CHECK(std::string{adl::arinc615a::to_string(static_cast<OutcomeCode>(200))} == "unknown");
     words.insert("unknown status code");
     words.insert("unknown");
     words.insert(" (%1 s)");
     words.insert(" (port %1)");
+    words.insert(" (algorithm %1)");
     CHECK(sources_of(catalogue, "Wording") == words);
 
     // And the recorder says the words of the status codes the target can send.
@@ -282,4 +283,6 @@ TEST_CASE("the words of the statuses, outcomes, transfers and notices are the wi
           Lines{"target asked to wait: A.LUI" + fill(" (%1 s)", {"5"})});
     CHECK(logged_by([](OperationRecorder& r) { r.on_notice(Notice::port_option_ignored, "A.LCI", 5900); }) ==
           Lines{"port option not taken by the target: A.LCI" + fill(" (port %1)", {"5900"})});
+    CHECK(logged_by([](OperationRecorder& r) { r.on_notice(Notice::checksum_unsupported, "A.BIN", 77); }) ==
+          Lines{"checksum algorithm not supported: A.BIN" + fill(" (algorithm %1)", {"77"})});
 }

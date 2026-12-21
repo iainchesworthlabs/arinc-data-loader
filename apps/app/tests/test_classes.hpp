@@ -94,6 +94,7 @@ private Q_SLOTS:
     void a_download_the_target_denies_leaves_no_directory();
     void a_download_from_a_silent_target_leaves_no_directory();
     void a_download_that_received_a_file_keeps_its_directory();
+    void a_download_with_a_wrong_check_value_keeps_the_file_and_is_a_failure();
     void a_download_stopped_with_a_file_in_the_directory_keeps_it();
     void a_request_the_loader_refuses_is_reported_and_leaves_no_directory();
     void a_port_that_cannot_be_opened_is_reported_and_leaves_no_directory();

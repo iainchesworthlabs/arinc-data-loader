@@ -2424,6 +2424,11 @@
         <source> (port %1)</source>
         <translation>（端口%1）</translation>
     </message>
+    <message>
+        <location line="+3"/>
+        <source> (algorithm %1)</source>
+        <translation>（算法%1）</translation>
+    </message>
 </context>
 <context>
     <name>adl::app::CompanionModel</name>
@@ -2768,7 +2773,7 @@
 <context>
     <name>adl::app::EngineWorker</name>
     <message>
-        <location filename="../core/src/engine_worker.cpp" line="+183"/>
+        <location filename="../core/src/engine_worker.cpp" line="+185"/>
         <source>Looking for targets (broadcast, three seconds)...</source>
         <translation>正在查找目标（广播，三秒）...</translation>
     </message>
@@ -2903,12 +2908,12 @@
         <translation>操作无法运行：%1。</translation>
     </message>
     <message>
-        <location line="+157"/>
+        <location line="+178"/>
         <source>Checked media set %1: %2, %3.</source>
         <translation>已检查介质集%1：%2，%3。</translation>
     </message>
     <message>
-        <location line="-120"/>
+        <location line="-141"/>
         <source>The target confirmed that it stopped.</source>
         <translation>目标已确认其停止。</translation>
     </message>
@@ -2927,8 +2932,20 @@
         <source>The target did not confirm that it stopped.</source>
         <translation>目标未确认其停止。</translation>
     </message>
+    <message numerus="yes">
+        <location line="+38"/>
+        <source>completed, %n file(s) with a wrong checksum</source>
+        <translation>
+            <numerusform>已完成，%n个文件的校验和错误</numerusform>
+        </translation>
+    </message>
     <message>
-        <location line="+32"/>
+        <location line="+4"/>
+        <source>The checksum of these files did not match: %1. The files were kept.</source>
+        <translation>这些文件的校验和不匹配：%1。文件已保留。</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Files received: %1 of %2 requested.</source>
         <translation>已接收文件：%1，请求 %2。</translation>
     </message>

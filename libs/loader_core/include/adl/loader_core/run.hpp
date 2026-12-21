@@ -35,6 +35,7 @@ enum class Reason : std::uint8_t
     target_aborted,    // the target ended the operation
     load_failed,       // an upload ended and the target failed at least one load
     missing_files,     // a download ended with fewer files than were asked for, or a file the target failed
+    checksum_mismatch, // a download received every file, and the check value of at least one did not match
     protocol_error,    // what the target sent could not be understood, or its protocol version is not supported
     aborted,           // the operation was aborted from this side: the operator's abort, or the loader's own
     media_set_changed, // a file of the media set changed after the set was checked, and was not sent
@@ -42,8 +43,8 @@ enum class Reason : std::uint8_t
     local_error,       // the loader could not run it: a port, the files, the request itself
 };
 
-// "completed", "target_refused", "target_aborted", "load_failed", "missing_files", "protocol_error",
-// "aborted", "media_set_changed", "no_answer", "local_error".
+// "completed", "target_refused", "target_aborted", "load_failed", "missing_files", "checksum_mismatch",
+// "protocol_error", "aborted", "media_set_changed", "no_answer", "local_error".
 [[nodiscard]] constexpr std::string_view to_string(Reason reason) noexcept
 {
     switch (reason)
@@ -58,6 +59,8 @@ enum class Reason : std::uint8_t
         return "load_failed";
     case Reason::missing_files:
         return "missing_files";
+    case Reason::checksum_mismatch:
+        return "checksum_mismatch";
     case Reason::protocol_error:
         return "protocol_error";
     case Reason::aborted:
@@ -150,7 +153,10 @@ struct OperationResult
 //
 //   completed                                           completed, or for an upload with failed loads
 //                                                       load_failed, for a download that is short of files
-//                                                       or has a failed one missing_files
+//                                                       or has a failed one missing_files, and for a
+//                                                       download with every file whose check value did not
+//                                                       match for at least one of them checksum_mismatch
+//                                                       (the file is kept; the transfer did not fail)
 //   denied, not_supported                               target_refused
 //   aborted_by_target                                   target_aborted
 //   aborted_by_operator, aborted_by_data_loader         aborted

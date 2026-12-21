@@ -416,6 +416,8 @@ std::string record_detail(adl::loader_core::Reason reason)
         return "The target failed at least one load.";
     case Reason::missing_files:
         return "Fewer files were received than were asked for.";
+    case Reason::checksum_mismatch:
+        return "Every file was received. The check value of at least one did not match.";
     case Reason::protocol_error:
         return "What the target sent could not be understood.";
     case Reason::aborted:
@@ -891,6 +893,27 @@ void EngineWorker::run_operation(adl::platform::Host& host, const Address& targe
         summary.detail = summary.detail.isEmpty()
                              ? served
                              : Message::sequence({served, Message::verbatim(QStringLiteral(" ")), summary.detail});
+    }
+    if (const auto& mismatched = recorder.checksum_mismatch_files(); is_download && !mismatched.empty())
+    {
+        // The files are kept, as the standard has it, and the operator is told which of them cannot be trusted.
+        QStringList names;
+        for (const std::string& name : mismatched)
+        {
+            names.push_back(to_qstring(name));
+        }
+        if (result.reason == adl::loader_core::Reason::checksum_mismatch)
+        {
+            summary.outcome =
+                Message::translated(&EngineWorker::tr, QT_TR_N_NOOP("completed, %n file(s) with a wrong checksum"), {},
+                                    static_cast<int>(mismatched.size()));
+        }
+        const Message wrong = Message::translated(
+            &EngineWorker::tr, QT_TR_NOOP("The checksum of these files did not match: %1. The files were kept."),
+            {Message::verbatim(names.join(QStringLiteral(", ")))});
+        summary.detail = summary.detail.isEmpty()
+                             ? wrong
+                             : Message::sequence({summary.detail, Message::verbatim(QStringLiteral(" ")), wrong});
     }
     if (is_download)
     {

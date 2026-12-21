@@ -166,6 +166,10 @@ Message Wording::notice(Notice notice, std::string_view subject, std::uint32_t v
         parts.push_back(
             Message::translated(&Wording::tr, QT_TR_NOOP(" (port %1)"), {Message::verbatim(QString::number(value))}));
         break;
+    case Notice::checksum_unsupported:
+        parts.push_back(Message::translated(&Wording::tr, QT_TR_NOOP(" (algorithm %1)"),
+                                            {Message::verbatim(QString::number(value))}));
+        break;
     case Notice::transfer_failed:
     case Notice::status_file_failed:
         // The value is how the transfer ended (a TransferOutcome).
@@ -179,7 +183,6 @@ Message Wording::notice(Notice notice, std::string_view subject, std::uint32_t v
     case Notice::status_duplicate:
     case Notice::status_stale:
     case Notice::checksum_mismatch:
-    case Notice::checksum_unsupported:
     case Notice::request_refused:
     case Notice::option_fallback:
         break;
