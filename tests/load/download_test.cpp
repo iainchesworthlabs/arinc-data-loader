@@ -102,7 +102,7 @@ TEST_CASE("a download in which the loader names the files writes them into a fol
     CHECK_FALSE(rig.rig.loader_host.fake_files().get("/dl/DNLD_DATA_HNPFMS_L_1/B.BIN").has_value());
 }
 
-TEST_CASE("a second download goes into the next folder", "[load][integration][download]")
+TEST_CASE("a second download goes into the next folder", "[load][integration][download][ADL-TOR-082]")
 {
     CommandRig rig(holding({"A.BIN"}));
     CHECK(download(rig, {"--file", "A.BIN"}).finished().at("download_folder").text == made_folder(1));
@@ -113,7 +113,7 @@ TEST_CASE("a second download goes into the next folder", "[load][integration][do
 }
 
 TEST_CASE("a file the target does not have is missing_files, and the files that came are kept",
-          "[load][integration][download]")
+          "[load][integration][download][ADL-TOR-084]")
 {
     CommandRig rig(holding({"A.BIN"}));
     const CommandRun run = download(rig, {"--file", "A.BIN", "--file", "NOT-HELD.BIN"});
@@ -214,7 +214,8 @@ TEST_CASE("a download in which every check value matches, or none is given, comp
     }
 }
 
-TEST_CASE("a download that received nothing leaves no folder, and says so", "[load][integration][download]")
+TEST_CASE("a download that received nothing leaves no folder, and says so",
+          "[load][integration][download][ADL-TOR-082]")
 {
     SECTION("the target holds none of what was asked")
     {

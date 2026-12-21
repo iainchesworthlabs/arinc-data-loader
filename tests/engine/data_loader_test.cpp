@@ -156,7 +156,7 @@ TEST_CASE("an Information operation with status files ends with the last of them
 // ---- Upload
 // -----------------------------------------------------------------------------------------
 
-TEST_CASE("a load of a media set is uploaded to the target", "[engine][operation][upload]")
+TEST_CASE("a load of a media set is uploaded to the target", "[engine][operation][upload][ADL-TOR-070]")
 {
     const SampleLoad load = make_sample_load();
     Rig rig(upload_plan(load));
@@ -187,7 +187,7 @@ TEST_CASE("a load of a media set is uploaded to the target", "[engine][operation
     CHECK(rig.loader->idle());
 }
 
-TEST_CASE("a large load goes across in a few thousand blocks", "[engine][operation][upload]")
+TEST_CASE("a large load goes across in a few thousand blocks", "[engine][operation][upload][ADL-TOR-070]")
 {
     const SampleLoad load = make_sample_load(150'000);
     SimPlan plan = upload_plan(load);
@@ -219,7 +219,7 @@ TEST_CASE("a short load is the target asking for fewer files", "[engine][operati
     CHECK(outcome->files_served == 2);
 }
 
-TEST_CASE("two files of one name are told apart by the checksum option", "[engine][operation][upload]")
+TEST_CASE("two files of one name are told apart by the checksum option", "[engine][operation][upload][ADL-TOR-071]")
 {
     auto spec = adl::samples::arinc615_media_set_spec();
     REQUIRE(spec);
@@ -355,7 +355,8 @@ TEST_CASE("a download of many small files brings every one back", "[engine][oper
     CHECK(rig.sink.files.size() == 20);
 }
 
-TEST_CASE("a wrong checksum is reported and the file is kept all the same", "[engine][operation][download][checksum]")
+TEST_CASE("a wrong checksum is reported and the file is kept all the same",
+          "[engine][operation][download][checksum][ADL-TOR-083]")
 {
     SimPlan plan;
     plan.files = three_files();
@@ -449,7 +450,7 @@ TEST_CASE("a file nobody asked for is refused", "[engine][operation][download]")
     CHECK(outcome->files_received == 3);
 }
 
-TEST_CASE("files missing at the end are reported", "[engine][operation][download]")
+TEST_CASE("files missing at the end are reported", "[engine][operation][download][ADL-TOR-084]")
 {
     SimPlan plan;
     plan.files = three_files();
@@ -593,7 +594,7 @@ TEST_CASE("an operator who chooses nothing aborts the operation", "[engine][oper
 // ----------------------------------------------------------
 
 TEST_CASE("a file damaged on the way is shown by its checksum, and never passes for good",
-          "[engine][operation][faults]")
+          "[engine][operation][faults][ADL-TOR-083]")
 {
     std::size_t damaged = 0;
     std::size_t good = 0;
@@ -681,7 +682,7 @@ TEST_CASE("an upload and a download over the platform's own files", "[engine][op
 
 // ---- A load goes in and comes back --------------------------------------------------------
 
-TEST_CASE("a load sent to the target comes back from it unchanged", "[engine][operation][roundtrip]")
+TEST_CASE("a load sent to the target comes back from it unchanged", "[engine][operation][roundtrip][ADL-TOR-070]")
 {
     const SampleLoad load = make_sample_load(60'000, 11);
     SimPlan plan = upload_plan(load);
@@ -720,7 +721,8 @@ TEST_CASE("a load sent to the target comes back from it unchanged", "[engine][op
 // ---- The initialization step
 // ---------------------------------------------------------------------------
 
-TEST_CASE("a target that denies or does not support an operation ends it at once", "[engine][operation][init]")
+TEST_CASE("a target that denies or does not support an operation ends it at once",
+          "[engine][operation][init][ADL-TOR-086]")
 {
     struct Case
     {
@@ -770,7 +772,7 @@ TEST_CASE("a target that denies or does not support an operation ends it at once
 }
 
 TEST_CASE("a WAIT answer to the first request makes the loader ask again after the wait",
-          "[engine][operation][init][wait]")
+          "[engine][operation][init][wait][ADL-TOR-087]")
 {
     SimPlan plan;
     plan.init_wait_seconds = 5;
@@ -788,7 +790,7 @@ TEST_CASE("a WAIT answer to the first request makes the loader ask again after t
     CHECK(rig.recorder.notices[0].value == 5);
 }
 
-TEST_CASE("a target that keeps saying WAIT is given up on", "[engine][operation][init][wait]")
+TEST_CASE("a target that keeps saying WAIT is given up on", "[engine][operation][init][wait][ADL-TOR-087]")
 {
     SimPlan plan;
     plan.init_wait_seconds = 2;
@@ -945,7 +947,7 @@ TEST_CASE("a target that is not on port 59 is told where the loader is", "[engin
 // ---- Status files
 // -----------------------------------------------------------------------------------------
 
-TEST_CASE("a lost status file is seen in the counter", "[engine][operation][status]")
+TEST_CASE("a lost status file is seen in the counter", "[engine][operation][status][ADL-TOR-079]")
 {
     const SampleLoad load = make_sample_load();
     SimPlan plan = upload_plan(load);
@@ -963,7 +965,7 @@ TEST_CASE("a lost status file is seen in the counter", "[engine][operation][stat
     CHECK(outcome->statuses_repeated == 0);
 }
 
-TEST_CASE("a status file that arrives twice is shown once", "[engine][operation][status]")
+TEST_CASE("a status file that arrives twice is shown once", "[engine][operation][status][ADL-TOR-079]")
 {
     const SampleLoad load = make_sample_load();
     SimPlan plan = upload_plan(load);
@@ -1017,7 +1019,7 @@ TEST_CASE("a status file that is not a valid structure is a fatal error", "[engi
 // ---- Time-outs
 // ----------------------------------------------------------------------------------------------
 
-TEST_CASE("thirteen seconds without a status file ends the operation", "[engine][operation][timeout]")
+TEST_CASE("thirteen seconds without a status file ends the operation", "[engine][operation][timeout][ADL-TOR-077]")
 {
     const SampleLoad load = make_sample_load();
     SimPlan plan = upload_plan(load);
@@ -1098,7 +1100,7 @@ TEST_CASE("a target that is silent for longer than its exception timer is timed 
 // ---- Aborts
 // ---------------------------------------------------------------------------------------------------
 
-TEST_CASE("the operator's abort stops an upload and the target confirms it", "[engine][operation][abort]")
+TEST_CASE("the operator's abort stops an upload and the target confirms it", "[engine][operation][abort][ADL-TOR-085]")
 {
     for (const StatusCode status : {StatusCode::aborted_by_operator, StatusCode::aborted_by_data_loader})
     {
@@ -1166,7 +1168,8 @@ TEST_CASE("an abort before the target has accepted needs nothing from it", "[eng
     CHECK(rig.target.log().init_requests_at.size() == 1);
 }
 
-TEST_CASE("an abort the target never confirms ends after the data load protocol time-out", "[engine][operation][abort]")
+TEST_CASE("an abort the target never confirms ends after the data load protocol time-out",
+          "[engine][operation][abort][ADL-TOR-085]")
 {
     const SampleLoad load = make_sample_load();
     SimPlan plan = upload_plan(load);
@@ -1296,7 +1299,8 @@ TEST_CASE("a target's own abort ends the operation and the other transfers with 
     CHECK(rig.loader->idle());
 }
 
-TEST_CASE("a download is aborted by the operator and the file in flight is thrown away", "[engine][operation][abort]")
+TEST_CASE("a download is aborted by the operator and the file in flight is thrown away",
+          "[engine][operation][abort][ADL-TOR-085]")
 {
     SimPlan plan;
     plan.files = {DownloadItem{"BIG.BIN", pattern(40'000, 3), "big"}};
@@ -1320,7 +1324,7 @@ TEST_CASE("a download is aborted by the operator and the file in flight is throw
 // -----------------------------------------------------------------------------------------
 
 TEST_CASE("a protocol version that is not A4 is aborted at the first status file request",
-          "[engine][operation][version]")
+          "[engine][operation][version][ADL-TOR-088]")
 {
     SimPlan plan;
     plan.init_version[0] = 'B';

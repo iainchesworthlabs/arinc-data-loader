@@ -52,7 +52,7 @@ void write_text(const std::filesystem::path& path, std::string_view text)
 
 } // namespace
 
-TEST_CASE("an upload is stored under its part number, each file byte for byte", "[mock][storage]")
+TEST_CASE("an upload is stored under its part number, each file byte for byte", "[mock][storage][ADL-TOR-130]")
 {
     adl::test::TempDir directory;
     const auto outcome = store_upload(directory.path() / "kept", // made on the way

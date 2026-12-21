@@ -9,7 +9,7 @@ This is a plan for the owner to decide. It is not published (`plan/` is excluded
 | Standard's section to code to test | The coverage pages for [ARINC 665-3](../arinc665-coverage.md) and [ARINC 615A-3](../arinc615a-coverage.md) have one row for each section of the standard that the code handles: 65 and 53 rows. Each row names where the code does it and the test files that hold it down |
 | Test to test case | 74 of the rows name individual test cases, by the name of the Catch2 test case (a long name may be cut short with three dots) |
 | Programs' behaviour to requirement | None. There are no requirements for the three programs, and no requirement identifiers anywhere |
-| Test to requirement | None. Nothing in a test says which requirement it holds down |
+| Test to requirement | Added after this plan was written: a Catch2 test case that a requirement of the qualification draft names carries the tag `[ADL-TOR-nnn]`, held by `tools/ci/check_tor_tags.py`. QtTest functions and CTest tests have no tag |
 | Requirement to documentation | None |
 
 `tools/ci/check_traceability.py` (the CTest test `docs.traceability`) holds the first two links to the tests: each test file a row names is a test source file of the repository, each test case a row names is in that file, and each row has a test or says why not. Its own test is `ci.check_traceability`. When it was first run it found four test names that the coverage page had cut short and one row that said "every golden and layout test" without naming one; the first are now understood, and the second names the tests.

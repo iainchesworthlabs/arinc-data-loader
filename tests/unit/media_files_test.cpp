@@ -119,7 +119,7 @@ TEST_CASE("the CRC of the whole of a LOADS.LUM is zero", "[media-files]")
     CHECK(crc_of<Crc16>(bytes) == 0);
 }
 
-TEST_CASE("a list is refused for a media sequence number the set cannot have", "[media-files]")
+TEST_CASE("a list is refused for a media sequence number the set cannot have", "[media-files][ADL-TOR-024]")
 {
     for (const auto& [x, y] : {std::pair<int, int>{0, 1}, {0, 0}, {3, 2}, {255, 254}})
     {

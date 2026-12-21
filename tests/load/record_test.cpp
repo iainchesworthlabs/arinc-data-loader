@@ -88,7 +88,7 @@ TEST_CASE("the same events write the same record, byte for byte", "[load][integr
 }
 
 TEST_CASE("the record of an upload holds the media set and the loads as the target last reported them",
-          "[load][integration][record]")
+          "[load][integration][record][ADL-TOR-094]")
 {
     const adl::test::SampleLoad load = adl::test::make_sample_load(3'000, 3);
     SimPlan plan;
@@ -131,7 +131,7 @@ TEST_CASE("the record of a download holds the files and the folder they were wri
     }
 }
 
-TEST_CASE("a record is written whatever the outcome", "[load][integration][record]")
+TEST_CASE("a record is written whatever the outcome", "[load][integration][record][ADL-TOR-094]")
 {
     SECTION("the target refused: the status code is the refusal's")
     {
