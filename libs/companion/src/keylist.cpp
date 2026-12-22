@@ -200,7 +200,7 @@ KeyListChoice choose_key_list(platform::FileSystem& files, const KeyListPlaces& 
             list.verified.reset();
             continue;
         }
-        if (best == nullptr || ck::supersedes(*list.verified, *best->verified))
+        if (best == nullptr || !best->verified || ck::supersedes(*list.verified, *best->verified))
         {
             best = &list;
         }

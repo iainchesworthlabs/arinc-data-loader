@@ -157,7 +157,7 @@ public:
     explicit StreamConsole(std::ostream& out) : out_(out) {}
     void line(std::string_view text) noexcept override
     {
-        out_ << text << std::endl; // a script reading the lines must not wait for a buffer to fill
+        out_ << text << '\n' << std::flush; // a script reading the lines must not wait for a buffer to fill
     }
 
 private:
@@ -246,7 +246,7 @@ int run_command(std::span<const std::string_view> arguments, std::ostream& out, 
     run.controller = &limits;
     run.local_address = options.bind;
     run.find_port = static_cast<std::uint16_t>(options.find_port);
-    out << "serving " << options.thw << " on port " << options.port << std::endl;
+    out << "serving " << options.thw << " on port " << options.port << '\n' << std::flush;
     if (const auto served = adl::arinc615a::serve(**host, target, run); !served)
     {
         const bool find = served.error().stage == adl::arinc615a::TargetRunError::Stage::find_socket;
@@ -261,7 +261,7 @@ int run_command(std::span<const std::string_view> arguments, std::ostream& out, 
         }
         return exit_failed;
     }
-    out << "stopped" << std::endl;
+    out << "stopped" << '\n' << std::flush;
     return exit_stopped;
 }
 

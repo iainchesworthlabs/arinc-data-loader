@@ -299,9 +299,14 @@ void StreamingLoadVerifier::begin_file() noexcept
     file_crc_.reset();
     file_check_.reset();
     file_length_ = 0;
-    if (current_ < file_count() && file(current_).check_value)
+    if (current_ >= file_count())
     {
-        if (auto checker = IntegrityChecker::make(file(current_).check_value->type))
+        return;
+    }
+    const UserSuppliedFile& listed = file(current_);
+    if (listed.check_value)
+    {
+        if (auto checker = IntegrityChecker::make(listed.check_value->type))
         {
             file_check_ = *checker;
         }

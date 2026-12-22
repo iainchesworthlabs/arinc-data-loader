@@ -201,17 +201,18 @@ std::optional<Target> offer_for(const Search& result, Role role)
 {
     for (const Found& entry : result.found)
     {
-        if (!entry.usable())
+        if (!entry.verified || !entry.usable())
         {
             continue;
         }
-        for (const licence::companion::Tool& tool : entry.verified->manifest.tools)
+        const licence::companion::Manifest& manifest = entry.verified->manifest;
+        for (const licence::companion::Tool& tool : manifest.tools)
         {
             const bool fills =
                 std::ranges::any_of(tool.roles, [&](const std::string& word) { return role_from_name(word) == role; });
             if (fills)
             {
-                return Target{entry.folder, entry.verified->manifest.id, entry.verified->manifest.version, tool.name};
+                return Target{entry.folder, manifest.id, manifest.version, tool.name};
             }
         }
     }

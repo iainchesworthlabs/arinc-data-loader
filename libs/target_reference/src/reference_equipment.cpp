@@ -32,6 +32,14 @@ constexpr std::string_view sample_file_text = "ARINC Data Loader reference targe
     return name.empty() ? std::string{"_"} : name;
 }
 
+[[nodiscard]] std::string path_in(const std::string& directory, std::string_view name)
+{
+    std::string path = directory;
+    path += '/';
+    path += name;
+    return path;
+}
+
 } // namespace
 
 adl::arinc615a::IoResult<adl::arinc615a::SinkHandle>
@@ -108,7 +116,7 @@ void ReferenceEquipment::empty_directory(const std::string& directory) noexcept
 {
     for (const std::string& name : entries(directory, FileKind::regular))
     {
-        static_cast<void>(files_.remove(directory + "/" + name));
+        static_cast<void>(files_.remove(path_in(directory, name)));
     }
 }
 
@@ -143,7 +151,7 @@ adl::arinc615a::InstallResult ReferenceEquipment::install(const adl::arinc615a::
     empty_directory(destination); // a load installed again replaces the one that was there
     for (const std::string& name : entries(incoming_, FileKind::regular))
     {
-        if (!files_.rename(incoming_ + "/" + name, destination + "/" + name))
+        if (!files_.rename(path_in(incoming_, name), path_in(destination, name)))
         {
             return adl::arinc615a::InstallResult::failed;
         }

@@ -458,7 +458,7 @@ Result<TransferOptions> read_transfer_options(const OptionList& options) noexcep
             }
             else if (!result.unsupported_checksum)
             {
-                result.unsupported_checksum = *number;
+                result.unsupported_checksum = number;
             }
         }
         if (!good)

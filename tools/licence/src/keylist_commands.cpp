@@ -291,7 +291,7 @@ int revoke_key_command(std::span<const std::string> arguments, const Console& co
     }
     if (!options->has("--from"))
     {
-        return usage_error(console, std::string(message::revoke_needs_from));
+        return usage_error(console, message::revoke_needs_from);
     }
     const auto from = time_option(*options, "--from");
     if (!from)
@@ -333,7 +333,7 @@ int check_keylist_command(std::span<const std::string> arguments, const Console&
     }
     if (options->has("--signature") && !options->has("--test") && !options->has("--trust"))
     {
-        return usage_error(console, std::string(message::check_needs_roots));
+        return usage_error(console, message::check_needs_roots);
     }
     if (options->has("--test"))
     {
@@ -435,7 +435,7 @@ int sign_keylist_command(std::span<const std::string> arguments, const Console& 
         {
             if (options->has("--key-id") || options->has("--key-file") || options->has("--public-key"))
             {
-                return usage_error(console, std::string(message::test_or_public_key));
+                return usage_error(console, message::test_or_public_key);
             }
         }
         else

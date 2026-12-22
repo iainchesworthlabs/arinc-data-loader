@@ -356,7 +356,7 @@ Result<std::string> write_payload(const Payload& value)
     text += ",\"serial\":" + std::to_string(value.serial);
     text += ",\"issued_at\":" + detail::quote(issued);
     text += ",\"list_sha512\":" + detail::quote(value.list_sha512);
-    text += "}";
+    text += '}';
     return text;
 }
 
