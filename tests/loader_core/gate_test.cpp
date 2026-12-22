@@ -8,6 +8,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <cstddef>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -46,15 +47,16 @@ TEST_CASE("a choice the loader is not waiting for is kept for the next poll", "[
     config.thw_id_pos = "T";
     std::vector<std::byte> workspace(adl::arinc615a::DataLoader::workspace_bytes(config));
     adl::arinc615a::LoaderServices services;
-    adl::arinc615a::DataLoader loader(config, workspace, services);
+    // On the heap: the loader is too large for the stack frame of a test.
+    const auto loader = std::make_unique<adl::arinc615a::DataLoader>(config, workspace, services);
     // An Information operation never awaits a file choice.
-    REQUIRE(loader.start(adl::arinc615a::Instant{}, adl::arinc615a::InformationOperation{}));
+    REQUIRE(loader->start(adl::arinc615a::Instant{}, adl::arinc615a::InformationOperation{}));
 
     OperationGate gate;
     gate.post_selection({"A.BIN"});
-    gate.on_poll(loader, adl::arinc615a::Instant{});
+    gate.on_poll(*loader, adl::arinc615a::Instant{});
     CHECK(gate.selection_posted()); // still there, for when the list has arrived
-    gate.on_poll(loader, adl::arinc615a::Instant{});
+    gate.on_poll(*loader, adl::arinc615a::Instant{});
     CHECK(gate.selection_posted());
-    CHECK_FALSE(loader.done());
+    CHECK_FALSE(loader->done());
 }
