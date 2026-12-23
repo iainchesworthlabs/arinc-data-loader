@@ -10,7 +10,7 @@ description: Community is free and open source, for the bench. Pro is for the ri
      or the kit's terms. We built the Pro
      tools, the conformance kit, the qualification kit generator and the platform pack. We ran them against the free programs
      only, not against real equipment. We have delivered nothing yet. A delivery needs a public release with the commands, a tag and real terms. The
-     items of the qualification kit that people write are templates that nobody has written. Settle all of it before this page reaches main. -->
+     items of the qualification kit that people write are templates. Drafts of them are in docs/plan/assurance-drafts, and no person has reviewed the drafts. Settle all of it before this page reaches main. -->
 <section class="adl-head"><div class="icl-wrap">
 <p class="icl-eyebrow">Pricing</p>
 <h1>The bench, the rig and the programme</h1>

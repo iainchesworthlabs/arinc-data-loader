@@ -22,7 +22,7 @@ This page takes you from nothing to a first load on one computer, with no hardwa
 
    The system can warn you the first time, because the packages are not signed for the store of any system.
 4. **Let the firewall ask, or avoid it.** The programs communicate over UDP. To stop the firewall from asking, tick **This computer only (127.0.0.1)** in the mock target. Do this while you try the programs on one computer. See [What the firewall asks](installing.md#what-the-firewall-asks).
-5. **Follow the demonstration.** [The demonstration](demonstration.md) shows how to make a media set, start the mock target, run an upload and run both kinds of download. It also shows how to cause a failure. It has a picture of every screen.
+5. **Follow the demonstration.** Do [the demonstration](demonstration.md). You make a media set, start the mock target, run an upload and run the two kinds of download. It also shows how to cause a failure. It has a picture of every screen.
 
 ## Where to go next
 

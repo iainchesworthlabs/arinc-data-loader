@@ -5,7 +5,7 @@ title_tag: "Qualification kit: ARINC Data Loader for DO-178C projects"
 description: The qualification kit of the Enterprise edition is the evidence a DO-178C project needs to assess ARINC Data Loader as a tool under DO-330, for each supported version.
 ---
 <!-- OWNER DECISION: the generator is built (adl_qualkit, in the private repository; docs/plan/assurance-data-pack.md). The items for people
-     are templates that nobody has written. We have shown nothing in the kit to an assessor. We have not checked the plan's statements about the standards
+     are templates. Drafts of them are in docs/plan/assurance-drafts, and no person has reviewed the drafts. We have shown nothing in the kit to an assessor. We have not checked the plan's statements about the standards
      against the documents. We have not decided the levels, the price, the delivery, the authors and reviewers of the items, and the independence that we offer. This page never claims certification, qualification, compliance or approval of the tool: the project that uses it qualifies it,
      for its own use. -->
 <section class="adl-head"><div class="icl-wrap">

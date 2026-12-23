@@ -98,14 +98,14 @@ programs. **Support** and **Data packs** are a service and documents, so there i
 
 ## Pro tools
 
-The Pro tools are separate programs that the loader can start: they keep the record of an operation in an archive, compare it with a
-baseline and run a load plan ([Pro tools](pro-tools.md)). The Licence window has a **Pro tools** button when the loader found a Pro
-package on this computer, and when the licence in force is a Pro or an Enterprise licence. With no Pro package and no paid
-licence, the window shows nothing about them.
+The Pro tools are separate programs that the loader can start ([Pro tools](pro-tools.md)). They keep the record of an
+operation in an archive, compare it with a baseline and run a load plan. The Licence window has a **Pro tools** button
+in two cases. In one case, the loader found a Pro package on this computer. In the other case, the licence in force is
+a Pro or an Enterprise licence. With no Pro package and no paid licence, the window shows nothing about them.
 
-A licence switches no button of the loader on or off. A button for a Pro tool is there when a Pro tool that fills its role was found
-and checked, with a licence or without one. When a Pro tool is started with no licence that covers it, the tool says so, and the
-loader shows the tool's sentence and a **Show the licence** button.
+A licence switches no button of the loader on or off. The loader shows a button for a Pro tool when it found and
+checked a tool for that role. The button does not depend on a licence. If no licence covers a Pro tool that you start,
+the tool says so. The loader shows the tool's sentence and a **Show the licence** button.
 
 ## The notice under the header
 

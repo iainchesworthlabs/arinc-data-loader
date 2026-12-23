@@ -44,7 +44,7 @@ is one:
 | `status files lost` | The counter of the target's status files skipped a number, so some status files did not arrive. This is not an error by itself |
 | `status file repeated`, `status file out of order` | A status file arrived twice, or an old status file arrived after a newer one. The loader ignores it |
 | `status file transfer failed` | The transfer of 1 status file failed. The loader continues |
-| `checksum did not match` | The check value of a file that the loader received is not the same as the check value that the target sent with it. The standard has the loader keep the file and not fail the transfer. The loader ends a download with the outcome "completed, 1 file with a wrong checksum", a failure, so that you do not take the download for a good one. Do not trust the file |
+| `checksum did not match` | The check value of a file that the loader received is not the same as the check value that the target sent with it. The standard has the loader keep the file and not fail the transfer. The loader ends a download with the outcome "completed, 1 file with a wrong checksum". This is a failure, so that you do not use the download as a good one. Do not trust the file |
 | `checksum algorithm not supported` | The target sent a check value of a kind that the loader cannot calculate. The loader cannot check the file. The line ends with `(algorithm <n>)`, where <n> is the kind's number in table 5.1 of ARINC 665-3. This does not fail the transfer or the operation |
 | `file not available` (n s) | The target is not ready to give the file. It asks the loader to try again after n seconds |
 | `request refused` | The target refused a request |

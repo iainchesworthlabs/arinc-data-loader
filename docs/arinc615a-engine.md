@@ -84,8 +84,8 @@ FreeRTOS and Zephyr ports are experimental). A test can also drive the engine wi
   expects.
 
   The `DataLoader` object itself holds the slots, the expected files and the commands. The size was about 16 KB on
-  MSVC when the author wrote this page. Nobody has measured it again since. Keep the object off a small stack. The loader
-  refuses a protocol file that is larger than `max_protocol_file_bytes`, with error 3.
+  MSVC when the author wrote this page. Nobody measured it again after that. Keep the object off a small stack. The
+  loader refuses a protocol file that is larger than `max_protocol_file_bytes`, with error 3.
 - **A decoded packet or file holds a view of the bytes that it decoded.** Because of this, the loader owns every
   buffer that it holds a view into. The protocol file that the loader receives stays in the slot's buffer until
   the loader decodes it, shows it to the listener and handles it. The data that the loader gives to the
@@ -124,18 +124,18 @@ transfer:
 - **A `tsize` that does not match fails the transfer** (5.3.2.3.8.2). If the length of a file that the transfer
   receives is not the size that the peer announced, the result is `size_mismatch`. The transfer sends an error
   packet back.
-- **The checksum never fails a transfer** (5.3.2.3.8.5). If the transfer can calculate the algorithm, it
-  acknowledges the `checksum_<n>` option of a write request. The transfer calculates the value as the blocks
-  arrive (`ChecksumVerifier`). It reports the verdict (`matched`, `mismatched`, `not_given`, `unsupported`) with
-  the file. A `checksum_<n>` option for an algorithm that the library does not know (`<n>` is not 1 to 5) is an
-  option that is not known: the transfer leaves it out of the OACK and does not fail. It keeps the number
-  (`TransferOptions::unsupported_checksum`) and the file's verdict is `unsupported`. The engine then raises the
-  notice `checksum_unsupported` with the number as its value, so that the operator is told the file was not
-  checked. The transfer handles a file that did not match in the same way as a file that did match. The engine
-  counts the files that did not match (`Outcome::checksum_mismatches`) and still ends with `completed`. What
-  the programs make of the count is not the engine's business: `run_operation` (`libs/loader_core`) gives a
-  download that completed with every file and a count above 0 the reason `checksum_mismatch`, and `adl_load` ends
-  with exit code 1 ([the reasons](load-command.md#reasons-and-exit-codes)).
+- **The checksum never fails a transfer** (5.3.2.3.8.5). If the transfer can calculate the algorithm, it acknowledges
+  the `checksum_<n>` option of a write request. The transfer calculates the value as the blocks arrive
+  (`ChecksumVerifier`). It reports the verdict (`matched`, `mismatched`, `not_given`, `unsupported`) with the file. A
+  `checksum_<n>` option with an `<n>` that is not 1 to 5 names an algorithm that the library does not know. The
+  transfer treats it as an unknown option, leaves it out of the OACK and does not fail. It keeps the number
+  (`TransferOptions::unsupported_checksum`) and the file's verdict is `unsupported`. The engine then raises the notice
+  `checksum_unsupported` with the number as its value, so that the operator is told the file was not checked. The
+  transfer handles a file that did not match in the same way as a file that did match. The engine counts the files
+  that did not match (`Outcome::checksum_mismatches`) and still ends with `completed`. What the programs make of the
+  count is not the engine's business: `run_operation` (`libs/loader_core`) gives a download that completed with every
+  file and a count above 0 the reason `checksum_mismatch`, and `adl_load` ends with exit code 1 ([the
+  reasons](load-command.md#reasons-and-exit-codes)).
 - **WAIT** (5.3.2.3.4): An answer `WAIT:x` to a *request* ends the transfer with `wait_requested` and `x`. The
   same text during a transfer is an ordinary error. 5.3.2.3.5 says the same ("only when a connection request is
   received").

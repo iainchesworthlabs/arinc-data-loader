@@ -18,7 +18,7 @@ The source code has one, as an example to start from. It has these parts:
 - The command `adl_target`, an example target whose flash is a folder.
 - Examples of that target for Zephyr and FreeRTOS. CI loads them with `adl_load` in their simulators.
 
-No release has these parts yet. Build them from the source. See [The ARINC 615A target](../arinc615a-target.md).
+The development package of release 1.0.0-alpha.2 and later has the library. The command and the examples are in the source only. See [The ARINC 615A target](../arinc615a-target.md).
 
 The programs in a release are for the operator's computer, the source side. `adl_mock_target` and `adl_mock` act as a target in demonstrations and tests. They are not real targets. See [What these programs are, and are not](concepts.md#what-these-programs-are-and-are-not).
 

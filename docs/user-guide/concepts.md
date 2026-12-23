@@ -94,7 +94,8 @@ The generator and the loader are on the **source side**. They run on the operato
 **stand-in** for a target. It is for demonstrations and tests.
 
 None of the programs in a release runs *on* the equipment. The source code has a library for that side, an example
-command (`adl_target`) and examples for Zephyr and FreeRTOS. No release has them yet. See
+command (`adl_target`) and examples for Zephyr and FreeRTOS. The development package of a release has the
+library. The command and the examples are in the source only. See
 [The ARINC 615A target](../arinc615a-target.md). See [the limits](files-and-limits.md#what-has-not-been-checked)
 for what the project did and did not check.
 

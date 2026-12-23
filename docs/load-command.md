@@ -101,7 +101,7 @@ The `log` events are the lines of the record's log, one for each. They are what 
 
 An upload reads and checks the media set before it asks the target anything, as the window does. For an unreadable set, the program writes `started`, a `log` event with the reason and `finished`, with no `media_set_checked`. A file or folder in a member whose name is not printable ASCII makes the set unreadable, and the sentence names it. (A media set can hold nothing else.)
 
-The loader refuses a set whose files are no longer what it checked. It refuses before it contacts the target. If a file changes before the target asks for it, the loader refuses when the target asks for that file. It sends no byte of the changed file. If a file changes after the target has opened it, the loader cannot take back the bytes that it sent. When the transfer of that file ends, the loader compares the file with the set once more. If the file differs, the command ends with `media_set_changed` and exit code 3, and `detail` names the file, even when the target said that the upload completed.
+The loader refuses a set whose files are no longer what it checked. It refuses before it contacts the target. If a file changes before the target asks for it, the loader refuses when the target asks for that file. It sends no byte of the changed file. If a file changes after the target has opened it, the loader cannot take back the bytes that it sent. When the transfer of that file ends, the loader compares the file with the set once more. If the file differs, the command ends with `media_set_changed` and exit code 3, and `detail` names the file. This is also true when the target said that the upload completed.
 
 A set that reads is structurally valid. The `findings` of `media_set_checked` are where the set departs from the standard's recommendations. They do not stop an upload.
 
@@ -208,7 +208,7 @@ Wrong usage that only the media set shows is a refusal of the `run` as well, and
 - a line over 1048576 bytes
 - a last line with no line feed
 
-An operation that ends, however it ends, does not end the program. Each outcome is in its `finished`. The exit codes are 0 (it stopped as asked), 2 (wrong usage) and 5. Code 5 means that the program cannot open the control port, cannot read the requests or cannot write standard output.
+The end of an operation does not end the program, whatever the result. Each outcome is in its `finished`. The exit codes are 0 (it stopped as asked), 2 (wrong usage) and 5. Code 5 means that the program cannot open the control port, cannot read the requests or cannot write standard output.
 
 The program reports a port that it cannot open on standard error, with no event, because `started` means that the program holds the port. When the port is in use, the sentence says to give `--local-address`. The reason is that listening on every interface fails when anything holds the port on one of them. Listening on one interface does not fail. (On Linux, this happens with simulated targets that hold port 59 on the same computer.)
 

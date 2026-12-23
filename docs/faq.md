@@ -24,7 +24,7 @@ Short answers. Each one links to the page that has more. The guide has [a longer
 : Yes. ARINC is the name of the standards' publisher. Iain Chesworth Labs wrote this project from the standards. The project is not affiliated with the publisher. <!-- OWNER DECISION: confirm the wording about the name ARINC, and whether a trademark line should be added. -->
 
 **Does it include software for the target?**
-: Yes. The library `adl::arinc615a_target` is the target side of ARINC 615A. You put it in your equipment. [The command `adl_target`](target-command.md) is an example target on a desktop, and the source has examples for Zephyr and FreeRTOS. All of this is new. No release has it yet, so build it from the source. [The ARINC 615A target](arinc615a-target.md) says how.
+: Yes. The library `adl::arinc615a_target` is the target side of ARINC 615A. You put it in your equipment. [The command `adl_target`](target-command.md) is an example target on a desktop, and the source has examples for Zephyr and FreeRTOS. The development package has the library, from release 1.0.0-alpha.2. The command and the examples are in the source only. [The ARINC 615A target](arinc615a-target.md) says how to use them.
 
     The Mock Target is a different thing. It stands in for a target on the bench and in tests, and it fails when you ask it to.
 
@@ -33,7 +33,7 @@ Short answers. Each one links to the page that has more. The guide has [a longer
 **What did the project test it against?**
 : The project tested it against its own test targets. One is a simulated target on a fake platform. The other is the Mock Target, over real sockets on Windows, Linux and macOS. The project also tested the engines on FreeRTOS and Zephyr simulators. We compare the files that the library writes with the files of a second implementation that we wrote.
 
-    We also ran our programs against Thomas Vogt's open-source ARINC 665 and ARINC 615A tools, in both directions. The first run found faults in our code. We fixed them, and each operation that we tried then passed. These fixes are not in a release yet.
+    We also ran our programs against Thomas Vogt's open-source ARINC 665 and ARINC 615A tools, in both directions. The first run found faults in our code. We fixed them, and each operation that we tried then passed. The fixes are in release 1.0.0-alpha.2 and later.
 
     A test against real equipment is on the roadmap. [What has been checked](status.md) has the detail.
 
@@ -46,7 +46,7 @@ Short answers. Each one links to the page that has more. The guide has [a longer
 : Yes. Make a media set with the generator. Start the Mock Target. Load the set from the Data Loader. Do all of this on one computer. [How to use](how-to-use.md) has the 3 steps.
 
 **Which systems does it run on?**
-: The tools run on Windows (x86-64), Linux (x86-64) and macOS (Apple silicon, 14.4 or later). The library runs on them too. It also runs on FreeRTOS and Zephyr as experimental ports. [Platforms](platforms.md) lists every port and what ran on it.
+: The tools run on Windows (x86-64), Linux (x86-64, glibc 2.38 or later) and macOS (Apple silicon, 14.4 or later). The library runs on them too. It also runs on FreeRTOS and Zephyr as experimental ports. [Platforms](platforms.md) lists every port and what ran on it.
 
 **Why does FIND find nothing?**
 : FIND is a broadcast on the local network. It does not reach a target on the same computer or cross routers. It cannot work on a network with no broadcast. A firewall can block it. Type the target's address instead. See [Troubleshooting](user-guide/troubleshooting.md#find-finds-nothing).

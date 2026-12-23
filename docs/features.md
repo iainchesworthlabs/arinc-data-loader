@@ -68,7 +68,7 @@ description: What the Data Loader, the Media Set Generator, the Mock Target and 
 <section class="icl-section icl-section--tint"><div class="icl-wrap">
 <h2>Also</h2>
 <ul class="icl-points">
-<li><h3>A target for your equipment</h3><p>The library <code>adl::arinc615a_target</code> is the target side of ARINC 615A. It answers a data loader and checks each load as it arrives. It is new: build it from the source. <a href="../developers/arinc615a-target/">The ARINC 615A target</a>.</p></li>
+<li><h3>A target for your equipment</h3><p>The library <code>adl::arinc615a_target</code> is the target side of ARINC 615A. It answers a data loader and checks each load as it arrives. The development package has it, from release 1.0.0-alpha.2. <a href="../developers/arinc615a-target/">The ARINC 615A target</a>.</p></li>
 <li><h3>No window needed</h3><p>Each package has command-line programs for a script or a CI job. <code>adl_load</code> loads a target, <code>adl_mock</code> is a mock target and <code>adl_make_set</code> makes a media set. <a href="../guide/command-line/">The command line</a>.</p></li>
 <li><h3>Eight languages</h3><p>English, French, Spanish, German, Yiddish, Hebrew, Simplified Chinese and Japanese. Hebrew and Yiddish mirror the whole window. Of the translations, 7 are machine drafts. A review by speakers is on the roadmap.</p></li>
 <li><h3>Light and dark</h3><p>The programs follow the system's colour scheme. Each status has a symbol, a word and a colour.</p></li>

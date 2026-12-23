@@ -197,10 +197,10 @@ reason to check the codec against a real target or loader. The independent write
    6.4.1. In 6.4.6 it uses an 8-bit name length and an 8-bit user data length.
 
    The sizes come from the cells of the table itself and from the field descriptions under the
-   table. In Table 6.4.6-1 only the two fields of a file name are marked as repeated for each
-   file, so the user defined data comes once, after the last name. It is up to 255 bytes, not
-   text. Until this was checked against another implementation, the project repeated the user
-   data after every name; with one file the two layouts are the same bytes.
+   table. In Table 6.4.6-1, only the two fields of a file name have the mark "repeated for
+   each file". Thus the user defined data comes once, after the last name. It is up to 255
+   bytes, not text. Before the check against another implementation, the project repeated the
+   user data after each name. With one file, the two layouts are the same bytes.
 5. **The status codes.** Table 6.4.10-1 lists 10 codes: 0x0001 to 0x0004, 0x1000, 0x1002 to
    0x1005 and 0x1007. The codes 0x1001 and 0x1006 are not defined. The code 0x1007 has two texts.
    In a `.LUS` entry it is "load of a header file failed". In a `.LNS` entry it is "download of a file failed". It

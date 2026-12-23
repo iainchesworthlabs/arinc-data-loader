@@ -34,7 +34,7 @@ edition in `docs/specs/`.
 | --- | --- | --- | --- |
 | 1.3.2, 3.4 | Words of 16 bits, multi-byte values most significant byte first | `wire.hpp` `WordWriter`/`WordReader` | `golden_test`, `header_file_test`, `batch_file_test`, `media_files_test` (and the other golden and layout tests) |
 | 1.3.3 | Text is ASCII | strings are `std::string`, and the bytes stay as given | `header_file_test` |
-| 1.4.1 | Format versions 0x8004 (load), 0x9004 (batch), 0xA004 (media) | `FileFormatVersion`. The decoders require the class and a version that is these or later | `header_file_test`, `batch_file_test`, `media_files_test` (damage); `load_test` |
+| 1.4.1 | Format versions 0x8004 (load), 0x9004 (batch), 0xA004 (media) | `FileFormatVersion`. The decoders require the class and a version that is these or later | `header_file_test`, `batch_file_test`, `media_files_test` (damage) and `load_test` |
 | 1.4.2 | Creators do not add fields of their own at expansion points | the encoders write none, and there is no place to add one | by construction |
 | 1.4.3 | A tool reads a later version of its class through the pointers | every decoder walks by pointer and steps over what it does not know. A decoder accepts a later version number | `header_file_test` ("read by its pointers"), `batch_file_test`, `media_files_test` |
 | 1.4.4 | Absolute pointers count words from the start, and "20" is for the Load PN. Relative pointers give the distance to the next entry, including the pointer. They are 0 in the last entry | header, lists and batch encoders and decoders | `header_file_test` ("fixed layout", "pointer of a list entry"), `batch_file_test`, `media_files_test` |
@@ -183,8 +183,8 @@ The decoders do not refuse any of these:
 - the value of the NUL that pads an odd-length text
 - a part number, file name or target hardware ID that is not in the recommended form (these are findings)
 - a Load Check Value or file check value of a type that the library cannot calculate. The decoders read and keep it.
-  They do not check it, and the checks of the header file and of FILES.LUM report it as a finding (clause 5.1) that
-  names the type, so that a set is not taken for checked when part of it was not
+  They do not check it. The checks of the header file and of FILES.LUM report it as a finding (clause 5.1) that names
+  the type. Thus you can see that the check did not cover all of the set
 
 ## Not yet verified
 

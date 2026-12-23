@@ -105,9 +105,9 @@ copy of the loader is running, and that no other program holds the control port 
 - **"completed, 1 file missing"** (download): you asked for a file that the target did not send. Compare the name
   with the files that the target can give. The target's list shows in
   [operator defined mode](download.md#operator-defined-the-target-lists-you-pick). Also check the log.
-- **"completed, 1 file with a wrong checksum"** (download): every file arrived, and the check value of the file named in
-  the detail is not the one the target sent with it. The loader keeps the file. Download it again. If the check value
-  is wrong again, compare the file with the target's own copy.
+- **"completed, 1 file with a wrong checksum"** (download): each file arrived. For the file in the detail, the check
+  value is not the one that the target sent. The loader keeps the file. Download it again. If the check value is wrong
+  again, compare the file with the target's own copy.
 - **A refusal** ("denied by the target"): the target does not do the operation now. It can be busy
   with another operation, or it can refuse the operation. The log gives the reason after "The target answered: denied".
 

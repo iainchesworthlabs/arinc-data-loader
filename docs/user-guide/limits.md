@@ -33,8 +33,8 @@ The project reviewed this page. It checked the numbers in the 8, 64, 240, 256, F
 
 ## What the programs cannot do
 
-- They do not run on the equipment. The mock target is not a real target. The source code has a library and an example
-  program for the equipment side, but no release has them yet ([The ARINC 615A target](../arinc615a-target.md)).
+- They do not run on the equipment. The mock target is not a real target. The development package has a library
+  for the equipment side, and the source code has example programs ([The ARINC 615A target](../arinc615a-target.md)).
 - FIND does not reach a target on the same computer. It does not cross routers. It cannot work on a network with no broadcast, such as AFDX. A firewall can block it. If FIND does not work, type the address ([Find a target](find-a-target.md)).
 - They do not authenticate a target or encrypt anything. ARINC 615A over TFTP has neither.
 - They use IPv4 and UDP only.

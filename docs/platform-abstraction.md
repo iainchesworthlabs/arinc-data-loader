@@ -23,10 +23,10 @@ Make sure you understand this before you read more.
 | Windows | **supported** | CI builds and tests it with MSVC: a Release build, and a build under AddressSanitizer. The release workflow builds and tests the Release preset. The maintainer also builds and tests it |
 | Linux | **supported** | CI builds and tests it with GCC (Debug and Release). It also tests Clang builds under AddressSanitizer with UBSan, and under ThreadSanitizer. The maintainer also builds and tests it in a container (GCC 15, Debug under AddressSanitizer and UBSan, and Release) |
 | macOS | **supported, not tried by hand** | The project wrote it to the same pattern as Linux. CI has a leg that builds and tests it (AppleClang, Release). It is not run on a Mac by hand. [Risks](#gaps-and-risks) lists the places that most likely need a fix |
-| QNX Neutrino | **port written** | The code exists (`libs/platform/qnx`, on top of the shared `posix/` sources). The selector refuses it unless you ask for it (`-DADL_ACCEPT_UNBUILT_PLATFORM=ON`). The Enterprise target example for QNX builds with QNX SDP 8.0. In a virtual machine, a data loader found that target, read its configuration, uploaded a load and downloaded a file. Nothing has run on a board |
+| QNX Neutrino | **port written** | The code exists (`libs/platform/qnx`, on top of the shared `posix/` sources). The selector refuses it unless you ask for it (`-DADL_ACCEPT_UNBUILT_PLATFORM=ON`). The Enterprise target example for QNX builds with QNX SDP 8.0. In a virtual machine, a data loader found that target, read its configuration, uploaded a load and downloaded a file. Nothing ran on a board |
 | INTEGRITY 5.0.8 (GHS) | **unbuilt** | The code exists (`libs/platform/ghs508`, on top of `posix/`). It was never compiled against the INTEGRITY headers and never run. No GHS toolchain exists on this project's machines. [The GHS review](platform-ghs.md) lists the places where INTEGRITY's POSIX can differ |
 | INTEGRITY-178B (GHS) | **unbuilt** | The code exists (`libs/platform/ghs178b`, a native port with semaphores, the virtual-clock time-out pattern and ipflite). It was never compiled. `Threading::spawn`, the `FileSystem` and `Processes::start` are `unsupported` on purpose. [The GHS review](platform-ghs.md) says why |
-| VxWorks | **port written** | No code exists in this repository. The fragment exists to make the name known and to make the selector refuse a build with an explanation. The Enterprise target example for VxWorks has a port of its own. It builds with the VxWorks SDK for the Raspberry Pi 4. It has never run |
+| VxWorks | **port written** | No code exists in this repository. The fragment exists to make the name known and to make the selector refuse a build with an explanation. The Enterprise target example for VxWorks has a port of its own. It builds with the VxWorks SDK for the Raspberry Pi 4. It never ran |
 | FreeRTOS | **experimental** | CI builds it and runs the conformance suite and the 615A engine tests on the kernel's POSIX simulator port. The kernel is the real one, in a Linux process. It has lwIP's UDP sockets over its loopback interface and littlefs on a RAM block device (`libs/platform/freertos`, `tests/platform/freertos`). [What was and was not verified](#the-freertos-and-zephyr-ports) |
 | Zephyr | **experimental** | CI builds it and runs the conformance suite and the 615A engine tests on Zephyr's `native_sim` board. That is Zephyr's own kernel, its IPv4/UDP stack (over its loopback interface) and littlefs on simulated flash, as a host process (`libs/platform/zephyr`, `tests/platform/zephyr`). [What was and was not verified](#the-freertos-and-zephyr-ports) |
 
@@ -52,10 +52,10 @@ hundred lines on top of what the desktops already share. A port for VxWorks, Fre
 configuration. The configuration is VxWorks 178C's permitted API subset, FreeRTOS's choice of network stack and file
 system, or Zephyr's Kconfig. The project did not have that configuration.
 
-The Green Hills INTEGRITY ports (5.0.8 on the
-POSIX sources, 178B native) followed when their source trees became available. [The GHS review](platform-ghs.md)
-describes them. Then the project wrote FreeRTOS and Zephyr against the one configuration that a simulator provides for
-each. Both are experimental. The VxWorks port is in the Enterprise target example. It builds, and it has never run.
+The Green Hills INTEGRITY ports (5.0.8 on the POSIX sources, 178B native) followed when their source trees became
+available. [The GHS review](platform-ghs.md) describes them. Then the project wrote FreeRTOS and Zephyr against the
+one configuration that a simulator provides for each. Both are experimental. The VxWorks port is in the Enterprise
+target example. It builds, and it never ran.
 
 ## What 615A asks of a platform
 
@@ -531,9 +531,9 @@ second press ends it.
 - **A request and a kill are two functions.** A request can be handled: the program writes its summary and ends. A kill
   cannot be handled. A program that does not handle the request is ended by it all the same, and `ProcessExit::signalled`
   says so. A caller that wants a second press to end the program calls `kill()`.
-- **One call reads both streams.** The caller reads standard output and standard error as they come, on one thread. With
-  one call for each stream it would have to pick one to wait on, and the program could be stopped on the other one
-  while the caller waits. Both pipes are read by the same call, in turn, and the call says which one it read.
+- **One call reads both streams.** The caller reads standard output and standard error as they come, on one thread.
+  With one call for each stream, a caller must choose one stream to wait on. Then the program can stop on the other
+  stream while the caller waits. Both pipes are read by the same call, in turn, and the call says which one it read.
 - **Every wait has a time-out.** `read` and `wait` take a `Duration`, and `Duration::zero()` polls. The fake runs the time
   on its own clock, so a test of a time-out takes no time.
 - **The program is a path and the arguments are text.** The path is absolute, and the program is never looked for on the
@@ -545,9 +545,9 @@ second press ends it.
   licence file path then finds what it finds at a command line.
 - **Standard input is at its end.** The program gets the null device (`/dev/null`, `NUL`), and a read from it returns
   no bytes. A program that waits for input does not wait for ever.
-- **A program that cannot be started is an error of `start`.** On POSIX the child reports a failed `exec` through a pipe
-  that closes when the `exec` succeeds, so the reason (`not_found`, `permission_denied`) comes back and the exit code 127
-  of the failed child never reaches the caller.
+- **A program that cannot be started is an error of `start`.** On POSIX, the child reports a failed `exec` through a
+  pipe that closes when the `exec` succeeds. Thus the reason (`not_found`, `permission_denied`) comes back. The caller
+  never sees the exit code 127 of the failed child.
 - **Destroying the object ends the program.** `~Process` does what `kill()` does, to the program and what is left of its
   group, and waits for it. So no program is left running that nobody holds, no zombie stays and no handle leaks. A
   caller that wants a program to go on cannot have it. This is on purpose: the window asks before it closes whether to
@@ -567,7 +567,7 @@ second press ends it.
 | Kill | `TerminateJobObject`. The status of the program is then reported as `signalled` with `process_kill_signal` (9) | `kill(-pgid, SIGKILL)` | As POSIX | |
 | Wait | `WaitForSingleObject` on the process | `waitid(WEXITED \| WNOHANG \| WNOWAIT)`, polled, with steps from 1 ms to 10 ms (there is no timed `waitpid`) | As POSIX | |
 | How it ended | `GetExitCodeProcess`. A status with its two top bits set (an NTSTATUS, such as 0xC000013A for a Ctrl-Break that the program did not handle) is `signalled`, and the status is the code | `si_code` of `waitid`: exited, or killed by the signal `si_status` | As POSIX | |
-| Destroy | `TerminateJobObject`, a wait of up to 10 s for the program, the reads that are running are cancelled, the handles are closed | `kill(-pgid, SIGKILL)`, then `waitpid`. The program was not reaped until now, so its group number has not been given to anything else | As POSIX | |
+| Destroy | `TerminateJobObject`, and a wait of 10 s at most for the program. Then the port cancels the open reads and closes the handles | `kill(-pgid, SIGKILL)`, then `waitpid`. The system still holds the program's group number, so no other program can have it | As POSIX | |
 
 **Why the POSIX side does not reap at once.** `wait` looks at the program with `waitid` and `WNOWAIT`, and the zombie
 stays until the `Process` is destroyed. The number of the group is the program's own, and the system does not give a
@@ -581,10 +581,10 @@ asked for. A program that starts programs of its own puts them in its group, and
 
 ### How Ctrl-Break reaches a program from a caller that has no console
 
-The companion plan said that a window has no console and that how it sends Ctrl-C or Ctrl-Break to a child in a group of
-its own was not tried. It was tried on Windows 11 (build 26200), with a test program that handles Ctrl-Break, started with
-`CREATE_NEW_PROCESS_GROUP`, from a caller with a console and from a caller with none (`DETACHED_PROCESS`, which is what a
-window of the product is). The results:
+The companion plan said that a window has no console. It also said that nobody tried how a window sends Ctrl-C or
+Ctrl-Break to a child in a group of its own. The project then tried it on Windows 11 (build 26200) with a test program
+that handles Ctrl-Break. It started the program with `CREATE_NEW_PROCESS_GROUP`, from a caller with a console and from
+a caller with none. A window of the product has no console (`DETACHED_PROCESS`). The results:
 
 | The caller | What it did | What happened |
 | --- | --- | --- |
@@ -677,11 +677,12 @@ nothing has compiled it for them.
   show two threads racing. If a thread waits on an empty semaphore, the world
   runs up to the time-out. So a simulated target can act while a loader waits.
 - **`FakeMemory`** has a budget.
-- **`FakeProcesses`** starts the programs that a test has added. A program is a function from the arguments it was
-  started with to a script: what it writes and when, how it ends, and what it does when it is asked to stop (it ends at
-  once, it handles the request and writes a line, or it ignores the request). The script runs on the fake clock, so a child
-  that works for ten seconds takes no time. The fake counts the programs that were started, the ones that exist and the
-  ones that were ended because their `Process` was destroyed while they ran.
+- **`FakeProcesses`** starts the programs that a test has added. A program is a function from its arguments to a
+  script. The script says what the program writes and when, and how it ends. It also says what the program does when a
+  caller asks it to stop. The program ends immediately, or handles the request and writes a line, or ignores the
+  request. The script runs on the fake clock, so a child that works for ten seconds takes no time. The fake counts the
+  programs that it started, the ones that exist, and the ones that it ended because their `Process` was destroyed
+  while they ran.
 
 ### Conformance
 
@@ -690,21 +691,21 @@ check passes on the fake and fails on the real host, the fake lies. If a check f
 host, the fake is too strict. Each CI leg runs the suite on its own platform. Today, "every real platform
 implementation" means Windows, Linux and macOS. The first job of a new port is to run the suite.
 
-The checks that need
-real concurrency run on the real host only. These are: threads contending on a lock, a queue between threads, an echo server
-over real UDP, one thread serving several sockets, and a request to stop that comes from another thread while one thread
-reads a program's output.
+The checks that need real concurrency run on the real host only. These are: threads that contend for a lock, a queue
+between threads, an echo server over real UDP, and one thread that serves several sockets. The last one is a request
+to stop that comes from another thread while one thread reads a program's output.
 
-The process checks (`tests/conformance/process_test.cpp`, tag `[process]`) run a real program on the real host: the test
-child `adl_process_child` (`tests/process_child`), which does what its arguments say (`tests/support/child_script.hpp`).
-The same script runs on the fake's scripted program. **A platform with no processes passes them without running them.** Every test
-tagged `[process]` starts with a probe (a start of a program that is not there), and when `Processes::start` says
-`unsupported` the test warns and returns. It does not use `SKIP`, which would end the fake half as well. The fake half of
-each still runs. This is how the FreeRTOS and Zephyr programs, and a port to a system with no processes,
-pass the suite. A port that has processes passes them all: that includes the checks of the time-outs, of a request
-to stop that is handled, ignored and not handled, of the kill, of the environment, and of a program that does not
-exist. `tests/platform/rtos_support/process_child.hpp` stands in for `tests/support/process_child.hpp` in a test program
-that cannot start a program or ask the host's file system, as its `temp_dir.hpp` does for the temporary directory.
+The process checks (`tests/conformance/process_test.cpp`, tag `[process]`) run a real program on the real host: the
+test child `adl_process_child` (`tests/process_child`), which does what its arguments say
+(`tests/support/child_script.hpp`). The same script runs on the fake's scripted program. **A platform with no
+processes passes them without running them.** Every test tagged `[process]` starts with a probe (a start of a program
+that is not there), and when `Processes::start` says `unsupported` the test warns and returns. It does not use `SKIP`,
+which would end the fake half as well. The fake half of each still runs. This is how the FreeRTOS and Zephyr programs,
+and a port to a system with no processes, pass the suite. A port that has processes passes them all. They include the
+checks of the time-outs, of the kill, of the environment and of a program that does not exist. They also include a
+request to stop that the program handles, ignores or does not handle. Some test programs cannot start a program or ask
+the host's file system. In these, `tests/platform/rtos_support/process_child.hpp` replaces
+`tests/support/process_child.hpp`, as `temp_dir.hpp` does for the temporary directory.
 
 ## The FreeRTOS and Zephyr ports
 
@@ -913,20 +914,20 @@ accepts any name ([a platform kept outside the repository](#a-platform-kept-outs
 ## Adding a port
 
 1. Read the platform's section above. Check every claim against its headers.
-2. Implement each header in `interfaces/adl/platform/` in
-   `libs/platform/<name>/`. If the system is POSIX, reuse `posix/`. QNX does this. It adds a few functions, which
-   `posix/posix_os.hpp` declares (`make_pipe`, for the process code, is one of them). `process.hpp` is the newest of the
-   headers: a `Host` has a `processes()`, so a port that does not implement it does not compile. A system that has no
-   programs to start (an RTOS image, INTEGRITY) returns an `UnsupportedProcesses` from it, and a POSIX system with no
-   `fork` names `posix/process_unsupported.cpp` in its fragment in place of `posix/process_posix.cpp`.
+2. Implement each header in `interfaces/adl/platform/` in `libs/platform/<name>/`. If the system is POSIX, reuse
+   `posix/`. QNX does this. It adds a few functions, which `posix/posix_os.hpp` declares (`make_pipe`, for the process
+   code, is one of them). `process.hpp` is the newest header. A `Host` has a `processes()`, so a port that does not
+   implement it does not compile. A system that has no programs to start (an RTOS image, INTEGRITY) returns an
+   `UnsupportedProcesses` from it. A POSIX system with no `fork` names `posix/process_unsupported.cpp` in its
+   fragment, not `posix/process_posix.cpp`.
 3. Fill in the fragment. Set its status to `unbuilt`. List the files.
-4. Build the port. Run the conformance suite on the target. A system that has no way to start a program says
-   `unsupported` from `Processes::start` and holds an `UnsupportedProcesses` (`unsupported_processes.hpp`), and the
-   tests tagged `[process]` warn and return. A system that can start one implements `Processes` and passes them. The suite needs only the
-   interfaces. It also needs a Catch2 that runs on the target, or a small harness that calls the same
-   functions. `tests/platform/rtos_support/test_sources.cmake` lists the sources that the two RTOS
-   programs run. `tests/platform/rtos_support/temp_dir.hpp` replaces the scratch directory on the host file system that
-   the desktop tests use.
+4. Build the port. Run the conformance suite on the target. A system that cannot start a program returns `unsupported`
+   from `Processes::start` and holds an `UnsupportedProcesses` (`unsupported_processes.hpp`). Then the tests with the
+   tag `[process]` warn and return. A system that can start one implements `Processes` and passes them. The suite
+   needs only the interfaces. It also needs a Catch2 that runs on the target, or a small harness that calls the same
+   functions. `tests/platform/rtos_support/test_sources.cmake` lists the sources that the two RTOS programs run.
+   `tests/platform/rtos_support/temp_dir.hpp` replaces the scratch directory on the host file system that the desktop
+   tests use.
 5. Change the status to `experimental` when CI builds the port and runs the suite on a simulator. Change the status to
    `supported` only when the port runs on the target.
 
@@ -998,7 +999,7 @@ the repository's.
 
 ### What is checked, and what is not
 
-The rules of [CONTRIBUTING.md](../CONTRIBUTING.md#platform-code-the-one-rule-that-is-not-about-style) are
+The rules of [CONTRIBUTING.md](../CONTRIBUTING.md#platform-code) are
 rules for the files of this repository. They allow no preprocessor conditional or `#define`. They allow no
 operating system header outside `libs/platform/` and `tests/platform/`. They allow no test of the operating system
 in a CMake file outside the selector and the fragments. **A port kept outside the repository is not held to them.**
@@ -1032,12 +1033,11 @@ mistakes above by name.
 These gaps and risks matter most. They are in the order in which they are likely to cause a problem:
 
 1. **macOS is not run by hand.** CI runs it. It shares the POSIX sources with Linux. It differs in
-   `macos/os_macos.cpp`: the condition-variable wait, `F_FULLFSYNC`, the priority
-   range and thread naming. The code works around the UDP datagram limit (9216 bytes by default)
-   with `SO_SNDBUF`. The conformance suite sends a datagram of 65468 bytes over loopback on the macOS leg of CI. The
-   process code (`posix/process_posix.cpp`) was written to compile there and to run there. It uses `fork`, `waitid` with
-   `WNOWAIT`, `F_DUPFD_CLOEXEC` and `pipe` with `fcntl`, which macOS has. Nobody has run it on a Mac, and CI is the first
-   run.
+   `macos/os_macos.cpp`: the condition-variable wait, `F_FULLFSYNC`, the priority range and thread naming. The code
+   works around the UDP datagram limit (9216 bytes by default) with `SO_SNDBUF`. The conformance suite sends a
+   datagram of 65468 bytes over loopback on the macOS leg of CI. The process code (`posix/process_posix.cpp`) was
+   written to compile there and to run there. It uses `fork`, `waitid` with `WNOWAIT`, `F_DUPFD_CLOEXEC` and `pipe`
+   with `fcntl`, which macOS has. Nobody ran it on a Mac, and CI is the first run.
 2. **The embedded targets are unproven.** FreeRTOS and Zephyr ran on simulators and on nothing
    else ([what that leaves open](#the-freertos-and-zephyr-ports)). VxWorks 178C is a
    certifiable profile. Its available API subset (sockets? a file system?

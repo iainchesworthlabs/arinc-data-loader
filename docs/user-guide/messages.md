@@ -7,7 +7,7 @@ Other pages hold the rest:
 - The lines of the loader's activity log, the notices, the outcomes and the failure dialogs: [The log, the receipt and failures](log-and-receipt.md).
 - The messages of the media set check, the *findings*: [Findings of the media set check](findings.md). Related pages are [Choose and check a media set](choose-a-media-set.md) and the coverage page for [ARINC 665-3](../arinc665-coverage.md).
 - The command line and exit codes: [Command line and exit codes](command-line.md). The messages of `adl_make_set` are in [its section of that page](command-line.md#messages-of-adl_make_set). `adl_make_set` makes a media set from a description file and says what a set holds. The messages are the sentences about a description, with the place in the file. They are also the sentences about a source file, an output folder and a set that does not verify.
-- The sentences about the Pro tools, which the loader says when it finds them, checks them and starts one: [Pro tools](pro-tools.md#the-list-of-pro-tools) and [what the loader says of a tool's result](pro-tools.md#what-the-loader-says-of-a-tools-result).
+- The sentences about the Pro tools. The loader shows them when it finds, checks and starts the tools: [Pro tools](pro-tools.md#the-list-of-pro-tools) and [what the loader says of a tool's result](pro-tools.md#what-the-loader-says-of-a-tools-result).
 - Causes and cures by symptom: [Troubleshooting](troubleshooting.md).
 
 A test (`docs.messages`) checks that this guide holds every message of the programs' code that reports a problem or a condition. The test fails if a new message has no description.

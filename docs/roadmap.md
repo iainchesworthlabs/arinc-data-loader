@@ -88,8 +88,8 @@ The 615A work still has these items:
   run on a desktop and in the two simulators, against this project's own data loader and
   [one other](status.md#checked-against-another-implementation).
 
-The target side is on the `develop` branch and is not in a release yet. `adl_target` is not in the release
-packages. You build it from the source.
+Release 1.0.0-alpha.2 was the first release with the target side. `adl_target` is not in the release packages.
+You build it from the source.
 
 Stage 1 still has the ports for QNX, INTEGRITY and VxWorks (section 6).
 
@@ -277,8 +277,8 @@ desktops. It also writes the SBOM, signs, attests and drafts a release
 ([Releasing](releasing.md)).
 
 On every pull request, CI builds the pages in `docs/` into a site in strict
-mode. CI publishes the site from `main` ([CI](ci.md#documentation-site)). Between releases, it can publish a
-change of the site pages from the branch `site`, after the owner approves it.
+mode. CI publishes the site from the branch `site` ([CI](ci.md#documentation-site)). A final release moves
+`site` to its tag. Between releases, CI publishes each change of the site pages that merges into `develop`.
 CI enforces the coverage minimum (90% lines, 80% branches). It also enforces the UI and
 system suites. clang-tidy runs nightly with MSVC Code Analysis, CodeQL and Clang's
 sanitizers ([static-analysis.md](static-analysis.md)).
@@ -298,3 +298,6 @@ The release 1.0.0-alpha.1 is a pre-release, published on 2026-12-09. It added fo
 The release also added scenario files, which make the loader or the mock target do something wrong on purpose.
 It added the licence and the editions too. The paid tools of Pro and Enterprise are not in this repository
 ([Pricing](pricing.md)).
+
+Release 1.0.0-alpha.2 added the target library. Release 1.0.0-rc.1 (2026-12-17) added the Pro tools window of the
+loader ([Pro tools](user-guide/pro-tools.md)).

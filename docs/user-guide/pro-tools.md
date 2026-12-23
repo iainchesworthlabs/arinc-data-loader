@@ -29,45 +29,47 @@ searched: not the `PATH`, not other drives, not a network share, and not a place
 | For you | `%LOCALAPPDATA%\ARINC Data Loader\companions` | `$XDG_DATA_HOME/arinc-data-loader/companions`, or `~/.local/share/arinc-data-loader/companions` | `~/Library/Application Support/ARINC Data Loader/companions` |
 
 You install the Pro package by unpacking it into one of them. The loader makes no folder and writes nothing in them.
-`ADL_SETTINGS_DIR` moves the second folder, as it moves the licence folders ([Your licence and edition](licence.md#where-licence-files-go)):
-with it set, the loader looks in `companions` inside that folder and nowhere else, so that a test never finds a real Pro package.
+`ADL_SETTINGS_DIR` moves the second folder, as it moves the licence folders ([Your licence and
+edition](licence.md#where-licence-files-go)). If you set it, the loader looks in `companions` inside that folder and
+in no other folder. Because of this, a test never finds a real Pro package.
 
 The loader looks at 16 folders at most. A name that starts with a dot is skipped. When the same Pro package is in both
 folders, the one beside the program is used and the other is listed as not used.
 
-It checks each Pro package: the signature is made with a key that is in the list of signing keys that the loader uses ([the
-keys that sign Pro tools](#the-keys-that-sign-pro-tools)), and every file of the folder has the size and the SHA-512 that the
-signed list gives, and no other file is there. The loader checks again each time it starts a tool, and it checks the tool's own
-file once more just before it starts it. A tool that was changed after it was signed is not started. The loader runs each tool
-once with `--version` and compares what it says with the list.
+It checks each Pro package. The key that made the signature must be in the list of signing keys that the loader uses
+([the keys that sign Pro tools](#the-keys-that-sign-pro-tools)). Every file of the folder must have the size and the
+SHA-512 that the signed list gives. The folder must have no other file. The loader checks again each time it starts a
+tool, and it checks the tool's own file once more just before it starts it. A tool that was changed after it was
+signed is not started. The loader runs each tool once with `--version` and compares what it says with the list.
 
 A release of the loader holds two keys that sign the list of signing keys. With no Pro package on the computer, the loader looks
 for nothing and says nothing.
 
 ## The keys that sign Pro tools
 
-A Pro package is signed with a key of the owner's. The loader does not have that key built in. It has built in the public keys
-that sign a **list of signing keys**, and it finds the list in a file. A new signing key, or a key that is no longer to be
-trusted, is a new list, and you do not need a new release of the loader for it.
+A Pro package is signed with a key of the owner's. The loader does not have that key built in. Its code holds the
+public keys that sign a **list of signing keys**, and it finds the list in a file. A new list adds a signing key, or
+withdraws a key that is no longer trusted. You do not need a new release of the loader for this.
 
 The list is two files, `companion-keys.json` and `companion-keys.sig`. The loader looks for it in two places:
 
 - **In the folder of a Pro package**, beside `companion.json`. The package carries the list that was current when it was built.
-- **In your data folder**, the folder that holds `licence-clock.json` (`%LOCALAPPDATA%\ARINC Data Loader` on Windows,
-  `$XDG_DATA_HOME/arinc-data-loader` or `~/.local/share/arinc-data-loader` on Linux, `~/Library/Application Support/ARINC Data Loader`
-  on macOS; with `ADL_SETTINGS_DIR` set, that folder). You, or an administrator, can put a newer list here when you have one. The
-  loader never writes these two files.
+- **In your data folder**, the folder that holds `licence-clock.json`. This is `%LOCALAPPDATA%\ARINC Data Loader` on
+  Windows. On Linux it is `$XDG_DATA_HOME/arinc-data-loader` or `~/.local/share/arinc-data-loader`. On macOS it is
+  `~/Library/Application Support/ARINC Data Loader`. If you set `ADL_SETTINGS_DIR`, it is that folder. You, or an
+  administrator, can put a newer list here when you have one. The loader never writes these two files.
 
-The loader uses the list that has the highest number (its *serial*) of the lists that were signed by one of its own keys. A
-list that is damaged, has no signature, or was signed by a key that the loader does not have is not used, and the list of Pro
-tools says why. A list with a lower number than one that the loader used before is not used either: the loader keeps the highest
-number in `companion-keys-seen.json` in your data folder, so that an old list cannot bring back a key that was withdrawn. You can
-delete that file. It is not secret and not a licence. Deleting it takes away that protection and nothing else.
+The loader uses the list that has the highest number (its *serial*) of the lists that were signed by one of its own
+keys. The loader does not use a list that is damaged or has no signature. It does not use a list that an unknown key
+signed. The list of Pro tools says why. The loader also does not use a list with a lower number than one that it used
+before. It keeps the highest number in `companion-keys-seen.json` in your data folder. Because of this, an old list
+cannot bring back a key that was withdrawn. You can delete that file. It is not secret and not a licence. Deleting it
+takes away that protection and nothing else.
 
-The loader checks which list to use each time it looks for Pro tools and each time it starts one. A key that a list withdraws
-from a date is withdrawn for a Pro package that was signed on or after that date, and the package says so ("The key that signed
-these tools was withdrawn."). A key that a list does not name is a key that the loader does not know, which the loader reads as
-a Pro package made for a newer version.
+The loader checks which list to use each time it looks for Pro tools and each time it starts one. A list can withdraw
+a key from a date. The key is then withdrawn for each Pro package that was signed on or after that date. The package
+says so ("The key that signed these tools was withdrawn."). If a list does not name a key, the loader does not know
+that key. The loader then reads the package as one made for a newer version.
 
 The list of Pro tools says which list is in use, in this sentence: The keys that sign Pro tools are in list number *n*, in *file*.
 When the loader has a built-in key and finds no valid list, it says: No list of signing keys was found, or none is valid. A list
@@ -77,7 +79,7 @@ that was found and not used is listed with a sentence of its own:
 | --- | --- |
 | *File* was not used. The list has no signature. | There is `companion-keys.json` and no `companion-keys.sig` |
 | *File* was not used. The signature does not match the list. | The signature is damaged, or is for another list |
-| *File* was not used. It was made for a newer version of ARINC Data Loader, or signed with a key that this version does not know. | The list is of a newer format, or a key that the loader does not have signed it |
+| *File* was not used. It was made for a newer version of ARINC Data Loader, or signed with a key that this version does not know. | The list is of a newer format, or its signing key is not one that the loader has |
 | *File* was not used. The key that signed the list was withdrawn. | A release of the loader withdrew that key |
 | *File* was not used. The list cannot be read. | The list is damaged, too large, or is not a list this loader reads |
 | *File* was not used. A newer list was seen before. | The number is lower than the highest one the loader used |
@@ -93,8 +95,9 @@ nothing about Pro tools, and points to nothing.
 
 The list says, for each tool, what it is for, in one of three sentences: Keeps the record of an operation in the archive. Compares the record of an operation with a baseline. Runs a load plan.
 
-The list says, for each Pro package, its name and version, the key that signed it, the folder it is in, the tools that it holds
-and what each tool is for. It also names the folders that were searched. **Check again** looks again.
+For each Pro package, the list gives the name and version, the key that signed it and the folder that it is in. It
+also gives the tools in the package and what each tool is for. It also names the folders that were searched. **Check
+again** looks again.
 
 | What the list says | When |
 | --- | --- |
@@ -129,10 +132,11 @@ A button is offered only for what a Pro tool that was found and checked can do. 
 
 ### The record of an operation
 
-The loader makes a record when an Information, Upload or Download operation ends. It is the file that `adl_load --record`
-writes ([The operation record](../file-reference.md#the-operation-record)), made by the same code: the target, the loads or files, the
-log, how it ended, and the edition that the loader ran as. The loader writes no file for it. A Pro tool that you ask to keep it is
-given a copy in a folder that exists for that call, which is removed afterwards. A new operation takes the record away.
+The loader makes a record when an Information, Upload or Download operation ends. It is the file that
+`adl_load --record` writes ([The operation record](../file-reference.md#the-operation-record)), made by the same code.
+It holds the target, the loads or files, the log and how the operation ended. It also holds the edition that the
+loader ran as. The loader writes no file for it. A Pro tool that you ask to keep it is given a copy in a folder that
+exists for that call, which is removed afterwards. A new operation takes the record away.
 
 ### Keep the record
 
@@ -152,8 +156,9 @@ The settings are in the list of Pro tools, under **Keeping records**, and are ke
 
 The loader says whether the copies are signed: The copies in the archive are not signed. Or: The copies in the archive are signed with the key file.
 
-<a id="keep-the-record"></a>When the setting is on and there is no archive folder, or another Pro tool is running, the loader does not keep the record, and says so
-in the activity log: The record was not kept: no archive folder is set in the Pro tools. Or: The record was not kept: a Pro tool was already running.
+<a id="keep-the-record"></a>If the setting is on, the loader does not keep the record in two cases. In one case, there
+is no archive folder. In the other case, another Pro tool runs. The activity log says so: The record was not kept: no
+archive folder is set in the Pro tools. Or: The record was not kept: a Pro tool was already running.
 
 ### Compare with a baseline
 
@@ -175,9 +180,9 @@ A plan uses the loader's port (59 unless you moved it, see [Preferences](prefere
   line says: A Pro tool is running a plan, so operations wait until it ends.
 - While an operation runs, the loader does not start a plan, and says: A plan cannot run while an operation is running.
 
-When a plan ends, **Keep the records** keeps the records that the run made, if a tool for it was found and an archive folder is set.
-**Open the folder** shows the run's folder. If `adl_load` is in the same folder as `adl_app`, the loader gives it to `adl_rig` with
-`--loader`.
+When a plan ends, **Keep the records** keeps the records that the run made. For this, the loader needs a tool that
+keeps records, and an archive folder. **Open the folder** shows the run's folder. If `adl_load` is in the same folder
+as `adl_app`, the loader gives it to `adl_rig` with `--loader`.
 
 What a tool writes goes to `ArincProRuns` in your documents folder.
 
@@ -207,9 +212,9 @@ The exit code of a Pro tool is what decides.
 | another | The tool ended with exit code *n*, which this window does not know. |
 | the system ended it | The tool was ended by the system. |
 
-When a tool does not do what its contract says (no event of its own to start, no `finished`, an exit code that is not the one it
-reported), the loader says so, with the exit code and the last lines of the tool's standard error: The Pro tool did not do what its contract says. It ended with exit code *n*.
-The loader does not try again.
+A tool can break its contract. It can give no event to start, or no `finished`, or an exit code that is not the one it
+reported. The loader then says so. It shows the exit code and the last lines of the tool's standard error: The Pro
+tool did not do what its contract says. It ended with exit code *n*. The loader does not try again.
 
 Some other sentences:
 
@@ -227,8 +232,9 @@ the plan... Running... Starting...
 
 ## Languages
 
-The words of this page are in the loader's eight languages like the rest of the window. The seven translations are machine drafts
-that nobody has reviewed ([Languages and colour](languages-and-colour.md)). A sentence of a Pro tool stays in English, quoted.
+The words of this page are in the loader's eight languages like the rest of the window. The seven translations are
+machine drafts, and nobody reviewed them ([Languages and colour](languages-and-colour.md)). A sentence of a Pro tool
+stays in English, quoted.
 
 ## What is kept and sent
 
