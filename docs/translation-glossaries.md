@@ -2,9 +2,9 @@
 
 These tables have the terms that each machine-drafted catalogue uses for the words of the domain. A
 reviewer can see each decision and can change a term in one step. Anything in brackets is a note on
-the term. The catalogues themselves are described in [Translations](translations.md). No test checks
-these tables, and a catalogue can differ from its table. The notes in a table or below it list the
-known differences. Other differences are possible.
+the term. The catalogues themselves are given in [Translations](translations.md). No test checks
+these tables, and a catalogue can are different from its table. The notes in a table or below it
+list the known differences. Other differences are possible.
 
 ## French (`fr`)
 
@@ -22,7 +22,7 @@ known differences. Other differences are possible.
 | part number | numéro de pièce |
 | upload | téléversement / téléverser |
 | download | téléchargement / télécharger |
-| abort | abandon / abandonner |
+| abort | stop / abandonner |
 | status | statut |
 | status file | fichier de statut |
 | check value | valeur de contrôle |
@@ -249,7 +249,7 @@ is הפסק וסגור), and "Cancel" is ביטול.
 | data file / support file | דאַטן־טעקע / הילף־טעקע |
 | payload | נוץ־אינהאַלט |
 | tick / untick | אָנצײכענען / אָפּצײכענען |
-| choose | אויסקלײַבן |
+| select | אויסקלײַבן |
 | workbench | אַרבעטס־טיש |
 | rail (side panel) | שטרײַף |
 | evidence | באַװײַז |

@@ -1,13 +1,13 @@
 # Security and threat model
 
-*For developers. [SECURITY.md](../SECURITY.md) explains how to report a problem. [Verifying a release](verifying-releases.md)
-explains how to check a download.*
+*For developers. [SECURITY.md](../SECURITY.md) tells you about how to report a problem. [Verifying a
+release](verifying-releases.md) tells you about how to check a download.*
 
 ## What is protected
 
 - The computer that the programs run on. A load, a media set or a message from a target must not make the
   programs read or write outside the directories that they receive. They must not make the programs run code that
-  the author of the data chose.
+  the author of the data selected.
 - The equipment that runs the [target](arinc615a-target.md). A message from a data loader must not make the example
   equipment read or write outside its folder. Your own equipment must check the names that it gets.
 - The target's loads: the data that the loader sends is the file that the operator picked, unchanged.
@@ -57,8 +57,8 @@ standard library.
 - **Static analysis** runs nightly. The tools are clang-tidy, MSVC Code Analysis and CodeQL
   ([Static analysis](static-analysis.md)).
 - **Supply chain.** The project pins Actions to commit SHAs. It pins the archives of the Qt kit and the Python tools
-  by hash. Every release has an SBOM, signatures and build-provenance attestations. The dependency diff scan
-  checks a pull request that changes a dependency ([CI](ci.md), [Releasing](releasing.md)).
+  by hash. Each release has an SBOM, signatures and build-provenance attestations. The dependency diff scan checks a
+  pull request that changes a dependency ([CI](ci.md), [Releasing](releasing.md)).
 
 ## What it does not defend against
 
@@ -71,5 +71,5 @@ standard library.
 - **Qt and the operating system.** The packages contain Qt as shared libraries. To keep them current, a new
   release is necessary each time Qt publishes a fix.
 
-A report that depends on one of these is a limit of the protocol or of the setting. It is not a flaw in this code
-([SECURITY.md](../SECURITY.md), "What counts").
+A report that depends on one of these is a limit of the protocol or of the setting. It is not a fault in this
+code ([SECURITY.md](../SECURITY.md), "What counts").

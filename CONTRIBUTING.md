@@ -4,8 +4,9 @@ This guide tells you how a change to ARINC Data Loader is made. It gives the rul
 
 ## Outside contributions are not accepted for now
 
-The project does not accept pull requests from outside for now. It has no contributor agreement. Until it has one, it takes no
-code from outside. This keeps the copyright of the code simple. This page will tell you when that changes.
+The project does not accept pull requests from external sources for now. It has no contributor agreement. Until it has
+one, it takes no code from external sources. This keeps the copyright of the code simple. This page will tell you when
+that changes.
 
 Reports are welcome. Open an issue for:
 
@@ -15,8 +16,8 @@ Reports are welcome. Open an issue for:
 
 A security problem is the exception. Report it privately, as the [security policy](SECURITY.md) tells you.
 
-The remaining sections tell you how to make a change to the project. The maintainer and the automated contributors follow them
-now. A contribution will follow them when the project accepts contributions.
+The remaining sections tell you how to make a change to the project. The maintainer and the automated contributors
+follow them. A contribution will follow them when the project accepts contributions.
 
 ## Before you start
 
@@ -78,7 +79,7 @@ header in `libs/platform/interfaces/`. The `platform.cmake` of the platform name
 - The project's C++ has no preprocessor conditional (`#if`, `#ifdef`, `#ifndef`, `#elif`, `#else`, `#endif`), no `#define` and no
   `#undef`. This includes the platform folders.
 - Outside `libs/platform/` and `tests/platform/`, the code has no operating system header (`<windows.h>`, `<unistd.h>`,
-  `<sys/...>`). It also has no call that asks for the name of the system (`QSysInfo`, `Q_OS_*`, `Qt.platform`).
+  `<sys/...>`). It also has no call that requests the name of the system (`QSysInfo`, `Q_OS_*`, `Qt.platform`).
 - CMake files have no `WIN32`, `APPLE` or `UNIX` test, and no `CMAKE_SYSTEM_NAME`. The exceptions are `cmake/Platform.cmake`, the platform
   fragments and the toolchain files in `cmake/toolchains/`.
 
@@ -98,9 +99,10 @@ and how to add a platform.
   them. Follow the style of the code around your change.
 - The repository's [`.clang-format`](.clang-format) sets the format. Run `clang-format` before you commit, or set your editor to run it
   when you save.
-- [`.clang-tidy`](.clang-tidy) is the configuration for static analysis. The nightly analysis runs clang-tidy with warnings as errors
-  ([docs/static-analysis.md](docs/static-analysis.md)). Each disabled check has its reason beside it. Do the same if you disable one.
-- Use `NOLINT` only for a finding from a system macro or for a known-safe call. Write the reason beside it.
+- [`.clang-tidy`](.clang-tidy) is the configuration for static analysis. The nightly analysis runs clang-tidy with
+  warnings as errors ([docs/static-analysis.md](docs/static-analysis.md)). Each disabled check has its reason adjacent
+  to it. Do the same if you disable one.
+- Use `NOLINT` only for a finding from a system macro or for a known-safe call. Write the reason adjacent to it.
 - Keep the libraries free of Qt and of platform code. Qt is only in the three applications (`apps/app`, `apps/media_gen`,
   `apps/mock_target`) and in the interface code that they share (`libs/ui`).
 
@@ -108,34 +110,35 @@ and how to add a platform.
 
 - Write each commit message as a short summary line in the imperative ("Add ...", "Fix ..."). If the reason is not clear from the
   change, add some lines that give it.
-- **Commit messages, pull request titles and pull request descriptions carry no attribution of any kind.** They have no co-author
-  trailers. They do not credit a person or a tool with the text or the change, and they do not name the tools that made it. They
-  describe the change and nothing else. A CI check applies this rule to each commit of a pull request ([docs/ci.md](docs/ci.md)).
-- There are two hooks: `commit-msg` for the rule above and `pre-push` for the branch name. To turn them on, run this command once for each
-  clone:
+- **Commit messages, pull request titles and pull request descriptions contain no attribution of any type.** They have
+  no co-author trailers. They do not credit a person or a tool with the text or the change, and they do not name the
+  tools that made it. They describe the change and nothing else. A CI check applies this rule to each commit of a pull
+  request ([docs/ci.md](docs/ci.md)).
+- There are two hooks: `commit-msg` for the rule above and `pre-push` for the branch name. To turn them on, run this
+  command one time for each clone:
 
   ```sh
   git config core.hooksPath tools/hooks
   ```
 
-  The `commit-msg` hook needs PowerShell 7. Without it, the hook tells you so and lets the commit through. CI still checks the commit.
+  The `commit-msg` hook must have PowerShell 7. Without it, the hook tells you so and lets the commit through. CI continues to check the commit.
 
 - Keep each pull request to one subject. Do not add an unrelated refactor to a bug fix.
 - If a person who uses the program can see the change, add a changelog fragment in the same pull request. A fragment is a small file,
   `changelog.d/<name>.<category>.md`, that holds the text of the entry. The categories are `added`, `changed`, `deprecated`, `removed`,
   `fixed` and `security`. Do not edit [CHANGELOG.md](CHANGELOG.md). The release makes it from the fragments
   ([changelog.d/README.md](changelog.d/README.md)).
-- If a user cannot see the change (a test, a refactor, CI, a documentation fix), give the pull request the label `no-changelog`. The
-  `Changelog fragment` check needs a fragment or the label.
+- If a user cannot see the change (a test, a refactor, CI, a documentation fix), give the pull request the label
+  `no-changelog`. The `Changelog fragment` check must have a fragment or the label.
 - If you change what a window shows or does, change [the user's guide](docs/user-guide/index.md) also. Then make the pictures again
   ([docs/screenshots.md](docs/screenshots.md)).
-- The `docs.links` test fails on a link or a picture that does not exist. The `docs.paths` test fails on a path in a code span (`src/...`,
-  `tools/...`) that is not in the repository.
-- The pages in `docs/` are also the source of the website. The `Docs build (strict)` check fails on a link to a page or a heading that does
-  not exist. Before you push, build the site with `mkdocs build --strict` or `cmake --build <dir> --target docs`
-  ([docs/ci.md](docs/ci.md#documentation-site)).
-- Add a new page to `nav` in `mkdocs.yml`. If you move a page or stop its publication, add it to `tools/docs/site_layout.json`. Then its old
-  address still goes to a page.
+- The `docs.links` test fails on a link or a picture that is not there. The `docs.paths` test fails on a path in a code
+  span (`src/...`, `tools/...`) that is not in the repository.
+- The pages in `docs/` are also the source of the website. The `Docs build (strict)` check fails on a link to a page or
+  a heading that is not there. Before you push, build the site with `mkdocs build --strict` or
+  `cmake --build <dir> --target docs` ([docs/ci.md](docs/ci.md#documentation-site)).
+- Add a new page to `nav` in `mkdocs.yml`. If you move a page or stop its publication, add it to
+  `tools/docs/site_layout.json`. Then its old address continues to go to a page.
 - Do not commit a load, a media set or a capture from real equipment. Do not commit build output. The `.gitignore` keeps build output out.
 - Do not commit the ARINC standards. The project cannot publish them. Keep your copies in `docs/specs/`, which git ignores
   ([docs/licensing.md](docs/licensing.md)).

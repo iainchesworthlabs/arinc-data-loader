@@ -1,8 +1,8 @@
 # Glossary
 
-This page is for engineers and technicians who prepare and load software, and for programmers who evaluate the code. It lists the terms that the documents use. It says what each term means here and links to the page that explains it in full.
+This page is for engineers and technicians who prepare and load software, and for programmers who evaluate the code. It lists the terms that the documents use. It says what each term means here and links to the page that tells you about it in full.
 
-The documents use the terms of the standards in the sense of two reports. One report is ARINC Report 665-3 (*Loadable Software Standards*, published 12 August 2005). The other is ARINC Report 615A-3 (*Software Data Loader Using Ethernet Interface*, published 30 June 2007). A term that is the project's own, such as *finding* or *receipt*, says so. The project makes no claim about any other edition of either standard.
+The documents use the terms of the standards in the sense of two reports. One report is ARINC Report 665-3 (*Loadable Software Standards*, published 12 August 2005). The other is ARINC Report 615A-3 (*Software Data Loader Using Ethernet Interface*, published 30 June 2007). A term that is the project's own, such as *finding* or *receipt*, says so. The project makes no claim about a different edition of either standard.
 
 - **Abort.** The operator's request to stop an operation. The loader tells the target. The operation ends when the target confirms, or after 13 seconds of silence from the target. See [Upload](user-guide/upload.md#while-it-runs).
 
@@ -12,9 +12,9 @@ The documents use the terms of the standards in the sense of two reports. One re
 
 - **ARINC 615A.** The standard for the conversation between a data loader and a target over a network. The two exchange small files by TFTP over UDP. The code follows ARINC Report 615A-3. See [What ARINC 615A and 665 are](user-guide/concepts.md#arinc-615a-how-a-load-gets-into-the-equipment) and [ARINC 615A-3 coverage](arinc615a-coverage.md).
 
-- **ARINC 665.** The standard for the packaging of loadable software. It covers the header, data and support files of a load, their check values, and the media set that carries them. The code follows ARINC Report 665-3. See [What ARINC 615A and 665 are](user-guide/concepts.md#arinc-665-how-a-load-is-packaged) and [ARINC 665-3 coverage](arinc665-coverage.md).
+- **ARINC 665.** The standard for the packaging of loadable software. It covers the header, data and support files of a load, their check values, and the media set that contains them. The code follows ARINC Report 665-3. See [What ARINC 615A and 665 are](user-guide/concepts.md#arinc-665-how-a-load-is-packaged) and [ARINC 665-3 coverage](arinc665-coverage.md).
 
-- **Batch file (`.LUB`).** A file that names loads for several targets, for one operation that loads more than one piece of equipment. If the operator asks, the generator writes one. It names the file from the first three characters of its part number and `.LUB`. The loader shows how many batch files a set has. It does not use them to run an operation. See [Make a media set](user-guide/make-a-media-set.md#03-batch).
+- **Batch file (`.LUB`).** A file that names loads for some targets, for one operation that loads more than one piece of equipment. If the operator asks, the generator writes one. It names the file from the first three characters of its part number and `.LUB`. The loader shows how many batch files a set has. It does not use them to run an operation. See [Make a media set](user-guide/make-a-media-set.md#03-batch).
 
 - **`BATCHES.LUM`.** The list file of the batch files of a media set. For each batch file it has the part number, file name and member. A member has one only when the set has a batch. See [The list files](file-reference.md#the-list-files).
 
@@ -26,27 +26,27 @@ The documents use the terms of the standards in the sense of two reports. One re
 
 - **Control port.** UDP port 59 in the standard. The target takes the loader's requests on it. The loader also has a control port of its own. You set it in Preferences, and it is 59 unless you change it. The target contacts the loader on that port. A loader and a target on one computer need different numbers. See [What ARINC 615A and 665 are](user-guide/concepts.md#words-this-guide-uses) and [Preferences](user-guide/preferences.md).
 
-- **CRC.** A check value of 8, 16 or 32 bits. ARINC 665 fixes the calculation. Every file listed in `FILES.LUM` has a 16-bit CRC, even if the operator chooses another check value. See [Check values and CRCs](file-reference.md#check-values-and-crcs).
+- **CRC.** A check value of 8, 16 or 32 bits. ARINC 665 fixes the calculation. Each file listed in `FILES.LUM` has a 16-bit CRC, also if the operator selects a different check value. See [Check values and CRCs](file-reference.md#check-values-and-crcs).
 
-- **Data file.** A file of the load's payload, the software itself. A load needs at least one, and `.LUP` is the recommended extension. See [Make a media set](user-guide/make-a-media-set.md#the-files).
+- **Data file.** A file of the load's payload, the software itself. A load must have a minimum of one, and `.LUP` is the recommended extension. See [Make a media set](user-guide/make-a-media-set.md#the-files).
 
 - **Data loader.** The party that loads a target, in ARINC 615A. In these documents it is the program that the operator uses (`adl_app`, called the loader) and the library code behind it. See [What ARINC 615A and 665 are](user-guide/concepts.md#arinc-615a-how-a-load-gets-into-the-equipment).
 
 - **DLA, DLP.** Two layers of the standard that the coverage pages use. DLP is the data load protocol (the user's guide writes "data load protocol time-out"). DLA is the application above DLP. In the code, `DataLoader` is the DLP layer. The DLA is its listener (`OperationListener`) and the caller. See [ARINC 615A-3 coverage](arinc615a-coverage.md#section-by-section).
 
-- **`DNLD_DATA_<THW_ID_POS>_<number>`.** The folder that a download writes into. The loader makes it inside the download folder. `<number>` is the lowest free number from 1. See [The loader's download folder](file-reference.md#the-loaders-download-folder). (This project's own term, not the standard's.)
+- **`DNLD_DATA_<THW_ID_POS>_<number>`.** The folder that a download writes into. The loader makes it in the download folder. `<number>` is the lowest free number from 1. See [The loader's download folder](file-reference.md#the-loaders-download-folder). (This project's own term, not the standard's.)
 
 - **Download.** The operation that fetches files from a target. In the media defined mode, the operator names the files. In the operator defined mode, the target lists what it can give and the operator picks. See [Download](user-guide/download.md).
 
-- **Fake platform.** An in-memory stand-in for `adl::platform`. It has a clock that moves only when the test tells it, a network and files. Because of it, the tests need no socket and no real second. See [Platform abstraction](platform-abstraction.md#the-fake-platform). (This project's own term, not the standard's.)
+- **Fake platform.** An in-memory stand-in for `adl::platform`. It has a clock that moves only when the test tells it, a network and files. Because of it, the tests do not use socket and no real second. See [Platform abstraction](platform-abstraction.md#the-fake-platform). (This project's own term, not the standard's.)
 
-- **`FILES.LUM`.** The list file of every file on the media set except itself. For each file it has the name, folder, member and 16-bit CRC. It also has a check value, if the operator chose one. `FILES.LUM` has a check value of its own. See [The list files](file-reference.md#the-list-files).
+- **`FILES.LUM`.** The list file of each file on the media set except itself. For each file it has the name, folder, member and 16-bit CRC. It also has a check value, if the operator selected one. `FILES.LUM` has a check value of its own. See [The list files](file-reference.md#the-list-files).
 
-- **FIND.** The request that the loader broadcasts on the local network to ask which targets are there. Every target that hears it answers with its identity. It uses UDP port 1001 (the FIND port). The loader listens for 3 seconds. See [Find a target](user-guide/find-a-target.md#find-a-target-find).
+- **FIND.** The request that the loader broadcasts on the local network to ask which targets are there. Each target that hears it answers with its identity. It uses UDP port 1001 (the FIND port). The loader listens for 3 seconds. See [Find a target](user-guide/find-a-target.md#find-a-target-find).
 
-- **Finding.** The library's word for something in a media set that differs from what the standard recommends ("should"). It does not stop the loader from reading the set. The loader shows findings as warnings. A broken "must" is an error instead. See [ARINC 665-3 coverage](arinc665-coverage.md) and [Choose and check a media set](user-guide/choose-a-media-set.md#a-set-that-passes). (This project's own term, not the standard's.) See [Findings of the media set check](user-guide/findings.md).
+- **Finding.** The library's word for something in a media set that is different from what the standard recommends ("should"). It does not stop the loader from reading the set. The loader shows findings as warnings. A broken "must" is an error. See [ARINC 665-3 coverage](arinc665-coverage.md) and [Select and check a media set](user-guide/choose-a-media-set.md#a-set-that-passes). (This project's own term, not the standard's.) See [Findings of the media set check](user-guide/findings.md).
 
-- **Golden payloads.** Files that Python scripts in `tests/golden` write from the standard's tables. The scripts share no code with the library. The tests compare the output of the library with the files, byte for byte. This finds a mistake in the C++ but not a misreading that both share. See [Testing](testing.md#golden-payloads). (This project's own term, not the standard's.)
+- **Golden payloads.** Files that Python scripts in `tests/golden` write from the standard's tables. The scripts share no code with the library. The tests compare the output of the library with the files, byte for byte. This finds a mistake in the C++ but not a misreading that the two share. See [Testing](testing.md#golden-payloads). (This project's own term, not the standard's.)
 
 - **Header file (`.LUH`).** The file that describes a load. It has the part number of the load and the equipment that the load is for. It also has each other file of the load, with a check value. Its name starts with a manufacturer's code and ends in `.LUH`. See [What ARINC 615A and 665 are](user-guide/concepts.md#arinc-665-how-a-load-is-packaged).
 
@@ -56,9 +56,9 @@ The documents use the terms of the standards in the sense of two reports. One re
 
 - **Load.** One loadable thing: a header file with its data files and its support files. See [What ARINC 615A and 665 are](user-guide/concepts.md#words-this-guide-uses).
 
-- **Load check value.** The check value that the header file records for the whole load. The generator offers these choices: none, the three CRCs, MD5 and SHA-1. See [Make a media set](user-guide/make-a-media-set.md#02-load).
+- **Load check value.** The check value that the header file records for the full load. The generator offers these selections: none, the three CRCs, MD5 and SHA-1. See [Make a media set](user-guide/make-a-media-set.md#02-load).
 
-- **`LOADS.LUM`.** The list file of the loads of a media set. For each load it has the part number, header file name, member and target hardware IDs. Every member has one. See [The list files](file-reference.md#the-list-files).
+- **`LOADS.LUM`.** The list file of the loads of a media set. For each load it has the part number, header file name, member and target hardware IDs. Each member has one. See [The list files](file-reference.md#the-list-files).
 
 - **Loopback.** The address 127.0.0.1. Network traffic to this address stays on one computer. The demonstration and the `loopback.integration` test run the loader and the mock target over it. See [Installing](user-guide/installing.md#the-demonstration-needs-no-prompt).
 
@@ -66,7 +66,7 @@ The documents use the terms of the standards in the sense of two reports. One re
 
 - **Media set member (`member_001`, ...).** One disk of a media set. On disk it is a folder called `member_` and three digits, `member_001` to `member_255`. See [The media set on disk](file-reference.md#the-media-set-on-disk). (This project's own term, not the standard's.)
 
-- **Mock target.** `adl_mock_target`, a program that uses real sockets and behaves in the way that this project reads ARINC 615A. It is for practice, demonstrations and testing. It is not a real target. The command `adl_mock` is the same target with no window. See [Run the mock target](user-guide/mock-target.md). (This project's own term, not the standard's.)
+- **Mock target.** `adl_mock_target`, a program that uses real sockets and behaves as this project reads ARINC 615A. It is for practice, demonstrations and testing. It is not a real target. The command `adl_mock` is the same target with no window. See [Run the mock target](user-guide/mock-target.md). (This project's own term, not the standard's.)
 
 - **Part number.** The identity of a load, a batch or a media set. The part number of a load or batch has the form `MMMCC-SSSS-SSSS`, for example `ACM47-1234-5678`. It has a manufacturer's code, 2 check characters and a product identifier. The part number of a media set has at most 15 characters. See [Make a media set](user-guide/make-a-media-set.md#the-rules-the-generator-enforces).
 
@@ -88,10 +88,10 @@ The documents use the terms of the standards in the sense of two reports. One re
 
 - **Target.** The equipment that the loader loads, or the mock target that replaces it. The source code also has a library for the equipment side and an example target, `adl_target`. See [What ARINC 615A and 665 are](user-guide/concepts.md#words-this-guide-uses) and [The ARINC 615A target](arinc615a-target.md).
 
-- **TFTP.** A simple file-transfer protocol, here over UDP (RFC 1350, with the options of RFCs 2347 to 2349). Every ARINC 615A exchange except FIND is a TFTP file transfer. See [ARINC 615A codec](arinc615a-codec.md#tftp-section-532).
+- **TFTP.** A simple file-transfer protocol, here over UDP (RFC 1350, with the options of RFCs 2347 to 2349). Each ARINC 615A exchange except FIND is a TFTP file transfer. See [ARINC 615A codec](arinc615a-codec.md#tftp-section-532).
 
 - **`THW_ID_POS`.** The name that a target has in file names: the hardware ID, an underscore and the position, for example `HNPFMS_L`. A target with no position has the hardware ID alone. The names of the protocol files and of the download folder use it. The project did not confirm with a real target how the loader forms it from a FIND answer. See [What ARINC 615A and 665 are](user-guide/concepts.md#words-this-guide-uses) and [Find a target](user-guide/find-a-target.md#find-a-target-find).
 
-- **Upload.** The operation that sends one or more loads from the loader to the target. The standard calls this loading. The target reads the files it needs from the loader and reports its progress in status files. See [Upload](user-guide/upload.md).
+- **Upload.** The operation that sends one or more loads from the loader to the target. The standard calls this loading. The target reads the necessary files from the loader and reports its progress in status files. See [Upload](user-guide/upload.md).
 
 - **WAIT.** A target's answer to a request. The answer means "not yet, ask again in so many seconds". It is a TFTP error packet with text that starts with `WAIT:`. See [ARINC 615A codec](arinc615a-codec.md#tftp-section-532).

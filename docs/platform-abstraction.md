@@ -1,18 +1,18 @@
 # Platform abstraction
 
-This page describes what the loader needs from the system it runs on. The needs are interfaces in
-`libs/platform/interfaces/adl/platform/`, with one implementation for each operating system beside them. This page is
-the design. It covers the five areas (files, memory, threads and time, networking and message passing, and processes). It
-says why each area has its shape and how each of the operating systems provides it. It also says what the project knows to work and
-what it does not know to work.
+This page tells you what the loader must have from the system it runs on. The needs are interfaces in
+`libs/platform/interfaces/adl/platform/`, with one implementation for each operating system adjacent to them. This page
+is the design. It covers the five areas (files, memory, threads and time, networking and message passing, and
+processes). It says why each area has its shape and how each of the operating systems gives it. It also says what the
+project knows to work and what it does not know to work.
 
 The two Green Hills INTEGRITY ports have their own review: [the GHS review](platform-ghs.md). They have one because
-the project wrote them against the vendor's source trees and not against its documentation. The
-code was never compiled.
+the project wrote them against the vendor's source trees and not against its documentation. The code was not
+compiled.
 
 [Platform isolation](platform-isolation.md) gives the rule that keeps the operating
-system out of the rest of the source. It also says how to add a platform. This page says
-what a platform must provide after you add it.
+system out of the remaining part of the source. It also says how to add a platform. This
+page says what a platform must give after you add it.
 
 ## What is verified, and what is a design
 
@@ -23,10 +23,10 @@ Make sure you understand this before you read more.
 | Windows | **supported** | CI builds and tests it with MSVC: a Release build, and a build under AddressSanitizer. The release workflow builds and tests the Release preset. The maintainer also builds and tests it |
 | Linux | **supported** | CI builds and tests it with GCC (Debug and Release). It also tests Clang builds under AddressSanitizer with UBSan, and under ThreadSanitizer. The maintainer also builds and tests it in a container (GCC 15, Debug under AddressSanitizer and UBSan, and Release) |
 | macOS | **supported, not tried by hand** | The project wrote it to the same pattern as Linux. CI has a leg that builds and tests it (AppleClang, Release). It is not run on a Mac by hand. [Risks](#gaps-and-risks) lists the places that most likely need a fix |
-| QNX Neutrino | **port written** | The code exists (`libs/platform/qnx`, on top of the shared `posix/` sources). The selector refuses it unless you ask for it (`-DADL_ACCEPT_UNBUILT_PLATFORM=ON`). The Enterprise target example for QNX builds with QNX SDP 8.0. In a virtual machine, a data loader found that target, read its configuration, uploaded a load and downloaded a file. Nothing ran on a board |
-| INTEGRITY 5.0.8 (GHS) | **unbuilt** | The code exists (`libs/platform/ghs508`, on top of `posix/`). It was never compiled against the INTEGRITY headers and never run. No GHS toolchain exists on this project's machines. [The GHS review](platform-ghs.md) lists the places where INTEGRITY's POSIX can differ |
-| INTEGRITY-178B (GHS) | **unbuilt** | The code exists (`libs/platform/ghs178b`, a native port with semaphores, the virtual-clock time-out pattern and ipflite). It was never compiled. `Threading::spawn`, the `FileSystem` and `Processes::start` are `unsupported` on purpose. [The GHS review](platform-ghs.md) says why |
-| VxWorks | **port written** | No code exists in this repository. The fragment exists to make the name known and to make the selector refuse a build with an explanation. The Enterprise target example for VxWorks has a port of its own. It builds with the VxWorks SDK for the Raspberry Pi 4. It never ran |
+| QNX Neutrino | **port written** | The code is there (`libs/platform/qnx`, on top of the shared `posix/` sources). The selector refuses it unless you request it (`-DADL_ACCEPT_UNBUILT_PLATFORM=ON`). The Enterprise target example for QNX builds with QNX SDP 8.0. In a virtual machine, a data loader found that target, read its configuration, uploaded a load and downloaded a file. Nothing ran on a board |
+| INTEGRITY 5.0.8 (GHS) | **unbuilt** | The code is there (`libs/platform/ghs508`, on top of `posix/`). It was not compiled against the INTEGRITY headers and not run. No GHS toolchain is there on this project's machines. [The GHS review](platform-ghs.md) lists the places where INTEGRITY's POSIX can be different |
+| INTEGRITY-178B (GHS) | **unbuilt** | The code is there (`libs/platform/ghs178b`, a native port with semaphores, the virtual-clock time-out pattern and ipflite). It was not compiled. `Threading::spawn`, the `FileSystem` and `Processes::start` are `unsupported` on purpose. [The GHS review](platform-ghs.md) says why |
+| VxWorks | **port written** | No code is there in this repository. The fragment is there to make the name known and to make the selector refuse a build with an explanation. The Enterprise target example for VxWorks has a port of its own. It builds with the VxWorks SDK for the Raspberry Pi 4. It did not run |
 | FreeRTOS | **experimental** | CI builds it and runs the conformance suite and the 615A engine tests on the kernel's POSIX simulator port. The kernel is the real one, in a Linux process. It has lwIP's UDP sockets over its loopback interface and littlefs on a RAM block device (`libs/platform/freertos`, `tests/platform/freertos`). [What was and was not verified](#the-freertos-and-zephyr-ports) |
 | Zephyr | **experimental** | CI builds it and runs the conformance suite and the 615A engine tests on Zephyr's `native_sim` board. That is Zephyr's own kernel, its IPv4/UDP stack (over its loopback interface) and littlefs on simulated flash, as a host process (`libs/platform/zephyr`, `tests/platform/zephyr`). [What was and was not verified](#the-freertos-and-zephyr-ports) |
 
@@ -43,19 +43,19 @@ simulators. For QNX, VxWorks and the INTEGRITY ports, this page says what the op
 this as the project understands it from the documentation.
 [The GHS review](platform-ghs.md) reviews the two INTEGRITY ports against the supplied source trees.
 
-Every such statement is a claim. Check each claim against the vendor's headers when you compile a port. The tables mark
-where the page is unsure. The FreeRTOS and Zephyr columns below were claims before the project wrote those ports.
-[The section on them](#the-freertos-and-zephyr-ports) says where the code differs from what the tables proposed.
+Each such statement is a claim. Check each claim against the vendor's headers when you compile a port. The tables mark
+where the page is unsure. The FreeRTOS and Zephyr columns below were claims before the project wrote those ports. [The
+section on them](#the-freertos-and-zephyr-ports) says where the code is different from what the tables proposed.
 
-At first, the project shipped QNX as unbuilt code and the other three as designs. QNX is POSIX, so a port is a few
-hundred lines on top of what the desktops already share. A port for VxWorks, FreeRTOS or Zephyr needs a particular
-configuration. The configuration is VxWorks 178C's permitted API subset, FreeRTOS's choice of network stack and file
-system, or Zephyr's Kconfig. The project did not have that configuration.
+At first, the project shipped QNX as unbuilt code and the other three as designs. QNX is POSIX, so a port is some
+hundred lines on top of what the desktops share. A port for VxWorks, FreeRTOS or Zephyr must have a particular
+configuration. The configuration is VxWorks 178C's permitted API subset, FreeRTOS's selection of network stack and
+file system, or Zephyr's Kconfig. The project did not have that configuration.
 
 The Green Hills INTEGRITY ports (5.0.8 on the POSIX sources, 178B native) followed when their source trees became
 available. [The GHS review](platform-ghs.md) describes them. Then the project wrote FreeRTOS and Zephyr against the
-one configuration that a simulator provides for each. Both are experimental. The VxWorks port is in the Enterprise
-target example. It builds, and it never ran.
+one configuration that a simulator gives for each. The two are experimental. The VxWorks port is in the Enterprise
+target example. It builds, and it did not run.
 
 ## What 615A asks of a platform
 
@@ -75,23 +75,23 @@ section quotes nothing.
   reads of header and data files. It also receives the target's *writes* of status
   files (`.LCS`, `.LUS`, `.LNS`) and of downloaded data. All of this uses the loader's own control
   port.
-- As a result, one process listens on a port and runs several transfers at the same time. Section 6.3.2 allows a copy of
-  the upload thread for a parallel load. The loader binds a socket to a chosen port. Each transfer gets a socket of its
-  own on an ephemeral port. One thread must wait on all of them.
+- As a result, one process listens on a port and runs some transfers at the same time. Section 6.3.2 allows a copy of
+  the upload thread for a parallel load. The loader binds a socket to a selected port. Each transfer gets a socket of
+  its own on an ephemeral port. One thread must wait on all of them.
 - **Time-outs are the protocol's reliability** (Attachment 4). The protocol uses these time-outs:
     - a TFTP time-out of 2 s with one retry
     - a data-load protocol time-out of 13 s between the end of a transfer and the start of the next transfer
-    - a WAIT of up to 65535 s (5.3.2.3.4)
-    - a target "exception timer" of up to 65535 s of silence (6.4.3)
+    - a WAIT of a maximum of 65535 s (5.3.2.3.4)
+    - a target "exception timer" of a maximum of 65535 s of silence (6.4.3)
 
-    The platform must give a monotonic clock that does not step. It must also give a way to sleep.
+    The platform must give a monotonic clock that does not step. It must also give a procedure to sleep.
 
-- **Blocks up to 65464 bytes** (RFC 2348, which 5.3.2.3.8.1 adopts). So a datagram can have up to 65468 bytes.
-  The system handles IP fragmentation.
-- **The loader reads files at the offsets TFTP asks for and writes them as blocks arrive.**
+- **Blocks up to 65464 bytes** (RFC 2348, which 5.3.2.3.8.1 adopts). So a datagram can have a maximum of 65468
+  bytes. The system handles IP fragmentation.
+- **The loader reads files at the offsets TFTP requests and writes them as blocks arrive.**
   A download makes a directory `DNLD_DATA_<THW_ID_POS>_<n>`. A download can also write a
-  `DNLD_INFO_...` file (5.4.4.3). So the platform must make directories and
-  refuse to overwrite.
+  `DNLD_INFO_...` file (5.4.4.3). So the platform must make directories and refuse to
+  overwrite.
 - **The standard says nothing about threads, memory or priorities.** This project makes those
   decisions. The targets that the project wants to reach drive them.
 
@@ -112,70 +112,68 @@ section quotes nothing.
 ```
 
 - **A sans-I/O core.** The 615A and TFTP state machines (`TftpTransfer`, `DataLoader` and
-  `FindClient` in `adl::arinc615a`, described in [the engine page](arinc615a-engine.md)) take the
-  time and the bytes that arrived. They return the bytes to send, the events for the
-  application and the time of the next wake-up that they want. They own no thread,
-  socket or clock. This gives three benefits:
+  `FindClient` in `adl::arinc615a`, given in [the engine page](arinc615a-engine.md)) take the
+  time and the bytes that arrived. They return the bytes to send, the events for the application
+  and the time of the next wake-up that they want. They own no thread, socket or clock. This
+  gives three benefits:
     - They are portable, because the core compiles anywhere.
-    - They are testable, because you can feed them a script of packets and times, with no network
+    - They are testable, because you can give them a script of packets and times, with no network
       and no waiting.
     - They are easier to analyse, because they have no hidden concurrency.
 - **A thin runner** (`adl::arinc615a_runner`) is the only code that calls the platform. The runner waits on the sockets
-  until the core's next deadline. It gives the core what arrived and sends what the core returned.
-  It reads and writes the file blocks that the core asked for. One thread runs the runner.
-- **A `Host`** (`host.hpp`) gathers the seven services behind one reference. So the runner receives one `Host`,
-  and a test gives the runner another one. Each platform defines `make_host()` once. It returns the real one. The fake
-  (`tests/fake`) is the other.
+  until the core's next deadline. It gives the core what arrived and sends what the core returned. It reads and writes
+  the file blocks that the core requested. One thread runs the runner.
+- **A `Host`** (`host.hpp`) collects the seven services behind one reference. So the runner receives one `Host`, and
+  a test gives the runner a different one. Each platform defines `make_host()` one time. It returns the real one. The
+  fake (`tests/fake`) is the other.
 
 ### Why abstract classes, not link-time functions
 
-`paths.hpp` and `arguments.hpp` ([below](#the-programs-arguments-argumentshpp)) are sets of free functions
-with one definition for each platform. `paths.hpp` gives the executable's path, the computer's name, and the folders
-for a user's data and for an administrator's files. The build chooses the definition at link time. That is right for
+`paths.hpp` and `arguments.hpp` ([below](#the-programs-arguments-argumentshpp)) are sets of free functions with one
+definition for each platform. `paths.hpp` gives the executable's path, the computer's name, and the folders for a
+user's data and for an administrator's files. The build selects the definition at link time. That is right for
 something that nothing replaces.
 
 The services here are different, because a test replaces them. The fake must stand in for the real services in the
 same program. So the services are abstract classes. `make_host()` is the one function that the build selects at link
 time.
 
-The cost is a virtual call for each operation and a heap object
-for each handle. This cost is small next to a system call and a network round trip.
+The cost is a virtual call for each operation and a heap object for each handle.
+This cost is small adjacent to a system call and a network round trip.
 
-Templates over the platform avoid both costs. They also put all the engine's code in
-headers, and the build compiles that code once for each platform and each test. That cost is not worth it.
+Templates over the platform prevent the two costs. They also put all the engine's code in headers, and the
+build compiles that code one time for each platform and each test. That cost is not worth it.
 
 ### Failure is a value; nothing throws
 
-Every operation returns `Result<T>` (`std::expected<T, adl::platform::Error>`). Every service interface function is
+Each operation returns `Result<T>` (`std::expected<T, adl::platform::Error>`). Each service interface function is
 `noexcept`. The free functions of `paths.hpp` and `arguments.hpp` are not `noexcept`. An `Error` holds a code from a
-small fixed set (for example `timeout`, `not_found`, `no_space` and `address_in_use`) and the
-system's own number. The code uses the number for the log only and never branches on it. Each platform maps
-errno, `GetLastError`, `WSAGetLastError` or its RTOS's status onto the codes
-(`posix/posix_common.cpp`, `windows/windows_common.cpp`).
+small fixed set (for example `timeout`, `not_found`, `no_space` and `address_in_use`) and the system's own number.
+The code uses the number for the log only and does not branch on it. Each platform maps errno, `GetLastError`,
+`WSAGetLastError` or its RTOS's status onto the codes (`posix/posix_common.cpp`, `windows/windows_common.cpp`).
 
 The implementations allocate with `new (std::nothrow)`, and a failure is
-`resource_exhausted`. A plain `new` can call `std::terminate` from inside a
+`resource_exhausted`. A plain `new` can call `std::terminate` from in a
 `noexcept` function.
 
-There is no RTTI. In one place, an implementation needs the
-concrete type of an interface pointer (`wait_readable` takes sockets). That place uses
-`static_cast`. For this reason the sockets must be sockets that this `Network` opened.
-There is no iostream.
+There is no RTTI. In one place, an implementation must have the concrete type of an
+interface pointer (`wait_readable` takes sockets). That place uses `static_cast`. For
+this reason the sockets must be sockets that this `Network` opened. There is no
+iostream.
 
 ### Handles: `Owned<T>`
 
-A service returns a socket, an open file, a thread, a lock or a queue as an
-`Owned<T>` (`owned.hpp`). An `Owned<T>` is a `std::unique_ptr` whose deleter can hand the object
-back to the service that made it. On a desktop the deleter is empty and the
-handle deletes the object. A platform with no heap can implement `Recycler<T>` over fixed slots and return handles that
-point at it (no port does this yet). So the interface does not force a heap on the platforms that cannot have one.
-The project decided this with the interfaces, because a later change to this one choice changes
-every signature.
+A service returns a socket, an open file, a thread, a lock or a queue as an `Owned<T>` (`owned.hpp`). An `Owned<T>` is
+a `std::unique_ptr` whose deleter can hand the object back to the service that made it. On a desktop the deleter is
+empty and the handle deletes the object. A platform with no heap can implement `Recycler<T>` over fixed slots and
+return handles that point at it (no port does this at this time). So the interface does not force a heap on the
+platforms that cannot have one. The project decided this with the interfaces, because a subsequent change to this one
+selection changes each signature.
 
 ## Area 1: files and storage (`files.hpp`)
 
 **Interface.** `FileSystem` opens a `ReadFile` (size, `read_at(offset, buffer)`),
-creates a `WriteFile` (append, size, sync, close), and does `stat`, makes a
+makes a `WriteFile` (append, size, sync, close), and does `stat`, makes a
 directory, removes, renames and lists. Listing takes a function pointer and a
 context, with a template wrapper. This means that listing allocates nothing.
 
@@ -186,22 +184,22 @@ context, with a template wrapper. This means that listing allocates nothing.
   seek, no read-write handle, no memory mapping.
 - `read_at` returns a short count only at the end of the file. So a caller fills
   a block with one call. `write` writes all of its data or fails. So a caller
-  never resumes a partial write. Both match what RTOS file systems can promise
-  and what a TFTP block needs.
-- `create` is `exclusive` or `replace`. Exclusive is the default for downloads,
-  because the loader never overwrites. Section 5.4.4.3 numbers each download directory. The
-  tree writer in `adl::media_tree` is as careful.
+  does not resume a partial write. Match what RTOS file systems can promise and
+  what a TFTP block needs.
+- `create` is `exclusive` or `replace`. Exclusive is the default for downloads, because the
+  loader does not overwrite. Section 5.4.4.3 numbers each download directory. The tree
+  writer in `adl::media_tree` is as careful.
 - `rename` with replacement makes a download atomic. The loader writes to a temporary name and
   renames the file when the file is complete (`DirectoryFileSink` writes `.part` and renames).
-- **Paths** are UTF-8 and `/` separated. A path is never empty and never contains NUL or a
-  backslash. Every platform refuses such a path with `invalid_argument`
-  (`detail/path_rules.hpp`). A backslash is a separator on Windows and a letter on
-  Linux. File names reach the loader from a target on the network. So the
-  interface makes a name mean one thing everywhere.
-- The 615A runner's `DirectoryFileSource` and `DirectoryFileSink` go further. They treat a name that a target
-  sends as a name and nothing more. `is_safe_file_name` allows no separator, no `..`, no control
-  character and 254 characters at most. The engine accepts a write only for a file that the
-  operation asked for. So no path of a target's choosing reaches the file system.
+- **Paths** are UTF-8 and `/` separated. A path is not empty and does not contain NUL or a
+  backslash. Each platform refuses such a path with `invalid_argument`
+  (`detail/path_rules.hpp`). A backslash is a separator on Windows and a letter on Linux.
+  File names reach the loader from a target on the network. So the interface makes a name
+  mean one thing everywhere.
+- The 615A runner's `DirectoryFileSource` and `DirectoryFileSink` go more. They treat a name that a target
+  sends as a name and nothing more. `is_safe_file_name` allows no separator, no `..`, no control character
+  and 254 characters at most. The engine accepts a write only for a file that the operation requested. So no
+  path of a target's choosing reaches the file system.
 - The `FileSystem` interface does **not** use `std::filesystem`. It has no path objects, iterators, error codes or
   allocation, and nothing that an RTOS's library lacks. `adl::media_tree` writes a media set to a directory, and the
   helpers in `paths.hpp` do use `std::filesystem`. They are not part of the code for embedded targets. The platform
@@ -218,7 +216,7 @@ context, with a template wrapper. This means that listing allocates nothing.
 | Durable | `FlushFileBuffers` | `fsync` (macOS: `F_FULLFSYNC`, then `fsync`) | `fsync` | `ioctl(FIOSYNC)` or `fsync` on dosFs/HRFS | `ff_fflush`/`f_sync`/`lfs_file_sync` | `fs_sync` |
 | Directories | `CreateDirectoryW`, `FindFirstFileExW`, `RemoveDirectoryW` | `mkdir`, `opendir`/`readdir`, `rmdir` | as POSIX | `mkdir`, `opendir`/`readdir` | `ff_mkdir`, `ff_findfirst`. `f_mkdir`, `f_readdir`. `lfs_mkdir`, `lfs_dir_read` | `fs_mkdir`, `fs_opendir`/`fs_readdir` |
 | Rename with replace | `MoveFileExW(MOVEFILE_REPLACE_EXISTING)` | `rename` | `rename` | `rename` | `ff_rename`. FatFs `f_rename` **fails if the target exists** (remove the target first. This is not atomic). littlefs rename replaces | `fs_rename` (the behaviour for an existing target depends on the file system) |
-| Mount points | drive letters, UNC | one tree | one tree | device names | volume prefixes | every path begins at a mount point (`/NAND:/...`) |
+| Mount points | drive letters, UNC | one tree | one tree | device names | volume prefixes | each path starts at a mount point (`/NAND:/...`) |
 
 **Gaps and risks.**
 
@@ -229,13 +227,12 @@ context, with a template wrapper. This means that listing allocates nothing.
 - FAT cannot replace atomically. A power loss in the middle of a download leaves a partial
   file. `DirectoryFileSink` writes to a temporary name and renames, and the
   engine reports a file as received only after the rename.
-- Case and Unicode: the interface assumes nothing about two names that differ
-  only in case. The file systems of macOS and Windows are usually case-insensitive, and the file system of Linux is
-  not. ARINC 665 file names are case-sensitive in a load (2.2.2). A media set
-  that holds two names that differ only in case does not survive a write to a
-  case-insensitive disk. `adl::media_tree` already refuses such a write.
-- RTOS file systems differ in what `rename` does. They also differ in what directory iteration does while the directory
-  changes. A port finds the differences when it runs the conformance suite.
+- Case and Unicode: the interface assumes nothing about two names that are different only in case. The file systems
+  of macOS and Windows are usually case-insensitive, and the file system of Linux is not. ARINC 665 file names are
+  case-sensitive in a load (2.2.2). A media set that holds two names that are different only in case does not
+  survive a write to a case-insensitive disk. `adl::media_tree` already refuses such a write.
+- RTOS file systems are different in what `rename` does. They are also different in what directory iteration does while
+  the directory changes. A port finds the differences when it runs the conformance suite.
 
 ## Area 2: memory (`memory.hpp`)
 
@@ -243,14 +240,14 @@ context, with a template wrapper. This means that listing allocates nothing.
 starts. The platform layer offers:
 
 - `StaticStorage<N>`: `N` bytes in the object. The memory can be in `.bss`.
-- `Arena`: bump allocation inside a block, with marks and `reset`. Use it for the state of
-  one operation or the scratch of one packet. It reports exhaustion as null and never
-  by throwing. `high_water()` says how much memory a run needed. So you can give a program
-  exactly that amount.
+- `Arena`: bump allocation in a block, with marks and `reset`. Use it for the state of one
+  operation or the scratch of one packet. It reports exhaustion as null and not by
+  throwing. `high_water()` says how much memory a run needed. So you can give a program
+  that amount.
 - `BlockPool`: equal blocks that the pool hands out and takes back in any order. Use it for the packet
   buffers of the transfers in progress.
-- `MemoryProvider` (the one part that differs for each platform): the source of the blocks at start-up. It offers
-  `general` memory or `resident` memory (never paged out).
+- `MemoryProvider` (the one part that is different for each platform): the source of the blocks at start-up. It
+  offers `general` memory or `resident` memory (never paged out).
 
 ### Decision: an arena and a pool, not `std::pmr`
 
@@ -259,36 +256,37 @@ reasons:
 
 1. **It reports exhaustion by throwing.** `polymorphic_allocator::allocate` calls
    `memory_resource::allocate`, and a resource that is full throws `bad_alloc`
-   (`null_memory_resource` exists for exactly that). This project returns errors
-   as values and the embedded target probably builds without exceptions.
-2. **It needs a hosted standard library.** Not every embedded toolchain's library has `<memory_resource>` with its
+   (`null_memory_resource` is there for that). This project returns errors as
+   values and the embedded target probably builds without exceptions.
+2. **It needs a hosted standard library.** Not each embedded toolchain's library has `<memory_resource>` with its
    `unsynchronized_pool_resource` and `monotonic_buffer_resource`. Some libraries get it later than the language level
-   that the rest of the code uses.
+   that the remaining part of the code uses.
 3. **It gives no benefit where the allocation actually is.** The ARINC 665 model types
    hold `std::string` and `std::vector`. These use `std::allocator` and not a
    polymorphic allocator. To make them allocator-aware is a rewrite of the library. The gain is only on the platforms
    that need it.
-4. **What the engine needs is smaller.** It needs fixed-size packet buffers (a pool) and
-   per-operation state that the code frees all at once (an arena). Both are fifty lines.
-   Both have no virtual calls. Both have tests.
+4. **What the engine needs is smaller.** It must have fixed-size packet buffers (a pool)
+   and per-operation state that the code frees all at the same time (an arena). The two
+   are fifty lines. The two have no virtual calls. The two have tests.
 
-You can still give an arena or pool to a `pmr` container through a thin adapter, if
-a port wants one. Nothing here stops this.
+You can give an arena or pool to a `pmr` container through a thin adapter, if a
+port wants one. Nothing here stops this.
 
 **Where allocation still happens.** "No allocation after start-up" is a design goal and not yet a fact. So this list
-says plainly where allocation still happens:
+says plainly where allocation continues to occur:
 
 - **`adl::arinc665` allocates.** `PartNumber`, `LoadSpec`, `HeaderFile`,
   `BatchFile`, `LoadsList`, `FilesList`, `BatchesList`, `MediaLabel`, the file lists
   and the check values hold `std::string` and `std::vector`. The `encode_*`
   functions return a `std::vector<std::byte>`. Reading a media set into memory
   allocates a vector for each file. Decoding takes a `std::span` of the bytes. The
-  *input* side needs no copy, but the decoder builds the decoded model on the heap.
-- **The platform layer allocates a handle for each object**: a socket, an open file, a
-  thread, a lock or a queue. A desktop uses `new (std::nothrow)` for the handle, without throwing. The data path
-  allocates nothing, because a read, a write, a send, a receive and a queue operation touch only
-  the caller's buffers. An RTOS port can avoid the handle allocation in two ways. One way is the recycler of
-  `Owned<T>` (above), which the two ports do not use yet. The other way is to create what it can at start-up.
+  *input* side does not use copy, but the decoder builds the decoded model on the
+  heap.
+- **The platform layer allocates a handle for each object**: a socket, an open file, a thread, a lock or a
+  queue. A desktop uses `new (std::nothrow)` for the handle, without throwing. The data path allocates nothing,
+  because a read, a write, a send, a receive and a queue operation touch only the caller's buffers. An RTOS port
+  can prevent the handle allocation in two ways. One way is the recycler of `Owned<T>` (above), which the two
+  ports do not use at this time. The other way is to make what it can at start-up.
 - **The fake allocates freely**: it is for tests.
 
 The route to no allocation, for the embedded target, is the route of the 615A engine. The engine works only on the
@@ -306,8 +304,8 @@ into the `adl::arinc665` model, and that allocates.
 | | Windows | Linux, macOS | QNX | VxWorks | FreeRTOS | Zephyr |
 | --- | --- | --- | --- | --- | --- | --- |
 | `general` | `VirtualAlloc` (zeroed pages) | `posix_memalign` + `memset` | as POSIX | `memPartAlloc` from a partition that the program makes at start-up on a static array. In an ARINC 653 partition, the partition's memory | `pvPortMalloc` (heap_4/5) or a static array | `k_heap_aligned_alloc` on a `K_HEAP_DEFINE` heap, or a static array |
-| `resident` | `VirtualLock` (needs working-set quota) | `mlock` (limited by `RLIMIT_MEMLOCK`) | `mlock` | no paging in kernel mode, so the same as `general`. An RTP can differ, so check | no paging: same as `general` | no paging: same as `general` |
-| Fixed blocks | `BlockPool` over the above | same | same | same, or `memPartLib`/`msgQ` | same, or `heap` per block size | `k_mem_slab` (native fixed-block allocator) |
+| `resident` | `VirtualLock` (must have working-set quota) | `mlock` (limited by `RLIMIT_MEMLOCK`) | `mlock` | no paging in kernel mode, so the same as `general`. An RTP can be different, so check | no paging: same as `general` | no paging: same as `general` |
+| Fixed blocks | `BlockPool` over the above | same | same | same, or `memPartLib`/`msgQ` | same, or `heap` for each block size | `k_mem_slab` (native fixed-block allocator) |
 
 **Gaps and risks.**
 
@@ -316,9 +314,8 @@ into the `adl::arinc665` model, and that allocates.
   null, as intended. The mapping to `resource_exhausted` is by inspection on the desktops. A test covers it on the
   fake.
 - VxWorks 178C and ARINC 653 partitions forbid dynamic allocation after
-  initialisation. The data path already allocates nothing. But the *handle*
-  allocation above means that a 178C port needs the recycler-backed handles from the
-  start.
+  initialisation. The data path allocates nothing. But the *handle* allocation above
+  means that a 178C port must have the recycler-backed handles from the start.
 - `resident` on a desktop can fail because of a quota, even for small sizes
   (Windows' default minimum working set is about 200 KB). So callers must treat it
   as best effort and continue. The interface says this.
@@ -327,33 +324,32 @@ into the `adl::arinc665` model, and that allocates.
 
 (`threads.hpp`, `time.hpp`)
 
-**Interface.** `Threading` spawns a `Thread` (entry function pointer and a
-`void*`, a name, an abstract `Priority`, an optional stack size or caller-supplied
-stack storage). It also makes a `Mutex` and a counting `Semaphore` (with a
-ceiling). A ceiling of 1 is an event. `Clock` gives a monotonic `Instant`, sleeps, and
-optionally reports wall time. `Duration` is `std::chrono::nanoseconds`, `forever`
-is `Duration::max()`, and every blocking call takes a `Duration`.
+**Interface.** `Threading` spawns a `Thread` (entry function pointer and a `void*`, a
+name, an abstract `Priority`, an optional stack size or caller-supplied stack
+storage). It also makes a `Mutex` and a counting `Semaphore` (with a ceiling). A
+ceiling of 1 is an event. `Clock` gives a monotonic `Instant`, sleeps, and optionally
+reports wall time. `Duration` is `std::chrono::nanoseconds`, `forever` is
+`Duration::max()`, and each blocking call takes a `Duration`.
 
 **Rationale.**
 
 - **The core owns no thread**, so the platform's threading is small. It has a runner
-  thread, an application thread and the locks between them. A thread spec is
-  C-style (function pointer and `void*`) because `std::function` allocates and
-  `std::thread` is not on every target.
+  thread, an application thread and the locks between them. A thread spec is C-style
+  (function pointer and `void*`) because `std::function` allocates and `std::thread`
+  is not on each target.
 - **Time-outs are the protocol, so every wait takes a deadline.** `Semaphore::wait`,
-  `MessageQueue::send`/`receive` and `UdpSocket::receive_from` all take a
-  `Duration`. None of them can wait forever by accident. After a wait returns, each desktop implementation
-  checks the platform's monotonic clock again. The reason is that the OS's
-  wait can end a little early by that clock (the conformance suite found this on
-  Windows). A protocol time-out needs "at least the time asked".
-- **A monotonic clock, 64-bit nanoseconds.** The code never uses the wall clock for an
-  interval. The range is 292 years, so the protocol code has no wraparound handling.
-  An RTOS's 32-bit tick counter wraps in 49.7 days at 1 kHz, and the port widens
-  it.
+  `MessageQueue::send`/`receive` and `UdpSocket::receive_from` all take a `Duration`. None of them can
+  wait forever by accident. After a wait returns, each desktop implementation checks the platform's
+  monotonic clock again. The reason is that the OS's wait can end a little early by that clock (the
+  conformance suite found this on Windows). A protocol time-out must have "at least the time asked".
+- **A monotonic clock, 64-bit nanoseconds.** The code does not use the wall clock for
+  an interval. The range is 292 years, so the protocol code has no wraparound
+  handling. An RTOS's 32-bit tick counter wraps in 49.7 days at 1 kHz, and the port
+  widens it.
 - **Mutexes are not recursive, and semaphores have ceilings.** A semaphore returns `resource_exhausted` when a post
   goes past its ceiling. So a lost signal is a visible fault.
 - **Destroying a running `Thread` waits for it.** An RTOS cannot stop a task from
-  outside, so the interface does not claim that it can.
+  external sources, so the interface does not claim that it can.
 
 ### The priority scheme
 
@@ -363,10 +359,10 @@ leaves `libs/platform`. A runner wants `high`, because it must answer a TFTP pac
 2 seconds, even while the application is busy. Everything else is `normal`. A log
 writer is `low`.
 
-`Thread::priority_outcome()` says what happened. The value is `applied`, `not_permitted` or `unsupported`.
+`Thread::priority_outcome()` says what occurred. The value is `applied`, `not_permitted` or `unsupported`.
 `not_permitted` means that the platform has priorities and refused them to this process. If the platform refuses, a
-desktop continues at the default priority. The loader is correct in both cases,
-because its guarantees come from time-outs and not from scheduling.
+desktop continues at the default priority. The loader is correct in the two cases, because its guarantees come from
+time-outs and not from scheduling.
 
 | Level | Windows | Linux | macOS | QNX | VxWorks (proposal) | FreeRTOS (experimental) | Zephyr (experimental) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -375,18 +371,18 @@ because its guarantees come from time-outs and not from scheduling.
 | `low` | `BELOW_NORMAL` | `SCHED_BATCH` | a quarter up the range | 8 | 150 | a quarter of the way below the network task | three quarters of the way down |
 | `normal` | `NORMAL` | `SCHED_OTHER` | the middle of the range | 10 (QNX's default) | 100 (the usual application default) | half of the way below the network task | half way down the pre-emptible range |
 | `high` | `ABOVE_NORMAL` | `SCHED_FIFO`, a quarter of the way up the FIFO range | three quarters up the range | 30 | 60 (numerically above tNet0's 50: less urgent than the stack's task) | three quarters of the way below the network task (lwIP's `tcpip_thread`, FreeRTOS+TCP's `ipconfigIP_TASK_PRIORITY`: usually `configMAX_PRIORITIES - 2`) | a quarter of the way down |
-| `highest` | `HIGHEST` | `SCHED_FIFO`, half way | the top of the range | 50 (an unprivileged process can be held to 63) | 55 | one below the network task, never the stack's priority | 1 (the system keeps 0) |
-| Refused when | never (within the normal class) | `SCHED_FIFO` needs `CAP_SYS_NICE` or `RLIMIT_RTPRIO`: `not_permitted` | never | above the process's allowed maximum | n/a | n/a | n/a |
+| `highest` | `HIGHEST` | `SCHED_FIFO`, half way | the top of the range | 50 (an unprivileged process can be held to 63) | 55 | one below the network task, not the stack's priority | 1 (the system keeps 0) |
+| Refused when | never (in the usual class) | `SCHED_FIFO` must have `CAP_SYS_NICE` or `RLIMIT_RTPRIO`: `not_permitted` | never | above the process's permitted maximum | n/a | n/a | n/a |
 
-The VxWorks column is a proposal, and the product's priority plan must still confirm it. It is
-not code. The FreeRTOS and Zephyr columns are what the code does. The numbers are in
-[the section on those ports](#the-freertos-and-zephyr-ports). A product still has to settle these columns
-against its own plan.
+The VxWorks column is a proposal, and the product's priority plan must confirm it. It is not code. The
+FreeRTOS and Zephyr columns are what the code does. The numbers are in [the section on those
+ports](#the-freertos-and-zephyr-ports). A product still must settle these columns against its own plan.
 
 The rule that makes the levels safe does not change. It has three parts:
 
-- **Never produce a cooperative Zephyr priority.** Another thread never preempts a cooperative thread. So a runner that
-  maps to a cooperative priority keeps everything below it from running. The map stays in the preemptible range.
+- **Never produce a cooperative Zephyr priority.** A different thread does not preempt a cooperative thread. So a
+  runner that maps to a cooperative priority keeps everything below it from running. The map stays in the preemptible
+  range.
 - **Stay below the network stack's task.** FreeRTOS+TCP's IP task, VxWorks's
   `tNet0` and lwIP's `tcpip_thread` must run before the runner that handles their
   packets. If they do not run first, a packet waits for the thread that waits for it.
@@ -398,7 +394,7 @@ The rule that makes the levels safe does not change. It has three parts:
 | --- | --- | --- | --- | --- | --- |
 | Monotonic | `QueryPerformanceCounter` | `clock_gettime(CLOCK_MONOTONIC)` | `clock_gettime(CLOCK_MONOTONIC)` (POSIX clocks), or the tick counter `tickGet()` at `sysClkRateGet()` | `xTaskGetTickCount()`, widened to 64 bits (tick rate `configTICK_RATE_HZ`) | `k_uptime_get()` (64-bit ms) or `k_cycle_get_64()` |
 | Sleep | `Sleep`, looped on the clock | `nanosleep`, looped on EINTR | `nanosleep` or `taskDelay` (ticks) | `vTaskDelay` (ticks) | `k_sleep(K_NSEC/K_MSEC)` |
-| Resolution | 0.5 to 16 ms per wait (system timer tick). The clock itself is finer | ns | the system clock rate (often 1 ms, 16.7 ms at the 60 Hz default) | one tick | a tick (`CONFIG_SYS_CLOCK_TICKS_PER_SEC`) |
+| Resolution | 0.5 to 16 ms for each wait (system timer tick). The clock itself is finer | ns | the system clock rate (frequently 1 ms, 16.7 ms at the 60 Hz default) | one tick | a tick (`CONFIG_SYS_CLOCK_TICKS_PER_SEC`) |
 | Wall time | `GetSystemTimePreciseAsFileTime` | `CLOCK_REALTIME` | `CLOCK_REALTIME` if set | none unless the product has an RTC: `unsupported` | `CLOCK_REALTIME` with the POSIX clock option and an RTC, otherwise `unsupported` |
 
 ### Locks, semaphores and threads
@@ -413,11 +409,11 @@ The rule that makes the levels safe does not change. It has three parts:
 
 **Gaps and risks.**
 
-- Thread priority on a desktop is advisory. Linux real-time classes need
-  privilege. A CI runner does not get the privilege. The tests check that every level starts a
-  thread and that `normal` is always `applied`.
-- The `Thread` entry function must not exit with an exception. It is
-  `noexcept`, and a throw terminates the program.
+- Thread priority on a desktop is advisory. Linux real-time classes need privilege. A CI
+  runner does not get the privilege. The tests check that each level starts a thread and that
+  `normal` is always `applied`.
+- The `Thread` entry function must not exit with an exception. It is `noexcept`,
+  and a throw stops the program.
 - The interface has no thread cancellation, no thread-local storage and no thread-safety annotations.
 - Stack size: `stack_bytes` is a request. A platform raises it to its minimum.
   Under AddressSanitizer a thread needs more stack than without AddressSanitizer. The tests use the
@@ -427,48 +423,47 @@ The rule that makes the levels safe does not change. It has three parts:
 
 (`network.hpp`, `ipc.hpp`)
 
-**Interface.** `Network::open_udp({local endpoint, allow_broadcast, reuse_address,
-receive_buffer_bytes})` returns a `UdpSocket` with `send_to`, `receive_from(buffer,
-timeout)` and `local_endpoint()`. `Network::wait_readable(sockets, timeout, ready)`
-waits on up to 64 sockets at once. `Ipc::create_queue` makes a bounded `MessageQueue` of
-whole messages, with timed `send` and `receive`.
+**Interface.**
+`Network::open_udp({local endpoint, allow_broadcast, reuse_address, receive_buffer_bytes})`
+returns a `UdpSocket` with `send_to`, `receive_from(buffer, timeout)` and
+`local_endpoint()`. `Network::wait_readable(sockets, timeout, ready)` waits on a maximum
+of 64 sockets at the same time. `Ipc::create_queue` makes a bounded `MessageQueue` of
+full messages, with timed `send` and `receive`.
 
 **Rationale.**
 
 - **UDP datagrams, IPv4, and nothing more** (the list above). The interface has no TCP, IPv6,
-  multicast membership, interface enumeration or name resolution. Nothing in 615A
-  uses them. The first four are where RTOS stacks differ most.
-- **A socket is bound when you create it.** There is no unbound, half-open state
-  that you can get wrong. Port 0 asks for an unused port, and `local_endpoint()` reports the port.
-- **A time-out is a result, not an exception.** `receive_from` returns `timeout`. The
-  datagram can be any size up to 65507 bytes. `receive_from` also says if the datagram was cut (`truncated`).
-- **`wait_readable` is how one thread serves the control port and every transfer.**
-  It is a wrapper around `poll`, `WSAPoll`, `zsock_poll`, `FreeRTOS_select` and `select`.
-  It returns the count of ready sockets. A count of 0 is a time-out.
+  multicast membership, interface enumeration or name resolution. Nothing in 615A uses them.
+  The first four are where RTOS stacks are different most.
+- **A socket is bound when you create it.** There is no unbound, half-open state that you can get
+  incorrect. Port 0 requests an unused port, and `local_endpoint()` reports the port.
+- **A time-out is a result, not an exception.** `receive_from` returns `timeout`. The datagram can be any
+  size a maximum of 65507 bytes. `receive_from` also says if the datagram was cut (`truncated`).
+- **`wait_readable` is how one thread serves the control port and each transfer.** It is
+  a wrapper around `poll`, `WSAPoll`, `zsock_poll`, `FreeRTOS_select` and `select`. It
+  returns the count of ready sockets. A count of 0 is a time-out.
 - **ICMP "port unreachable" never reaches the caller.** A send to a port that nobody listens on
-  must not make a later receive on that socket fail. Windows does exactly that
-  (`WSAECONNRESET`) unless you tell it not to (`SIO_UDP_CONNRESET`). So the Windows
-  implementation tells it not to, and the conformance suite checks this on every platform.
-- **Binding is exclusive by default** (`SO_EXCLUSIVEADDRUSE` on Windows, the
-  default elsewhere): a second socket on the same endpoint fails with
-  `address_in_use`. No other process can take the port from the loader.
-  `reuse_address` lets two sockets share an endpoint. FIND needs this when a loader and a
-  target run on one machine in a test.
-- **A message has a size limit.** A queue holds `capacity` messages of at most
-  `message_bytes`. The messages are whole and in order. The queue allocates the storage once at
-  creation, or the caller supplies it (`QueueSpec::storage`).
-- **A queue uses the platform's own mutex and semaphores** on every platform
-  that does not have a better one (`RingIpc`, portable code in `ring_ipc.hpp`). An
-  RTOS port replaces it with the system's queue. You can use the system's queue from an interrupt, and it inherits
-  priority. The system's queue is one of these: a FreeRTOS `QueueHandle_t`, a VxWorks `MSG_Q_ID`, a Zephyr
-  `k_msgq`, a QNX channel or a POSIX message queue. The caller supplies the buffer of a Zephyr `k_msgq`, which
-  matches `QueueSpec::storage`.
+  must not make a subsequent receive on that socket fail. Windows does that (`WSAECONNRESET`)
+  unless you tell it not to (`SIO_UDP_CONNRESET`). So the Windows implementation tells it not
+  to, and the conformance suite checks this on each platform.
+- **Binding is exclusive by default** (`SO_EXCLUSIVEADDRUSE` on Windows, the default
+  elsewhere): a second socket on the same endpoint fails with `address_in_use`. No other
+  process can take the port from the loader. `reuse_address` lets two sockets share an
+  endpoint. FIND must have this when a loader and a target run on one machine in a test.
+- **A message has a size limit.** A queue holds `capacity` messages of at most `message_bytes`.
+  The messages are whole and in order. The queue allocates the storage one time at creation, or
+  the caller supplies it (`QueueSpec::storage`).
+- **A queue uses the platform's own mutex and semaphores** on each platform that does not have a better one
+  (`RingIpc`, portable code in `ring_ipc.hpp`). An RTOS port replaces it with the system's queue. You can use the
+  system's queue from an interrupt, and it inherits priority. The system's queue is one of these: a FreeRTOS
+  `QueueHandle_t`, a VxWorks `MSG_Q_ID`, a Zephyr `k_msgq`, a QNX channel or a POSIX message queue. The caller
+  supplies the buffer of a Zephyr `k_msgq`, which matches `QueueSpec::storage`.
 
 | | Windows | Linux, macOS | QNX | VxWorks | FreeRTOS | Zephyr |
 | --- | --- | --- | --- | --- | --- | --- |
 | Stack | Winsock 2 (`WSAStartup` in `make_host`) | BSD sockets | BSD sockets (`io-sock`, or older `io-pkt`), `-lsocket` | IPNET stack, BSD sockets | **FreeRTOS+TCP** (`FreeRTOS_socket`, its own API) **or lwIP** (BSD API or `netconn`) | native stack, BSD sockets (`zsock_*`, or POSIX names with `CONFIG_POSIX_API`) |
 | Receive with time-out | `WSAPoll` + `recvfrom` | `poll` + `recvmsg` (non-blocking socket) | as POSIX | `select` (confirm `poll`) | `FREERTOS_SO_RCVTIMEO` on FreeRTOS+TCP. `SO_RCVTIMEO` or `select` on lwIP | `zsock_poll` + `zsock_recvfrom` |
-| Wait on many | `WSAPoll` | `poll` | `poll` | `select` | `FreeRTOS_select` with a socket set (needs `ipconfigSUPPORT_SELECT_FUNCTION`). lwIP `select`/`poll` | `zsock_poll` (bounded by `CONFIG_NET_SOCKETS_POLL_MAX`) |
+| Wait on many | `WSAPoll` | `poll` | `poll` | `select` | `FreeRTOS_select` with a socket set (must have `ipconfigSUPPORT_SELECT_FUNCTION`). lwIP `select`/`poll` | `zsock_poll` (bounded by `CONFIG_NET_SOCKETS_POLL_MAX`) |
 | Broadcast send | `SO_BROADCAST` | `SO_BROADCAST` | `SO_BROADCAST` | `SO_BROADCAST` | FreeRTOS+TCP: send to the broadcast address (receiving a broadcast depends on its configuration: **check**). lwIP: `SO_BROADCAST` | `SO_BROADCAST` support depends on the Zephyr version and its IPv4 options: **check** |
 | Port reuse | `SO_REUSEADDR` | `SO_REUSEADDR` + `SO_REUSEPORT` | `SO_REUSEPORT` can be absent: **check** | **check** | not supported by FreeRTOS+TCP: a second bind of a bound port fails | `SO_REUSEADDR` (and `SO_REUSEPORT` from some version): **check** |
 | 65 KB datagram | yes | Linux: yes. **macOS limits a datagram to its send buffer, 9216 bytes, unless you raise it** (done: `SO_SNDBUF`) | yes | depends on the buffer pool | **no** unless the buffers are sized for it (`ipconfigNETWORK_MTU`, buffer count). A port sizes the block that it negotiates (RFC 2348) to what the stack can carry | limited by the net buffer pool |
@@ -476,33 +471,32 @@ whole messages, with timed `send` and `receive`.
 
 **Gaps and risks.**
 
-- **Linux treats port 59 as privileged** (below `net.ipv4.ip_unprivileged_port_start`,
-  1024 by default). A process that is not root and does not have
-  `CAP_NET_BIND_SERVICE` cannot bind it. On recent releases, macOS allows a non-root process to bind a
-  privileged port on the wildcard address. The project did not check this. Windows has no such rule, but its firewall
-  asks.
+- **Linux treats port 59 as privileged** (below `net.ipv4.ip_unprivileged_port_start`, 1024 by default). A process
+  that is not root and does not have `CAP_NET_BIND_SERVICE` cannot bind it. On recent releases, macOS lets a non-root
+  process bind a privileged port on the wildcard address. The project did not check this. Windows has no such rule,
+  but its firewall asks.
 - The standard's own answer to the privileged port is the "port" option (5.3.2.3.8.6). It moves the loader's
   control port to 49152 or above for an operation. The loader offers it
   (`LoaderConfig::control_port`). The conformance tests bind high ports only.
-- **FIND on a host with several interfaces**: a limited broadcast
-  (255.255.255.255) leaves by the one interface that the system picks. If you bind the
-  socket to an interface's address, you choose that interface. The platform layer offers neither directed broadcast
-  addresses nor interface enumeration. `Runner::find` binds FIND's socket to
-  the wildcard address and has no setting for an interface. `FindConfig::destinations`
-  lists the addresses to send to instead of the broadcast.
+- **FIND on a host with several interfaces**: a limited broadcast (255.255.255.255) leaves by the one interface
+  that the system picks. If you bind the socket to an interface's address, you select that interface. The platform
+  layer offers neither directed broadcast addresses nor interface enumeration. `Runner::find` binds FIND's socket
+  to the wildcard address and has no setting for an interface. `FindConfig::destinations` lists the addresses to
+  send to and not the broadcast.
 - **A loader and a target on one machine** can share FIND's port 1001 only with
-  `reuse_address` on both. The system then decides which socket gets a given datagram.
-- **The 2 second TFTP time-out on a loaded Windows machine**: waits are in whole
-  milliseconds. The timer ticks every 1 to 16 ms. So a wait can be late by a
-  tick. It is never early, because the loop checks the clock again. A time-out of 2 seconds is
-  not affected. The platform layer does not offer an accuracy finer than 10 ms.
+  `reuse_address` on the two. The system then decides which socket gets a given
+  datagram.
+- **The 2 second TFTP time-out on a loaded Windows machine**: waits are in full milliseconds.
+  The timer ticks every 1 to 16 ms. So a wait can be late by a tick. It is not early, because
+  the loop checks the clock again. A time-out of 2 seconds is not affected. The platform layer
+  does not offer an accuracy finer than 10 ms.
 - IPv4 only. 615A says IP version 4 (5.3.1). So this limit is the standard's and not a
   limit of this design. But AFDX gateways and aircraft networks can bring
   addressing that does not fit IPv4.
-- One thread at a time uses a socket. It is fine to call `wait_readable` on one thread and
-  `send_to` on another socket. The interface does not specify what happens when two threads use one socket.
+- One thread at a time uses a socket. It is fine to call `wait_readable` on one thread and `send_to` on a
+  different socket. The interface does not specify what occurs when two threads use one socket.
 - The message queue is not safe to use from an interrupt handler. An RTOS port
-  that needs this provides the native queue.
+  that uses this gives the native queue.
 
 ## Area 5: processes (`process.hpp`)
 
@@ -514,14 +508,14 @@ whole messages, with timed `send` and `receive`.
 
 | Function | What it does |
 | --- | --- |
-| `read(buffer, timeout)` | Waits up to `timeout` for the program to write. It copies what is there, from one of the two streams, into the buffer and says which stream. The size of the buffer is the limit of one call. `timeout` if nothing came. `closed` when both streams have ended and everything was read |
+| `read(buffer, timeout)` | Waits up to `timeout` for the program to write. It copies what is there, from one of the two streams, into the buffer and says which stream. The size of the buffer is the limit of one call. `timeout` if nothing came. `closed` when the two streams have ended and everything was read |
 | `request_stop()` | Asks the program to stop, as a person does at a terminal: SIGTERM to its group, or Ctrl-Break to its group |
 | `kill()` | Ends the program, and what it started that is still in its group, at once |
 | `wait(timeout)` | Waits up to `timeout` for the program to end and says how: `ProcessExit{signalled, code}`. `timeout` if it is still running |
 | `id()` | The system's number of the program, for a log line |
 
-A window needs this to run the Pro tools, which are programs of their own. A Stop button asks the tool to stop, and a
-second press ends it.
+A window must have this to run the Pro tools, which are programs of their own. A Stop button asks the tool to stop,
+and a second press ends it.
 
 **Rationale.**
 
@@ -532,52 +526,54 @@ second press ends it.
   cannot be handled. A program that does not handle the request is ended by it all the same, and `ProcessExit::signalled`
   says so. A caller that wants a second press to end the program calls `kill()`.
 - **One call reads both streams.** The caller reads standard output and standard error as they come, on one thread.
-  With one call for each stream, a caller must choose one stream to wait on. Then the program can stop on the other
-  stream while the caller waits. Both pipes are read by the same call, in turn, and the call says which one it read.
+  With one call for each stream, a caller must select one stream to wait on. Then the program can stop on the other
+  stream while the caller waits. The two pipes are read by the same call, in turn, and the call says which one it
+  read.
 - **Every wait has a time-out.** `read` and `wait` take a `Duration`, and `Duration::zero()` polls. The fake runs the time
   on its own clock, so a test of a time-out takes no time.
-- **The program is a path and the arguments are text.** The path is absolute, and the program is never looked for on the
+- **The program is a path and the arguments are text.** The path is absolute, and the program is not looked for on the
   search path. Each argument is passed whole as UTF-8 text, with nothing taken for a quote, a space or a wildcard: no
   shell is involved. Windows takes one command line and the C run-time splits it, so the platform quotes each argument
-  by the rule that the split undoes (`emit_command_line` in `detail/command_line.hpp`, tested by splitting what it made,
-  on every host). The caller does not need to know that.
+  by the rule that the split cancels (`emit_command_line` in `detail/command_line.hpp`, tested by splitting what it
+  made, on each host). The caller does not need to know that.
 - **The environment is the caller's own.** Nothing is added or removed. A tool that reads `ADL_SETTINGS_DIR` or a
   licence file path then finds what it finds at a command line.
 - **Standard input is at its end.** The program gets the null device (`/dev/null`, `NUL`), and a read from it returns
   no bytes. A program that waits for input does not wait for ever.
 - **A program that cannot be started is an error of `start`.** On POSIX, the child reports a failed `exec` through a
   pipe that closes when the `exec` succeeds. Thus the reason (`not_found`, `permission_denied`) comes back. The caller
-  never sees the exit code 127 of the failed child.
+  does not see the exit code 127 of the failed child.
 - **Destroying the object ends the program.** `~Process` does what `kill()` does, to the program and what is left of its
   group, and waits for it. So no program is left running that nobody holds, no zombie stays and no handle leaks. A
-  caller that wants a program to go on cannot have it. This is on purpose: the window asks before it closes whether to
-  stop a tool that runs, and then the tool ends with it.
+  caller that wants a program to go on cannot have it. This is on purpose: the window asks before it closes if to stop a
+  tool that runs, and then the tool ends with it.
 - **Threads.** One thread at a time calls `read`, and one at a time calls `wait`. `request_stop` and `kill` can be
-  called from another thread while those wait, which is how a Stop button works. The tests do this on the real host.
+  called from a different thread while those wait, which is how a Stop button works. The tests do this on the real
+  host.
 - **A platform that has no programs says so.** An RTOS image has no program to start, and INTEGRITY-178B fixes its
   image when it is built. The platform's `Host` holds an `UnsupportedProcesses` and `start` returns `unsupported`, as
   `Threading::spawn` does on INTEGRITY-178B. Nothing else in the interface can be reached without a `Process`.
 
 | | Windows | Linux, macOS | QNX | INTEGRITY 5.0.8, INTEGRITY-178B, FreeRTOS, Zephyr, VxWorks |
 | --- | --- | --- | --- | --- |
-| Start | `CreateProcessW` suspended, `CREATE_NEW_PROCESS_GROUP`, put in a job (`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`), then resumed. Only the three handles of the program are inherited (`PROC_THREAD_ATTRIBUTE_HANDLE_LIST`) | `fork`. In the child, with nothing but system calls: `setpgid(0, 0)`, the signals given back, `dup2` onto 0, 1 and 2, `chdir`, `execv`. A mutex keeps another thread's start from giving the child these pipes | As POSIX. Written, not compiled | `unsupported` |
-| Pipes | Named pipes, one for each stream, with overlapped reads, so that one wait covers both. An anonymous pipe cannot be waited on | `pipe2(O_CLOEXEC)` on Linux. `pipe` and `fcntl` on macOS and QNX. `poll` for the wait | As macOS | |
+| Start | `CreateProcessW` suspended, `CREATE_NEW_PROCESS_GROUP`, put in a job (`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`), then resumed. Only the three handles of the program are inherited (`PROC_THREAD_ATTRIBUTE_HANDLE_LIST`) | `fork`. In the child, with nothing but system calls: `setpgid(0, 0)`, the signals given back, `dup2` onto 0, 1 and 2, `chdir`, `execv`. A mutex keeps a different thread's start from giving the child these pipes | As POSIX. Written, not compiled | `unsupported` |
+| Pipes | Named pipes, one for each stream, with overlapped reads, so that one wait covers the two. An anonymous pipe cannot be waited on | `pipe2(O_CLOEXEC)` on Linux. `pipe` and `fcntl` on macOS and QNX. `poll` for the wait | As macOS | |
 | Standard input | `NUL` | `/dev/null` | As POSIX | |
 | Request to stop | Ctrl-Break to the group, with `GenerateConsoleCtrlEvent`. [How](#how-ctrl-break-reaches-a-program-from-a-caller-that-has-no-console) | `kill(-pgid, SIGTERM)` | As POSIX | |
 | Kill | `TerminateJobObject`. The status of the program is then reported as `signalled` with `process_kill_signal` (9) | `kill(-pgid, SIGKILL)` | As POSIX | |
 | Wait | `WaitForSingleObject` on the process | `waitid(WEXITED \| WNOHANG \| WNOWAIT)`, polled, with steps from 1 ms to 10 ms (there is no timed `waitpid`) | As POSIX | |
 | How it ended | `GetExitCodeProcess`. A status with its two top bits set (an NTSTATUS, such as 0xC000013A for a Ctrl-Break that the program did not handle) is `signalled`, and the status is the code | `si_code` of `waitid`: exited, or killed by the signal `si_status` | As POSIX | |
-| Destroy | `TerminateJobObject`, and a wait of 10 s at most for the program. Then the port cancels the open reads and closes the handles | `kill(-pgid, SIGKILL)`, then `waitpid`. The system still holds the program's group number, so no other program can have it | As POSIX | |
+| Destroy | `TerminateJobObject`, and a wait of 10 s at most for the program. Then the port cancels the open reads and closes the handles | `kill(-pgid, SIGKILL)`, then `waitpid`. The system continues to hold the program's group number, so no other program can have it | As POSIX | |
 
 **Why the POSIX side does not reap at once.** `wait` looks at the program with `waitid` and `WNOWAIT`, and the zombie
-stays until the `Process` is destroyed. The number of the group is the program's own, and the system does not give a
-number to another program while a zombie holds it. So a `kill(-pgid, ...)` from another thread cannot reach a group
-that was made later with the same number. The price is that an ended program stays in the process table until its
-`Process` goes. The window destroys the object when the tool's call is done.
+stays until the `Process` is destroyed. The number of the group is the program's own. The system does not give a
+number to a different program while a zombie holds it. So a `kill(-pgid, ...)` from a different thread cannot reach a
+group that was made subsequent with the same number. The price is that an ended program stays in the process table
+until its `Process` goes. The window destroys the object when the tool's call is done.
 
 **What a program is given on each system.** The first argument is the path as given to `start`, with the backslash on
-Windows. The environment is the caller's. The working directory is the one asked for, or the caller's own if none was
-asked for. A program that starts programs of its own puts them in its group, and they get the request too.
+Windows. The environment is the caller's. The working directory is the one requested, or the caller's own if none was
+requested. A program that starts programs of its own puts them in its group, and they get the request too.
 
 ### How Ctrl-Break reaches a program from a caller that has no console
 
@@ -586,30 +582,31 @@ Ctrl-Break to a child in a group of its own. The project then tried it on Window
 that handles Ctrl-Break. It started the program with `CREATE_NEW_PROCESS_GROUP`, from a caller with a console and from
 a caller with none. A window of the product has no console (`DETACHED_PROCESS`). The results:
 
-| The caller | What it did | What happened |
+| The caller | What it did | What occurred |
 | --- | --- | --- |
 | Has a console, and the program shares it | `GenerateConsoleCtrlEvent(CTRL_BREAK_EVENT, pid)` | Sent. The program handled it (with `SetConsoleCtrlHandler`, and with `signal(SIGBREAK)` of the C run-time) and ended with 0. The caller was not affected |
-| Has none | `GenerateConsoleCtrlEvent(CTRL_BREAK_EVENT, pid)` | **Fails**, `ERROR_INVALID_HANDLE` (6). The call needs a console |
+| Has none | `GenerateConsoleCtrlEvent(CTRL_BREAK_EVENT, pid)` | **Fails**, `ERROR_INVALID_HANDLE` (6). The call must have a console |
 | Has none | `AttachConsole(pid)`, `GenerateConsoleCtrlEvent(CTRL_BREAK_EVENT, pid)`, `FreeConsole()`. The program was made with `CREATE_NO_WINDOW`, so it has a console that has no window | **Works.** The program handled the event and ended with 0. A program that did not handle it ended with the status 0xC000013A (`STATUS_CONTROL_C_EXIT`). The caller was not affected: Ctrl-Break goes to the program's group only, and the caller is not in it |
-| Either | `GenerateConsoleCtrlEvent(CTRL_C_EVENT, pid)` to the group | The call succeeds and **nothing happens**. A group that was made with `CREATE_NEW_PROCESS_GROUP` has Ctrl-C switched off. So Ctrl-Break is the request on Windows, and a tool has to handle it (`SIGBREAK`, or `SetConsoleCtrlHandler`) |
+| Either | `GenerateConsoleCtrlEvent(CTRL_C_EVENT, pid)` to the group | The call succeeds and **nothing happens**. A group that was made with `CREATE_NEW_PROCESS_GROUP` has Ctrl-C switched off. So Ctrl-Break is the request on Windows, and a tool must handle it (`SIGBREAK`, or `SetConsoleCtrlHandler`) |
 
 What the platform does follows from this:
 
 - A caller that has a console starts the program without `CREATE_NO_WINDOW`, so the program shares the console, and a
   request is one call.
 - A caller that has none starts the program with `CREATE_NO_WINDOW`. The program has a console of its own that no one
-  sees. A request attaches the caller to that console, sends the event, and detaches. Attaching is a state of the whole
+  sees. A request attaches the caller to that console, sends the event, and detaches. Attaching is a state of the full
   process, so these requests are one at a time, behind a lock of the platform.
 - The test `platform.process.no_console` (`tests/process_child/test_no_console.py`) starts `adl_process_child` as a
-  caller in three ways. The ways are the console of the test, no console, and a console with no window. The caller starts
-  another copy through `Processes`, asks it to stop, and says how it ended. It does this for a program that handles the
-  request and for one that does not. The conformance tests cover the same thing when the test program has a console.
+  caller in three ways. The ways are the console of the test, no console, and a console with no window. The caller
+  starts a different copy through `Processes`, asks it to stop, and says how it ended. It does this for a program that
+  handles the request and for one that does not. The conformance tests cover the same thing when the test program has a
+  console.
 - A program that is not a console program (a program of the GUI subsystem) has no console to attach to. `request_stop`
   then returns `invalid_argument` with the system's error 6 as `native`, and the caller uses `kill()`.
 
 ## The program's arguments (`arguments.hpp`)
 
-A command-line program gets its arguments as UTF-8 on every system. A folder or a file with any characters in its
+A command-line program gets its arguments as UTF-8 on each system. A folder or a file with any characters in its
 name works as an argument on Windows as it does on Linux and macOS. There are two functions, with one definition for
 each platform like those of `paths.hpp`:
 
@@ -621,19 +618,19 @@ each platform like those of `paths.hpp`:
   `to_platform_path` in `paths.hpp` are the other direction. There was no function that made a path from UTF-8
   text before this one.
 
-**Why Windows is different.** A program with a plain `int main(int argc, char** argv)` gets `argv` in the
-system's code page. The system replaces a character that the page has no letter for before the program starts.
-Japanese in a Western system arrives as question marks, but an accented letter survives. So the program cannot get
-the name back, and it does not find the file that it named or, worse, it finds another file.
+**Why Windows is different.** A program with a plain `int main(int argc, char** argv)` gets `argv` in the system's
+code page. The system replaces a character that the page has no letter for before the program starts. Japanese in
+a Western system arrives as question marks, but an accented letter survives. So the program cannot get the name
+back, and it does not find the file that it named or, worse, it finds a different file.
 
 The same code page decides what a `std::filesystem::path` made from a `std::string` means. It also decides what
-`path::string()` gives back, which throws for a character outside the page. So the program asks for the wide command
+`path::string()` gives back, which throws for a character not in the page. So the program requests the wide command
 line of the process, splits it, and converts it to UTF-8. It makes the path from UTF-8 text and turns the path back
 with `to_utf8(path.u8string())`.
 
 | | Windows | Linux, macOS, QNX, FreeRTOS, Zephyr, INTEGRITY 5.0.8 and 178B |
 | --- | --- | --- |
-| `arguments` | `GetCommandLineW`, split as the C run-time splits it (the program name, then backslashes before a quote, `""` inside quotes), each argument converted from UTF-16. Half of a surrogate pair becomes U+FFFD, and nothing throws | `argv` as it is: the system passes the bytes the user typed, with no check that they are UTF-8 |
+| `arguments` | `GetCommandLineW`, split as the C run-time splits it (the program name, then backslashes before a quote, `""` in quotes), each argument converted from UTF-16. Half of a surrogate pair becomes U+FFFD, and nothing throws | `argv` as it is: the system passes the bytes the user typed, with no check that they are UTF-8 |
 | `path_from_utf8` | UTF-8 to UTF-16, and the `std::wstring` is the path. A byte that is not UTF-8 becomes U+FFFD | The bytes are the path (`std::filesystem::path` of the `std::string`). On INTEGRITY the standard library can have only the empty `path` of [the GHS review](platform-ghs.md), which is then what is returned |
 | Code | `windows/arguments_windows.cpp` | `detail/arguments_passthrough.cpp`, named in each of those platforms' `platform.cmake` |
 
@@ -641,13 +638,13 @@ Windows and the other platforms share `detail/command_line.hpp`. It has the spli
 `arguments_from_command_line` does the split, with a wide command line in and UTF-8 arguments out. The file also has
 `utf16_to_utf8`, `utf8_to_utf16` and the copy of `argv`. It reads no system state and throws for no text.
 
-So `tests/unit/arguments_test.cpp` runs every case on every host, including the ones only Windows meets. The split
-follows the C run-time that fills `argv`, not `CommandLineToArgvW`. The two differ for a program name with something
-after its closing quote. The arguments of `main` match what `argv` gives a program.
+So `tests/unit/arguments_test.cpp` runs each case on each host, and also the ones only Windows meets. The split
+follows the C run-time that fills `argv`, not `CommandLineToArgvW`. The two are different for a program name with
+something after its closing quote. The arguments of `main` match what `argv` gives a program.
 
 What has run. On Windows, the unit tests ran. So did `tools.write_payloads.unicode_folder`. It starts
 `adl_write_payloads` as a process with an output folder. The folder name has an accented letter, Japanese and a
-character outside the Basic Multilingual Plane. The test fails when the program reads `argv`.
+character not in the Basic Multilingual Plane. The test fails when the program reads `argv`.
 
 On Linux, the same tests ran, on the passthrough.
 
@@ -657,16 +654,16 @@ nothing has compiled it for them.
 
 ## The fake platform
 
-`tests/fake` implements every interface in memory. It uses no socket, no file and no real time.
+`tests/fake` implements each interface in memory. It uses no socket, no file and no real time.
 
 - **`FakeWorld`** is the clock and an event queue. Time moves only when a call tells it to
   (`sleep_for`, a wait with a time-out, `advance_by`). Events that are due in the time that passes
-  run in time order on the calling thread. A test of a 13 second time-out takes
-  microseconds and runs the same way every time.
-- **`FakeNetwork`** delivers datagrams after a latency. It can lose, duplicate, corrupt (flip one bit) or reorder
-  them (jitter). It does this by a profile that works from a seed, or by a
-  filter that the test writes ("drop the third DATA packet"). The same seed gives the same history on every compiler,
-  because the generator is SplitMix64. `FakeNetwork` captures every datagram that a host sends, for assertions.
+  run in time order on the calling thread. A test of a 13 second time-out takes microseconds and
+  runs the same way each time.
+- **`FakeNetwork`** supplies datagrams after a latency. It can lose, duplicate, corrupt (flip one bit) or reorder
+  them (jitter). It does this by a profile that works from a seed, or by a filter that the test writes ("drop the
+  third DATA packet"). The same seed gives the same history on each compiler, because the generator is SplitMix64.
+  `FakeNetwork` captures each datagram that a host sends, for assertions.
 - An `Agent` at an address stands in for a target. It receives each datagram that a host sends to it and replies through
   the network. Hosts at different addresses share a network. A broadcast reaches the other hosts and not the
   sender.
@@ -681,8 +678,8 @@ nothing has compiled it for them.
   script. The script says what the program writes and when, and how it ends. It also says what the program does when a
   caller asks it to stop. The program ends immediately, or handles the request and writes a line, or ignores the
   request. The script runs on the fake clock, so a child that works for ten seconds takes no time. The fake counts the
-  programs that it started, the ones that exist, and the ones that it ended because their `Process` was destroyed
-  while they ran.
+  programs that it started and the ones that are there. It also counts the ones that it ended because their `Process`
+  was destroyed while they ran.
 
 ### Conformance
 
@@ -692,26 +689,25 @@ host, the fake is too strict. Each CI leg runs the suite on its own platform. To
 implementation" means Windows, Linux and macOS. The first job of a new port is to run the suite.
 
 The checks that need real concurrency run on the real host only. These are: threads that contend for a lock, a queue
-between threads, an echo server over real UDP, and one thread that serves several sockets. The last one is a request
-to stop that comes from another thread while one thread reads a program's output.
+between threads, an echo server over real UDP, and one thread that serves some sockets. The last one is a request to
+stop that comes from a different thread while one thread reads a program's output.
 
 The process checks (`tests/conformance/process_test.cpp`, tag `[process]`) run a real program on the real host: the
 test child `adl_process_child` (`tests/process_child`), which does what its arguments say
 (`tests/support/child_script.hpp`). The same script runs on the fake's scripted program. **A platform with no
-processes passes them without running them.** Every test tagged `[process]` starts with a probe (a start of a program
-that is not there), and when `Processes::start` says `unsupported` the test warns and returns. It does not use `SKIP`,
-which would end the fake half as well. The fake half of each still runs. This is how the FreeRTOS and Zephyr programs,
-and a port to a system with no processes, pass the suite. A port that has processes passes them all. They include the
-checks of the time-outs, of the kill, of the environment and of a program that does not exist. They also include a
-request to stop that the program handles, ignores or does not handle. Some test programs cannot start a program or ask
-the host's file system. In these, `tests/platform/rtos_support/process_child.hpp` replaces
+processes passes them without running them.** Each test tagged `[process]` starts with a probe (a start of a program
+that is not there), and when `Processes::start` says `unsupported` the test gives a warning and returns. It does not
+use `SKIP`, which would end the fake half also. The fake half of each continues to run. This is how the FreeRTOS and
+Zephyr programs, and a port to a system with no processes, pass the suite. A port that has processes passes them all.
+They include the checks of the time-outs, of the kill, of the environment and of a program that is not there. They
+also include a request to stop that the program handles, ignores or does not handle. Some test programs cannot start a
+program or ask the host's file system. In these, `tests/platform/rtos_support/process_child.hpp` replaces
 `tests/support/process_child.hpp`, as `temp_dir.hpp` does for the temporary directory.
 
 ## The FreeRTOS and Zephyr ports
 
-The project wrote each port against the one configuration that a simulator provides. The tables
-above say what the operating systems offer. This section says what the code does, what ran and what did
-not run.
+The project wrote each port against the one configuration that a simulator gives. The tables above say
+what the operating systems offer. This section says what the code does, what ran and what did not run.
 
 | | FreeRTOS | Zephyr |
 | --- | --- | --- |
@@ -724,33 +720,34 @@ not run.
 | Storage in the run | littlefs on a RAM block device | littlefs on the simulated flash |
 | CI job | `FreeRTOS (POSIX simulator)` | `Zephyr (native_sim)`, and `Zephyr (QEMU, SDK toolchain)` for the Cortex-M3 and Cortex-A9 runs below |
 
-**What the project verified.** Both test programs build with the project's warning set (`-Wall -Wextra -Wpedantic
--Werror` and the rest, on the platform layer's own sources). They run the whole platform layer suite and
-the 615A engine tests. These are the same Catch2 sources that the desktops run (`tests/conformance`, the fake and the
-engine tests, described in [testing](testing.md)). They also run a test of a thread on a stack that the caller made. There were 231
-test cases and about 36 400 assertions when the ports were written, and all passed. The process tests were added later:
-their fake half runs on both ports, and their real-host half warns and returns, because `Processes::start` says `unsupported` there.
+**What the project verified.** The two test programs build with the project's warning set
+(`-Wall -Wextra -Wpedantic -Werror` and the others, on the platform layer's own sources). They run the full platform
+layer suite and the 615A engine tests. These are the same Catch2 sources that the desktops run (`tests/conformance`,
+the fake and the engine tests, given in [testing](testing.md)). They also run a test of a thread on a stack that the
+caller made. There were 231 test cases and about 36 400 assertions when the ports were written, and all passed. The
+process tests were added later. Their fake half runs on the two ports. Their real-host half gives a warning and
+returns, because `Processes::start` says `unsupported` there.
 
 The conformance cases run against the real host of the port and against the fake. So the project held the fake and the
-port to each other, as on the desktops. Each program ran ten times in a row without a failure. CMake 4.2 and 4.4 both
-built each program.
+port to each other, as on the desktops. Each program ran ten times in a row without a failure. CMake 4.2 and 4.4 the
+two built each program.
 
 **A real toolchain and C library.** `native_sim` and the POSIX port compile with the host's GCC 15 and run on
 the host's C library. The project also built the Zephyr port with the toolchain of Zephyr SDK 1.0.1 (GCC 14.3 with
 picolibc and the SDK's libstdc++). The project ran it in QEMU, in two programs:
 
-- A smoke program (`tests/platform/zephyr_smoke`, `tools/ci/zephyr_qemu_smoke.sh`) runs on a Cortex-M3
-  (`mps2/an385`). It builds without exceptions or RTTI, with the project's warning set as errors on the platform layer
-  and the libraries. It exercises the clock, memory, a mutex, a semaphore and a queue. It also exercises a thread at every priority (all
-  `applied`) and a 1400 byte datagram through Zephyr's stack over its loopback interface.
-- The whole test program (`tests/platform/zephyr`, `tools/ci/zephyr_qemu_suite.sh`) runs on a Cortex-A9
+- A smoke program (`tests/platform/zephyr_smoke`, `tools/ci/zephyr_qemu_smoke.sh`) runs on a Cortex-M3 (`mps2/an385`).
+  It builds without exceptions or RTTI, with the project's warning set as errors on the platform layer and the
+  libraries. It exercises the clock, memory, a mutex, a semaphore and a queue. It also exercises a thread at each
+  priority (all `applied`) and a 1400 byte datagram through Zephyr's stack over its loopback interface.
+- The full test program (`tests/platform/zephyr`, `tools/ci/zephyr_qemu_suite.sh`) runs on a Cortex-A9
   (`qemu_cortex_a9`, the SDK's `qemu-system-xilinx-aarch64`). It contains Catch2, the conformance suite and the 615A
-  engine tests. It runs **231 test cases and 36 355 assertions. All pass, and the counts are the same as on
-  native_sim** (before the process tests were added). Ten runs of one build in a row ran without a failure, and each run took about five seconds of QEMU. CI job
-  `Zephyr (QEMU, SDK toolchain)` runs both programs.
+  engine tests. It runs **231 test cases and 36 355 assertions. All pass, and the counts are the same as on native_sim**
+  (before the process tests were added). Ten runs of one build in a row ran without a failure, and each run took about
+  five seconds of QEMU. CI job `Zephyr (QEMU, SDK toolchain)` runs the two programs.
 
-The run of the suite on that toolchain found a 32-bit bug in the fake (`tests/fake/fake_storage.cpp`
-shifted a `size_t` by 40). It also found two things that only a board shows. Both are settings of the test program.
+The run of the suite on that toolchain found a 32-bit bug in the fake (`tests/fake/fake_storage.cpp` shifted a
+`size_t` by 40). It also found two things that only a board shows. The two are settings of the test program.
 
 The board's MMU must have a kernel address space that holds the image (`CONFIG_KERNEL_VM_SIZE`). With the
 default 8 MB, the image panics before the console starts, and QEMU prints nothing. The malloc arena of picolibc
@@ -763,30 +760,29 @@ smoke program builds the platform layer and the libraries with `-Werror` on the 
 suite uses (exceptions, RTTI, `<expected>`, `<span>`) work on the SDK's libstdc++ and picolibc. Zephyr's POSIX layer
 (`CONFIG_POSIX_API`) answers the `open`, `read` and `fstat` calls that Catch2's streams make to the C library.
 
-The run does not show the behaviour of real hardware. It is a Cortex-A9 under QEMU's TCG. So the timing, cache and
+The run does not show the behaviour of real hardware. It is a Cortex-A9 on QEMU's TCG. So the timing, cache and
 interrupt behaviour are those of an emulator. The network is Zephyr's loopback, as on native_sim.
 
-`qemu_cortex_a53`
-(AArch64) does not link Catch2. The SDK's aarch64 libstdc++ lacks `basic_streambuf<char>::seekoff(long long, ...)` in
-the form that Catch2 asks for. That is a problem of the SDK and not of this project. Only the smoke program runs with
-exceptions off, because Catch2 needs exceptions.
+`qemu_cortex_a53` (AArch64) does not link Catch2. The SDK's aarch64 libstdc++ lacks
+`basic_streambuf<char>::seekoff(long long, ...)` in the form that Catch2 requests. That is a problem of the SDK and
+not of this project. Only the smoke program runs with exceptions off, because Catch2 must have exceptions.
 
-**A target on each port.** `examples/zephyr` and `examples/freertos` are each an
-[ARINC 615A target](arinc615a-target.md). CI starts each one on its simulator, with a virtual Ethernet interface (TAP)
-and the stack of the port. Then `adl_load` on the Linux host does FIND, three uploads, Information and both kinds of
+**A target on each port.** `examples/zephyr` and `examples/freertos` are each an [ARINC 615A
+target](arinc615a-target.md). CI starts each one on its simulator, with a virtual Ethernet interface (TAP) and the
+stack of the port. Then `adl_load` on the Linux host does FIND, three uploads, Information and the two types of
 download.
 
-**Where the code differs from the proposals in the tables above.** Each of these differences is something that the
-first run of the suite, or a reading of the headers, found:
+**Where the code is different from the proposals in the tables above.** Each of these differences is something
+that the first run of the suite, or a reading of the headers, found:
 
-- **Files.** littlefs gives a file handle the file as it was when the program opened the handle. It holds what a writer wrote
-  in the writer's cache until a sync. The interface promises that a reader sees what a writer wrote by the time
-  `write` returned. So both ports needed work to keep this promise.
+- **Files.** littlefs gives a file handle the file as it was when the program opened the handle. It holds what a writer
+  wrote in the writer's cache until a sync. The interface promises that a reader sees what a writer wrote by the time
+  `write` returned. So the two ports needed work to keep this promise.
 
-    The ports sync a new or emptied file when they create it, and they sync every write. A reader looks at the file's
+    The ports sync a new or emptied file when they make it, and they sync each write. A reader looks at the file's
     size before each read and reopens the file when the file has grown. A reader whose file someone removed keeps the
-    handle that it has. On Zephyr this is `CONFIG_ADL_FS_COHERENT_HANDLES` (on by default). With the option off,
-    another handle sees data after `sync()` or `close()`, at the file system's speed.
+    handle that it has. On Zephyr this is `CONFIG_ADL_FS_COHERENT_HANDLES` (on by default). With the option off, a
+    different handle sees data after `sync()` or `close()`, at the file system's speed.
 
     `rename` replaces atomically on littlefs. If a Zephyr file system's rename does not replace (FAT), the port
     removes the destination first. This is not atomic. Exclusive creation is `LFS_O_EXCL` on FreeRTOS. On Zephyr, the
@@ -799,7 +795,7 @@ first run of the suite, or a reading of the headers, found:
   `resource_exhausted`. Zephyr: a `k_sem` stops at its limit without an error. So the semaphore is a count
   under a `k_mutex` with a `k_condvar`, as in the POSIX port.
 - **Queue.** A kernel queue copies items of a fixed size, but a message here can have any length up to `message_bytes`.
-  Both ports keep the messages in slots. They carry the slot numbers on two native queues (`k_msgq`,
+  The two ports keep the messages in slots. They contain the slot numbers on two native queues (`k_msgq`,
   `xQueueCreate`): one queue of free slots and one queue of full slots. So the kernel does the blocking, the ordering
   and the time-outs. The two queues of numbers are the one allocation that a queue makes and that a caller's `storage`
   does not cover.
@@ -816,11 +812,11 @@ first run of the suite, or a reading of the headers, found:
     does not unwind, and a `noexcept` function does no harm there.
 
 - **Memory.** Zephyr: a `k_heap` over an array in `.bss` of `CONFIG_ADL_HEAP_BYTES`. FreeRTOS:
-  `pvPortMalloc` with an alignment header (the heap hands out `portBYTE_ALIGNMENT`, and a caller can ask for
+  `pvPortMalloc` with an alignment header (the heap hands out `portBYTE_ALIGNMENT`, and a caller can request
   4096).
 - **Clock.** Zephyr: `k_uptime_ticks`, 64 bits. FreeRTOS: `xTaskGetTickCount`, which the port widens to 64 bits by
-  counting wraps. The code must read it at least once in half a wrap, and the runner reads it every time that it wakes.
-  Neither port waits longer than a day (Zephyr) or an hour (FreeRTOS) in one kernel call.
+  counting wraps. The code must read it a minimum of one time in half a wrap, and the runner reads it each time that it
+  wakes. Neither port waits longer than a day (Zephyr) or an hour (FreeRTOS) in one kernel call.
 
     Wall time: FreeRTOS has none (`unsupported`). Zephyr reports wall time only after something sets the real-time
     clock.
@@ -830,9 +826,9 @@ first run of the suite, or a reading of the headers, found:
   returns the datagram's length, so the port keeps the smaller value.
 
     Zephyr answers a bind to an address that no interface has with `ENOENT`. An exhausted `CONFIG_NET_MAX_CONN` gives
-    the same answer. This is worth knowing when the error appears. The port maps `ENOENT` to `address_unavailable`.
-    lwIP binds any address, so the port looks the address up among the interfaces. The port, and not the stack,
-    enforces whether a socket can send a broadcast.
+    the same answer. This is worth knowing when the error comes into view. The port maps `ENOENT` to
+    `address_unavailable`. lwIP binds any address, so the port looks the address up in the interfaces. The port, and
+    not the stack, enforces if a socket can send a broadcast.
 
 **Priorities, as built.** On FreeRTOS, `N` is the priority of the network stack's task
 (`Environment::network_task_priority`, default `configMAX_PRIORITIES - 2`). On Zephyr, `L =
@@ -846,14 +842,14 @@ K_LOWEST_APPLICATION_THREAD_PRIO` (`CONFIG_NUM_PREEMPT_PRIORITIES - 1`).
 | `low` | a quarter of `N - 1` | `1 + 3 (L - 1) / 4` |
 | `lowest` | 1 | `L` |
 
-Each level is at least 1 on FreeRTOS (0 is the idle task's) and is never negative on Zephyr (a cooperative thread
-is never pre-empted). With the simulator's configuration (`configMAX_PRIORITIES` 8, `N` 6), the levels are
-5, 3, 2, 1 and 1. With `native_sim`'s 15 pre-emptible priorities, the levels are 1, 4, 7, 10 and 14. The
-outcome is always `applied`.
+Each level is a minimum of 1 on FreeRTOS (0 is the idle task's) and is not negative on Zephyr (a cooperative
+thread is not pre-empted). With the simulator's configuration (`configMAX_PRIORITIES` 8, `N` 6), the levels are
+5, 3, 2, 1 and 1. With `native_sim`'s 15 pre-emptible priorities, the levels are 1, 4, 7, 10 and 14. The outcome
+is always `applied`.
 
-**A product still has to check the plan against its own threads.** On
-Zephyr, the stack's receive and transmit threads have priorities of their own
-(`CONFIG_NET_RX_THREAD_PRIORITY` and the traffic classes). The project did not choose any level here against them.
+**A product still must check the plan against its own threads.** On Zephyr, the stack's receive and transmit
+threads have priorities of their own (`CONFIG_NET_RX_THREAD_PRIORITY` and the traffic classes). The project did
+not select any level here against them.
 
 **What the simulators cannot show, and nobody checked.**
 
@@ -862,22 +858,22 @@ Zephyr, the stack's receive and transmit threads have priorities of their own
 - A real link. The test programs use the loopback interface only, and the example targets use a virtual Ethernet
   interface. No run sent a 65 KB datagram in fragments on a wire.
 
-    The loopback has a 65535 byte MTU (Zephyr). On both ports, the pools of the stack hold twice the amount that
-    one such datagram in flight needs. A product's `blksize` must be a size that its stack can carry (RFC 2348). No
-    test exercised reassembly (`IP_REASSEMBLY`, `CONFIG_NET_IPV4_FRAGMENT`).
+    The loopback has a 65535 byte MTU (Zephyr). On the two ports, the pools of the stack hold two times the amount
+    that one such datagram in flight needs. A product's `blksize` must be a size that its stack can carry (RFC
+    2348). No test exercised reassembly (`IP_REASSEMBLY`, `CONFIG_NET_IPV4_FRAGMENT`).
 
 - Real flash: littlefs on a NOR device with its wear and its power losses. Also the cost of a sync for each
-  write, which is the reason `CONFIG_ADL_FS_COHERENT_HANDLES` exists.
+  write, which is the reason `CONFIG_ADL_FS_COHERENT_HANDLES` is there.
 - Real hardware, and a 64-bit or exceptions-free build of the suite. The suite ran on the Zephyr SDK's
   GCC, picolibc and libstdc++ on an emulated Cortex-A9. The Cortex-M3 ran only the smoke test (Catch2
-  needs exceptions). AArch64 does not link Catch2 (above). FreeRTOS was not built with an embedded
+  must have exceptions). AArch64 does not link Catch2 (above). FreeRTOS was not built with an embedded
   toolchain at all (no `arm-none-eabi` kernel port, no cross build of lwIP and littlefs here). A target
-  needs a C++23 standard library with `<expected>` and `<span>`. The SDK's GCC 14 has them.
+  must have a C++23 standard library with `<expected>` and `<span>`. The SDK's GCC 14 has them.
 - No allocation after start-up. The platform layer allocates a handle for each object, as on the desktops
   ([Area 2](#area-2-memory-memoryhpp)). The two ports do not yet take the handles from fixed slots.
 - The data loader on either port. In the example runs, the loader is on the Linux host and the port is the target.
 - The other network stacks and file systems of the design (FreeRTOS+TCP, FAT and FatFs). A port to
-  one of them is a new `network_` or `files_` source and not a change to the rest.
+  one of them is a new `network_` or `files_` source and not a change to the others.
 
 ## Selecting a platform
 
@@ -905,17 +901,17 @@ the product's kernel configuration, port and main. For Zephyr, the project build
 `find_package(Zephyr)`. The fragment of such a platform declares where that project is, in `ADL_PLATFORM_PROJECT`. This
 project refuses the platform with that pointer. [building](building.md) says how to build each.
 
-Two tests check this. `platform.fragments` checks that every fragment meets the contract. `platform.selector` checks
+Two tests check this. `platform.fragments` checks that each fragment meets the contract. `platform.selector` checks
 that the selector understands an explicit target and that the refusals say why.
 
-You select a platform whose directory is not in this repository with `ADL_PLATFORM_DIR` as well. Then the selector
+You select a platform whose directory is not in this repository with `ADL_PLATFORM_DIR` also. Then the selector
 accepts any name ([a platform kept outside the repository](#a-platform-kept-outside-the-repository)).
 
 ## Adding a port
 
-1. Read the platform's section above. Check every claim against its headers.
+1. Read the platform's section above. Check each claim against its headers.
 2. Implement each header in `interfaces/adl/platform/` in `libs/platform/<name>/`. If the system is POSIX, reuse
-   `posix/`. QNX does this. It adds a few functions, which `posix/posix_os.hpp` declares (`make_pipe`, for the process
+   `posix/`. QNX does this. It adds some functions, which `posix/posix_os.hpp` declares (`make_pipe`, for the process
    code, is one of them). `process.hpp` is the newest header. A `Host` has a `processes()`, so a port that does not
    implement it does not compile. A system that has no programs to start (an RTOS image, INTEGRITY) returns an
    `UnsupportedProcesses` from it. A POSIX system with no `fork` names `posix/process_unsupported.cpp` in its
@@ -924,8 +920,8 @@ accepts any name ([a platform kept outside the repository](#a-platform-kept-outs
 4. Build the port. Run the conformance suite on the target. A system that cannot start a program returns `unsupported`
    from `Processes::start` and holds an `UnsupportedProcesses` (`unsupported_processes.hpp`). Then the tests with the
    tag `[process]` warn and return. A system that can start one implements `Processes` and passes them. The suite
-   needs only the interfaces. It also needs a Catch2 that runs on the target, or a small harness that calls the same
-   functions. `tests/platform/rtos_support/test_sources.cmake` lists the sources that the two RTOS programs run.
+   needs only the interfaces. It also must have a Catch2 that runs on the target, or a small harness that calls the
+   same functions. `tests/platform/rtos_support/test_sources.cmake` lists the sources that the two RTOS programs run.
    `tests/platform/rtos_support/temp_dir.hpp` replaces the scratch directory on the host file system that the desktop
    tests use.
 5. Change the status to `experimental` when CI builds the port and runs the suite on a simulator. Change the status to
@@ -934,8 +930,7 @@ accepts any name ([a platform kept outside the repository](#a-platform-kept-outs
 ## A platform kept outside the repository
 
 A port does not have to be a directory of this repository. You can build a port for a private system, or one that
-you only try, from a directory of its own. It needs no fork, and you add nothing under
-`libs/platform/`:
+you only try, from a directory of its own. It does not use fork, and you add nothing under `libs/platform/`:
 
 ```sh
 cmake -DADL_TARGET_PLATFORM=myos -DADL_PLATFORM_DIR=/path/to/myos-port ...
@@ -944,15 +939,15 @@ cmake -DADL_TARGET_PLATFORM=myos -DADL_PLATFORM_DIR=/path/to/myos-port ...
 `ADL_TARGET_PLATFORM` names the platform. The name has lower-case letters, digits and underscores, and starts with a
 letter. It need not be a name that the selector knows. `ADL_PLATFORM_DIR` is the directory that holds its
 `platform.cmake` and its sources. The selector includes `<directory>/platform.cmake` and not
-`libs/platform/<name>/platform.cmake`. It does the rest as it does for any platform
-([how CMake selects](platform-isolation.md#how-cmake-selects)).
+`libs/platform/<name>/platform.cmake`. It does the others as it does for any platform ([how CMake
+selects](platform-isolation.md#how-cmake-selects)).
 
-If the name is one that the selector knows, the selector still reads the directory that you give. It does not read
-the repository's directory of that name. Without `ADL_PLATFORM_DIR` the selection is what it always was.
+If the name is one that the selector knows, the selector continues to read the directory that you give. It does
+not read the repository's directory of that name. Without `ADL_PLATFORM_DIR` the selection is what it always was.
 
 A configure stops and says which fault it found in these cases. You set `ADL_PLATFORM_DIR` without a name. Or the
-directory does not exist, or it has no `platform.cmake`.
-[Building](building.md#a-platform-from-another-directory) has an example that you can run.
+directory is not there, or it has no `platform.cmake`. [Building](building.md#a-platform-from-another-directory)
+has an example that you can run.
 
 ### Writing the fragment
 
@@ -986,53 +981,52 @@ set(ADL_PLATFORM_SOURCES
     detail/ring_queue.cpp)
 ```
 
-The fragments of the repository need no change for this, because one way of writing a path serves both.
+The fragments of the repository need no change for this, because one way of writing a path serves the two.
 `detail/arguments_passthrough.cpp` is the implementation of `arguments.hpp` for a system whose `main` gets
-the arguments as bytes. Every system but Windows is such a system. A port whose system gives the arguments in
-another form supplies its own.
+the arguments as bytes. Each system but Windows is such a system. A port whose system gives the arguments in
+a different form supplies its own.
 
 The port's sources can include the interfaces (`<adl/platform/files.hpp>` and the others). They can also include the
 private headers that the repository's own platforms include (`"posix/posix_os.hpp"`, `"detail/path_rules.hpp"`),
 written as they are there. The port's own directory is on the include path after those. So the build finds a header
-of the port as `"name.hpp"` or `"subdirectory/name.hpp"`. A header of the same name in the port never hides one of
+of the port as `"name.hpp"` or `"subdirectory/name.hpp"`. A header of the same name in the port does not hide one of
 the repository's.
 
 ### What is checked, and what is not
 
-The rules of [CONTRIBUTING.md](../CONTRIBUTING.md#platform-code) are
-rules for the files of this repository. They allow no preprocessor conditional or `#define`. They allow no
-operating system header outside `libs/platform/` and `tests/platform/`. They allow no test of the operating system
-in a CMake file outside the selector and the fragments. **A port kept outside the repository is not held to them.**
-It is its owner's code, and the owner can use a conditional, a definition or a system header wherever the system
-needs one.
+The rules of [CONTRIBUTING.md](../CONTRIBUTING.md#platform-code) are rules for the files of this repository. They
+allow no preprocessor conditional or `#define`. They allow no operating system header outside `libs/platform/` and
+`tests/platform/`. They allow no test of the operating system in a CMake file not in the selector and the
+fragments. **A port kept outside the repository is not held to them.** It is its owner's code, and the owner can
+use a conditional, a definition or a system header wherever the system must have one.
 
 The rules protect the shared code, and a port cannot change that. It supplies what `adl_platform` supplies, behind
 the same interfaces. The checks go on holding the shared code to the rules, whatever the build builds. When a port
 comes into the repository, it becomes `libs/platform/<name>/`, with a branch in the selector, and the rules apply to
 it from then on. The conditionals come out of the source and into its fragment.
 
-| | For a platform outside the repository |
+| | For a platform not in the repository |
 | --- | --- |
-| The contract (`cmake/PlatformContract.cmake`): every variable and hook defined, every file the fragment lists present | **Checked**, when CMake configures |
+| The contract (`cmake/PlatformContract.cmake`): each variable and hook defined, each file the fragment lists present | **Checked**, when CMake configures |
 | `ADL_PLATFORM_STATUS`: the selector refuses a design-only platform. It refuses an unbuilt one unless `ADL_ACCEPT_UNBUILT_PLATFORM` is on. It refuses one with an `ADL_PLATFORM_PROJECT` and points to the project | **Applied**, as for any platform. The status is the port's owner's statement. Nothing here has built or run the port, and the table at the top of this page does not list it |
 | The compiler's warnings as errors, the sanitizers and the hardening options | **Applied**: the port is compiled as part of `adl_platform`, with what the other platforms get |
 | The platform layer's tests (`adl_platform_tests`): the conformance suite against the port's real host | **Run** if the port is built with tests on, which is how a port is tried (the example in [Building](building.md#a-platform-from-another-directory)) |
 | `platform.isolation` (`tools/checks/check_platform_isolation.ps1`): conditionals, defines, system headers, operating system tests | **Not checked**: it scans the files git tracks in this repository |
 | The count of preprocessor conditionals and definitions, held at zero by `tools/preprocessor-baseline.json` | **Not checked**: the same files |
-| `platform.fragments` (every fragment holds to the contract on every host) and `platform.selector` | **Not checked**: they read `libs/platform/*/platform.cmake` |
+| `platform.fragments` (each fragment holds to the contract on each host) and `platform.selector` | **Not checked**: they read `libs/platform/*/platform.cmake` |
 | The CI workflows | **Not run**: none of them builds a directory it does not have |
 
-`platform.external` (`tests/platform/check_external.cmake`) tests the option itself. It copies the
-fragment and the sources of the platform that the build targets to a directory outside the source tree.
-It configures and builds the project from the copy under another name. It checks from the compile commands that
-the build compiled every file of the copy from the copy. It also checks that the selector refuses each of the
-mistakes above by name.
+`platform.external` (`tests/platform/check_external.cmake`) tests the option itself. It copies the fragment and
+the sources of the platform that the build targets to a directory not in the source tree. It configures and
+builds the project from the copy under a different name. It checks from the compile commands that the build
+compiled each file of the copy from the copy. It also checks that the selector refuses each of the mistakes
+above by name.
 
 ## Gaps and risks
 
 These gaps and risks matter most. They are in the order in which they are likely to cause a problem:
 
-1. **macOS is not run by hand.** CI runs it. It shares the POSIX sources with Linux. It differs in
+1. **macOS is not run by hand.** CI runs it. It shares the POSIX sources with Linux. It is different in
    `macos/os_macos.cpp`: the condition-variable wait, `F_FULLFSYNC`, the priority range and thread naming. The code
    works around the UDP datagram limit (9216 bytes by default) with `SO_SNDBUF`. The conformance suite sends a
    datagram of 65468 bytes over loopback on the macOS leg of CI. The process code (`posix/process_posix.cpp`) was

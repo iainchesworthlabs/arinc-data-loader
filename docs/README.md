@@ -10,7 +10,7 @@ for Windows, Linux and macOS, and the libraries that they use:
 | **ARINC Media Set Generator** (`adl_media_gen`) | Makes a media set from files on your disk, in the folder layout that the loader reads. It then checks the result |
 | **ARINC Mock Target** (`adl_mock_target`) | Simulates a piece of equipment, so that you can practise and test without hardware |
 | **The command-line programs** | `adl_load`, `adl_mock`, `adl_make_set`, `adl_licence` and `adl_write_payloads` do the same work without a window ([The command-line programs](user-guide/command-line.md)) |
-| **The libraries** | ARINC 665 media sets, the ARINC 615A codec and state machines, the target's side and the platform layer, for programs of your own ([Using the libraries](libraries.md)) |
+| **The libraries** | ARINC 665 media sets, the ARINC 615A codec and state machines, the target's side and the platform layer, for programs of your own ([How to use the libraries](libraries.md)) |
 
 ## Status
 
@@ -47,29 +47,30 @@ see [Building](building.md).
 | Know what a word means | [Glossary](glossary.md) |
 | Find a quick answer | [Questions and answers](user-guide/faq.md) |
 | See which files the programs read and write | [Files the programs read and write](file-reference.md) |
-| Use the libraries in my own program | [Using the libraries](libraries.md) |
+| Use the libraries in my own program | [How to use the libraries](libraries.md) |
 | Build, test or change the software | [Building](building.md), [Testing](testing.md) and [CONTRIBUTING](../CONTRIBUTING.md) |
 | Report a bug or a security problem | [The issue tracker](https://github.com/iainchesworthlabs/arinc-data-loader/issues) and [SECURITY](../SECURITY.md) |
 
 ## All the pages
 
-These pages are in the repository, next to the code that they describe. The [README](../README.md) is the overview of the project, and the
-[changelog](../CHANGELOG.md) lists the changes.
+These pages are in the repository, adjacent to the code that they describe. The [README](../README.md) is the overview
+of the project, and the [changelog](../CHANGELOG.md) lists the changes.
 
-The website has the user's guide and the pages for programmers ([how](ci.md#documentation-site)). The
-pages for the people who work on the project are on GitHub only. This file is the index for GitHub. The website has its own home page.
+The website has the user's guide and the pages for programmers ([how](ci.md#documentation-site)). The pages for the
+persons who work on the project are on GitHub only. This file is the index for GitHub. The website has its own home
+page.
 
 ## For people who use the programs
 
 | Page | What it is |
 | --- | --- |
 | [User's guide](user-guide/index.md) | Start here. It tells you what the two standards are, how to install the programs and how to do each task. It has a ten-minute demonstration, troubleshooting and the limits of the programs |
-| [Verifying a release](verifying-releases.md) | For people who download a release: the checksums, the PGP signatures, the build attestations and the bill of materials, and how to check them |
+| [Verifying a release](verifying-releases.md) | For persons who download a release: the checksums, the PGP signatures, the build attestations and the bill of materials, and how to check them |
 | [Screenshots](screenshots.md) | How the pictures in [`images/`](images) are made again from the real programs |
 
 ## The product pages of the website
 
-These pages are HTML in Markdown files. The website shows them in their final form. The [README](../README.md) has its address.
+These pages are HTML in Markdown files. The website shows them in their last form. The [README](../README.md) has its address.
 
 | Page | What it is |
 | --- | --- |
@@ -102,7 +103,7 @@ These pages are HTML in Markdown files. The website shows them in their final fo
 | --- | --- |
 | [Architecture](architecture.md) | The libraries, the programs and how they depend on each other |
 | [Platform abstraction](platform-abstraction.md) | The interfaces to files, sockets, threads, memory and time, and what the project verified on each platform |
-| [Platform isolation](platform-isolation.md) | How CMake, not the source, chooses the platform, and how that is enforced |
+| [Platform isolation](platform-isolation.md) | How CMake, not the source, selects the platform, and how that is enforced |
 | [Green Hills INTEGRITY](platform-ghs.md) | The review behind the two INTEGRITY ports (unbuilt) |
 | [ARINC 665 coverage](arinc665-coverage.md) | The media set standard, section by section, with the tests and the unclear places |
 | [ARINC 615A codec](arinc615a-codec.md) | The packet and file layouts |

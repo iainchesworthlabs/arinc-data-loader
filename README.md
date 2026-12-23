@@ -26,13 +26,13 @@ Version 1.0.0-rc.1 is a preliminary release.
 
 - The libraries, the data loader and the other programs operate together on one computer. The tests use simulated targets and
   loopback sockets.
-- The project ran the programs against one other implementation of the two standards, in both directions
-  ([what that covered](docs/status.md#checked-against-another-implementation)).
+- The project ran the programs against one other implementation of the two standards, in the two
+  directions ([what that covered](docs/status.md#checked-against-another-implementation)).
 - **The project did not test anything against real equipment.**
 
-Each [release](https://github.com/iainchesworthlabs/arinc-data-loader/releases) has a portable package for Windows (x86-64),
-Linux (x86-64, glibc 2.38 or later) and macOS (Apple silicon, 14.4 or later). There is no installer. The project signs each
-file with its release key. Each release also has checksums and a software bill of materials
+Each [release](https://github.com/iainchesworthlabs/arinc-data-loader/releases) has a portable package for Windows
+(x86-64), Linux (x86-64, glibc 2.38 or newer) and macOS (Apple silicon, 14.4 or newer). There is no installer. The
+project signs each file with its release key. Each release also has checksums and a software bill of materials
 ([Verifying a release](docs/verifying-releases.md)). You can also build the programs from the source.
 
 ## What is in the repository
@@ -52,7 +52,7 @@ These programs use Qt 6.12. They have eight languages. Seven of the languages ar
 
 | Program | What it does |
 | --- | --- |
-| `adl_load` | Runs one operation on one target, or finds targets. `adl_load serve` runs operations on several targets at once ([the command](docs/load-command.md)) |
+| `adl_load` | Runs one operation on one target, or finds targets. `adl_load serve` runs operations on some targets at the same time ([the command](docs/load-command.md)) |
 | `adl_mock` | The mock target with no window, for test rigs and CI jobs ([the command](docs/mock-target.md#the-command)) |
 | `adl_make_set` | Makes a media set from a description file, and verifies a media set ([the command](docs/user-guide/command-line.md#adl_make_set)) |
 | `adl_licence` | Shows, imports and removes the licence on a computer ([the command](docs/user-guide/command-line.md#adl_licence)) |
@@ -61,7 +61,7 @@ These programs use Qt 6.12. They have eight languages. Seven of the languages ar
 
 ### Libraries
 
-The development package of a release has these libraries. [Using the libraries](docs/libraries.md) tells you how to link them.
+The development package of a release has these libraries. [How to use the libraries](docs/libraries.md) tells you how to link them.
 
 | Library | What it does |
 | --- | --- |
@@ -146,8 +146,8 @@ CodeQL and the sanitizers of Clang ([Static analysis](docs/static-analysis.md)).
 
 ## Contributing
 
-The project does not accept pull requests from outside for now. You can open an issue to report a problem. See
-[CONTRIBUTING.md](CONTRIBUTING.md) and the [security policy](SECURITY.md).
+The project does not accept pull requests from external sources for now. You can open an issue to report a
+problem. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [security policy](SECURITY.md).
 
 ## Licence
 

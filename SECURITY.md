@@ -2,14 +2,15 @@
 
 ## Reporting a vulnerability
 
-Report a security vulnerability **privately**. Do not use a public issue or a pull request. In the repository, open the **Security** tab
-and choose **Report a vulnerability**. GitHub opens a private advisory. Only you and the maintainer can see it.
+Report a security vulnerability **privately**. Do not use a public issue or a pull request. In the repository, open the
+**Security** tab and select **Report a vulnerability**. GitHub opens a private advisory. Only you and the maintainer can
+see it.
 
 Tell us these things:
 
 - What the problem affects: the version or the commit, the platform, and the library or the program.
-- How to see the problem again: the smallest load, header file or message that shows it, and the command line or the test that uses it. A
-  hex dump is sufficient.
+- How to see the problem again. Give the smallest load, header file or message that shows it. Also give the command
+  line or the test that uses it. A hex dump is sufficient.
 - What a person could do with it.
 
 Do not attach a load, a media set or a capture from a real aircraft or from the equipment of a customer.
@@ -23,10 +24,12 @@ The code reads and makes ARINC 665 data. It speaks ARINC 615A to a target (TFTP 
 sets and downloaded files on a disk. The project also supplies programs with a window and command-line programs. These problems count:
 
 - A crash, a hang, an out-of-bounds read or a different memory-safety fault that crafted load, header or media data can cause.
-- The same fault from a message that a target sends. This includes a message from any other sender that can send UDP to the control port of
-  the loader. Each datagram, status file, file list and file name from a target is untrusted input.
-- A file name or a path from a target or a media set that makes the loader read or write outside the folder that you gave it.
-- A flaw in the build files and the workflow files in this repository, or in the files that the release process publishes.
+- The same fault from a message that a target sends. This includes a message from a different sender that can send UDP
+  to the control port of the loader. Each datagram, status file, file list and file name from a target is untrusted
+  input.
+- A file name or a path (from a target or a media set) that makes the loader read or write in a different folder from
+  the one that you gave it.
+- A fault in the build files and the workflow files in this repository, or in the files that the release process publishes.
 
 The programs do not authenticate a target and do not encrypt data, because ARINC 615A over TFTP does neither. The programs do not protect
 you against a hostile network. A report that depends on this describes a limit of the protocol. It is not a vulnerability in this code.
