@@ -65,7 +65,7 @@ cmake --build --preset linux-gcc-release</code></pre>
 <p>The key is not on a keyserver. A key that arrives with a download proves nothing by itself.</p>
 <ol class="adl-steps">
 <li><h3>Get the release key</h3><p>Download <a href="../signing-key.asc">the public key</a> from this site, and import it into GnuPG.</p></li>
-<li><h3>Compare the fingerprint</h3><p>Compare the fingerprint with the one below and with the one in <a href="https://github.com/iainchesworthlabs/arinc-data-loader/blob/main/SECURITY.md"><code>SECURITY.md</code></a> on GitHub.</p></li>
+<li><h3>Compare the fingerprint</h3><p>Compare the fingerprint with the one below and with the one in <a href="https://github.com/iainchesworthlabs/arinc-data-loader/blob/develop/SECURITY.md"><code>SECURITY.md</code></a> on GitHub.</p></li>
 <li><h3>Check the signature</h3><p>Put the file and its <code>.asc</code> file in one folder. Ask GnuPG to check the file against its signature.</p></li>
 <li><h3>Or check the checksums</h3><p>Check <code>SHA512SUMS</code> with its signature. Then check your file against <code>SHA512SUMS</code>.</p></li>
 </ol>

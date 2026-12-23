@@ -53,7 +53,7 @@ description: The user guide, the developer documentation, release notes, downloa
 <li><a href="../faq/">FAQ</a><p>Short answers about the products and the editions.</p></li>
 <li><a href="../guide/troubleshooting/">Troubleshooting</a><p>What the programs show, and what to check.</p></li>
 <li><a href="https://github.com/iainchesworthlabs/arinc-data-loader/issues">Issues on GitHub</a><p>Report a problem or ask for a feature.</p></li>
-<li><a href="https://github.com/iainchesworthlabs/arinc-data-loader/blob/main/CONTRIBUTING.md">Contributing</a><p>How to send a change.</p></li>
+<li><a href="https://github.com/iainchesworthlabs/arinc-data-loader/blob/develop/CONTRIBUTING.md">Contributing</a><p>How to send a change.</p></li>
 <li><a href="../press/">Press</a><p>Names, descriptions and pictures.</p></li>
 </ul>
 </div></section>
