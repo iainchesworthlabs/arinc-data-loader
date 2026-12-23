@@ -34,7 +34,7 @@ You can compare times only on the same type of computer. For this reason, the bu
 and not from a developer's computer. The job's `benchmark-results` artifact holds the reports and a note of the
 runner:
 
-1. Run the `Benchmarks (Linux, GCC)` job a few times on `develop` (`gh workflow run ci.yml --ref develop -f legs=perf`).
+1. Run the `Benchmarks (Linux, GCC)` job some times on `develop` (`gh workflow run ci.yml --ref develop -f legs=perf`).
 2. Take the reports from the artifact into a directory and run
    `python3 tools/ci/perf_compare.py --results <directory> --update`.
 3. Read the diff of `perf-budget.json`, set `enforce` to `true`, and commit it.
@@ -45,5 +45,5 @@ reads the diff of the budget.
 ## In CI
 
 The `Benchmarks (Linux, GCC)` job of `ci.yml` runs in the merge queue and on a push to `develop`, not on a pull
-request. It needs a runner that other jobs of the same pull request do not use. Thus a slower result belongs to one
-merge. It is part of `CI Status`.
+request. It must have a runner that other jobs of the same pull request do not use. Thus a slower result belongs to
+one merge. It is part of `CI Status`.

@@ -1,7 +1,7 @@
 # Releasing
 
 *For the maintainer. How a downloader checks a release is [Verifying a release](verifying-releases.md).
-What CI runs on every change is [CI](ci.md).*
+What CI runs on each change is [CI](ci.md).*
 
 A release is a version tag on `develop`. Pushing the tag runs `.github/workflows/release.yml`, which builds and tests
 the Release configuration on Windows, Linux and macOS, packages it and writes the SBOM. The shared publish workflow of
@@ -13,26 +13,27 @@ until the maintainer reads the draft and presses the button.
 
 | File | Holds |
 | --- | --- |
-| `arinc-data-loader-<v>-windows-x86_64[-unsigned|-testsigned].zip` | A portable folder: `adl_app.exe`, `adl_media_gen.exe`, `adl_mock_target.exe`, `adl_mock.exe`, `adl_write_payloads.exe`, `adl_make_set.exe`, `adl_load.exe`, `adl_licence.exe`, the Qt DLLs, plugins and QML modules Qt's `windeployqt` places beside them, `README.txt`, `LICENSE.txt`, `NOTICES.txt` |
+| `arinc-data-loader-<v>-windows-x86_64[-unsigned|-testsigned].zip` | A portable folder: `adl_app.exe`, `adl_media_gen.exe`, `adl_mock_target.exe`, `adl_mock.exe`, `adl_write_payloads.exe`, `adl_make_set.exe`, `adl_load.exe`, `adl_licence.exe`, the Qt DLLs, plugins and QML modules Qt's `windeployqt` places adjacent to them, `README.txt`, `LICENSE.txt`, `NOTICES.txt` |
 | `arinc-data-loader-<v>-linux-x86_64.tar.gz` | `bin/` (the eight programs), `lib/` and `plugins/` and `qml/` (the Qt files), `share/applications/*.desktop`, `share/icons/hicolor/scalable/apps/*.svg`, `share/doc/arinc-data-loader/{LICENSE,NOTICES}.txt` |
 | `arinc-data-loader-<v>-macos-arm64.dmg` | The three application bundles (Qt frameworks and QML modules inside, signed ad hoc, each with `LICENSE.txt` and `NOTICES.txt` in `Contents/Resources`), `tools/adl_mock`, `tools/adl_write_payloads`, `tools/adl_make_set`, `tools/adl_load` and `tools/adl_licence`, an `Applications` link to drag them onto, `README.txt`, `LICENSE.txt`, `NOTICES.txt` |
 | `arinc-data-loader-dev-<v>-<system>-<arch>.zip` / `.tar.gz` | The development package: headers, static libraries and the `adl` CMake package (below), `LICENSE.txt`, `NOTICES.txt` |
 | `arinc-data-loader-<v>.spdx.json`, `.cdx.json` | The software bill of materials (SPDX 2.3, CycloneDX 1.6) |
 | `<leg>-qt<module>-6.12.0.spdx.json`, `.cdx.json` | The Qt kit's own SBOM documents for the modules the packages hold. The SPDX document refers to them |
 | `arinc-data-loader-release-key.pgp` | The public release key (the same as `docs/signing-key.asc`) |
-| `SHA512SUMS`, and `<file>.asc` for every file | The checksums, and the detached PGP signatures |
+| `SHA512SUMS`, and `<file>.asc` for each file | The checksums, and the detached PGP signatures |
 
-Both the runtime and the development archive unpack into a directory named
-`arinc-data-loader-<v>-<system>-<arch>`, so extracting both in one place gives one tree.
+The two runtime and the development archive unpack into a directory named
+`arinc-data-loader-<v>-<system>-<arch>`, so extracting the two in one place gives one
+tree.
 
 No package holds the owner's licence tool, a library it signs with or a key file. `tools/release/Test-Package.ps1` runs
-`tools/release/check_package_contents.py` on every package it unpacks, and *Test the packages* fails the release if it finds
-one ([the tool](licence-owner-tool.md#the-package-check)).
+`tools/release/check_package_contents.py` on each package it unpacks, and *Test the packages* fails the release if it
+finds one ([the tool](licence-owner-tool.md#the-package-check)).
 
 ### The development package
 
-It holds the libraries a program can build on without Qt and without an operating-system header of its
-own, and the platform interfaces they run on:
+It holds the libraries that a program can use without Qt and without an operating-system header of its own. It also
+holds the platform interfaces that they run on:
 
 | Target | What it is |
 | --- | --- |
@@ -48,27 +49,27 @@ find_package(adl 1.0 REQUIRED)
 target_link_libraries(my_tool PRIVATE adl::media_tree)
 ```
 
-They are static libraries, so the package needs nothing at run time. **Not** shipped, on purpose:
-`adl::samples` and `adl::arinc615a_mini` are test fixtures (the second, independent TFTP
-implementation exists to check the engine against, and is not an interface), and the code behind the
-applications (`apps/app`, `libs/ui`, ...) is written for those programs and for Qt. The API is not
-yet stable: the package's version file accepts the same minor version only (`SameMinorVersion`).
+They are static libraries, so the package does not use other files at run time. **Not** shipped, on
+purpose: `adl::samples` and `adl::arinc615a_mini` are test fixtures (the second, independent TFTP
+implementation is there to check the engine against, and is not an interface), and the code behind
+the applications (`apps/app`, `libs/ui`, ...) is written for those programs and for Qt. The API is
+not yet stable: the package's version file accepts the same minor version only (`SameMinorVersion`).
 
 ### What is not shipped, and why
 
 - **No Windows installer, no `.deb`, no AppImage.** An installer that is not signed with a certificate
-  the system trusts earns the same warning as the zip it wraps. A distribution package that carries its
-  own Qt belongs to someone who keeps it patched for that distribution. An AppImage needs a build tool
-  fetched at packaging time that this repository has no pin for. The tar.gz carries `.desktop` files
-  and icons for anyone who wants to wrap it.
+  the system trusts earns the same warning as the zip it wraps. A distribution package that contains
+  its own Qt belongs to someone who keeps it patched for that distribution. An AppImage must have a
+  build tool fetched at packaging time that this repository has no pin for. The tar.gz contains
+  `.desktop` files and icons for anyone who wants to wrap it.
 - **No trusted Authenticode signature, no Developer ID signature, no notarisation.** They need
-  certificates the project does not have. The PGP signature and the attestation are what is offered
-  instead. [Windows signing](#windows-signing) says what `SIGN_WINDOWS` does meanwhile.
+  certificates the project does not have. The PGP signature and the attestation are what is
+  offered. [Windows signing](#windows-signing) says what `SIGN_WINDOWS` does meanwhile.
 - **Only the architectures CI builds:** Windows x86-64, Linux x86-64, macOS arm64. The macOS programs
   need macOS 14.4 or later (`CMAKE_OSX_DEPLOYMENT_TARGET`, Qt 6.12's own minimum), and run on Apple
   silicon only.
-- **No icons for Windows or macOS** yet. The Linux icons are placeholders (a plain tile with a glyph).
-- Tracy profiling is never in a release: the client opens a network listener, and the presets leave it off.
+- **No icons for Windows or macOS** at this time. The Linux icons are placeholders (a plain tile with a glyph).
+- Tracy profiling is not in a release: the client opens a network listener, and the presets leave it off.
 
 ## Versions and tags
 
@@ -76,7 +77,7 @@ A version is Semantic Versioning. The tag is `v` and the version: `v0.1.1`, `v0.
 in front of any suffix are the project version in `CMakeLists.txt` (`project(... VERSION x.y.z)`), which
 `vcpkg.json` repeats.
 
-The programs report it, and the packages are named for the whole version. A suffix makes a
+The programs report it, and the packages are named for the full version. A suffix makes a
 **pre-release**. While the project is 0.x, also tick *Set as a pre-release* on the draft of a final
 release (the shared workflow sets it for a suffix only).
 
@@ -85,15 +86,15 @@ The workflow stops, and says why, when:
 | The check | Because |
 | --- | --- |
 | the tag is `vMAJOR.MINOR.PATCH[-suffix]` and the commit is on `develop` | the packages and the programs must say what the tag says |
-| `CMakeLists.txt` and `vcpkg.json` carry the version before the suffix | they are changed together |
-| `CHANGELOG.md` has a `## [x.y.z]` section (a pre-release may use the fragments still in `changelog.d`). A pre-release looks for the section of its version without the suffix: `v1.0.0-alpha.1` needs `## [1.0.0]` | the release has notes |
+| `CMakeLists.txt` and `vcpkg.json` contain the version before the suffix | they are changed together |
+| `CHANGELOG.md` has a `## [x.y.z]` section (a pre-release can use the fragments still in `changelog.d`). A pre-release looks for the section of its version without the suffix: `v1.0.0-alpha.1` must have `## [1.0.0]` | the release has notes |
 
 ## Cutting a release
 
 1. **Version and changelog, in one pull request to `develop`.** Use a branch with the name `release/<major>.<minor>`
    (`release/0.1`). The changelog check permits only a `release/` branch to change `CHANGELOG.md`. Set the version in
    `CMakeLists.txt` (`project(ArincDataLoader VERSION 0.1.1 ...)`) and in `vcpkg.json`. In prose, `SECURITY.md`'s
-   table of supported versions and the `find_package(adl 1.0 ...)` example above name the minor version: change them
+   table of supported versions and the `find_package(adl 1.0 ...)` example above name the minor version. Change them
    when it changes. Then assemble the fragments:
 
    ```sh
@@ -103,8 +104,9 @@ The workflow stops, and says why, when:
    It writes the dated section of `CHANGELOG.md` and deletes the fragments. Make sure that the section is below
    `## [Unreleased]`. Add the version's comparison link at the end of the file.
 
-   If the release needs an introduction, write it below the heading. Then edit the text if necessary. A pre-release
-   can skip this step: `changelog_tool.py notes --version 0.1.1 --allow-pending` prints the notes it would get.
+   If the release must have an introduction, write it below the heading. Then edit the text if necessary. A
+   pre-release can skip this step: `changelog_tool.py notes --version 0.1.1 --allow-pending` prints the notes it
+   would get.
 2. **Rehearse.** `gh workflow run release.yml --ref <branch>` builds, tests, packages and writes the
    SBOM on the three systems and publishes nothing (a pull request that touches the packaging does the
    same). Its packages are kept for 30 days on the run. Try them on a clean machine.
@@ -121,39 +123,40 @@ The workflow stops, and says why, when:
    with the notes from `CHANGELOG.md`. For a final release, it then moves `main` to the tag. This publishes the pages
    that forward the old documentation addresses ([Documentation site](ci.md#documentation-site)). It also moves the
    branch `site` to the tag, which publishes the documentation site ([below](#publish-the-documentation)). The site is
-   the documentation of the release, so build it (`mkdocs serve`) and read the pages that changed before you push the
+   the documentation of the release. Build it (`mkdocs serve`), and read the pages that changed before you push the
    tag.
 5. **Publish the draft** on the Releases page after reading it.
-6. **Check what was published.** Publishing starts `release-acceptance.yml`, which downloads the release on the three
-   systems and runs the programs from it as a user would ([The release acceptance](ci.md#the-release-acceptance)).
-   A red run means a new patch version or release candidate, not a change to the published one.
+6. **Check what was published.** When you publish, `release-acceptance.yml` starts. It downloads the release on the
+   three systems and runs its programs as a user does ([The release acceptance](ci.md#the-release-acceptance)). A red
+   run means a new patch version or release candidate, not a change to the published one.
 
 A hotfix is the same, with its own fragment, tagged from `develop`.
 
-Abandoning a release after the tag was pushed and before it was published: delete the draft, delete the
-tag locally and on GitHub, fix, and tag again. Once a release is published, it is not changed: a new
-patch version is.
+To stop a release after you pushed the tag and before you published it, delete the draft. Delete the tag locally and
+on GitHub, correct the fault, and tag again. When a release is published, it is not changed: a new patch version is.
 
 ### Publish the documentation
 
-The documentation site, at {{ site_url }}, is published from the branch `site`. A final release moves `site` to the tag (the job
-`Publish the documentation` of `release.yml`, after `main` moves), so the site follows each release, and a pre-release leaves it alone.
-A change to the pages can also go up on its own, between releases. Nothing needs to be done for that:
+The documentation site, at {{ site_url }}, is published from the branch `site`. A final release moves `site` to the tag
+(the job `Publish the documentation` of `release.yml`, after `main` moves), so the site follows each release, and a
+pre-release leaves it alone. A change to the pages can also go up on its own, between releases. No action is necessary for
+that:
 
-- A change to a site file that reaches `develop` starts `publish-site.yml`. The job `plan` lists the files that would change in its
-  summary. The job `release` follows at once, in the environment `site-release`. There is no approval step.
+- A change to a site file that reaches `develop` starts `publish-site.yml`. The job `plan` lists the files that would
+  change in its summary. The job `release` follows at the same time, in the environment `site-release`. There is no
+  approval step.
 - The workflow adds one commit to `site` that holds the site files only. The push starts `docs.yml`, which builds
   and deploys it. The application code, the build files, the workflows and `CHANGELOG.md` on `site` stay at the last release.
 - To publish the site files of the tip of `develop` at any time, run `gh workflow run publish-site.yml --ref develop`. You can also use
   the Actions page (*Publish site*, *Run workflow*, branch `develop`).
-- A final release still moves `site` to the tag. When `site` has commits from between releases, the release job adds a merge commit that
-  has the tree of the tag. A pre-release leaves `site` alone.
+- A final release continues to move `site` to the tag. When `site` has commits from between releases, the release job
+  adds a merge commit that has the tree of the tag. A pre-release leaves `site` alone.
 
 No application CI runs for a publish, and a pull request that changes only site files ran no build to get to `develop`
-([CI](ci.md#the-planner-and-documentation-only-changes)). Read the pages that changed (`mkdocs serve`, or the preview on the pull
-request) before the pull request is merged: once it is on `develop` it is published.
-[Publishing the site between releases](ci.md#publishing-the-site-between-releases) has the details and what to do when a publish is
-wrong.
+([CI](ci.md#the-planner-and-documentation-only-changes)). Read the pages that changed (`mkdocs serve`, or the preview on
+the pull request) before the pull request is merged: when it is on `develop` it is published. [Publishing the site
+between releases](ci.md#publishing-the-site-between-releases) has the details and what to do when a publish is
+incorrect.
 
 ## Setup
 
@@ -168,21 +171,22 @@ belong to this repository:
 | Secrets `DOCS_ROLE_ARN`, `DOCS_PREVIEW_ROLE_ARN`, `DOCS_BUCKET`, `DOCS_DISTRIBUTION_ID` | Settings, Secrets and variables, Actions, Secrets | The values the company site's deploy gives for this repository ([CI](ci.md#publishing)). Until they are set, `docs.yml` skips the deploy and the previews with a warning |
 
 The secrets are the organisation's `REPO_GPG_PRIVATE_KEY` and `REPO_GPG_PASSPHRASE` (the signing key) and
-`RELEASE_BOT_APP_ID` and `RELEASE_BOT_PRIVATE_KEY` (the bot that moves `main` and `site`). The shared
-publish job reads them, in the `release` environment. `publish-site.yml` reads the bot's two, in the
-environment `site-release`, to add a commit to `site`, and only on `develop`. Neither environment has a required reviewer
-([Repository settings](repository-settings.md#environments-and-secrets)).
+`RELEASE_BOT_APP_ID` and `RELEASE_BOT_PRIVATE_KEY` (the bot that moves `main` and `site`). The shared publish job reads
+them, in the `release` environment. `publish-site.yml` reads the bot's two, in the environment `site-release`, to add a
+commit to `site`, and only on `develop`. Neither environment has a required reviewer ([Repository
+settings](repository-settings.md#environments-and-secrets)).
 
 ### The signing key
 
 The key is the organisation's. Its fingerprint is `FD13 CB8C AC83 1664 8CD9 74D0 8149 254C 4189 4DBE`. The public
-key is [`signing-key.asc`](signing-key.asc), also attached to every release, and the organisation's `SECURITY.md`
+key is [`signing-key.asc`](signing-key.asc), also attached to each release, and the organisation's `SECURITY.md`
 and [this repository's](../SECURITY.md) publish the fingerprint. Rotation and revocation are the organisation's
 to run.
 
 When the key changes, replace `docs/signing-key.asc` and the fingerprint in `SECURITY.md`, [Verifying a
-release](verifying-releases.md) and here. Releases up to 0.1.0 were signed with an earlier, repository-specific
-key, `C6B4 AD93 067E B501 F450 5BCF 3FF3 6825 5329 8A53`. They carry `SHA256SUMS`, not `SHA512SUMS`.
+release](verifying-releases.md) and here. Releases a maximum of 0.1.0 were signed with an earlier,
+repository-specific key, `C6B4 AD93 067E B501 F450 5BCF 3FF3 6825 5329 8A53`. They contain `SHA256SUMS`,
+not `SHA512SUMS`.
 
 ### Windows signing
 
@@ -195,33 +199,34 @@ workflow signs the four programs in place before CPack packs them:
   `WIN_TESTSIGN_PFX_PASSWORD`). The package is `...-testsigned.zip`. Windows trusts it only on a machine
   that has installed the test CA ([the test-signing page of `icl-common-infra`](https://github.com/iainchesworthlabs/icl-common-infra/blob/develop/docs/test-signing.md)).
   This project keeps `test` for final releases too, until a production certificate exists.
-- `production`: not set up. The run fails until a signing service is chosen.
+- `production`: not set up. The run fails until a signing service is selected.
 
 ## What the workflow trusts, and what it does not
 
 - **Actions** are pinned to full commit SHAs at least a week old, with the version in a comment, and
   Dependabot moves them. No job uses `pull_request_target`.
-- **Qt** comes from `download.qt.io`, every archive checked against a SHA-256 pinned in this repository
+- **Qt** comes from `download.qt.io`, each archive checked against a SHA-256 pinned in this repository
   before it is unpacked. The Python package that unpacks it is hash-locked ([CI](ci.md)). The kit is
   Qt's own build: this project does not rebuild Qt.
-- **The SBOM** lists what the build reported, and never a guess. It has the first-party programs and libraries, and Qt
+- **The SBOM** lists what the build reported, and not a guess. It has the first-party programs and libraries, and Qt
   (by reference to the kit's own SPDX documents). It has the typefaces and the runtime files that Qt's deployment tool
   put in a package. It has the vcpkg packages of the tests (Catch2, which is in no package). It also has the compiler,
-  CMake and Ninja of each leg. Both documents are checked against their schemas with hash-locked validators, and the
-  SPDX document is checked to list every typeface in `libs/ui/fonts` (`tools/release/check_sbom_fonts.py`). The list
-  of libraries in `tools/release/make_sbom.py` is checked against the libraries the development package installs by a
-  test, `release.sbom_libraries` (`tools/release/check_sbom_libraries.py`).
+  CMake and Ninja of each leg. The two documents are checked against their schemas with hash-locked validators, and
+  the SPDX document is checked to list each typeface in `libs/ui/fonts` (`tools/release/check_sbom_fonts.py`). The
+  list of libraries in `tools/release/make_sbom.py` is checked against the libraries the development package installs
+  by a test, `release.sbom_libraries` (`tools/release/check_sbom_libraries.py`).
 - **The attestations and the signature are independent.** A compromised runner could produce a package
   and an honest-looking attestation of it. A compromised key could sign anything. Together they say the
   maintainer's key signed what the maintainer's workflow built.
-- **Not reproducible.** Two builds of the same commit differ in bytes (timestamps, the toolchain
-  images). The attestation says where a file came from, not that it can be rebuilt identically.
+- **Not reproducible.** Two builds of the same commit are different in bytes (timestamps, the
+  toolchain images). The attestation says where a file came from, not that it can be rebuilt
+  identically.
 
 ## When something fails
 
 | It says | Look at |
 | --- | --- |
-| *releases x, but ... is y* | `CMakeLists.txt` or `vcpkg.json` has another version. Change it in a pull request, or tag the version the project declares |
+| *releases x, but ... is y* | `CMakeLists.txt` or `vcpkg.json` has a different version. Change it in a pull request, or tag the version the project declares |
 | *has no release notes* | Assemble the changelog in a pull request (step 1) and tag the merge commit |
 | A `Release` leg is red where the Debug legs are green | An optimised-build-only problem (a warning like `-Wnull-dereference`, a test that depends on the debug runtime). Fix it on `develop` |
 | *Test the packages* fails | The program that did not stay up, and its messages. Usually a Qt file the deploy step did not copy |

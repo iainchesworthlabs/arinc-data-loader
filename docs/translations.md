@@ -7,19 +7,19 @@ text. The user's view is in [Languages and colour](user-guide/languages-and-colo
 ## What is there
 
 The loader, the generator and the mock target all have a language picker (the loader's is in Preferences, the other
-two's in the header, beside About) and offer the same eight languages: English (the source), French, Spanish, German,
-Yiddish, Hebrew, Simplified Chinese and Japanese. Each program keeps its own choice (QSettings, `language/code`) and
-applies it to the open window immediately. On a first start, the program uses the language of the system if it is one
-of these.
+two's in the header, adjacent to About) and offer the same eight languages: English (the source), French, Spanish,
+German, Yiddish, Hebrew, Simplified Chinese and Japanese. Each program keeps its own selection (QSettings,
+`language/code`) and applies it to the open window immediately. On a first start, the program uses the language of
+the system if it is one of these.
 
-Chinese is `zh_CN`, the name of its catalogue and of the saved choice. Release 0.1.0 saved `zh`, which still selects
-it. The catalogue is Simplified Chinese, so a system set to Traditional Chinese starts in English.
+Chinese is `zh_CN`, the name of its catalogue and of the saved selection. Release 0.1.0 saved `zh`, which continues
+to select it. The catalogue is Simplified Chinese, so a system set to Traditional Chinese starts in English.
 
 **The seven translations are machine-drafted first versions.** They were written for this project without a
 translator. No speaker of French, Spanish, German, Yiddish, Hebrew, Chinese or Japanese read them. Yiddish and Hebrew
-have no established avionics vocabulary, so they need a review the most. Every message has a translation (a test holds
-it to that), which is a smaller claim than that every translation is right. The terms to look at first are in [the
-notes for a reviewer](#for-a-reviewer).
+have no agreed avionics vocabulary, so a review of these two is the most important. Each message has a translation (a test
+holds it to that), which is a smaller claim than that each translation is right. The terms to look at first are in
+[the notes for a reviewer](#for-a-reviewer).
 
 ## How it is built
 
@@ -30,10 +30,10 @@ notes for a reviewer](#for-a-reviewer).
 | Generator | `apps/media_gen/qml`, `apps/media_gen/core` | `apps/media_gen/translations/adl_media_gen_<code>.ts` |
 | Mock target | `apps/mock_target/qml`, `apps/mock_target/core` (its model). The activity lines of the 615A engine are not translated | `apps/mock_target/translations/adl_mock_target_<code>.ts` |
 
-Each family has one file per language (`de es fr he ja yi zh_CN`) and an English file, `_en.ts`, which
-holds only the plural forms (see below). `cmake/AdlUi.cmake` (`adl_add_app_translations`,
-`adl_generate_ui_translations`) runs lupdate with `-no-obsolete`, compiles the files with lrelease
-and embeds the `.qm` under `:/i18n`. The shared interface's are embedded in each program by
+Each family has one file for each language (`de es fr he ja yi zh_CN`) and an English file, `_en.ts`,
+which holds only the plural forms (see below). `cmake/AdlUi.cmake` (`adl_add_app_translations`,
+`adl_generate_ui_translations`) runs lupdate with `-no-obsolete`, compiles the files with lrelease and
+embeds the `.qm` under `:/i18n`. The shared interface's are embedded in each program by
 `adl_add_ui_support`. `adl::ui::LanguageManager` (`libs/ui/language_manager.cpp`, shared by the three
 programs) installs Qt's own catalogue, the shared one and the program's for the language, sets the
 application's layout direction and typeface, and calls `QQmlEngine::retranslate()`.
@@ -45,20 +45,20 @@ A count is a plural message: `qsTr("%n load(s)", "", n)` in QML,
 language has the forms that Qt's rules give it. French, Spanish, German, Hebrew and Yiddish have
 two.
 
-Chinese and Japanese have one. English has no catalogue for ordinary strings but needs one for
-these, because the source holds only the "(s)" form: `_en.ts` is lupdate's output through
+Chinese and Japanese have one. English has no catalogue for ordinary strings but must have one
+for these, because the source holds only the "(s)" form: `_en.ts` is lupdate's output through
 `lconvert -pluralonly`, installed like the others.
 
-A sentence can carry only one `%n`. "Checked media set %1: 2 loads, 3 files" is therefore a sentence
-with two arguments, each of which is a plural phrase of its own.
+A sentence can carry only one `%n`. "Checked media set %1: 2 loads, 3 files" is thus a sentence with
+two arguments, each of which is a plural phrase of its own.
 
 ### Text the engine says
 
 The engine and the models make their text on the engine's thread, and the window shows it for some time. A `QString`
 made with `tr()` at that moment stays in the language of that moment. `adl::ui::Message`
 (`libs/ui/include/adl/ui/message.hpp`) keeps the untranslated source, the count and the arguments, and translates them
-at each read. These are Messages: the log lines, the end of a job (`outcome`, `detail`, `hint`), the failure on show,
-the detail of the check, the status of the loads and the result of the generator.
+at each read. These are Messages: the log lines, the end of a job (`outcome`, `detail`, `hint`) and the failure on
+show. The detail of the check, the status of the loads and the result of the generator are also Messages.
 
 `retranslate()` on the models makes the window read them again. Each `main()` connects it to
 `LanguageManager::currentLanguageChanged`. `adl::app::Wording` gives words to the 615A library's enumerations
@@ -83,12 +83,12 @@ These are **not** translated, and stay English in each language:
    `n == 1 ? a : b`. Then there are two plain messages, and neither follows the plural forms of
    the language. The headline of the Upload view is one such message,
    `qsTr("Upload %n load(s) to %1", "", n)`.
-2. `cmake --build <dir> --target update_translations` extracts every catalogue. A new or reworded
+2. `cmake --build <dir> --target update_translations` extracts each catalogue. A new or reworded
    string arrives `unfinished`.
 3. Give it its translation in the seven languages (and its two forms in `_en.ts` if it is plural),
-   and take `unfinished` off. `tests/unit/translations_test.cpp` fails until every message is
-   finished and well-formed. The `translations.current.*` tests fail when a catalogue no longer
-   matches the sources (lupdate is run over a copy and compared, ignoring `<location>` lines).
+   and take `unfinished` off. `tests/unit/translations_test.cpp` fails until each message is
+   completed and well-formed. The `translations.current.*` tests fail when a catalogue no longer
+   agrees with the sources (lupdate is run over a copy and compared, ignoring `<location>` lines).
 4. Commit the `.ts` files.
 
 To add a language:
@@ -125,23 +125,23 @@ with no code of ours.
 What does not mirror by itself is a position written as an `x`, a `leftPadding`/`rightPadding` or
 an indicator placed from `control.width`. Those are written from the start or end edge:
 `TaskProgress` fills its bar from the start. Its width follows `position`, not `visualPosition`,
-which a mirrored bar already turns round.
+which a mirrored bar turns round.
 
-The others are the note of `AppCheckBox`, the chevron and padding of `AppComboBox`, the steppers
-and padding of `AppSpinBox`, and the unit and padding of `AppTextField`. `SegmentedControl` swaps
-Left and Right with `mirrored`, so the arrow that goes to the neighbour on the right still does.
-When you add a control, place things with anchors or layouts, or test `control.mirrored` (or
-`LayoutMirroring.enabled` on a plain item) for the one `x` you cannot avoid.
+The others are the note of `AppCheckBox`, and the chevron and padding of `AppComboBox`. They are
+also the steppers and padding of `AppSpinBox`, and the unit and padding of `AppTextField`.
+`SegmentedControl` interchanges Left and Right with `mirrored`, so the arrow that goes to the
+neighbour on the right still does. When you add a control, place things with anchors or layouts,
+or test `control.mirrored` (or `LayoutMirroring.enabled` on a plain item) for the one `x` you
+cannot prevent.
 
 `tests/ui/qml/tst_right_to_left.qml` changes the language through the real manager and checks the
 real `Main.qml`. The rail is on the right, and the actions of the header and the segments change
 sides. The box of a check box is on the right of its label, and the detail line has its indent on
 the right. The steppers of a spin box are on the left.
 
-A progress bar fills from the right (10 % is 10 %, not 90 %). The window comes back when you choose
+A progress bar fills from the right (10 % is 10 %, not 90 %). The window comes back when you select
 English. The generator's and the mock target's window tests check that their header (the picker in
-it) mirrors. `app.qml` checks that Qt's own locale data calls exactly Hebrew and Yiddish right to
-left.
+it) mirrors. `app.qml` checks that Qt's own locale data calls Hebrew and Yiddish right to left.
 
 ![The loader in Hebrew](images/app-workbench-hebrew.png)
 
@@ -165,10 +165,10 @@ Archivo has no Hebrew letters and no Chinese or Japanese characters.
   licence and copyright are in `libs/ui/fonts/NotoSansHebrew-OFL.txt`, and in About > Licences
   (`notices/fragments/fonts.txt`).
 - **Chinese and Japanese** are drawn in the system's own CJK fonts (Archivo stays for the Latin
-  letters). No CJK face is bundled: one is several megabytes per script and the desktops the
+  letters). No CJK face is bundled: one is some megabytes for each script and the desktops the
   programs run on ship them. A system without a CJK font (a minimal Linux install or container)
   shows empty boxes for those two languages. Install a font such as Noto Sans CJK. On a real Windows
-  desktop, the fallback fonts of the system draw both. A line can mix glyph weights where the
+  desktop, the fallback fonts of the system draw the two. A line can mix glyph weights where the
   fallback changes font. The pictures below are in the light scheme, and there is no dark picture of
   either. **The offscreen window tests cannot draw them**: Qt's offscreen platform has no fallback
   fonts on Windows, so a picture made there shows boxes for Chinese and Japanese. The tests check
@@ -180,15 +180,14 @@ Archivo has no Hebrew letters and no Chinese or Japanese characters.
 
 ## For a reviewer
 
-The terms chosen for each language are listed in
-[the translation glossaries](translation-glossaries.md), by language. The domain words (load, media
-set, target, upload, download, abort, check value) are what a speaker will recognise or not, so read
-them first.
+The terms selected for each language are listed in [the translation
+glossaries](translation-glossaries.md), by language. The domain words (load, media set, target,
+upload, download, abort, check value) are what a speaker will recognise or not, so read them first.
 
-The words of the Pro tools (the list, the three buttons, the run dialog and the sentences that say how a tool's call ended,
-`ProTools*.qml` and `apps/app/core/src/companion_model.cpp`) are machine drafts like the rest, and none was reviewed. Read the
-sentences that name an exit code or the licence first: they are the ones a person acts on. A tool's own sentence stays English,
-quoted, and is not in a catalogue.
+The words of the Pro tools (the list, the three buttons, the run dialog and the sentences that say how a tool's call
+ended, `ProTools*.qml` and `apps/app/core/src/companion_model.cpp`) are machine drafts like the others, and none was
+reviewed. Read the sentences that name an exit code or the licence first: they are the ones a person acts on. A tool's
+own sentence stays English, quoted, and is not in a catalogue.
 
 Read these next: the small status chips (SET, FOUND, SELECTED, ...), the fault-injection labels of
 the mock target and the sentences with more than one count. The chips are single words, and their

@@ -11,40 +11,40 @@ in the settings pages, so the files are the record.
 | --- | --- |
 | `.github/rulesets/*.json` | The six rulesets below |
 | `.github/labels.json` | The label set |
-| `.github/repo-settings.json` | This repository's description, homepage and topics. All other settings come from the defaults of the script. Squash merge is the only method, auto-merge is on, and a merge deletes the branch. The workflow token is read-only, and SHA pinning is required. Secret scanning with push protection, Dependabot security updates and private vulnerability reporting are on. Actions builds Pages. The script's `environments` step is not used here ([Environments and secrets](#environments-and-secrets)) |
+| `.github/repo-settings.json` | This repository's description, homepage and topics. All other settings come from the defaults of the script. Squash merge is the only method, auto-merge is on, and a merge deletes the branch. The workflow token is read-only, and SHA pinning is necessary. Secret scanning with push protection, Dependabot security updates and private vulnerability reporting are on. Actions builds Pages. The script's `environments` step is not used here ([Environments and secrets](#environments-and-secrets)) |
 
 ## The branch model
 
-`develop` is the trunk and the default branch. Every change reaches it by pull request through the
-merge queue. `main` holds published releases: the release workflow moves it to the tagged commit with
-the release bot, so `main` is always an ancestor of `develop`. Nobody opens a pull request into `main`.
+`develop` is the trunk and the default branch. Each change reaches it by pull request through the merge
+queue. `main` holds published releases: the release workflow moves it to the tagged commit with the
+release bot, so `main` is always an ancestor of `develop`. Nobody opens a pull request into `main`.
 
 `site` is the third long-lived branch. It holds the source that the documentation site is built from. The release bot
-moves it: to the tag when a final release is made, and with one commit of site files when `publish-site.yml` publishes
-between releases ([Publishing](ci.md#publishing)). Between releases it can have commits that `develop` does not have.
-Nobody opens a pull request into it.
+moves it to the tag of each final release. The bot also moves it with one commit of site files when `publish-site.yml`
+publishes between releases ([Publishing](ci.md#publishing)). Between releases it can have commits that `develop` does
+not have. Nobody opens a pull request into it.
 
 ## The rulesets
 
 | Ruleset | Does |
 | --- | --- |
 | `develop-protection` | No deletion, no force push, linear history, a pull request that is squash-merged with its conversations resolved, and the required checks below. No bypass |
-| `merge-queue-develop` | Merge queue: squash, `ALLGREEN`, up to 4 builds at once |
+| `merge-queue-develop` | Merge queue: squash, `ALLGREEN`, a maximum of 4 builds at the same time |
 | `main-release-only` | Only the release bot can move `main`. No deletion, no force push |
-| `site-publish-only` | Only the release bot can create or move `site`. No deletion, no force push. The company site's deploy role trusts a push to this branch, so it is the one branch that can publish the documentation |
-| `tags` | A `v*` tag cannot be moved or deleted. It is created by the maintainer or the release bot |
-| `branch-names` | A branch may be created only as `develop`, `main`, `site`, `feature/*`, `bugfix/*`, `docs/*`, `chore/*`, `agent/*`, `release/*`, `dependabot/*` or the queue's `gh-readonly-queue/*` |
+| `site-publish-only` | Only the release bot can make or move `site`. No deletion, no force push. The company site's deploy role trusts a push to this branch, so it is the one branch that can publish the documentation |
+| `tags` | A `v*` tag cannot be moved or deleted. It is made by the maintainer or the release bot |
+| `branch-names` | A branch can be made only as `develop`, `main`, `site`, `feature/*`, `bugfix/*`, `docs/*`, `chore/*`, `agent/*`, `release/*`, `dependabot/*` or the queue's `gh-readonly-queue/*` |
 
-The required checks are `CI Status` and `Scan dependency diff`, both defined in `ci.yml`. A check from a
-called workflow is reported as `<caller job> / <called job>`, so the aggregator job `CI Status` is what the
-ruleset names. It fails when any job the plan asked for failed, was cancelled or was skipped
-([CI](ci.md#required-checks)). Every workflow that produces a required check also triggers on
+The required checks are `CI Status` and `Scan dependency diff`, the two defined in `ci.yml`. A check from
+a called workflow is reported as `<caller job> / <called job>`, so the aggregator job `CI Status` is what
+the ruleset names. It fails when any job the plan requested failed, was cancelled or was skipped
+([CI](ci.md#required-checks)). Each workflow that produces a required check also triggers on
 `merge_group`, because the queue evaluates the checks on its own temporary ref.
 
 ## Applying the settings
 
-Run from a checkout of this repository, with `icl-common-infra` next to it and a token with
-administration rights for the repository (`gh auth login` is enough):
+Run from a checkout of this repository, with `icl-common-infra` adjacent to it and a token
+with administration rights for the repository (`gh auth login` is sufficient):
 
 ```sh
 export OWNER_USER=iainchesworth RELEASE_BOT_APP_ID=<numeric id of the release app>
@@ -57,7 +57,7 @@ It is idempotent. `--only` limits it to some of
 `settings,actions,security,pages,environments,labels, rulesets,variables`. `environments` is left out because it would
 add a required reviewer ([Environments and secrets](#environments-and-secrets)).
 
-The script creates and updates. It does not delete. A ruleset that is no longer in the files, such as the old
+The script makes and updates. It does not delete. A ruleset that is no longer in the files, such as the old
 `main-protection`, is removed in **Settings, Rules**. Check afterwards with
 `gh api repos/iainchesworthlabs/arinc-data-loader/rulesets`.
 
@@ -69,8 +69,8 @@ The script creates and updates. It does not delete. A ruleset that is no longer 
 | `github-pages` | nothing | jobs on `main` only (`Publish the site` in `docs.yml`) | nothing |
 | `site-release` | nothing. The release bot's two secrets are organisation secrets | the job `release` of `publish-site.yml`, which runs for `develop` only | nothing ([CI](ci.md#publishing-the-site-between-releases)) |
 
-No deployment waits for an approval: the owner decided that neither a release nor a publish of the site needs one. The
-pull request into `develop` is the review of a page. The push of a `v*` tag is the decision to release. The `tags`
+No deployment waits for an approval: the owner decided that an approval is not necessary for a release or for a publish of the site.
+The pull request into `develop` is the review of a page. The push of a `v*` tag is the decision to release. The `tags`
 ruleset permits it to the maintainer and the release bot only. The `environments` step of `apply.sh` adds the
 maintainer as the required reviewer of `release`, so leave it out here: pass `--only` with the other steps. If it is
 run by mistake, remove the reviewer again in **Settings, Environments, release**.
@@ -82,13 +82,13 @@ queue.
 ## Dependabot pull requests
 
 Dependabot opens its pull requests against `develop` from `dependabot/*` branches. They go through the
-same required checks and the same queue as any other pull request. Nothing is bypassed. Minor and patch
-updates of the Actions and the CI tooling are queued by `dependabot-auto-merge.yml` once the checks
-pass. A major update, and every vcpkg baseline update, waits for a person.
+same required checks and the same queue as a different pull request. Nothing is bypassed. Minor and
+patch updates of the Actions and the CI tooling are queued by `dependabot-auto-merge.yml` when the
+checks pass. A major update, and each vcpkg baseline update, waits for a person.
 
 ## Other scanners
 
-`scorecard.yml` publishes a score from `develop`, the default branch. It is not a check. CodeQL results appear under
-**Security, Code scanning**. CodeQL runs nightly, with clang-tidy, MSVC Code Analysis, a Clang ASan/UBSan
-build and the optional SonarQube scan ([Nightly static and dynamic analysis](static-analysis.md)). None of
-them is a required check, so none of them carries `merge_group`.
+`scorecard.yml` publishes a score from `develop`, the default branch. It is not a check. CodeQL results come into
+view under **Security, Code scanning**. CodeQL runs nightly, with clang-tidy, MSVC Code Analysis, a Clang ASan/UBSan
+build and the optional SonarQube scan ([Nightly static and dynamic analysis](static-analysis.md)). None of them is a
+required check, so none of them contains `merge_group`.

@@ -13,8 +13,8 @@ cmake --build --preset windows-msvc-release
 pwsh tools/docs/capture_screenshots.ps1 -WorkDir 'C:\demo'
 ```
 
-The scratch folder shows in the pictures (the media set's path appears in the footer and the rail),
-so use a short one such as `C:\demo`. The pictures now in `docs/images` come from a folder with a
+The scratch folder shows in the pictures (the media set's path is in the footer and the rail), so
+use a short one such as `C:\demo`. The pictures now in `docs/images` come from a folder with a
 longer name. That name shows in the footer and the rail of the loader's pictures. They also come
 from before the footer of the generator and the mock target got the same state mark as the loader's.
 Thus their footers show the older mark, a 6 px round dot, and not a play mark or a dot.
@@ -26,18 +26,20 @@ What it does:
 1. Writes some sample files (fixed content) and starts `adl_media_gen`. It fills in the form
    and adds the files through the system's file dialog. Then it generates a media set and
    takes its pictures.
-2. Starts `adl_mock_target` with a storage folder, then `adl_app`. It does the whole demonstration
-   of the [user's guide](user-guide/demonstration.md): first run, preferences, FIND, the choice
-   and the check of the set, Information, Upload, both Downloads and the dialogs.
-3. Runs the failures: a refused upload, a target that is not there, and each fault that the mock
-   target can inject. It also closes the window during an operation on a silent target.
+2. Starts `adl_mock_target` with a storage folder, then `adl_app`. It does the full demonstration
+   of the [user's guide](user-guide/demonstration.md). This is the first run, preferences, FIND,
+   the selection and the check of the set, Information, Upload, the two Downloads and the dialogs.
+3. Runs the failures. These are a refused upload, a target that is not there, and each fault
+   that the mock target can inject. It also closes the window during an operation on a silent
+   target.
 4. Opens a broken copy of the set and the sample set with a warning. It opens the loader in Hebrew (the window mirrors), in Japanese and in Chinese (the system's fonts). It opens the generator and the mock target in Hebrew.
-5. Does it twice, in the light colours and in the dark. Only the pictures marked for it in the script
-   are taken in the dark (there is no dark picture of the Hebrew, Japanese and Chinese windows).
+5. Does it two times, in the light colours and in the dark. Only the pictures marked for it in the
+   script are taken in the dark (there is no dark picture of the Hebrew, Japanese and Chinese
+   windows).
 
-The pictures are the **client area of the window** (`PrintWindow`), so they carry no title bar and
-no other program. The windows are 1280 by 900 pixels. The generator is 1280 by 1200 and the mock
-target 1280 by 1320 so that their whole rail is visible. File names are stable
+The pictures are the **client area of the window** (`PrintWindow`), so they contain no title bar
+and no other program. The windows are 1280 by 900 pixels. The generator is 1280 by 1200 and the
+mock target 1280 by 1320 so that their full rail is visible. File names are stable
 (`app-upload-complete.png`, `gen-ready.png`, `mock-faults.png`). The dark ones end in `-dark`.
 
 ## How the windows are driven
@@ -54,10 +56,10 @@ script refuses to type into anything else.
 Things to know:
 
 - **Use a Release build.** The Debug presets run under AddressSanitizer, which makes the system file
-  dialogs fail, so the script never gets past "Choose...".
+  dialogs fail, so the script does not get past "Choose...".
 - **Settings are saved and put back.** The programs keep their settings in the registry under
-  `HKEY_CURRENT_USER\Software\iainchesworthlabs`. The script exports them, empties them so that every
-  run starts at the first launch, and restores them at the end, even when it fails. Your clipboard
+  `HKEY_CURRENT_USER\Software\iainchesworthlabs`. The script exports them, empties them so that each
+  run starts at the first launch, and restores them at the end, also when it fails. Your clipboard
   text is restored too.
 - **Light and dark.** The programs follow the desktop. The light pictures start them with
   `QT_QPA_PLATFORM=windows:darkmode=0`. The dark ones need the desktop itself to be in dark mode
@@ -66,14 +68,15 @@ Things to know:
 - **One pixel per pixel.** `QT_ENABLE_HIGHDPI_SCALING=0` and `QT_FONT_DPI=96` are set, so the
   pictures do not depend on the display's scaling.
 - **A window of another program coming to the front** while a dialog opens can lose the keys. The
-  script retries the file dialogs a few times and otherwise stops with a picture of where it was
-  (`<work folder>/failure.png`). A firewall prompt for a program that opens a port has to be
+  script retries the file dialogs some times and otherwise stops with a picture of where it was
+  (`<work folder>/failure.png`). A firewall prompt for a program that opens a port must be
   answered by you first, and the script cannot do it.
-- **Parts.** `-Only generator`, `demo`, `faults`, `sets` or `language` (several with commas:
-  `-Only 'faults,sets'`) run a part (the later ones reuse the media set the generator made). The
-  default is all five. The script's own help describes each part (`Get-Help` with the script's
-  path and `-Parameter Only`). `-Scheme light` or `dark` runs one colour scheme. `-OutDir` and
-  `-WorkDir` move the output and the scratch folder (default `build/docs-screenshots`).
+- **Parts.** `-Only generator`, `demo`, `faults`, `sets` or `language` (some with commas:
+  `-Only 'faults,sets'`) run a part (the subsequent ones reuse the media set the generator
+  made). The default is all five. The script's own help describes each part (`Get-Help` with the
+  script's path and `-Parameter Only`). `-Scheme light` or `dark` runs one colour scheme.
+  `-OutDir` and `-WorkDir` move the output and the scratch folder (default
+  `build/docs-screenshots`).
 - **Programs.** `-BuildDir` is the directory that holds `adl_app.exe`, `adl_media_gen.exe`,
   `adl_mock_target.exe` and `adl_write_payloads.exe`. The default is
   `build/windows-msvc-release/bin`, which is where the Release preset puts them. The script stops
