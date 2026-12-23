@@ -1,54 +1,58 @@
 # The application
 
-`apps/app` is the Qt 6.12 application: a window over the libraries, and nothing else. It holds no protocol
-logic and no file format. Everything it knows about ARINC 615A and 665 it asks of `adl::arinc615a`,
-`adl::arinc615a_runner`, `adl::arinc665` and `adl::media_tree`, and everything it knows about the system
-it asks of `adl::platform`. Qt is used here and nowhere else.
+`apps/app` is the Qt 6.12 application: a window over the libraries, and nothing else. It holds no protocol logic and
+no file format. For ARINC 615A and 665, it uses `adl::arinc615a`, `adl::arinc615a_runner`, `adl::arinc665` and
+`adl::media_tree`. For the operating system, it uses `adl::platform`. Qt is used here and nowhere else.
 
 FIND, the Information, Upload and Download operations are built. What the window does today:
 
 | What | How |
 | --- | --- |
-| Choose a media set | A directory with one directory per member (what `adl::media_tree` writes and `adl_write_payloads` makes). It is read with `read_media_set_tree` and `read_media_set`, and shown: the part number, the number of members, each load with its header file and the number of its data and support files, and every finding (where the set differs from what the standard says it should be). Each load has a check box; the ticked loads are what an Upload sends. |
-| Check a media set | The validation gate: reading the set **is** checking it (the read verifies every file and its check values), so a set that reads is structurally valid and may be uploaded; a set that does not read is refused with the named reason, and Upload stays disabled. The check runs when the set is chosen (a preference can turn that off) and again on demand, rebuilding the index, so files changed on disk after the first read are caught. Findings are deviations from the standard's recommendations: they are listed as warnings and do not block an upload. |
-| Media set properties | A dialog with the set's identity (part number, members, batches), its loads, every file of `FILES.LUM` (name, member, pathname, CRC) and the findings. |
-| Find targets | FIND (Attachment 3): broadcast, three seconds. The targets that answered are listed; choosing one fills in its address and its `<THW_ID_POS>`. Target properties shows the answer's fields (hardware identifier, type name, position, literal name, manufacturer code). |
+| Choose a media set | A directory with one directory for each member (what `adl::media_tree` writes and `adl_write_payloads` makes). The loader reads it with `read_media_set_tree` and `read_media_set`. The window shows the part number, the number of members and each load. For each load, it shows the header file and the number of data and support files. It also shows each finding, which is a place where the set is different from what the standard says. Each load has a check box. An Upload sends the ticked loads. |
+| Check a media set | The validation gate: to read the set **is** to check it, because the read verifies each file and its check values. If a set reads, its structure is valid and you can upload it. If a set does not read, the loader refuses it with the reason, and Upload stays disabled. The check runs when you select the set (a preference can turn this off) and again when you request it. It makes the index again, so it finds files that changed on disk after the first read. Findings are deviations from the standard's recommendations: they are listed as warnings and do not block an upload. |
+| Media set properties | A dialog with the set's identity (part number, members, batches), its loads, each file of `FILES.LUM` (name, member, pathname, CRC) and the findings. |
+| Find targets | FIND (Attachment 3): broadcast, three seconds. The window lists the targets that answered. Your selection fills in the address and the `<THW_ID_POS>`. Target properties shows the answer's fields (hardware identifier, type name, position, literal name, manufacturer code). |
 | Name a target by hand | An IPv4 address and a `<THW_ID_POS>` can be typed, for a target that does not answer FIND (or over AFDX, which has no broadcast). |
 | Read information | The Information operation (5.4.2): the target's status files and its list of hardware and parts, with an abort button. |
-| Upload | The Upload operation (5.4.3): the ticked loads of the media set are loaded to the target. The target reads their header, data and support files from the media set on disk; the window shows how far the target's list has got and, beside each ticked load, its own percentage and status (and why, for one the target gave up on), from the upload status files. With the abort button. See [what the Upload operation needs](#what-the-upload-operation-needs-from-the-application). |
-| Download | The Download operation (5.4.4), in both modes. Media defined: the operator names the files the target is to send. Operator defined: the target's list of files is shown to be ticked, the choice goes back through the engine's deferred-selection route, and "Choose none" cancels the operation the way the standard says. The files land in a fresh `DNLD_DATA_<THW_ID_POS>_<number>` directory under the download directory (Preferences): the number is the lowest free one. A download that receives no file (the target denies it or never answers, the operator cancels or aborts, the loader cannot run) leaves no directory behind; one that received anything keeps it. Each file's row carries its own status and progress; the abort button covers downloads. See [what the Download operation needs](#what-the-download-operation-needs-from-the-application). |
-| Preferences | Persistent settings, in a two-column modal page from the header's Preferences button: the last media set directory (restored quietly at start-up), a default target address and `<THW_ID_POS>` (prefilled), the loader's control port (anything but 59 is sent to the target as the `port` option, which is what lets the loader and a target share one machine), the download directory, whether FIND runs by itself before an operation with no chosen target (one answer is taken automatically; none or several leaves the choice to the operator), whether a chosen media set is checked at once, the activity log's capacity, and the language. The dialog edits a working copy: Save writes it, Cancel and Esc leave the stored values as they were. |
-| About | The `ADL` mark, what the window is for, and the build provenance: version, git describe, full commit, branch, build target, Qt version and a dirty-tree marker, generated at configure time; the licence and repository link. |
-| The window's look | The shared design system in `libs/ui` (taken from ICL Forge, a separate application whose code is not in this repository): `Theme.qml` is the single source of truth for colour (Signal light and dark), type, spacing and geometry; the shared controls (`AppButton`, `AppCheckBox`, `AppTextField`, `AppComboBox`, `AppSpinBox`, `SegmentedControl`, `FocusRing`), the header and footer, the chips, the log and the dialogs draw from it. The three applications compile the same source; see [the design system](design-system.md). |
-| The first launch | A first-run statement before the workbench: what the window is for, one primary that opens the workbench, an optional route to choose a media set, and the defaults folded away. Passing it once is stored (its fields are the preferences), so every later launch goes straight to the workbench. |
-| The language | All text goes through `qsTr`/`tr`, and the loader, the generator and the mock target offer the same eight languages (English, the source; French, Spanish, German, Yiddish, Hebrew, Simplified Chinese and Japanese) through one shared `adl::ui::LanguageManager` and its picker (the loader's is in Preferences). It installs the catalogues for the persisted language (the system locale, then English, on a first run), sets the layout direction and the typeface, and retranslates the running window, **including what the engine said earlier**: results, failures, log lines and the checks' details are `Message`s translated when they are read. Hebrew and Yiddish **mirror the whole window** (`LayoutMirroring` on the window root) and are set in the bundled Noto Sans Hebrew. Counts are real plurals (`%n`, with numerus forms). **Every message has a translation in every language, and all seven are machine-drafted first versions that no speaker has reviewed.** Not translated: the findings of the ARINC 665 library and the names of its errors, platform error codes, whatever the target sends, and the mock target's 615A engine log. [Translations](translations.md) has the details. |
-| The target that was used | The address and `<THW_ID_POS>` an operation last started against are stored, and put back into the window at start-up, so a session starts where the last one left off. The Preferences defaults fill the fields on a first run, and again whenever the operator clears one. |
-| The activity log | What the target said (its answer, each status file) and the engine's notices (a lost or repeated status file, a refused request, a checksum that did not match, a WAIT), with the time, oldest first. |
-| The outcome | How the operation ended (the engine's `OutcomeCode`), and for an abort whether the target confirmed that it had stopped. Failures also open a dialog once, with the outcome, the detail and, where the application knows one, a hint (a host that could not start, an address that is not an address, a media set that could not be read, an abort the target did not confirm); a status bar carries the current state, the target and the media set. |
+| Upload | The Upload operation (5.4.3): the ticked loads of the media set are loaded to the target. The target reads the header, data and support files from the media set on disk. The window shows the progress of the target's list. Adjacent to each ticked load, it shows the percentage and the status of that load, from the upload status files. If the target stopped a load, the window shows the reason. With the abort button. See [what the Upload operation needs](#what-the-upload-operation-needs-from-the-application). |
+| Download | The Download operation (5.4.4), in the two modes. Media defined: the operator names the files the target is to send. Operator defined: the window shows the target's list of files, and you tick the files that you want. The selection goes back through the engine's deferred-selection route. "Choose none" cancels the operation as the standard tells you. The files land in a fresh `DNLD_DATA_<THW_ID_POS>_<number>` directory under the download directory (Preferences): the number is the lowest free one. A download that receives no file leaves no directory. This occurs when the target denies it or never answers, the operator cancels or aborts, or the loader cannot run. A download that received anything keeps its directory. The row of each file has its own status and progress. The abort button also works for downloads. See [what the Download operation needs](#what-the-download-operation-needs-from-the-application). |
+| Preferences | Persistent settings, in a two-column modal page from the Preferences button of the header. They are: the last media set directory (which the loader restores at start-up), a default target address and `<THW_ID_POS>`, and the control port of the loader. If the port is not 59, the loader sends it to the target as the `port` option. Thus the loader and a target can share one computer. Other settings are the download directory, the capacity of the activity log and the language. Two more preferences set if FIND runs automatically before an operation with no target, and if the loader checks a media set when you select it. FIND uses one answer automatically. If there is no answer, or more than one, the operator makes the selection. The dialog edits a working copy: Save writes it, Cancel and Esc leave the stored values as they were. |
+| About | The `ADL` mark, the purpose of the window, and the licence and repository link. It also has the build provenance, which the configure step makes: version, git describe, full commit, branch, build target, Qt version and a dirty-tree marker. |
+| The window's look | The shared design system in `libs/ui` (taken from ICL Forge, a separate application whose code is not in this repository): `Theme.qml` is the only source for colour (Signal light and dark), type, spacing and geometry. The shared controls use it (`AppButton`, `AppCheckBox`, `AppTextField`, `AppComboBox`, `AppSpinBox`, `SegmentedControl`, `FocusRing`). The header and footer, the chips, the log and the dialogs use it also. The three applications compile the same source ([the design system](design-system.md)). |
+| The first launch | A first-run page before the workbench. It has the purpose of the window, one primary button that opens the workbench and an optional button to select a media set. The defaults are in a closed section. Passing it one time is stored (its fields are the preferences), so each subsequent launch goes straight to the workbench. |
+| The language | All text goes through `qsTr`/`tr`. The three programs offer the same eight languages: English (the source), French, Spanish, German, Yiddish, Hebrew, Simplified Chinese and Japanese. They share one `adl::ui::LanguageManager` and its picker, which the loader has in Preferences. It installs the catalogues for the saved language. On a first run, it uses the language of the system, then English. It sets the layout direction and the typeface, and translates the open window again, **which includes what the engine said before**. Results, failures, log lines and the details of the checks are `Message`s, and the window translates them when it reads them. Hebrew and Yiddish **mirror the whole window** (`LayoutMirroring` on the window root) and are set in the bundled Noto Sans Hebrew. Counts are real plurals (`%n`, with numerus forms). **Each message has a translation in each language. All seven translations are machine-drafted first versions, and no speaker reviewed them.** These are not translated: the findings of the ARINC 665 library, the names of its errors, and platform error codes. The text that the target sends and the engine log of the mock target are also not translated. [Translations](translations.md) has the details. |
+| The target that was used | The loader keeps the address and the `<THW_ID_POS>` of the last operation. At start-up, it puts them back into the window. The Preferences defaults fill the fields on a first run, and again when the operator clears one. |
+| The activity log | What the target said (its answer, each status file) and the engine's notices (a lost or repeated status file, a refused request, a checksum that did not agree, a WAIT), with the time, oldest first. |
+| The outcome | The end of the operation (the engine's `OutcomeCode`). For an abort, it also shows if the target confirmed the stop. A failure also opens a dialog one time, with the outcome and the detail. If the application knows a hint, the dialog shows it. Examples are a bad address, a media set that does not read, or an abort that the target did not confirm. A status bar has the current state, the target and the media set. |
 
 ## The window
 
-The window is one of three instruments on a shared design system (`libs/ui`, described in
-[the design system](design-system.md)). The workbench is a fixed context rail beside a work area:
+The window is one of three instruments on a shared design system (`libs/ui`, given in [the design
+system](design-system.md)). The workbench is a fixed context rail adjacent to a work area:
 
 - **The rail** is target (01) then media set (02). The target fields and the FIND results are
-  always above the set, and the loads and their check boxes live inside the media set block. The
-  rail scrolls itself; it is not where the action is.
+  always above the set, and the loads and their check boxes live in the media set block. The
+  rail scrolls by itself, and the action is not in it.
 - **The work area** has a fixed `Upload` / `Download` switch. `Upload` shows the plan, the three
   preflight checks (target, set, loads), the payload table of the ticked loads and the receipt of
   the last transfer. `Download` shows the mode and its consequence, the file list and the
   destination directory. The activity log and the target's configuration share a collapsible dock
   below it.
-- **The action bar** is fixed at the bottom: the current state and progress on the left, then
-  `Read information`, the one primary (`Upload` or `Download`) and `Abort` while a job runs.
-- **The header** carries the `ADL` mark, the product and its scope, a readiness chip, Preferences
-  and About. The footer carries the state, the target, the media set and the version.
+- **The action bar** stays at the bottom. The current state and the progress are on the left.
+  Then come `Read information`, the one primary button (`Upload` or `Download`) and, during a
+  job, `Abort`.
+- **The header** contains the `ADL` mark, the product and its scope, a readiness chip,
+  Preferences and About. The footer contains the state, the target, the media set and the
+  version.
 
-A media set is read and checked when it is chosen (`Re-check` does it again); a set that reads is
-valid, and its findings are warnings shown once under the set. The preflight repeats the target,
-the set and the ticked count immediately above the action, and the payload table names each load
-that will be sent. Closing during a job asks whether to keep working or stop and close; the second
-choice asks the target to abort and waits for it.
+The loader reads and checks a media set when you select it, and `Re-check` does it again. If a set
+reads, it is valid. The window shows its findings as warnings, one time, below the set.
+Immediately above the action, the preflight shows the target, the set and the number of ticked
+loads again.
+
+The payload table names each load that the loader will send. If you close the window during a job,
+it asks if you want to continue or to stop and close. The second selection asks the target to
+abort and waits for it.
 
 ## Layout
 
@@ -85,19 +89,19 @@ libs/ui/               the shared design system: Theme, the controls, the header
                       geometry helper
 ```
 
-`core` has no QML and no GUI, so it is tested headless. The QML is a view: it binds to `LoaderModel`'s
-properties and the six models (`targets`, `events`, `configuration`, `loads`, `files` and
-`downloads`) and calls its functions. The window gets the model as a required initial property
-(`app`), so there is no global and no singleton. The only context properties are the language manager
-(`languageManager`), the licence model (`licence`), the Pro tools (`companions`), the About text (`appVersionDetails`)
-and the licence notices (`appLicenceNotices`), because they belong to the process rather than to the loader. The QML is a static library of its
-own (`adl_app_qml`), linked whole into the application and into the window's test, so the test loads the
-same compiled module the application does.
+`core` has no QML and no GUI, so it is tested headless. The QML is a view: it binds to `LoaderModel`'s properties and
+the six models (`targets`, `events`, `configuration`, `loads`, `files` and `downloads`) and calls its functions. The
+window gets the model as a necessary initial property (`app`), so there is no global and no singleton.
+
+The only context properties are the language manager (`languageManager`), the licence model (`licence`), the Pro tools
+(`companions`), the About text (`appVersionDetails`) and the licence notices (`appLicenceNotices`). They belong to the
+process and not to the loader. The QML is a static library of its own (`adl_app_qml`). The application and the test of
+the window the two link all of it, so the test loads the same compiled module as the application.
 
 ## The engine and the window: threads
 
-The 615A runner is **blocking and single-threaded**: `Runner::run` does not return until the operation is
-over, and `Runner::find` not until the window of three seconds has passed. So the window never calls it.
+The 615A runner is **blocking and single-threaded**: `Runner::run` does not return before the end of the operation.
+`Runner::find` does not return before the end of its three seconds. So the window does not call it.
 
 ```text
    window's thread                           engine thread (QThread "engine")
@@ -112,172 +116,178 @@ over, and `Runner::find` not until the window of three seconds has passed. So th
         +--- OperationGate::request_abort() (an atomic flag) --+
 ```
 
-- **A job is one queued call and ends with exactly one `finished` signal**, whatever happened (the engine
+- **A job is one queued call and ends with only one `finished` signal**, whatever occurred (the engine
   refused the request, the host could not be started, the address was not an address). While one runs
   `busy` is true and `LoaderModel` refuses another: there is one engine thread, and the operation owns the
-  loader's control port. While one runs the ticks beside the loads cannot be changed.
+  loader's control port. While one runs the ticks adjacent to the loads cannot be changed.
 - **Everything the engine reports is copied at once.** An `OperationListener` is handed views that are
-  valid during the call only, so `JobListener` (one per job, for every operation) turns each into
-  `QString`s and emits a signal.
-  Qt delivers the signals to the window's thread in the order they were emitted, so the log reads in the
-  order things happened.
-- **The abort cannot be a queued call**, because the worker's thread is inside the runner, not in its
-  event loop. It is an atomic flag (`OperationGate`), which is also the runner's `RunController`: the
-  runner polls it (every 100 ms by default) and the first poll that sees it calls `DataLoader::abort` once,
-  with `aborted_by_operator`. All four jobs that run an operation use it: Information, Upload and the two
-  modes of Download (`LoaderModel::canAbort`); a FIND and the reading of a media set have no abort and end
-  by themselves within seconds. The flag is cleared by `LoaderModel` before it queues a job, so an abort left
-  over from an earlier job cannot stop the next. The target is told by the engine (an `ABORT` on every open
-  transfer and in answer to the next status request); the operation ends when the target confirms or after
-  the 13 second data load protocol time-out.
-- **A deferred file choice** (an operator defined download) uses the same route: `OperationGate::on_poll`
-  is where `DataLoader::provide_selection` is called from, with the choice posted by the window
-  (`post_selection`) and taken from a flag in the same way. If an abort has been asked for, it wins.
-- **Closing the window** while a job runs first asks (`An operation is running`: `Keep working` or
-  `Abort and close`); the second choice aborts the job and waits for the engine's thread. For an operation
-  the target has to confirm, that can be up to the 13 second time-out; a FIND, three seconds.
-- **The platform's `Host` is made on the engine thread, once per job** (`system_host_factory`), and
-  released at its end, so Winsock (on Windows) is started and stopped around each job and nothing is held
-  between them. The factory is a constructor argument of `LoaderModel`, which is how the tests give it a
-  host that runs in memory.
+  valid during the call only, so `JobListener` (one for each job, for each operation) turns each into
+  `QString`s and emits a signal. Qt supplies the signals to the window's thread in the order they were
+  emitted, so the log reads in the order things occurred.
+- **The abort cannot be a queued call**, because the worker's thread is in the runner, not in its event loop. It is an
+  atomic flag (`OperationGate`), which is also the `RunController` of the runner. The runner polls it, each 100 ms by
+  default. The first poll that sees the flag calls `DataLoader::abort` one time, with `aborted_by_operator`. All four
+  jobs that run an operation use it: Information, Upload and the two modes of Download (`LoaderModel::canAbort`). A
+  FIND and the reading of a media set have no abort. They end by themselves in some seconds. The flag is cleared by
+  `LoaderModel` before it queues a job, so an abort left over from an earlier job cannot stop the next. The engine
+  tells the target, with an `ABORT` on each open transfer and in answer to the next status request. The operation ends
+  when the target confirms, or after the 13 second data load protocol time-out.
+- **A deferred file choice** (an operator defined download) uses the same route: `OperationGate::on_poll` is where
+  `DataLoader::provide_selection` is called from, with the selection posted by the window (`post_selection`) and
+  taken from a flag in the same way. If the operator requested an abort, the abort wins.
+- **Closing the window** while a job runs first asks (`An operation is running`: `Keep working` or `Abort and close`).
+  The second selection aborts the job and waits for the engine's thread. For an operation that the target must
+  confirm, that can be up to the 13 second time-out. For a FIND, it is three seconds.
+- **The engine thread makes the platform's `Host`, one time for each job** (`system_host_factory`), and releases it at
+  the end of the job. Thus Winsock (on Windows) starts and stops with each job, and the loader holds nothing between
+  jobs. The factory is a constructor argument of `LoaderModel`, which is how the tests give it a host that runs in
+  memory.
 
 ## What the Information operation needs from the application
 
-`LoaderConfig` wants the target's endpoint, its `<THW_ID_POS>` and a workspace; the engine allocates
-nothing, so the worker gives it a `std::vector<std::byte>` of `DataLoader::workspace_bytes` and keeps the
-`DataLoader` on the heap. An Information operation has no `FileSource` or `FileSink`.
+`LoaderConfig` must have the endpoint of the target, its `<THW_ID_POS>` and a workspace. The engine allocates nothing.
+The worker gives it a `std::vector<std::byte>` of `DataLoader::workspace_bytes` and keeps the `DataLoader` on the
+heap. An Information operation has no `FileSource` or `FileSink`.
 
-`<THW_ID_POS>` is, in this application, the hardware identifier from the FIND answer, an underscore and
-the position (`HNPFMS` at `L` is `HNPFMS_L`), or the identifier alone for a target that gave no position.
-That reading is from the way the standard's examples are written, and **has not been checked against a
-real target**; the field can be edited, which is the way round it.
+In this application, `<THW_ID_POS>` is the hardware identifier from the FIND answer, an underscore and the position.
+For example, `HNPFMS` at `L` is `HNPFMS_L`. If a target gave no position, it is the identifier alone. That reading
+comes from the examples in the standard, and **the project did not check it against a real target**. If it is
+incorrect for your target, edit the field.
 
 ## What the Upload operation needs from the application
 
-The Upload operation (`UploadOperation`) names the loads to send by `LoadReference`: the header file's
-name and the load's part number, which is what `LoadSummary` carries for each load of the set. The
-operator ticks loads in the window (`LoadModel`'s writable `checked` role); `LoaderModel::uploadSelected`
-hands the ticked ones to the worker, which builds the request, runs it through the same runner as
-Information, and reports through the same `JobListener`: each upload status file becomes a line in the
-log (the counter, the status, the percentage of the list, the time left if the target says) and a
-progress report (the list's percentage, and per load its percentage, status and description), which
-`LoaderModel` turns into the `progress` property and the loads' `ratio`, `loadStatus`, `failed` and
-`problem` roles. Each file the target reads is a line in the log (`on_file_sent`). The operation is
-refused before it starts, and the button disabled, unless there is a media set that was read, a load
-ticked, and a valid address and `<THW_ID_POS>` (`canUpload`).
+The Upload operation (`UploadOperation`) names the loads to send by `LoadReference`, which is the name of the header
+file and the part number of the load. `LoadSummary` has these for each load of the set. The operator ticks loads in
+the window (the writable `checked` role of `LoadModel`), and `LoaderModel::uploadSelected` gives the ticked loads to
+the worker. The worker builds the request, runs it through the same runner as Information, and reports through the
+same `JobListener`.
 
-**During an upload the files come from the media set on disk through `adl::platform`'s file system,
-not from memory.** While the media set is read (to show it), `MediaSetIndex` (`adl::loader_core`) is made from its
-`FILES.LUM`: every file's name, member, directory and 16-bit CRC, mapped to a path below the directory
-the operator chose (member directory, then the file's own directory: `adl::media_tree`'s layout).
-Nothing but the index is kept; during the upload the bytes are read at the offsets the target asks
-for, when it asks. Choosing and checking a set is different: `read_media_set_tree` returns the bytes of
-every file of the set, so the whole set is in memory while it is read, and a set has to fit in memory
-to be chosen. `MediaTreeSource` is the `FileSource` over the index, and reads through the host's
-`FileSystem`, which is what lets the tests run an upload against files in memory.
+Each upload status file becomes a line in the log. The line has the counter, the status and the percentage of the
+list. If the target sends it, the line also has the time left. It also becomes a progress report, with the percentage
+of the list, and the percentage, status and description of each load. `LoaderModel` turns the report into the
+`progress` property and the `ratio`, `loadStatus`, `failed` and `problem` roles of the loads. Each file the target
+reads is a line in the log (`on_file_sent`). The button is disabled, and the loader refuses the operation, unless
+`canUpload` is true. This must have a media set that was read, a ticked load, and a valid address and `<THW_ID_POS>`.
 
-**Finding the file the target means.** A media set can hold several files of one name (in different
-directories of a load, or on different members), and the target tells them apart by the checksum option
-of its request (5.3.2.3.8.5), the CRC the load header gives that file. `MediaSetIndex::find` takes the
-file of that name whose `FILES.LUM` CRC is the one asked for. Two decisions, both the application's
-own choices and unchecked against a target:
+**During an upload the files come from the media set on disk through `adl::platform`'s file system, not from memory.**
+When the loader reads the media set, it makes `MediaSetIndex` (`adl::loader_core`) from `FILES.LUM`. The index has the
+name, member, directory and 16-bit CRC of each file, and a path below the directory that the operator selected (member
+directory, then the file's own directory: `adl::media_tree`'s layout). The loader keeps only the index. During the
+upload, it reads the bytes at the offsets that the target requests, when the target asks.
 
-- With **one** file of the name, it is served whatever CRC the request carries (and whatever kind of
-  checksum). The header file's CRC as a target knows it may not be the one `FILES.LUM` records (the header
-  ends in its own CRC), and the target checks what it received against what it asked for anyway.
-- With **several** files of the name and a CRC none of them has, there is no such file (`not_found`, the
-  target ends the operation); with several and no CRC in the request, the first one listed.
+Choosing and checking a set is different: `read_media_set_tree` returns the bytes of each file of the set. Thus the
+full set is in memory during the read, and you can only select a set that fits in memory. `MediaTreeSource` is the
+`FileSource` over the index. It reads through the `FileSystem` of the host, so the tests can run an upload against
+files in memory.
+
+**Finding the file the target means.** A media set can hold more than one file with the same name, in different
+directories of a load or on different members. The target uses the checksum option of its request to select one
+(5.3.2.3.8.5). This is the CRC that the load header gives for that file. `MediaSetIndex::find` takes the file of that
+name whose `FILES.LUM` CRC is the one requested. Two decisions, the two application's own selections and unchecked
+against a target:
+
+- With **one** file of the name, it is served whatever CRC the request contains (and whatever type of checksum). The
+  header ends in its own CRC. Thus the CRC of the header file that a target knows can be different from the one in
+  `FILES.LUM`. The target also checks what it received against what it requested.
+- If **more than one** file has the name and none has the CRC, there is no such file (`not_found`, and the target ends
+  the operation). If more than one has the name and the request has no CRC, the source serves the first in the list.
 
 The engine's `DirectoryFileSource` (one flat directory) was not used because a media set is not one:
-it has a directory per member and directories inside them.
+it has a directory for each member and directories in them.
 
-**What was checked is what is uploaded.** The index is made when the media set is read, and kept by the
-worker. At that moment every file's bytes are in memory (the read verifies them), so the index also takes a
-*fingerprint* of each: its size and its SHA-1. A hash of the content, and not the file's size and
-modification time, because the platform's `FileSystem` interface has no modification time, a time can be put
-back or be too coarse to tell a second edit, and a changed byte always changes the hash; taking it costs
-nothing extra at that point, since the bytes are there. The fingerprint is checked twice. When an upload
-starts, before the target is contacted, the worker reads the whole set through the host's `FileSystem`
-(file by file, in blocks of 64 KiB, so the set is not held in memory) and compares it (one more read
-of the set, as long as the check's own); a difference ends the job at once
-with "The media set changed after it was checked: DATA.LUP (member 1, \LOAD\)", the hint to check the media
-set again, and the check no longer stands (the upload stays refused until it is run again). And each time the
-target opens a file, `MediaTreeSource::open` compares that file again before a byte is served, so a file
-edited while the transfer runs is refused too (the target is given an access violation, and the operator is
-told the set changed, not that the target failed). A media set that cannot be read leaves no index, and
-nothing to upload. An index made without the bytes (the tests that only map names to paths) carries no
-fingerprints and verifies nothing.
+**What was checked is what is uploaded.** The index is made when the media set is read, and kept by the worker. At
+that moment each file's bytes are in memory (the read verifies them), so the index also takes a *fingerprint* of each:
+its size and its SHA-1. The loader uses a hash of the content, and not the size and the modification time of the file.
+The `FileSystem` interface of the platform has no modification time.
 
-**How the operation is judged.** `success` is the engine's `completed` with no load the target reported
-as failed (`items_failed`); a completed operation with a failed load is shown as a failure ("completed,
-1 load(s) failed"), and the detail says how many files the target read. A load that failed is named in
-the log once, with the target's reason.
+A person can set a time back, and a time can be too coarse to show a second edit. A changed byte always changes the
+hash. The hash needs no more reads, because the bytes are there. The fingerprint is checked two times.
+
+When an upload starts, before it contacts the target, the worker reads the full set again and compares it. It reads
+through the `FileSystem` of the host, file by file, in blocks of 64 KiB, so the set is not in memory. This takes as
+long as the first check. A difference ends the job immediately with "The media set changed after it was checked:
+DATA.LUP (member 1, \LOAD\)", the hint to check the media set again, and the check no longer stands (the upload stays
+refused until it is run again).
+
+Each time the target opens a file, `MediaTreeSource::open` compares that file again before it serves a byte. Thus the
+loader also refuses a file that a person edited during the transfer. The target gets an access violation. The operator
+sees that the set changed, not that the target failed. A media set that cannot be read leaves no index, and nothing to
+upload. An index made without the bytes (the tests that only map names to paths) contains no fingerprints and verifies
+nothing.
+
+**How the operation is judged.** `success` is the engine's `completed`, with no load that the target reported as
+failed (`items_failed`). The window shows a completed operation with a failed load as a failure ("completed, 1 load(s)
+failed"). The detail gives the number of files that the target read. A load that failed is named in the log one time,
+with the target's reason.
 
 ## What the Download operation needs from the application
 
-A Download has no `FileSource`; it has a **`FileSink`** instead: `DirectoryFileSink`
-(`adl::arinc615a_runner`) writes the target's files into one directory, under a temporary name
-until the whole file has arrived, and never overwrites, which is exactly what 5.4.4.3 asks of
-the `DNLD_DATA_<THW_ID_POS>_<number>` directory. The application makes that directory when the
-download starts, under the download directory of the preferences (`adl::loader_core`'s `download_directory.hpp`): the number is
-the lowest free one from 1, and the parents are created on demand, through the platform's `FileSystem` (so
-the tests' fake storage receives the bytes).
+A Download has no `FileSource`. It has a **`FileSink`**: `DirectoryFileSink` (`adl::arinc615a_runner`) writes the
+target's files into one directory.
 
-- **Nothing is made for an id that cannot be used.** The `<THW_ID_POS>` is checked before the first
-  directory is made, in the model (`canDownload`) and again in the worker: the engine's own predicate
-  (`is_valid_thw_id_pos`: 1 to 240 characters, no control character, slash or backslash) and, because the id
-  becomes part of a directory name, that `DNLD_DATA_<id>_1` is a name every platform can make (a colon, which
-  names a stream on NTFS, an asterisk or a trailing dot is refused). The model also treats an id the engine
-  refuses as no target at all. When "Find the target automatically" is on and exactly one target
-  answers the FIND, its id is checked the same way before the operation is started again
-  (`run_pending_after_find`): one that cannot be used (for a download, one that cannot name the
-  directory) stops the operation with a failure dialog and a log line, instead of another FIND or
-  nothing at all.
-- **A download that received nothing leaves no directory.** When the runner returns, whether the target
-  denied the operation, never answered, the operator cancelled or aborted, or the loader could not run
-  (the request refused, the port taken, the wait failing), the directory is removed if it is empty, and the
-  summary then names no directory. A directory with anything in it, however little (a file, a part file,
-  something another program put there), is kept and reported, and `remove_if_empty` never touches anything
-  else. The download directory itself, which the operator chose, stays.
-- **Two loaders may race for a number.** Looking for a free number and making the directory are two
-  calls; if another copy takes the number in between, `make_directory` says `already_exists`, which is not
-  an error here: the next number is tried (and a file system that says so for every number ends the search
-  after 10 000 with a message, not a hang).
-- **The names the target chooses** are checked by `DirectoryFileSink` with `adl::arinc615a::is_safe_file_name`,
-  which is the predicate shared with the media tree, `adl::arinc665::is_portable_file_name`, plus two
-  rules: at most 254 characters, and not ending in `.part` (the sink's own temporary name).
-  `is_portable_file_name` is the same on every platform: no separator, no colon (an NTFS stream), no
-  device name (`CON`, `NUL`, `COM1`, `CONIN$`... with or without an extension), no trailing dot or space,
-  printable ASCII; it puts no limit on the length. The mock target adds the 254 characters itself (and
-  accepts only letters, digits and `. _ -`). The media defined mode refuses such a name before the
-  operation starts.
+A file has a temporary name until all of it arrives, and the sink does not overwrite a file. This is what 5.4.4.3 asks
+of the `DNLD_DATA_<THW_ID_POS>_<number>` directory. The application makes that directory when the download starts,
+below the download directory of the preferences (`download_directory.hpp` of `adl::loader_core`). The number is the
+lowest free one from 1. The application makes the parent directories if they are not there. It uses the `FileSystem`
+of the platform, so the fake storage of the tests receives the bytes.
 
-**The operator's choice is a deferred engine call.** For an operator defined download the
-target writes its list of files (`<THW_ID_POS>.LNL`), and the standard leaves when the choice is
-made to the loader. The listener copies the list into Qt values at once and defers; the window
-shows the files all ticked; the operator ticks what to take and presses "Download selected"
-(which the engine carries back as `.LNA`), or "Choose none" (which cancels the operation as
-`SelectionDecision::cancelled` does: an abort with the target's confirmation). The choice
-reaches the engine the same way the abort does: `OperationGate`, the one `RunController` the
-runner polls, checks the abort first and then a posted selection, issues each at most once per
-job, and is cleared before the next.
+- **Nothing is made for an id that cannot be used.** The loader checks the `<THW_ID_POS>` before it makes the first
+  directory, in the model (`canDownload`) and again in the worker. It uses the engine's own predicate
+  (`is_valid_thw_id_pos`: 1 to 240 characters, no control character, slash or backslash). The id becomes part of a
+  directory name, so `DNLD_DATA_<id>_1` must also be a name that each platform can make. The loader refuses a colon
+  (which names a stream on NTFS), an asterisk or a trailing dot. The model also treats an id the engine refuses as no
+  target at all. "Find the target automatically" can be on, and only one target can answer the FIND. The loader then
+  checks its id in the same way before it starts the operation again (`run_pending_after_find`). If it cannot use the
+  id, the operation stops with a failure dialog and a log line. For a download, this includes an id that cannot name
+  the directory. The loader does not start a different FIND.
+- **A download that received nothing leaves no directory.** When the runner returns, the loader removes the directory
+  if it is empty, and the summary then names no directory. This is so when the target denied the operation or never
+  answered, when the operator cancelled or aborted, and when the loader did not run. The loader keeps and reports a
+  directory that has anything in it (a file, a part file, or a file from a different program). `remove_if_empty` does
+  not touch anything else. The download directory itself, which the operator selected, stays.
+- **Two loaders can look for a number at the same time.** To look for a free number and to make the directory are two
+  calls. If a different copy takes the number between them, `make_directory` returns `already_exists`. This is not an
+  error here, and the loader tries the next number. If a file system returns this for each number, the search ends
+  after 10 000 with a message.
+- `DirectoryFileSink` checks **the names that the target chooses** with `adl::arinc615a::is_safe_file_name`. This is
+  `adl::arinc665::is_portable_file_name`, the predicate that the media tree also uses, plus two rules. A name has 254
+  characters at most, and it does not end in `.part`, which is the temporary name of the sink. `is_portable_file_name`
+  is the same on each platform. It permits printable ASCII only, with no separator, no colon (an NTFS stream) and no
+  trailing dot or space. It refuses a device name (`CON`, `NUL`, `COM1`, `CONIN$`...), with or without an extension.
+  It sets no limit on the length. The mock target adds the 254 characters itself (and accepts only letters, digits and
+  `. _ -`). The media defined mode refuses such a name before the operation starts.
 
-**In the media defined mode** the operator names the files, and each name is checked with the
-same `is_safe_file_name` the sink uses before the operation starts, so a name that could reach
-outside the download directory is refused before anything is sent.
+**The operator's choice is a deferred engine call.** For an operator defined download the target
+writes its list of files (`<THW_ID_POS>.LNL`), and the standard leaves when the selection is
+made to the loader. The listener copies the list into Qt values immediately and defers. The
+window shows all the files ticked.
 
-**Progress and judgment.** The overall progress is the target's list ratio from the download
-status files; each row's ratio is 100 once its file has arrived and 0 until then (the protocol
-carries no per-file figure), with the target's status word and description. `success` is
-`completed` with nothing failed and every requested file received; otherwise the failure names
-the failed or missing files, with a hint. The detail says how many files arrived of how many
-requested, and where.
+The operator ticks the files to take and presses "Download selected", which the engine sends
+back as `.LNA`. If the operator presses "Choose none", the operation is cancelled as
+`SelectionDecision::cancelled` does it: an abort with the target's confirmation. The selection
+reaches the engine the same way the abort does: `OperationGate` is the one `RunController` that
+the runner polls. It checks the abort first and then a posted selection. It gives each one time
+at most for each job, and the worker clears it before the next job.
+
+**In the media defined mode**, the operator names the files. Before the operation starts, the
+loader checks each name with `is_safe_file_name`, as the sink does. Thus it refuses a name
+that points outside the download directory before it sends anything.
+
+**Progress and judgment.** The overall progress is the ratio of the target's list, from the
+download status files. The ratio of a row is 0 until its file arrives and then 100, because
+the protocol has no figure for each file. The row also has the target's status word and
+description.
+
+`success` is `completed` with no failure and with each file that the operator requested. If
+not, the failure names the failed or missing files and has a hint. The detail says how many
+files arrived of how many requested, and where.
 
 ## The Pro tools and the record of an operation
 
-The loader can start the Pro programs that are installed beside it or in the user's data folder (`adl_records` and `adl_rig`,
-the companions of `docs/plan/companion-seam.md`, which is not published; the guide's page is [Pro tools](user-guide/pro-tools.md)).
-`CompanionModel` (`apps/app/core`) is the window's side of it, and `adl::companion` (`libs/companion`, no Qt) does the work.
+The loader can start the Pro programs that are adjacent to it or in the user's data folder (`adl_records` and
+`adl_rig`). They are the companions of `docs/plan/companion-seam.md`, which is not published. The page of the guide
+is [Pro tools](user-guide/pro-tools.md). `CompanionModel` (`apps/app/core`) is the window's side of it, and
+`adl::companion` (`libs/companion`, no Qt) does the work.
 
 ```text
    window's thread                           companion thread (QThread "companion")
@@ -290,140 +300,155 @@ the companions of `docs/plan/companion-seam.md`, which is not published; the gui
         +--- CompanionModel::stop() -> Runner::stop()  (the first press asks, the second ends)
 ```
 
-- **A search is made when the window starts and when the person asks.** A release holds the two keys of the purpose `companion-root` (`builtin_root_keys()` in
-  `libs/licence/src/trusted_keys.cpp`), and with no Pro tools on the computer the search finds nothing and says nothing. The worker finds the signed list of signing keys (`companion::choose_key_list`: a companion's
-  folder and the user's data folder, the highest serial), gives its keys to the search and to the runner, and chooses again for
-  each call. It remembers the highest serial in `companion-keys-seen.json`, as the licence clock is kept. With no valid list the
-  companions that are there are listed as `keys_unavailable`. `CompanionEnvironment::keys` is used only when there is no root key,
-  which is how a test gives its test key.
-- **A call is one queued request and ends with one `finished` signal.** The three roles are `keep_record`, `audit_record` and
-  `run_plan`. A button for a role exists only where `canKeepRecord`, `canAuditRecord` or `canRunPlan` says that a tool that was found and
-  checked fills it. The model never reads a licence.
-- **The window's record.** `EngineWorker` gives what the engine reports to the window's listener and to an `OperationRecorder`
-  (`adl::loader_core`, the code that `adl_load --record` uses), so that when an Information, Upload or Download operation ends there
-  is the same record as the one `adl_load` writes (`LoaderModel::recordText`, with the program, its version and the licence in
-  force that `main.cpp` gives). The window writes no file of it: the worker writes a copy into a folder of the call, for the tool to
-  read, and removes it afterwards.
-- **The loader's port.** A plan that a tool runs uses the loader's control port, so `LoaderModel::externalBusy` (set from
-  `CompanionModel::holdsLoaderPort`) keeps every operation from starting while it runs, and the window does not start a plan while
-  an operation runs.
-- **Closing** while a tool runs asks first (`A Pro tool is running`). The model's destructor ends a tool that is still running.
+- **A search is made when the window starts and when the person asks.** A release holds the two keys of the purpose
+  `companion-root` (`builtin_root_keys()` in `libs/licence/src/trusted_keys.cpp`), and with no Pro tools on the computer
+  the search finds nothing and says nothing. The worker finds the signed list of signing keys
+  (`companion::choose_key_list`: a companion's folder and the user's data folder, the highest serial), gives its keys to
+  the search and to the runner, and selects again for each call. It remembers the highest serial in
+  `companion-keys-seen.json`, as the licence clock is kept. With no valid list the companions that are there are listed
+  as `keys_unavailable`. `CompanionEnvironment::keys` is used only when there is no root key, which is how a test gives
+  its test key.
+- **A call is one queued request and ends with one `finished` signal.** The three roles are `keep_record`,
+  `audit_record` and `run_plan`. A button for a role is there only where `canKeepRecord`, `canAuditRecord` or
+  `canRunPlan` says that a tool that was found and checked fills it. The model does not read a licence.
+- **The window's record.** `EngineWorker` gives the reports of the engine to the listener of the window and to an
+  `OperationRecorder` (`adl::loader_core`). `adl_load --record` uses the same code. Thus the end of an Information,
+  Upload or Download operation gives the same record as `adl_load` (`LoaderModel::recordText`). `main.cpp` gives the
+  program, its version and the licence for the record. The window writes no file of it. The worker writes a copy into
+  a folder of the call, so that the tool can read it, and removes the copy afterwards.
+- **The loader's port.** A plan that a tool runs uses the control port of the loader.
+  `CompanionModel::holdsLoaderPort` sets `LoaderModel::externalBusy`, which stops each operation from starting while
+  the plan runs. The window does not start a plan while an operation runs.
+- **Closing** while a tool runs asks first (`A Pro tool is running`). The model's destructor ends a tool that continues to be running.
 
 The Pro tools' keys in the settings (`AppSettings`):
 
 | Key | Default | What it holds |
 | --- | --- | --- |
-| `pro/archiveFolder` | empty | the folder that `keep_record` keeps records in; chosen when first needed |
-| `pro/keyFile` | empty | the key file that signs the copies (its name, never its content); empty keeps them unsigned |
+| `pro/archiveFolder` | empty | the folder for the records of `keep_record`, which you select when the loader first needs it |
+| `pro/keyFile` | empty | the key file that signs the copies (its name, never its content). If it is empty, the copies have no signature |
 | `pro/signedBy` | empty | the text for `--signed-by`, used only with a key file |
-| `pro/keepAfterOperation` | false | keep the record of every operation when it ends, with no question |
+| `pro/keepAfterOperation` | false | keep the record of each operation when it ends, with no question |
 
 ## Where the settings are kept
 
-The preferences, the language and each window's size and place are `QSettings` of the organisation
-`iainchesworthlabs` and the program's name, so they live where the platform keeps such things (the registry
-key `HKCU\Software\iainchesworthlabs\<name>` on Windows, a property list on macOS, a configuration file
-on Linux). **`ADL_SETTINGS_DIR` moves them:** with the variable set to a directory, all three programs read
-and write an ini file below that directory instead (`<directory>/iainchesworthlabs/<name>.ini`, whatever
-the platform) and write nothing to the usual place. It is read once, at start-up, by
-`adl::ui::redirect_settings_from_environment()` (`libs/ui/settings_location.cpp`), which every `main` calls
-straight after naming the application. The tests set it so that starting a program under test never
-touches an operator's real settings or another run's, and it is also the way to keep two configurations
-apart or to run a program from a stick.
+The preferences, the language, and the size and place of each window are `QSettings` of the organisation
+`iainchesworthlabs` and the name of the program. They are where the platform keeps such data. This is the registry key
+`HKCU\Software\iainchesworthlabs\<name>` on Windows, a property list on macOS and a configuration file on Linux.
+**`ADL_SETTINGS_DIR` moves them.**
 
-The loader's keys (`apps/app/core/src/settings.cpp`, `AppSettings`; each change is written at once) and
-their defaults:
+If you set the variable to a directory, all three programs read and write an ini file below it
+(`<directory>/iainchesworthlabs/<name>.ini`, on each platform). They write nothing to the usual place. It is read
+one time, at start-up, by `adl::ui::redirect_settings_from_environment()` (`libs/ui/settings_location.cpp`), which
+each `main` calls straight after naming the application. The tests set it so that a program under test does not
+touch the settings of an operator or of a different run. You can also use it to keep two configurations apart, or to
+run a program from a USB stick.
+
+The keys of the loader (`apps/app/core/src/settings.cpp`, `AppSettings`) and their defaults are in the table. The
+program writes each change immediately.
 
 | Key | Default | What it holds |
 | --- | --- | --- |
-| `app/firstRunComplete` | false | the first-run screen has been passed |
-| `mediaSet/lastDirectory` | empty | the media set folder last chosen, restored at start-up |
-| `mediaSet/validateOnOpen` | true | whether a chosen set is checked at once |
+| `app/firstRunComplete` | false | the user completed the first-run screen |
+| `mediaSet/lastDirectory` | empty | the media set folder last selected, restored at start-up |
+| `mediaSet/validateOnOpen` | true | if a selected set is checked at the same time |
 | `target/defaultAddress`, `target/defaultThwIdPos` | empty | the defaults that prefill the target fields |
 | `target/lastAddress`, `target/lastThwIdPos` | empty | the target the last operation started against, put back at start-up |
-| `target/autoFindBeforeOperation` | false | whether FIND runs by itself before an operation with no chosen target |
-| `loader/controlPort` | 59 | the loader's control port; a stored value outside 1 to 65535 is ignored |
+| `target/autoFindBeforeOperation` | false | if FIND runs by itself before an operation with no selected target |
+| `loader/controlPort` | 59 | the control port of the loader. The program ignores a value outside 1 to 65535 |
 | `download/directory` | `<Documents>/ArincDownloads` (the home folder stands in when the platform gives no Documents folder) | the download directory |
-| `log/capacity` | 2000 | the most lines the activity log keeps; a stored value outside 100 to 1,000,000 is ignored |
+| `log/capacity` | 2000 | the maximum number of lines in the activity log. The program ignores a value outside 100 to 1,000,000 |
 
-Two keys are not the loader's own: `language/code` (written by `adl::ui::LanguageManager`; with none
-stored, the system's language if it is one of the eight, otherwise English) and `window/x`,
-`window/y`, `window/width`, `window/height`, `window/maximized` and `window/placed`
-(`adl::ui::install_window_state`, written when the window closes and when the application quits).
-The generator and the mock target store only these two groups.
+Two keys are not the loader's own: `adl::ui::LanguageManager` writes `language/code`. If there is no
+value, the program uses the language of the system if it is one of the eight, and English if not.
+`adl::ui::install_window_state` writes `window/x`, `window/y`, `window/width`, `window/height`,
+`window/maximized` and `window/placed` when the window closes and when the application quits. The
+generator and the mock target store only these two groups.
 
-`--smoke-test` makes a program draw its window's first frame, print `smoke-test: first frame drawn` and
-exit with code 0 (`adl::ui::install_smoke_test`, `libs/ui/smoke_test.cpp`). It is what the system tests start
-the programs with ([testing](testing.md)); a program that cannot create its window exits with an error or
-never gets as far as the frame.
+`--smoke-test` makes a program draw its window's first frame, print `smoke-test: first frame drawn` and exit with code
+0 (`adl::ui::install_smoke_test`, `libs/ui/smoke_test.cpp`). The system tests start the programs with it
+([testing](testing.md)). A program that cannot make its window exits with an error or never gets to the frame.
 
 ## Qt in this repository
 
-- **Qt is the prebuilt kit, not vcpkg.** `cmake/FindQt6.cmake` finds it through `QT_ROOT_DIR` (set it
-  to the kit's directory, see [building](building.md#building-the-application); CI sets it too) or
-  the aqtinstall layout each platform fragment lists.
-- **`ADL_BUILD_APP` is on by default on a desktop where the Qt kit is found**, and off where it is not,
-  so the libraries still build on a machine without Qt; `-DADL_BUILD_APP=ON` makes a missing kit an
-  error and `-DADL_BUILD_APP=OFF` is the deliberate libraries-only build ([building](building.md#building-the-application)).
-- **Qt's keyword macros are off** (`QT_NO_KEYWORDS`): `emit`, `signals`, `slots` and `foreach` are
-  `Q_EMIT`, `Q_SIGNALS`, `Q_SLOTS` and `Q_FOREACH`. `forever` is one of Qt's macros and is also the name
-  of the platform layer's "no time limit", so the macros would stop the platform headers compiling.
-- **No `#if`, OS header or `QSysInfo`/`Q_OS_*`/`Qt.platform` in `apps/app` either**
-  ([platform isolation](platform-isolation.md)): what differs between desktops is in the platform
-  fragments (`adl_platform_configure_app` makes the Windows program a GUI-subsystem one and the macOS
-  one a bundle; `adl_platform_deploy_qt_runtime` has windeployqt copy Qt's DLLs, plugins and the QML
-  modules the window imports beside the program).
-- **The style is Fusion**, drawn by Qt Quick itself, so the window looks the same on the three desktops;
+- **Qt is the prebuilt kit, not vcpkg.** `cmake/FindQt6.cmake` finds it through `QT_ROOT_DIR` or the aqtinstall layout
+  that each platform fragment lists. Set `QT_ROOT_DIR` to the directory of the kit, as CI does
+  ([building](building.md#building-the-application)).
+- **`ADL_BUILD_APP` is on by default on a desktop that has the Qt kit**, and off if there is no kit. Thus the
+  libraries still build on a computer without Qt. With `-DADL_BUILD_APP=ON`, a missing kit is an error.
+  `-DADL_BUILD_APP=OFF` builds the libraries only ([building](building.md#building-the-application)).
+- **Qt's keyword macros are off** (`QT_NO_KEYWORDS`): `emit`, `signals`, `slots` and `foreach` are `Q_EMIT`,
+  `Q_SIGNALS`, `Q_SLOTS` and `Q_FOREACH`. `forever` is one of Qt's macros. It is also the name of "no time limit" in
+  the platform layer. With the macros on, the platform headers do not compile.
+- **`apps/app` also has no `#if`, OS header or `QSysInfo`/`Q_OS_*`/`Qt.platform`** ([platform
+  isolation](platform-isolation.md)). The differences between desktops are in the platform fragments.
+  `adl_platform_configure_app` makes the Windows program a GUI-subsystem one and the macOS program a bundle.
+  `adl_platform_deploy_qt_runtime` uses windeployqt to copy Qt's DLLs, the plugins and the QML modules that the window
+  imports.
+- **The style is Fusion**, which Qt Quick draws itself, so the window looks the same on the three desktops.
   `QT_QUICK_CONTROLS_STYLE` overrides it.
-- **A role named `display` cannot be used in a delegate that is an `AbstractButton`** (it has a final
-  property of that name), which the test that loads the window reports ("Cannot override FINAL property"); the target list's
-  role is `summary`.
+- **Do not use a role with the name `display` in a delegate that is an `AbstractButton`**, because the button has a
+  last property of that name. The test that loads the window reports it ("Cannot override FINAL property"). The role
+  of the target list is `summary`.
 
 ## What has and has not been checked
 
-Checked: the logic through `LoaderModel` on its engine thread against the simulated target on the fake
-platform (Information, FIND, an Upload of a media set written to a directory and read back through the
-index, its progress and its end, a load the target cannot read, an abort of an Upload, a second job refused,
-a host that cannot start, a media set read from a directory and one that is not there, the model destroyed
-while a job is queued), a media defined Download whose files land byte for byte in the
-`DNLD_DATA_<THW_ID_POS>_<number>` directory of the fake storage, an operator defined Download with a
-ticked subset and with "Choose none" (the abort with the target's confirmation), an abort in the middle of
-an Upload and of a Download, both in the model and by the window's button (the engine held inside a file
-call, the target's confirmation and the error dialog asserted), a download with a failed
-item, an unsafe file name refused before anything is sent, the directory handling (`download_directory_test`:
-the numbering, the race for a number, each failing call of the file system, the removal of an empty
-directory and only of that) and the worker's jobs called directly with a host made to fail
-(`engine_worker_test`: an id no directory can be named after, a denied or silent target, the request refused,
-the port taken, the wait failing, each leaving no directory), a set edited after it was checked refused at
-the start of an upload and as the target opens the file, and the gate (a choice posted once, cleared per job,
-the abort winning over a choice, a choice made before the loader awaits it kept for the next poll), `MediaTreeSource` and the index (two files of one name told
-apart by the CRC, the fall-backs above, offsets, the limit on open files), the models (ticks, locking,
-progress, and the files of `FILES.LUM`), the address parser and the notice texts; the preferences
-(round-trip through `QSettings`, the control port reaching the engine as the `port` option, FIND before an
-operation with none, several or one target answering, the quiet start-up restore); the validation gate (an
-unreadable set — a corrupted byte, a removed file — leaves the upload refused with the reason, a set that
-reads is uploadable, findings warn but do not block, a re-check catches files changed on disk, the
-operator's ticks survive a re-read); the failure hints; and the window itself, loaded offscreen with every
-QML warning an error, driven through a FIND, an Information operation, a media set check, an Upload and a
-media defined Download (the load ticked and the buttons pressed through the window's own items), in the
-light and the dark scheme. Also checked: the first-run screen hands over to the workbench only once (a
-stored preference); the last operation's target comes back in a new model over the same settings; and the
-language manager starts in English, then installs each of the seven catalogues in turn, retranslates the
-running window and the model's phrases (an engine outcome is said in the new language), sets the layout
-direction and the typeface the script asks for, and that Qt calls exactly Hebrew and Yiddish right to left;
-the right-to-left window itself is `tst_right_to_left.qml` (the rail, the header, a segmented control,
-a check box, a spin box and a progress bar mirror), and `tests/unit/translations_test.cpp` and the
-`translations.current.*` tests hold the catalogues to the sources ([Translations](translations.md)).
+The tests check these things:
 
-Not checked: which checksum a target sends for each file of an Upload (see above), an Upload whose files are in two directories of one name end to end (the source is tested
-on that, the operation is not), a set larger than memory (choosing and checking a set reads all of it into
-memory; only the transfer reads by block; the test sets are a few kilobytes), the window
-over a real network (the runner over real sockets is run by the loopback
-integration test against the mock target, [mock target](mock-target.md), not by the window); the window
-at scales other than 100% (it has been driven on a real Windows desktop in both schemes by a script, see
-[the screenshots](screenshots.md), against the mock target on the same machine: FIND finds nothing there,
-the operations work); keyboard use and a screen
-reader beyond the accessible names the controls carry; the translations' wording (the seven catalogues are
-a machine-drafted first version: the tests prove that every message has a translation of the right shape, that a catalogue
-is installed and the window retranslated and mirrored, not that a speaker would accept the text); and the first-run screen's download-directory picker
-(it is a Qt `FolderDialog`, the media set's own picker is the tested one).
+- **The logic**, through `LoaderModel` on its engine thread, against the simulated target on the fake platform. It
+  covers Information, FIND, and an Upload with its progress and its end. It also covers a load that the target cannot
+  read and a second job that is refused. It also covers a host that cannot start and a media set directory that is not
+  there. The last case is a model that is destroyed while a job is queued.
+- **Downloads.** The files of a media defined Download arrive byte for byte in the
+  `DNLD_DATA_<THW_ID_POS>_<number>` directory of the fake storage. An operator defined Download runs with some
+  files ticked and with "Choose none". Other tests have a failed item, and an unsafe file name that the loader
+  refuses before it sends anything.
+- **An abort in the middle** of an Upload and of a Download, in the model and with the button of the window.
+  The test holds the engine in a file call and checks the target's confirmation and the error dialog.
+- **The download directory** (`download_directory_test`): the numbers, and two loaders that want one number. The test
+  also covers each file system call that can fail, and the removal of an empty directory only.
+- **The jobs of the worker**, with a host that fails on purpose (`engine_worker_test`). The cases are an id that
+  cannot name a directory, a target that denies or is silent, a refused request, a port in use and a wait that fails.
+  None leaves a directory.
+- **A set that changed after the check.** The loader refuses it at the start of an upload and when the target
+  opens the file.
+- **The gate.** A selection is posted one time and cleared for each job. The abort wins over a selection. A
+  selection that comes too early stays for the next poll.
+- **`MediaTreeSource` and the index**: two files of one name that the CRC tells apart, the rules above,
+  offsets and the limit on open files.
+- **The models** (ticks, locks, progress, the files of `FILES.LUM`), the address parser, the notice texts and
+  the failure hints.
+- **The preferences**: the round trip through `QSettings`, the control port as the `port` option, and the restore at
+  start-up. The tests also cover FIND before an operation with no answer, one answer and more than one.
+- **The validation gate.** A set with a corrupted byte or a missing file does not upload, and the window gives
+  the reason. Findings warn but do not block. A re-check finds files that changed on disk, and the ticks stay.
+- **The window**, loaded offscreen with each QML warning as an error, in the light and the dark scheme. The
+  test uses the window's own items to run a FIND, an Information operation, a media set check, an Upload and a
+  media defined Download.
+The tests also check these things:
+
+- The first-run screen opens the workbench only one time (a stored preference).
+- The target of the last operation comes back in a new model with the same settings.
+- The language manager starts in English and installs each of the seven catalogues. It translates the open
+  window and the phrases of the model, and sets the layout direction and the typeface. Only Hebrew and Yiddish
+  are right to left.
+- `tst_right_to_left.qml` checks that the rail, the header and the controls mirror.
+  `tests/unit/translations_test.cpp` and the `translations.current.*` tests hold the catalogues to the sources
+  ([Translations](translations.md)).
+The project did not check these things:
+
+- Which checksum a target sends for each file of an Upload (see above).
+- An Upload, end to end, of files that are in two directories of one name. The tests check the source for
+  this, but not the operation.
+- A set larger than memory. The selection and the check of a set read all of it into memory, and only
+  the transfer reads by block. The test sets are some kilobytes.
+- The window over a real network. The loopback integration test runs the runner over real sockets against the
+  [mock target](mock-target.md), without the window.
+- The window at scales other than 100%. A script drives the window on a Windows desktop in the two schemes,
+  against the mock target on the same computer ([the screenshots](screenshots.md)). FIND finds nothing there,
+  but the operations work.
+- A screen reader. The tests check the accessible names of the controls and the keyboard only.
+- The words of the translations. The tests prove that each message has a translation of the correct form, and
+  that the window changes language and mirrors. They do not prove that a speaker accepts the text.
+- The directory picker of the first-run screen, which is a Qt `FolderDialog`. The tests cover the picker of
+  the media set.

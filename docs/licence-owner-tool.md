@@ -369,8 +369,8 @@ The tool does not ask `entropy()`. libc++ answers 0 for some sources that are go
 in the libraries.
 
 **With `--seed-file <file>`** the key is only the 32 bytes of that file, made with a generator that the owner selected.
-The tool reads the file one time, never prints its content and leaves the file as it is. The tool refuses a file of a
-different size (a key written as text, for example). It also refuses 32 bytes that are all zero or are the test key. The
+The tool reads the file one time, never prints its content and leaves the file as it is. The tool refuses a file of any
+other size (a key written as text, for example). It also refuses 32 bytes that are all zero or are the test key. The
 private key file holds the same key. Keep the seed file as carefully as that file, or destroy it.
 
 **For the real keys, use `--seed-file`**. Use bytes that the owner drew on the offline computer that will keep the key. Draw them

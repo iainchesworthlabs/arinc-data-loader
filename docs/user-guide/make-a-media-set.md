@@ -235,7 +235,7 @@ The form checks each name against the two rules, as you type. It checks the name
 name and the batch file name. The generator makes the batch file name from the first three characters of the
 batch part number. For this reason, you cannot use a manufacturer's code such as `NUL` for a batch.
 
-The form marks a name that breaks the second rule like a different name, under its field. The message is *This name will not work on every system: avoid * ? " < > |, a dot or a space at the end, and device names such as CON or NUL.* The generator cannot generate the set until you change the name. If a name breaks the two rules, the message is the standard's message. The second message comes into view after you correct that problem.
+The form marks a name that breaks the second rule like any other name, under its field. The message is *This name will not work on every system: avoid * ? " < > |, a dot or a space at the end, and device names such as CON or NUL.* The generator cannot generate the set until you change the name. If a name breaks the two rules, the message is the standard's message. The second message comes into view after you correct that problem.
 
 If the manufacturer's code of the load part number is a device name, the form marks the header file name in the same way. For example, `CON4A-1234-5678` gives `CON.LUH`. Type a different header file name, for example `CO1.LUH`.
 

@@ -78,7 +78,7 @@ The packets are the packets of RFC 1350, in octet mode only. They have the optio
 | 6 | OACK | opcode, then option name, 0, value, 0 for each option accepted |
 
 - **The mode** is always `octet` on the way out. On the way in, the codec reads the mode and
-  ignores case. A different mode is `Error::unsupported_mode`.
+  ignores case. Any other mode is `Error::unsupported_mode`.
 - **Block numbers** are 16 bits. The first DATA block is 1. A WRQ (and an OACK to one) gets an
   ACK with block 0. After 65535, the next block number is 1 (5.3.2.3.9): `next_block()`. The
   codec decodes any block number, 0 included. The engine checks that the number is the expected
@@ -222,7 +222,7 @@ selection is a reason to check the codec against a real target or loader. The in
 7. **The ratios** (Load List Ratio, Load Ratio, Download List Ratio) have 24 bits. The standard calls them "three
    characters, right adjusted with leading blanks". The codec holds each ratio as a `std::uint8_t` of 0 to 100.
    It writes a ratio as, for example, `"  7"`, `" 45"` or `"100"`. It reads blanks followed by digits (leading
-   zeros too). It refuses a value that is more than 100, all blank, or in a different form.
+   zeros too). It refuses a value that is more than 100, all blank, or in any other form.
 8. **At least one load.** The codec refuses a `.LUR` with no loads, in the two directions.
    Section 6.4.4 recommends a minimum of one load in the file. Every other list can be empty.
 9. **The checksum option's value.** Section 5.3.2.3.8.5 says "a string representation

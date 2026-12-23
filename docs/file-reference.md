@@ -26,7 +26,7 @@ ACM-SET-0001/                  the media set folder, named after the media set p
       CONFIG.LDR               support file
 ```
 
-- A member folder has the name `member_` and three digits, from `member_001` to `member_255`. The loader refuses the media set folder if it has a different entry (a stray file, a folder with a different name, `member_000`, `member_256`).
+- A member folder has the name `member_` and three digits, from `member_001` to `member_255`. The loader refuses the media set folder if it has any other entry (a stray file, a folder with a different name, `member_000`, `member_256`).
 - The loader also refuses the media set folder if a file or a folder in a member has a name that not each system accepts. A name can use printable ASCII only (no accented letter, no Japanese, no emoji). It cannot have any of the characters `/ \ : * ? " < > |`. It must not end in a dot or a space. It must not be a device name such as `CON`.
 - The loader does not skip such an entry or load the others. It refuses the folder and names the entry, whatever characters the name has. It also refuses a name that is not valid text. Windows and Linux let a file have such a name.
 - The root of each member holds `LOADS.LUM` and `FILES.LUM`. A member has `BATCHES.LUM` only when the set has a batch. Then each member has it. To read a tree, the code must have the first two files on each member. It treats `BATCHES.LUM` as optional.
@@ -97,7 +97,7 @@ This is what these programs write. A different tool can list on each member only
 
 ### What reading a tree requires
 
-- The folder holds only `member_NNN` folders. Below a member there are only folders and ordinary files. The code refuses a link or a different type of entry.
+- The folder holds only `member_NNN` folders. Below a member there are only folders and ordinary files. The code refuses a link or any other type of entry.
 - Each file and folder name passes the portable name test ([File names](#file-names)).
 - Each member has `LOADS.LUM` and `FILES.LUM`, and the lists agree between members. The one exception is the entries of `FILES.LUM` for `LOADS.LUM` and `BATCHES.LUM`. A difference there is a finding.
 - Each file that `FILES.LUM` lists is there, with the CRC and check value that `FILES.LUM` records.
@@ -146,7 +146,7 @@ Each download writes into a new folder, `<download folder>/DNLD_DATA_<THW_ID_POS
 - **The number** is the lowest one, from 1, for which no file or folder of that name is there. The loader refuses the download after 10 000 numbers.
 - **The loader makes the folder before the operation starts.** If the folder continues to be empty when the operation ends, the loader removes it. This can occur, for example, when the target refused, did not answer or sent no file. The number is then free again. A folder that holds anything stays.
 - **`THW_ID_POS` must be usable as part of a folder name.** It must be 1 to 240 characters long. It must have no control character, `/` or `\`. `DNLD_DATA_<THW_ID_POS>_1` must pass the portable name test. If `THW_ID_POS` does not meet these rules, the loader refuses the download before it makes anything.
-- **The loader writes only the files that the operation requested, once each.** In the media defined mode, these are the names that the operator typed. The operator can type a maximum of 256 names. Each name is a plain name of at most 254 characters, with no path. In the operator defined mode, these are the names that stay ticked in the target's list. The loader refuses a request to write a different file.
+- **The loader writes only the files that the operation requested, once each.** In the media defined mode, these are the names that the operator typed. The operator can type a maximum of 256 names. Each name is a plain name of at most 254 characters, with no path. In the operator defined mode, these are the names that stay ticked in the target's list. The loader refuses a request to write any other file.
 - **The loader writes each file as `<name>.part`** and renames it when the full file arrives. The loader deletes a file that fails. The loader does not overwrite a file that is there. The loader refuses a name that ends in `.part`. The loader keeps at most 8 files open at the same time.
 - **The loader keeps a file whose check value does not match.** The log says so.
 - **The loader does not write** the protocol files and the `DNLD_INFO_...` folder that the standard also lists (5.4.4.3).
@@ -170,7 +170,7 @@ Source: [`generator_worker.cpp`](../apps/media_gen/core/src/generator_worker.cpp
 The operator selects the storage folder in the mock target's window. If there is no storage folder, the target continues to serve, and it does not keep an upload.
 
 - **An upload** goes into `<storage folder>/<load folder>/<file name>`. The load folder is the load part number. The target replaces each character other than a letter, a digit, `.`, `_` and `-` with `_`. A part number such as `ACM47-1234-5678` does not change. The target replaces a file of the same name from an earlier upload.
-- **The target stores only a plain file name.** A plain file name has at most 254 characters and is a portable name. It uses only letters, digits, `.`, `_` and `-`. The log reports a different file as "not a safe file name".
+- **The target stores only a plain file name.** A plain file name has at most 254 characters and is a portable name. It uses only letters, digits, `.`, `_` and `-`. The log reports any other file as "not a safe file name".
 - **A download** serves the ordinary files directly in `<storage folder>/holds`. The target skips folders in `holds`. It reads the list one time, when the operator presses Start. If the operator adds a file later, the target serves it after a stop and a start. The program does not make `holds`.
 - **With no storage folder, or nothing in `holds`,** the target holds one text file, `DEMO.TXT`.
 
@@ -222,27 +222,27 @@ The table writes a key in a list or an object with the key that holds it. For ex
 | `reason` | One word that says how it ended, for a program to read: see [the words of `reason`](#the-words-of-reason) |
 | `status_code` | The last ARINC 615A status code the target reported, as a number (`3` is completed, `4096` is 0x1000, denied), or `null` if it reported none |
 | `detail` | One English sentence for a person that says how the operation ended |
-| `media_set` | For an upload, the media set the loads were read from. `null` for a different operation |
+| `media_set` | For an upload, the media set the loads were read from. `null` for any other operation |
 | `media_set.path` | The folder of the set, as the operating system writes a path |
 | `media_set.part_number` | The media set part number |
 | `media_set.members` | How many members the set has |
-| `loads` | For an upload, one entry for each load the target reported, in the order it first reported them, with what it said last. `[]` for a different operation |
+| `loads` | For an upload, one entry for each load the target reported, in the order it first reported them, with what it said last. `[]` for any other operation |
 | `loads.part_number` | The load's part number |
 | `loads.header_file` | Its header file |
 | `loads.status` | The target's last status for the load, as the name of the status in lower case with underscores. The names are the statuses of ARINC 615A-3 Table 6.4.10-1. They are `accepted`, `in_progress`, `in_progress_with_text`, `completed`, `item_failed`, `operation_denied`, `operation_not_supported`, `aborted_by_target`, `aborted_by_data_loader` and `aborted_by_operator`. `item_failed` means that the target failed the load. The name is the same in each language and each version of the program. It is not a sentence |
 | `loads.percent` | How far the load is, 0 to 100 |
-| `configuration` | For an Information operation, the hardware the target listed. `null` for a different operation, and for an Information operation in which the target not sent its list |
+| `configuration` | For an Information operation, the hardware the target listed. `null` for any other operation, and for an Information operation in which the target not sent its list |
 | `configuration.literal_name` | The piece of hardware's literal name |
 | `configuration.serial_number` | Its serial number |
 | `configuration.parts` | Its parts |
 | `configuration.parts.part_number` | The part's part number |
 | `configuration.parts.amendment` | Its amendment, or an empty text when it has none |
 | `configuration.parts.designation` | Its designation |
-| `files` | For a download, one entry for each file received, in the order they arrived. `[]` for a different operation |
+| `files` | For a download, one entry for each file received, in the order they arrived. `[]` for any other operation |
 | `files.name` | The file's name |
 | `files.size` | Its size in bytes |
 | `files.path` | Where it was written, as the operating system writes a path, or an empty text when that is not known |
-| `download_folder` | For a download, the folder the files were written into, as the operating system writes a path. `null` for a different operation, and when no folder was kept (the loader removes the one it made if nothing arrived) |
+| `download_folder` | For a download, the folder the files were written into, as the operating system writes a path. `null` for any other operation, and when no folder was kept (the loader removes the one it made if nothing arrived) |
 | `licence` | The licence the program ran under when the operation started: see [the licence in a record](#the-licence-in-a-record). `null` when the program that wrote the record did not say. `adl_load` always says |
 | `licence.edition` | The edition the program ran as: `community`, `pro` or `enterprise`. A licence that is not in force (ended, not started, withdrawn, for a different computer, or a clock that looks incorrect) is `community` |
 | `licence.state` | The state of the licence: `none` (no licence file), `valid`, `expiring`, `grace`, `expired`, `not_yet_valid`, `clock_suspect` or `invalid`. It says why a record is `community` |
@@ -433,13 +433,13 @@ Two loads, two members and a batch. The files that it names are in a folder `pay
 
 ### The keys
 
-A key marked necessary must be there. You can leave out a different key, and then the default applies. A JSON `null` is the same as leaving the key out. A string that is there must hold a minimum of one character. To say "no comment", leave `comment` out.
+A key marked necessary must be there. You can leave out any other key, and then the default applies. A JSON `null` is the same as leaving the key out. A string that is there must hold a minimum of one character. To say "no comment", leave `comment` out.
 
 **The whole file**
 
 | Key | Value |
 | --- | --- |
-| `format` | Required. The whole number 1. A different number is refused: "format 2 is not one this program reads (it reads format 1)" |
+| `format` | Required. The whole number 1. Any other number is refused: "format 2 is not one this program reads (it reads format 1)" |
 | `kind` | Required. The text `adl-media-set-description` |
 | `media_set` | Required. An object, below |
 | `loads` | Required. A list of 1 to 100 objects, below, in the order they are listed in `LOADS.LUM` |
