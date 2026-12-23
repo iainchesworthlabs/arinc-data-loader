@@ -1,32 +1,34 @@
 # The mock target
 
-`apps/mock_target` is the second Qt application: a mock ARINC 615A target that runs on Windows,
-macOS and Linux over real UDP sockets, so that the data loader's dialogues can be demonstrated
-end to end against something that behaves like a target without an embedded box. It is a mock
-for demonstrations, not a real target, and it is not what the loader's tests run against (those
-use the simulated target of `tests/engine`, which runs in memory on the fake platform).
+`apps/mock_target` is the second Qt application. It is a mock ARINC 615A target that runs on
+Windows, macOS and Linux over real UDP sockets. With it, you can demonstrate the dialogues of
+the data loader end to end, without equipment. It is a mock for demonstrations, not a real
+target, and it is not what the loader's tests run against (those use the simulated target of
+`tests/engine`, which runs in memory on the fake platform).
 
-The window shows what the target is doing while it does it: it answers FIND with the identity
-the operator configured, serves the initialization files, writes its status files, reads the
-load's files (an upload), writes the files of a download, and stores what an upload left in it
-on disk. The operator can also make it misbehave, to watch the loader cope: answer WAIT, refuse
-an operation, drop status files, send a wrong checksum, abort on its own, or go silent.
+The window shows what the target does. It answers FIND with the identity that the operator set.
+It serves the initialization files and writes its status files. For an upload, it reads the
+files of the load and stores them on disk.
+
+For a download, it writes the files to the loader. The operator can also make it fail on
+purpose. It can answer WAIT, refuse an operation, drop status files, send a wrong checksum,
+abort on its own, or go silent.
 
 ## What it does
 
 | What | How |
 | --- | --- |
 | FIND | Listens on UDP port 1001 (configurable) and answers a FIND request with the configured identity: target hardware ID, type name, position, literal name and manufacturer code (`adl::arinc615a`'s FIND codec). |
-| Initialization files | A TFTP server on port 59 (configurable) serves `<THW_ID_POS>.LCI`, `.LUI`, `.LND` and `.LNO` with an "accepted" status file and protocol version A4. It honors the loader's options (block size, and the `port` option that lets the loader use a control port of its own). With an injection it answers WAIT or refuses the operation with 0x1000 ("operation denied"), so the loader's error paths can be shown. The engine can also refuse with 0x1002 and serve an initialization file of an invalid structure (`Config::refusal`, `Config::garbage_init`); the window has no control for either. |
+| Initialization files | A TFTP server on port 59 (configurable) serves `<THW_ID_POS>.LCI`, `.LUI`, `.LND` and `.LNO` with an "accepted" status file and protocol version A4. It honors the loader's options (block size, and the `port` option that lets the loader use a control port of its own). With an injection it answers WAIT or refuses the operation with 0x1000 ("operation denied"), so the loader's error paths can be shown. The engine can also refuse with 0x1002 and serve an initialization file of an invalid structure (`Config::refusal`, `Config::garbage_init`). The window has no control for either. |
 | Information | Writes the configuration status files (`.LCS`), then the configuration list (`.LCL`, hardware with parts), then the final status 0x0003, on the DLP status cadence. |
-| Upload | Reads the upload request (`.LUR`), then each load's header, data and support files from the loader, comparing each with the check value the header file records; writes upload status files (`.LUS`) with per-load progress; stores what it read to `<storage folder>/<load part number>/<file name>`; ends 0x0003. A file that does not match its check value is written in the log as a warning and stored all the same, and the upload still ends 0x0003. A real target is expected to refuse such a load; the mock target does not. |
-| Download | Both modes: for a media defined download it serves the files the loader's `.LNR` asks for; for an operator defined one it writes the list of files it holds (`.LNL`) and serves only the ones the loader's `.LNA` chooses. The files it can serve are read **once, when Start is pressed** (the session), from `<storage folder>/holds` (a folder you make; the mock target does not create it), so a file put there while the target is running is not served until it is stopped and started again; with no storage folder, no `holds` folder or nothing in `holds` it holds one demonstration file, `DEMO.TXT`. Download status files (`.LNS`) carry the progress; it ends 0x0003. |
-| Aborts | When the loader sends ABORT, the mock target stops its transfers and ends the operation with a final status file carrying the loader's code, which is what makes the loader report the abort as confirmed. A status file can hold only the three codes of an abort (0x1003, 0x1004 and 0x1005); an ABORT with any other code (the standard gives a data loader none, and `adl_load` never sends one) is answered with 0x1004, aborted by the data loader, and the operation ends all the same. The target is then ready for the next request. |
-| When the loader does not answer | Every file the target writes to the loader (the status files, the configuration list, a held file) is given the time-out and the retry of Attachment 4: two seconds, one more try of each exchange, and the whole file once more, which is eight seconds in all. A status file that is not delivered in that time ends the operation: the log says `the loader does not answer: ends the operation`, `operation_ended` has the status 0x1003 (`aborted_by_target`), and the target is ready for the next request. A loader that acknowledges every status file but never sends its list (after "accepted", an Upload or a media defined Download waits for it) keeps the operation open: the target has no time limit of its own for that wait. |
-| The last block of an initialization file | The target sends it again after two seconds if the loader's acknowledgement has not come, and gives up after two sends (four seconds in all), as Attachment 4, 4-3.1 and 4-3.2 say. The operation starts only when the loader has acknowledged the last block. A loader whose acknowledgement was lost, and that has stopped listening for a repeat, waits for a status file that never comes and ends "no answer" at its own 13 second time-out. The loader of this repository keeps its transfer for two and a half seconds after its acknowledgement, so the repeat finds it. A loader that stays for two seconds or less can miss it. |
-| Injections | Answer the first request with WAIT for N seconds, answer every request with WAIT, refuse one chosen operation (Information, Upload, Download media defined, Download operator defined), drop every Nth status file, a bit flipped in every served file (the protocol files included, so a download ends at once as "unsupported protocol version"), a wrong checksum option (reported as a notice; the file is kept and the operation completes), an abort (status 0x1003) after N status files, and silence after the first status file (the loader then runs into its 13 second data load protocol time-out). Think time (0 to 60 000 ms, default 1000) and the status file period (0 to 3600 s, default 4) shape the pace of a dialogue. Defaults: behave. |
+| Upload | Reads the upload request (`.LUR`), then each load's header, data and support files from the loader, comparing each with the check value the header file records. Writes upload status files (`.LUS`) with per-load progress. Stores what it read to `<storage folder>/<load part number>/<file name>`. Ends 0x0003. If a file does not agree with its check value, the target writes a warning in the log and stores the file. The upload still ends 0x0003. A real target is expected to refuse such a load. The mock target does not. |
+| Download | Both modes: for a media defined download it serves the files the loader's `.LNR` asks for. For an operator defined one it writes the list of files it holds (`.LNL`) and serves only the ones the loader's `.LNA` chooses. The target reads the files that it can serve **once, when you press Start** (the session), from `<storage folder>/holds`. You make this folder. If you put a file there while the target runs, stop and start the target to serve it. With no storage folder, no `holds` folder or nothing in `holds` it holds one demonstration file, `DEMO.TXT`. Download status files (`.LNS`) carry the progress. It ends 0x0003. |
+| Aborts | When the loader sends ABORT, the mock target stops its transfers. It ends the operation with a final status file that carries the loader's code. Because of this file, the loader reports the abort as confirmed. A status file can hold only the three codes of an abort (0x1003, 0x1004 and 0x1005). An ABORT with any other code (the standard gives a data loader none, and `adl_load` never sends one) is answered with 0x1004, aborted by the data loader, and the operation ends all the same. The target is then ready for the next request. |
+| When the loader does not answer | Each file that the target writes to the loader has the time-out and the retry of Attachment 4. These are two seconds, one more try of each exchange, and the whole file once more, which is eight seconds in all. If a status file does not arrive in that time, the operation ends. The log says `the loader does not answer: ends the operation`, and `operation_ended` has the status 0x1003 (`aborted_by_target`). The target is then ready for the next request. After "accepted", an Upload or a media defined Download waits for the list of the loader. If the loader acknowledges each status file but never sends the list, the operation stays open. The target has no time limit for that wait. |
+| The last block of an initialization file | If the acknowledgement of the loader does not come in two seconds, the target sends it again. It stops after two sends (four seconds in all), as Attachment 4, 4-3.1 and 4-3.2 say. The operation starts only when the loader has acknowledged the last block. A loader can lose the acknowledgement and stop listening for a repeat. It then waits for a status file that never comes, and ends with "no answer" at its own 13 second time-out. The loader of this repository keeps its transfer for two and a half seconds after its acknowledgement, so the repeat finds it. A loader that stays for two seconds or less can miss it. |
+| Injections | The faults are:<br>- Answer the first request with WAIT for N seconds, or answer each request with WAIT.<br>- Refuse one chosen operation (Information, Upload, Download media defined, Download operator defined).<br>- Drop every Nth status file.<br>- Change one bit in each file that the target serves. This includes the protocol files, so a download ends immediately as "unsupported protocol version".<br>- Send a wrong checksum option. The loader reports a notice, keeps the file and completes the operation.<br>- Abort (status 0x1003) after N status files.<br>- Go silent after the first status file. The loader then ends at its 13 second data load protocol time-out. Think time (0 to 60 000 ms, default 1000) and the status file period (0 to 3600 s, default 4) shape the pace of a dialogue. Defaults: behave. |
 | The log | Every status file, file read or written, WAIT and abort as a line with a severity, shown in the window like the loader's activity log. |
-| The language | A language box in the header, beside About, offers the eight languages of the family; the choice applies at once and is kept. Hebrew and Yiddish mirror the window ([Hebrew picture](images/mock-hebrew.png)). The window, its model's messages and the shared components are translated (machine drafts no speaker has read, [translations](translations.md)); the activity lines the 615A engine writes about its own work (`listening: FIND on port ...`, `served ...`) are English in every language. |
+| The language | A language box in the header, beside About, offers the eight languages of the family. The choice applies at once and is kept. Hebrew and Yiddish mirror the window ([Hebrew picture](images/mock-hebrew.png)). The window, its model's messages and the shared components are translated (machine drafts no speaker has read, [translations](translations.md)). The activity lines the 615A engine writes about its own work (`listening: FIND on port ...`, `served ...`) are English in every language. |
 
 ## The command
 
@@ -53,9 +55,9 @@ folder with `path_from_utf8` ([Command-line programs](architecture.md#command-li
 
 | Option | Meaning | Default |
 | --- | --- | --- |
-| `--hardware-id <text>`, `--position <text>` | The target's identity. `THW_ID_POS` is the two joined by `_`, and it names the protocol files. Letters, digits, `.`, `_` and `-` only; at most 15 and 8 characters. | `HNPFMS`, `L` |
+| `--hardware-id <text>`, `--position <text>` | The target's identity. `THW_ID_POS` is the two joined by `_`, and it names the protocol files. Letters, digits, `.`, `_` and `-` only. At most 15 and 8 characters. | `HNPFMS`, `L` |
 | `--type-name <text>`, `--literal-name <text>`, `--manufacturer <text>` | The rest of the FIND answer: at most 8, 20 and 3 characters | `FMS`, `FMS LEFT`, `HNP` |
-| `--part <hardware>:<part number>[:<amendment>[:<designation>]]`, repeatable | The hardware and parts the Information operation reports. The parts of one piece of hardware share its name; the serial numbers are `SN-0001`, `SN-0002` and so on in the order the hardware is first named; a part with no designation is designated by its hardware | The engine's own list |
+| `--part <hardware>:<part number>[:<amendment>[:<designation>]]`, repeatable | The hardware and parts the Information operation reports. The parts of one piece of hardware share its name. The serial numbers are `SN-0001`, `SN-0002` and so on in the order the hardware is first named. A part with no designation is designated by its hardware | The engine's own list |
 | `--holds <folder>` | The files it holds for a download: the files directly in the folder, read once when the program starts | One demonstration file, `DEMO.TXT` |
 | `--storage <folder>` | Where uploads are stored, as `<folder>/<load part number>/<file name>`. The folder is made if it is not there | None: uploads are served and not kept |
 | `--address <ipv4>` | The local address it listens on. `0.0.0.0` is every interface | `127.0.0.1` |
@@ -74,23 +76,25 @@ folder with `path_from_utf8` ([Command-line programs](architecture.md#command-li
 | `--scenario-actions` | Print the words that `action` may have in a scenario file, one for each line, and end with exit code 0 | |
 | `--operations <n>`, `--seconds <n>` | Stop after n operations (a refused one counts), or after n seconds | Run until killed |
 | `--json` | One JSON object a line | One plain line an event |
-| `--help`, `--version` | The usage; `adl_mock <version> events 1` | |
+| `--help`, `--version` | The usage. `adl_mock <version> events 1` | |
 
-Faults are as in [the window](#what-it-does), with two that the window has no control for: `--refuse-code 0x1002`
-and `--invalid-init-file`. Wrong options are refused, with exit code 2 and nothing on standard output: an option
-given twice, a number out of its range, `--refuse-code` without `--refuse`, `--silent` without `--seconds`,
-`--wait-first` with `--wait-every`, and parts that do not fit in a configuration list.
+Faults are as in [the window](#what-it-does), with two that the window has no control for: `--refuse-code 0x1002` and
+`--invalid-init-file`. The program refuses wrong options with exit code 2 and writes nothing on standard output.
+Examples are an option given twice, a number out of its range, and parts that do not fit in a configuration list.
+Others are `--refuse-code` without `--refuse`, `--silent` without `--seconds`, and `--wait-first` with `--wait-every`.
 
-FIND is fixed to port 1001. Two programs on one computer sharing that port is not reliable, so a loader on the same
-computer names the target by its address, as the window's does. On Linux and macOS ports below 1024 (59 and 1001)
-may need privileges; give `--tftp-port` and `--find-port` high ports and tell the loader the TFTP port. The default
-address, `127.0.0.1`, listens on this computer only and raises no firewall prompt; a rig that wants the network
-says `--address 0.0.0.0` (or the address of one interface).
+FIND is fixed to port 1001. If two programs on one computer share that port, the result is not reliable. For this
+reason, a loader on the same computer names the target by its address, as with the window. On Linux and macOS ports
+below 1024 (59 and 1001) may need privileges.
+
+Give `--tftp-port` and `--find-port` high ports and tell the loader the TFTP port. The default address, `127.0.0.1`,
+listens on this computer only and raises no firewall prompt. A rig that wants the network says `--address 0.0.0.0`
+(or the address of one interface).
 
 Several targets on one computer: the engine writes some of its datagrams from ports of its own, from 40000 up, on the
-address it listens on, so two targets on one address take those ports from each other. Give each its own address
-(`127.0.0.2`, `127.0.0.3` and so on; they have port 59 and port 1001 each). A datagram that cannot be sent because its port
-is taken is lost, as UDP allows, and the loader's operation then times out.
+address that it listens on. Two targets on one address take those ports from each other. Give each its own address
+(`127.0.0.2`, `127.0.0.3` and so on). They have port 59 and port 1001 each. A datagram that cannot be sent because its
+port is taken is lost, as UDP allows, and the loader's operation then times out.
 
 ### Output
 
@@ -109,9 +113,12 @@ and `key=value` pairs (a value with a space or a quote in it is written as a JSO
 5.731 stopped reason=operations operations=1
 ```
 
-With `--json` an event is one JSON object on a line: UTF-8, ended by a line feed (on Windows the standard output is a text stream, so the line ends in a carriage return and a line feed; a reader that splits at the line feed and ignores a carriage return at the end of a line reads both), with `"event"` as the first key and
-`"t"` as the second. `"t"` is the seconds since the program started, as a number with three decimals. A name that
-came off the wire is written as JSON; bytes in it that are not UTF-8 are written as U+FFFD.
+With `--json` an event is one JSON object on a line: The output is UTF-8. A line feed ends each line. On Windows, the
+standard output is a text stream, so a carriage return comes before the line feed.
+
+A reader that splits at the line feed and ignores a carriage return at the end reads both. The first key is `"event"`
+and the second is `"t"`. `"t"` is the seconds since the program started, as a number with three decimals. A name that
+came off the wire is written as JSON. Bytes in it that are not UTF-8 are written as U+FFFD.
 
 | `event` | When | Keys beside `event` and `t` |
 | --- | --- | --- |
@@ -120,13 +127,13 @@ came off the wire is written as JSON; bytes in it that are not UTF-8 are written
 | `progress` | The percentage of the list it has got through changed | `operation`, `percent` (0 to 100) |
 | `upload_received` | An upload completed, before it ends | `part_number`, `files` (the names, the header file first), `stored_in` (the load's folder, or `null` when nothing was kept) |
 | `operation_ended` | The last status file went out, or the operation was refused and never began | `operation`, `status` (the status code as a number, or `null` for an invalid initialization file), `status_name` (the name of the code: `completed`, `aborted_by_target`, `operation_denied`, `operation_not_supported`, ..., or `invalid_initialization_file`), `refused` |
-| `scenario_step` | With `--scenario`: the trigger of a step occurred, before what the action causes | `step`, `trigger`, `at`, `operation`, `action`, `applied`, and `seconds`, `status`, `ms`, `copies` or `within_ms` for the action that has one, and for an action on datagrams `count` and the `datagram`, `file` and `block` that the step names ([Scenarios](#scenarios)) |
+| `scenario_step` | With `--scenario`: the trigger of a step occurred, before what the action causes | `step`, `trigger`, `at`, `operation`, `action`, `applied`. If the action has one, also `seconds`, `status`, `ms`, `copies` or `within_ms`. For an action on datagrams, also `count` and the `datagram`, `file` and `block` that the step names ([Scenarios](#scenarios)) |
 | `scenario_datagram` | With `--scenario`: a step that acts on datagrams met one it matches, before the datagram goes | `step`, `action`, `applied`, `datagram`, `file`, `block`, `to`, `size` |
 | `stopped` | Last | `reason` (`operations`, `seconds` or `error`), `operations` (how many ended), and with `--scenario` `scenario_unused` (the numbers of the steps that never fired) and `scenario_idle` (the numbers of the steps on datagrams that fired and met none) |
 
-A reader refuses an `events` number it does not know, and ignores a key it does not know: a key can be added
-without changing the number, and removing or renaming one, or changing what one means, changes it. A target that
-has gone silent never ends its operation and writes no `operation_ended` for it.
+A reader refuses an `events` number that it does not know, and ignores a key that it does not know. A new key does not
+change the number. If a key goes away, or gets a new name or a new meaning, the number changes. A target that has gone
+silent never ends its operation and writes no `operation_ended` for it.
 
 ### Exit codes
 
@@ -143,21 +150,27 @@ On exits 2, 3, 4 and 5 no event is written: the target never started.
 
 ### Scenarios
 
-A scenario is a file that says which fault the target shows and when, so that a run with faults can be repeated: a list
-of steps, each with a trigger (the nth request, the nth status file, or a time since the operation began) and an action
-(any of the faults above, a delay, or a fault on the datagrams the target sends: lose one, send one several times, send one late, hold one back so that the next goes first), and a seed that fixes every chance. `--scenario <file>` takes it in place of the
-fault options (it cannot be given with one), and the file is read before anything is opened: a file that cannot be read
-or is refused ends the program with exit code 5 and one sentence on the standard error. The file, the triggers, the
-actions, the seed and every sentence are in the guide, [Scenarios for the mock target](user-guide/mock-scenarios.md).
+A scenario is a file that says which fault the target shows and when, so that you can repeat a run with faults. It is
+a list of steps and a seed that fixes each chance. Each step has a trigger and an action. The trigger is the nth
+request, the nth status file, or a time since the operation started.
 
-The engine knows nothing of scenario files. It asks a plan (`FaultPlan`, `adl/mock/fault_plan.hpp`) at each request for
-an initialization file, at each status file, and when a step set for a time after an operation began comes due, and does
-what the answer says with the faults it already has. For each datagram it is about to send (`on_datagram`) it says
-what the datagram is (its kind, its file, its block) and the plan answers: send it, drop it, send it several times,
-send it later, or hold it until the next datagram has gone. `ScenarioPlayer` (`libs/mock_scenario`) is the plan that a
-scenario makes: it counts the occurrences of each step, draws from the stream of the step (SplitMix64,
-`libs/scenario_base`), and tells an observer about each, which is what `adl_mock` writes as the `scenario_step` and
-`scenario_datagram` events. With no plan the engine behaves as it always did.
+The action is one of the faults above, a delay, or a fault on the datagrams that the target sends. That fault loses a
+datagram, sends it more than once, sends it late, or holds it back so that the next one goes first.
+`--scenario <file>` replaces the fault options, and you cannot give it with one. The program reads the file before it
+opens anything. If it cannot read the file or refuses it, the program ends with exit code 5 and one sentence on the
+standard error. The file, the triggers, the actions, the seed and every sentence are in the guide, [Scenarios for the
+mock target](user-guide/mock-scenarios.md).
+
+The engine knows nothing of scenario files. It asks a plan (`FaultPlan`, `adl/mock/fault_plan.hpp`) at each request
+for an initialization file and at each status file. It also asks when the time of a step comes. It then does what the
+answer says, with the faults that it already has. For each datagram that it will send (`on_datagram`), it gives the
+plan the kind, the file and the block.
+
+The plan answers: send it, drop it, send it more than once, send it later, or hold it until the next datagram goes.
+`ScenarioPlayer` (`libs/mock_scenario`) is the plan that a scenario makes. It counts the occurrences of each step and
+draws from the stream of the step (SplitMix64, `libs/scenario_base`). It tells an observer about each one, and
+`adl_mock` writes this as the `scenario_step` and `scenario_datagram` events. With no plan the engine behaves as it
+always did.
 
 ## Layout
 
@@ -184,23 +197,27 @@ apps/mock_target/tests/ the model, and the window loaded offscreen
 libs/ui/                 the shared design system (Theme, controls, header, footer, log)
 ```
 
-The window (1280×900, at least 1120×760) follows the desktop's light or dark scheme and remembers its size and place. The header owns the run state and Start/Stop: a `SERVING` / `STOPPED` chip and the two buttons (Start needs a hardware ID; ports must be 1 to 65535). The primary button is the one that applies: Start while stopped, Stop while serving. Every field is disabled while the target is serving, so a configuration is changed by stopping, editing and starting again.
-The left rail is the configuration, numbered (identity, ports, storage, behaviour, fault
-injection), and the right is the evidence (the operation, the activity log and the stored files).
-Fault injection is its own block with an `N ACTIVE` / `BEHAVING` chip and `Reset all`, and, because
-that block is below the fold at 1280×900, any armed injection also shows as a "N faults injected" chip in
-the header and the footer; pressing either scrolls the rail to the block, so a demo cannot quietly run
-with a stale fault. The state is named once, in the header; the operation panel says what the target is
-doing ("Waiting for a request", the operation's name, "Not started") and the footer says whether and
-where it listens. The progress bar moves only while the target is working on a request, not while it
-merely listens, and an error from the target is an `AppBanner`. The derived `THW_ID_POS` is shown and
-copyable; an unset storage folder is called out as "still serves, not kept".
+The window (1280×900, at least 1120×760) follows the desktop's light or dark scheme and remembers its size and place.
+The header has the run state: a `SERVING` / `STOPPED` chip, Start and Stop. Start needs a hardware ID and ports from 1
+to 65535. The primary button is the one that applies: Start while stopped, Stop while serving.
+
+Every field is disabled while the target is serving, so a configuration is changed by stopping, editing and starting
+again. The left rail is the configuration, numbered (identity, ports, storage, behaviour, fault injection), and the
+right is the evidence (the operation, the activity log and the stored files). Fault injection is its own block, with
+an `N ACTIVE` / `BEHAVING` chip and `Reset all`. That block is below the fold at 1280×900. For this reason, an armed
+injection also shows as a "N faults injected" chip in the header and the footer. Pressing either scrolls the rail to
+the block, so a demo cannot quietly run with a stale fault.
+
+The state is named once, in the header. The operation panel says what the target is doing ("Waiting for a request",
+the operation's name, "Not started") and the footer says whether and where it listens. The progress bar moves only
+while the target is working on a request, not while it merely listens, and an error from the target is an `AppBanner`.
+The derived `THW_ID_POS` is shown and copyable. An unset storage folder is called out as "still serves, not kept".
 
 ## How it is put together
 
 - **The engine is the loader's engine turned round.** `MockEngine` holds no socket, thread or
   clock: it is handed datagrams and time, and it answers with datagrams and timers, exactly like
-  `adl::arinc615a::DataLoader` on the loader's side. It is event-driven and single-threaded;
+  `adl::arinc615a::DataLoader` on the loader's side. It is event-driven and single-threaded.
   `run()` is the loop that adapts it to a real link (wait, feed, fire timers), and over the fake
   link the world's events drive it directly.
 - **Its TFTP is the second implementation.** Every transfer goes through
@@ -209,64 +226,72 @@ copyable; an unset storage folder is called out as "still serves, not kept".
   mock target shares no transfer code with the loader's engine, so a dialogue that completes
   exercises two implementations of the transfer, both written in this repository. Neither has met
   a real target.
-- **Uploads are compared, not just received.** Each file the target reads is compared with the
-  check value its header file records (the header's check value, or the 16-bit CRC field), and
-  the header file itself is decoded with `adl::arinc665::decode_header_file` to learn which
-  files to read. A file that does not match is written in the log as a warning and stored all the
-  same: no load is marked as failed, no upload status file says so, and the upload ends 0x0003. A
-  real target is expected to refuse a load with a damaged file, and the mock target does not. The
-  scenario action `wrong_checksum` is for the other direction, the check values the target writes
-  in its own answers ([Scenarios](user-guide/mock-scenarios.md)).
-- **The link owns the platform.** `RealTargetLink` makes an `adl::platform::Host` once per
-  session on the engine's thread (like the loader's `system_host_factory`), binds the FIND and
-  TFTP ports with `reuse_address` and a receive buffer, opens one socket per transfer port on
-  first use, and waits on all of them with a deadline taken from the earliest pending timer.
-- **The model is the loader's worker pattern.** `MockTargetModel` lives on the window's thread,
-  owns the engine's `QThread`, and everything the engine reports crosses as queued signals of
-  copied Qt values. Stopping reaches the session through the link's flag, which the run loop polls (a
-  queued call cannot reach a thread that is inside the loop). The model counts the sessions it queues, and
-  a stop covers the sessions queued up to the moment it is asked for, under the mutex that also guards the
-  link a stop is delivered to: a stop that comes before the session has begun, while its link is being
-  made, while it runs, or while it is taken down is delivered once and to the right session, never to a link
-  that is being destroyed, and a stop between two quick starts is not lost (a single flag cleared by the next
-  start lost it, and left the second session serving with the window showing it stopped). A stress test
-  starts and stops the model 300 times with a different gap each time.
-- **What the target stores is named safely.** A file the loader sends is stored only under a plain name (letters,
-  digits and `. _ -`) that `adl::arinc665::is_portable_file_name` also accepts, so a colon, a device name
-  (`NUL`, `COM1`...) or a trailing dot is refused on every platform; the load's folder is its part number
-  with anything else turned into `_`, and a device name or trailing dot made harmless.
-- **The files a download serves are read when Start is pressed** (the session), not when a download
-  begins: a file put in `holds` afterwards is served after a stop and a start.
-- **The window** lets the operator edit the identity, the ports, the storage folder and the
-  injections before pressing Start, and shows the operation, its progress, the log and the
-  files an upload stored while it runs.
+- **Uploads are compared, not just received.** The target compares each file that it reads with
+  the check value in the header file (the header's check value, or the 16-bit CRC field). To know
+  which files to read, it decodes the header file with `adl::arinc665::decode_header_file`. If a
+  file does not agree, the target writes a warning in the log and stores the file. It does not
+  mark a load as failed, and no upload status file says so. The upload ends 0x0003. A real target
+  is expected to refuse a load with a damaged file, and the mock target does not. The scenario
+  action `wrong_checksum` is for the other direction, the check values the target writes in its
+  own answers ([Scenarios](user-guide/mock-scenarios.md)).
+- **The link owns the platform.** `RealTargetLink` makes an `adl::platform::Host` once for
+  each session, on the engine's thread (like the loader's `system_host_factory`). It binds the
+  FIND and TFTP ports with `reuse_address` and a receive buffer. It opens one socket for each
+  transfer port when it first needs it. It waits on all of them, with a deadline from the
+  earliest timer.
+- **The model is the loader's worker pattern.** `MockTargetModel` lives on the window's thread, owns the engine's
+  `QThread`, and everything the engine reports crosses as queued signals of copied Qt values. Stopping reaches the
+  session through the link's flag, which the run loop polls (a queued call cannot reach a thread that is inside the
+  loop). The model counts the sessions that it queues. A stop covers the sessions in the queue at the moment of the
+  stop. The same mutex guards this count and the link that gets the stop. A stop can come before the session starts,
+  while its link is made, while it runs, or while it closes. In each case, the right session gets the stop once, and a
+  link that is being destroyed never gets it. A stop between two quick starts is not lost. An earlier version had one
+  flag that the next start cleared. It lost such a stop, and the second session continued to serve while the window
+  showed it as stopped. A stress test starts and stops the model 300 times with a different gap each time.
+- **What the target stores is named safely.** The target stores a file from the loader only with a plain name
+  (letters, digits and `. _ -`) that `adl::arinc665::is_portable_file_name` also accepts. Thus it refuses a colon, a
+  device name (`NUL`, `COM1`...) or a trailing dot on each platform. The load's folder is its part number with
+  anything else turned into `_`, and a device name or trailing dot made harmless.
+- **The target reads the files that a download serves when you press Start** (the session), not
+  when a download starts. To serve a file that you put in `holds` later, stop and start the target.
+- In **the window**, the operator sets the identity, the ports, the storage folder and the
+  injections before Start. During the run, the window shows the operation, its progress,
+  the log and the files that an upload stored.
 
 ## What has and has not been checked
 
-Checked: the engine against the loader's real engine (`DataLoader` and `Runner` on the fake
-platform, both ends on one fake network): FIND, a full Information operation, an Upload in which
-every file arrives byte for byte, both Download modes, an operator abort with the target's
-confirmation, and every injection the loader has a path for (denied, DLP time-out, protocol
-error, checksum mismatch, a lost status file, a target-side abort, WAIT). The same dialogues
-the loader that is gone or that says ABORT with a code of its own, and the lost acknowledgement of an initialization file, on the fake network (`mock.engine`), and the first two over real sockets with the real `adl_load` as the loader that follows (`load.system`). The same dialogues
-over **real sockets**, through the loopback integration test (`loopback.integration`): the
-loader's runner over the real platform against the engine over `RealTargetLink` on 127.0.0.1 —
-Information, an Upload stored byte for byte, both Download modes and an abort. The command `adl_mock`, started from its own run function in a thread, against the same real runner over loopback sockets (`mock.command`): Information, an Upload stored byte for byte, both Downloads, a refused operation counted, `--seconds`, and its exit codes for wrong usage, a folder that cannot be used and a port that cannot be opened; its JSON writer and options without a network (`mock.cli`). The model on its
-worker thread, storage written to disk, and the window loaded offscreen with no QML complaints,
-in the light and the dark scheme. The platform-isolation check covers the new sources.
+Checked: the engine against the loader's real engine (`DataLoader` and `Runner` on the fake platform, both ends on one
+fake network): FIND, a full Information operation, an Upload in which each file arrives byte for byte, and both
+Download modes. Also an operator abort with the target's confirmation, and each injection that the loader has a path
+for: denied, DLP time-out, protocol error, checksum mismatch, a lost status file, a target-side abort, WAIT. The same
+dialogues with a loader that is gone, or that sends ABORT with a code of its own, and with a lost acknowledgement of
+an initialization file. These run on the fake network (`mock.engine`). The first two also run over real sockets, with
+the real `adl_load` as the loader that follows (`load.system`).
 
-Also checked, by hand, on Windows, with the three real programs on one machine and a script driving
-the windows ([the screenshots](screenshots.md)): the whole demonstration of
-[the user's guide](user-guide/demonstration.md) (Information, an Upload stored byte for byte, both
-Downloads), a refused upload, a silent target with an abort that is not confirmed, a target that is not
-running, WAIT, dropped status files and an abort by the target.
+The same dialogues over **real sockets**, through the loopback integration test (`loopback.integration`). The loader's
+runner uses the real platform, and the engine uses `RealTargetLink` on 127.0.0.1. The test runs Information, an Upload
+stored byte for byte, both Download modes and an abort. The command `adl_mock`, started from its own run function in a
+thread, against the same real runner over loopback sockets (`mock.command`): Information, an Upload stored byte for
+byte, both Downloads, a refused operation in the count, and `--seconds`. Also the exit codes for wrong usage, for a
+folder that the program cannot use and for a port that it cannot open.
 
-Not checked: FIND between the two applications on one machine does **not** work (the loader's
-broadcast is answered by nothing: "0 targets answered", on Windows; FIND is fixed to port 1001 on
-both ends by the standard, and two sockets sharing a port on one machine is not reliable) — typing
-the target's address is the single-host path; on Linux and macOS binding ports 59 and 1001 may need
-privileges (`Config::bind_address`, the window's **This computer only** setting, binds 127.0.0.1
-instead of every interface: no firewall prompt on Windows, but on macOS a low port on a single
-address may still need root; see the user's guide, Installing). The loader binds loopback too when
-its target is a loopback address (`RunOptions::local_address`). The window at scales other than 100%; keyboard use and screen readers beyond the
-accessible names.
+`mock.cli` tests the JSON writer and the options without a network. Its JSON writer and options without a network
+(`mock.cli`). The model on its worker thread, storage written to disk, and the window loaded offscreen with no QML
+complaints, in the light and the dark scheme. The platform-isolation check covers the new sources.
+
+The project also checked the three programs by hand on one Windows computer, with a script that drove the windows
+([the screenshots](screenshots.md)). It did the whole demonstration of [the user's
+guide](user-guide/demonstration.md): Information, an Upload stored byte for byte and both Downloads. It also tried a
+refused upload, a target that did not run, WAIT, dropped status files, an abort by the target, and a silent target
+with an abort without confirmation.
+
+The project did not check the window at scales other than 100%, or a screen reader beyond the accessible names.
+
+FIND between the two applications on one computer does **not** work. On Windows, nothing answers the broadcast of the loader
+("0 targets answered"). The standard fixes FIND to port 1001 on both ends, and two sockets that share a port on one computer are not
+reliable. Thus, on one computer, type the address of the target.
+
+On Linux and macOS, a program can need privileges to bind ports 59 and 1001. The setting **This computer only** of the window
+(`Config::bind_address`) binds 127.0.0.1 and not each interface. Then Windows shows no firewall prompt. On macOS, a low port on one address
+can still need root (see the user's guide, Installing). The loader also binds loopback when its target is a loopback address
+(`RunOptions::local_address`).

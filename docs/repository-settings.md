@@ -1,6 +1,6 @@
 # Repository settings
 
-*For the maintainer. What CI runs is [CI](ci.md); how a release is made is [Releasing](releasing.md).*
+*For the maintainer. What CI runs is [CI](ci.md). How a release is made is [Releasing](releasing.md).*
 
 The settings that GitHub keeps outside the code (branch rules, the merge queue, labels, repository
 options) are files in this repository, applied by one script, `admin/apply.sh` of
@@ -11,7 +11,7 @@ in the settings pages, so the files are the record.
 | --- | --- |
 | `.github/rulesets/*.json` | The six rulesets below |
 | `.github/labels.json` | The label set |
-| `.github/repo-settings.json` | This repository's description, homepage and topics. Everything else comes from the script's defaults: squash merge only, auto-merge on, branch deleted on merge, read-only workflow token, SHA pinning required, secret scanning with push protection, Dependabot security updates, private vulnerability reporting, Pages built by Actions. The script's `environments` step is not used here ([Environments and secrets](#environments-and-secrets)) |
+| `.github/repo-settings.json` | This repository's description, homepage and topics. All other settings come from the defaults of the script. Squash merge is the only method, auto-merge is on, and a merge deletes the branch. The workflow token is read-only, and SHA pinning is required. Secret scanning with push protection, Dependabot security updates and private vulnerability reporting are on. Actions builds Pages. The script's `environments` step is not used here ([Environments and secrets](#environments-and-secrets)) |
 
 ## The branch model
 
@@ -30,14 +30,14 @@ Nobody opens a pull request into it.
 | --- | --- |
 | `develop-protection` | No deletion, no force push, linear history, a pull request that is squash-merged with its conversations resolved, and the required checks below. No bypass |
 | `merge-queue-develop` | Merge queue: squash, `ALLGREEN`, up to 4 builds at once |
-| `main-release-only` | Only the release bot can move `main`; no deletion, no force push |
-| `site-publish-only` | Only the release bot can create or move `site`; no deletion, no force push. The company site's deploy role trusts a push to this branch, so it is the one branch that can publish the documentation |
-| `tags` | A `v*` tag cannot be moved or deleted; it is created by the maintainer or the release bot |
+| `main-release-only` | Only the release bot can move `main`. No deletion, no force push |
+| `site-publish-only` | Only the release bot can create or move `site`. No deletion, no force push. The company site's deploy role trusts a push to this branch, so it is the one branch that can publish the documentation |
+| `tags` | A `v*` tag cannot be moved or deleted. It is created by the maintainer or the release bot |
 | `branch-names` | A branch may be created only as `develop`, `main`, `site`, `feature/*`, `bugfix/*`, `docs/*`, `chore/*`, `agent/*`, `release/*`, `dependabot/*` or the queue's `gh-readonly-queue/*` |
 
 The required checks are `CI Status` and `Scan dependency diff`, both defined in `ci.yml`. A check from a
 called workflow is reported as `<caller job> / <called job>`, so the aggregator job `CI Status` is what the
-ruleset names; it fails when any job the plan asked for failed, was cancelled or was skipped
+ruleset names. It fails when any job the plan asked for failed, was cancelled or was skipped
 ([CI](ci.md#required-checks)). Every workflow that produces a required check also triggers on
 `merge_group`, because the queue evaluates the checks on its own temporary ref.
 
@@ -53,25 +53,27 @@ steps=settings,actions,security,pages,labels,rulesets,variables                 
 ../icl-common-infra/admin/apply.sh --repo iainchesworthlabs/arinc-data-loader --only $steps --apply
 ```
 
-It is idempotent. `--only` limits it to some of `settings,actions,security,pages,environments,labels,
-rulesets,variables`; `environments` is left out because it would add a required reviewer
-([Environments and secrets](#environments-and-secrets)). The script creates and updates; it does not delete. A ruleset that is no longer
-in the files, such as the old `main-protection`, is removed in **Settings, Rules**. Check afterwards
-with `gh api repos/iainchesworthlabs/arinc-data-loader/rulesets`.
+It is idempotent. `--only` limits it to some of
+`settings,actions,security,pages,environments,labels, rulesets,variables`. `environments` is left out because it would
+add a required reviewer ([Environments and secrets](#environments-and-secrets)).
+
+The script creates and updates. It does not delete. A ruleset that is no longer in the files, such as the old
+`main-protection`, is removed in **Settings, Rules**. Check afterwards with
+`gh api repos/iainchesworthlabs/arinc-data-loader/rulesets`.
 
 ## Environments and secrets
 
 | Environment | Holds | Who can reach it | Waits for |
 | --- | --- | --- | --- |
-| `release` | nothing; the shared signing secrets are organisation secrets | jobs on `v*` tags only | nothing |
+| `release` | nothing. The shared signing secrets are organisation secrets | jobs on `v*` tags only | nothing |
 | `github-pages` | nothing | jobs on `main` only (`Publish the site` in `docs.yml`) | nothing |
-| `site-release` | nothing; the release bot's two secrets are organisation secrets | the job `release` of `publish-site.yml`, which runs for `develop` only | nothing ([CI](ci.md#publishing-the-site-between-releases)) |
+| `site-release` | nothing. The release bot's two secrets are organisation secrets | the job `release` of `publish-site.yml`, which runs for `develop` only | nothing ([CI](ci.md#publishing-the-site-between-releases)) |
 
-No deployment waits for an approval: the owner decided that neither a release nor a publish of the site needs one. The pull request
-into `develop` is the review of a page, and pushing a `v*` tag, which the `tags` ruleset keeps to the maintainer and the release
-bot, is the decision to release. The `environments` step of `apply.sh` adds the maintainer as the required reviewer of `release`, so
-leave it out here: pass `--only` with the other steps. If it is run by mistake, remove the reviewer again in **Settings,
-Environments, release**.
+No deployment waits for an approval: the owner decided that neither a release nor a publish of the site needs one. The
+pull request into `develop` is the review of a page. The push of a `v*` tag is the decision to release. The `tags`
+ruleset permits it to the maintainer and the release bot only. The `environments` step of `apply.sh` adds the
+maintainer as the required reviewer of `release`, so leave it out here: pass `--only` with the other steps. If it is
+run by mistake, remove the reviewer again in **Settings, Environments, release**.
 
 [Releasing](releasing.md) has the release secrets and variables (`SIGN_WINDOWS`, `SIGN_MACOS`). The
 Dependabot secret `MERGE_QUEUE_TOKEN` lets the auto-merge workflow put a Dependabot pull request in the
@@ -80,13 +82,13 @@ queue.
 ## Dependabot pull requests
 
 Dependabot opens its pull requests against `develop` from `dependabot/*` branches. They go through the
-same required checks and the same queue as any other pull request; nothing is bypassed. Minor and patch
+same required checks and the same queue as any other pull request. Nothing is bypassed. Minor and patch
 updates of the Actions and the CI tooling are queued by `dependabot-auto-merge.yml` once the checks
 pass. A major update, and every vcpkg baseline update, waits for a person.
 
 ## Other scanners
 
-`scorecard.yml` publishes a score from `develop`, the default branch; it is not a check. CodeQL results appear under
+`scorecard.yml` publishes a score from `develop`, the default branch. It is not a check. CodeQL results appear under
 **Security, Code scanning**. CodeQL runs nightly, with clang-tidy, MSVC Code Analysis, a Clang ASan/UBSan
 build and the optional SonarQube scan ([Nightly static and dynamic analysis](static-analysis.md)). None of
 them is a required check, so none of them carries `merge_group`.
