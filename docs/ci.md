@@ -42,6 +42,7 @@ work only.
 | `static-analysis.yml` | The nightly clang-tidy, MSVC Code Analysis, Clang ASan/UBSan and optional SonarQube runs | yes |
 | `scorecard.yml` | OpenSSF Scorecard score, from the default branch | no - skipped |
 | `dependabot-auto-merge.yml` | Queues Dependabot's minor and patch updates of the Actions and the CI tooling once the checks pass | yes |
+| `strip-pr-footer.yml` | Removes the footer that Claude Code on the web adds to the end of a pull request description ([Commit and pull request text](#commit-and-pull-request-text)) | yes |
 | Dependabot (`.github/dependabot.yml`) | Actions pins, the pinned CI tooling, the ClusterFuzzLite base image, the vcpkg baseline | yes |
 
 Every workflow declares `permissions: {}` at the top and gives each job only what it names; every
@@ -736,6 +737,10 @@ carry *no attribution of any kind*:
   That covers the pull request body too, because the squash merge uses it as the commit message; a
   `Word: value` line anywhere else is fine. To end a body with such a line, put a sentence after it.
   Re-running the job does not re-read an edited body; closing and reopening the pull request does.
+- `strip-pr-footer.yml` removes the footer that Claude Code on the web adds each time it writes a
+  description. It removes only that footer, at the end of the text; it does not change commit messages
+  or comments. GitHub starts no workflow for its edit, so a Policy job that failed on the footer stays
+  failed until the next push, or until a draft is marked ready for review.
 - `tools/hooks/commit-msg` applies the attribution rule to the message being committed, with
   `tools/policy/check_text_policy.ps1`. It takes text as `-Text`, `-Path` or stdin and exits `0`
   (clean), `1` (violations) or `2` (bad invocation). Its deny-list is assembled at run time from short
