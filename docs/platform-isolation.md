@@ -7,8 +7,8 @@
 > which OS the program runs on.
 
 Adding a platform must have two edits: a new `libs/platform/<name>/` directory, and one branch in
-the selector, `cmake/Platform.cmake`. Nothing in `libs/arinc665`, the application, the tests or a
-different CMake file must have the name of the platform.
+the selector, `cmake/Platform.cmake`. Nothing in `libs/arinc665`, the application, the tests or any
+other CMake file must have the name of the platform.
 
 This is a rule for each contributor. A check enforces the rule (see
 [Enforcement](#enforcement)). If a contributor adds a new `#ifdef` in shared code, the
@@ -229,7 +229,7 @@ not committed. Outside a git work tree, it scans everything and says how many fi
 `cmake/icl/`, because the files in it come from icl-common-infra.
 
 The check is a pattern scan, not a parser. It cannot tell that a call that looks portable behaves differently on two
-systems. It does not agree compiler tests in CMake (`if(MSVC)`, `CXX_COMPILER_ID`), because they are a different
+systems. It does not find compiler tests in CMake (`if(MSVC)`, `CXX_COMPILER_ID`), because they are a different
 matter. Review enforces the rule as much as the check does.
 
 The check looks at the files of this repository, and so does the count of preprocessor conditionals and definitions in

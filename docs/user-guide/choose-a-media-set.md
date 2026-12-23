@@ -4,7 +4,7 @@ To the loader, a media set is a **folder that holds one folder for each member**
 writes this layout, and `adl_write_payloads` writes it for its samples (see [Sample media
 sets](#sample-media-sets)).
 
-The selected folder can hold only the `member_NNN` folders. A different file or folder directly in it makes the full
+The selected folder can hold only the `member_NNN` folders. Any other file or folder directly in it makes the full
 set unreadable. Examples are `desktop.ini`, `Thumbs.db` and `.DS_Store`. If you select the incorrect level (a member
 folder, or a folder above the set), the chip says **INVALID**. See
 [Troubleshooting](troubleshooting.md#the-media-set-will-not-open-or-says-invalid).

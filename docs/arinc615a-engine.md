@@ -196,7 +196,7 @@ selects in `on_download_list`, with 3 options: it fills a `FileSelection`, or it
 The target writes the files.
 
 The loader accepts only the files that the operation requested. It accepts each file by name and one time. It
-refuses a write request for a different file with error 2, so a target cannot select a path. The `FileSink` can
+refuses a write request for any other file with error 2, so a target cannot select a path. The `FileSink` can
 also defend itself, and `DirectoryFileSink` does this with `is_safe_file_name`. `is_safe_file_name` accepts only
 the portable, platform independent names of `adl::arinc665::is_portable_file_name`, and not a name that ends in
 the sink's own `.part` suffix. Because of this, a colon, a device name or a trailing dot cannot reach the file
@@ -206,7 +206,7 @@ Each file goes to the `FileSink` as it arrives. The loader makes the file perman
 (`finish`). If not, the loader discards it (`discard`).
 
 `is_valid_thw_id_pos` checks `<THW_ID_POS>`. A valid value has 1 to 240 characters. None of the characters is a
-control character, a slash or a backslash. `DataLoader::start` refuses a different value with `invalid_value`.
+control character, a slash or a backslash. `DataLoader::start` refuses any other value with `invalid_value`.
 
 The library exports the function. A caller can make something from the id first (the application's download
 directory). The exported function lets the caller use the loader's own rule, not its own copy.
@@ -378,8 +378,8 @@ the loader.
    size that the target answers, down to 8. The standard asks only for the option and its fragmentation.
    5.3.2.3.8.1 says: the loader "should implement the block size option". `LoaderConfig` has the two values.
 2. **Port 59** is the loader's control port unless the configuration says otherwise. It is also the target's port
-   unless the configuration says otherwise. The loader sends the `port` option when the target cannot know in a
-   different way where the loader is. This is the case in two situations. In the first, the loader's port is not 59.
+   unless the configuration says otherwise. The loader sends the `port` option when the target cannot know in any
+   other way where the loader is. This is the case in two situations. In the first, the loader's port is not 59.
    In the second, the target's port is not 59. In the second case, the option contains the loader's port, and this
    includes 59.
 

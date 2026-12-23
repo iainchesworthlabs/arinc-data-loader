@@ -82,8 +82,8 @@ copy of the loader is running, and that no other program holds the control port 
   the reason is `no media set members`. The dialog adds the hint "Choose the folder the media set was written to,
   ...". Select the folder that *contains* `member_001`. The window shows "Choose a folder with one folder per
   member." only before you select a folder.
-- **Something else is in the folder.** The folder that you select must hold only the `member_NNN` folders. A
-  different file or folder directly in it, for example `desktop.ini`, `Thumbs.db` or `.DS_Store`, makes the
+- **Something else is in the folder.** The folder that you select must hold only the `member_NNN` folders. Any
+  other file or folder directly in it, for example `desktop.ini`, `Thumbs.db` or `.DS_Store`, makes the
   full set unreadable. The reason is `unexpected entry in the tree` with the path of that entry. Move that
   entry out of the folder.
 - **INVALID** with a different reason: the loader read the set and found a problem. It found a missing file, a file

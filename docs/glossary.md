@@ -2,7 +2,7 @@
 
 This page is for engineers and technicians who prepare and load software, and for programmers who evaluate the code. It lists the terms that the documents use. It says what each term means here and links to the page that tells you about it in full.
 
-The documents use the terms of the standards in the sense of two reports. One report is ARINC Report 665-3 (*Loadable Software Standards*, published 12 August 2005). The other is ARINC Report 615A-3 (*Software Data Loader Using Ethernet Interface*, published 30 June 2007). A term that is the project's own, such as *finding* or *receipt*, says so. The project makes no claim about a different edition of either standard.
+The documents use the terms of the standards in the sense of two reports. One report is ARINC Report 665-3 (*Loadable Software Standards*, published 12 August 2005). The other is ARINC Report 615A-3 (*Software Data Loader Using Ethernet Interface*, published 30 June 2007). A term that is the project's own, such as *finding* or *receipt*, says so. The project makes no claim about any other edition of either standard.
 
 - **Abort.** The operator's request to stop an operation. The loader tells the target. The operation ends when the target confirms, or after 13 seconds of silence from the target. See [Upload](user-guide/upload.md#while-it-runs).
 
