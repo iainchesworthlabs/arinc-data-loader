@@ -2,7 +2,7 @@
 
 `adl_target` is an ARINC 615A target with no window. It is [the target engine](arinc615a-target.md) with an example equipment whose flash is a folder.
 
-Use it to try a data loader, and as the starting point for a target of your own. It is not in the release packages. Build it from the source on the `develop` branch. To try a data loader against faults on purpose, use [the mock target](mock-target.md).
+Use it to try a data loader, and as the starting point for a target of your own. It is not in the release packages. Build it from the source. To try a data loader against faults on purpose, use [the mock target](mock-target.md).
 
 ## Build
 
@@ -19,7 +19,7 @@ adl_target --directory <folder> [options]
 
 | Option | Meaning | Default |
 | --- | --- | --- |
-| `--directory <folder>` | Where the target keeps its files. The folder above it must exist | Required |
+| `--directory <folder>` | Where the target keeps its files. The folder above it must be there | Required |
 | `--thw <id>` | The `THW_ID_POS` the target answers to | `HNPFMS_L` |
 | `--hardware-id <text>` | FIND: target hardware identifier | `HNPFMS` |
 | `--type-name <text>` | FIND: type name | `FMS` |
@@ -34,12 +34,12 @@ adl_target --directory <folder> [options]
 | `--seconds <n>` | Stop after this many seconds | Never |
 | `--help`, `--version` | Print and stop | |
 
-The program writes one line for each thing that happens.
+The program writes one line for each thing that occurs.
 
 | Exit code | Meaning |
 | --- | --- |
 | 0 | It served, and stopped when it was told to |
-| 2 | The command line was wrong |
+| 2 | The command line was incorrect |
 | 6 | The folder or a port could not be used |
 
 Ports 59 and 1001 are below 1024. Linux and macOS give them only to a program that has the privilege.

@@ -4,14 +4,14 @@ A *finding* is a place where a load or a media set departs from what ARINC 665-3
 
 You see findings in four places:
 
-- The loader shows them as the warnings of a media set. It shows the count in the check line (`; %n warning(s) against the standard's recommendations`) and the list in **Properties...** ([Choose and check a media set](choose-a-media-set.md)).
+- The loader shows them as the warnings of a media set. It shows the count in the check line (`; %n warning(s) against the standard's recommendations`) and the list in **Properties...** ([Select and check a media set](choose-a-media-set.md)).
 - The generator shows them as marks on the fields and the rows of the form ([Make a media set](make-a-media-set.md)).
 - `adl_write_payloads` prints them as an indented line after each scenario ([Command line and exit codes](command-line.md#an-example)).
 - `adl_make_set` and `adl_load` write them when they check a media set ([Command line and exit codes](command-line.md#adl_make_set)).
 
-Each finding has two parts: the number of the section of ARINC 665-3 that it is about, and a sentence. This page shows a value that the program fills in as `…`. The sentences are in English in every language. This page lists every sentence that the library `adl::arinc665` can produce when it checks a load, a media set, a name or a part number. It gives the section that the project took each sentence from. This page does not copy the standard's own words.
+Each finding has two parts: the number of the section of ARINC 665-3 that it is about, and a sentence. This page shows a value that the program fills in as `…`. The sentences are in English in each language. This page lists each sentence that the library `adl::arinc665` can give when it checks a load, a media set, a name or a part number. It gives the section that the project took each sentence from. This page does not copy the standard's own words.
 
-If you want the set to meet the recommendation, change the file with the tool that made it, or change the field in the generator. Then check the set again. If the departure is on purpose, leave it. The sample sets that follow the standard's own examples have such departures on purpose.
+If you want the set to obey the recommendation, change the file with the tool that made it, or change the field in the generator. Then check the set again. If the departure is on purpose, leave it. The sample sets that follow the standard's own examples have such departures on purpose.
 
 The library also checks a media label (section 3.3 of the standard). None of the programs reads a label. Those messages come only from a program of your own that calls `adl::arinc665::check_label`.
 
@@ -101,4 +101,4 @@ The library also checks a media label (section 3.3 of the standard). None of the
 | 3.3.1 | `the label has no product acceptance or release stamp` |
 | 3.3.1 | `the media creation date is not a valid day, month and year` |
 
-If the clause shows (varies), the finding takes its section from the part that the library checks.
+If the clause shows (varies), the finding gets its section from the part that the library checks.

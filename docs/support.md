@@ -10,15 +10,15 @@ layout: prose
 ## Before you ask
 
 - The [guide](user-guide/index.md) groups its pages by task. [Troubleshooting](user-guide/troubleshooting.md) lists what the programs show and what to check, with the most common first.
-- [FAQ](faq.md) and the guide's [longer list of questions](user-guide/faq.md) answer the questions that people ask first.
+- [FAQ](faq.md) and the guide's [longer list of questions](user-guide/faq.md) answer the questions that persons ask first.
 - [What has been checked](status.md) says what the project did not try. Use it to see if a problem is a known gap.
 
 ## Report a problem
 
-Open an issue on the project's [GitHub issues](https://github.com/iainchesworthlabs/arinc-data-loader/issues) page. Use the bug report form. The form asks for:
+Open an issue on the project's [GitHub issues](https://github.com/iainchesworthlabs/arinc-data-loader/issues) page. Use the bug report form. The form requests:
 
 - the version, which About or the option `--version` shows, and the platform
-- what happened and what you expected
+- what occurred and what you expected
 - the steps to reproduce it
 - the activity log text and the text of any dialog.
 
@@ -28,19 +28,19 @@ The smallest load or header file that shows the problem helps most. There is als
 
 ## Report a security problem
 
-Report it privately, not as a public issue. On the repository's Security tab, choose "Report a vulnerability". If you cannot use that, open an issue that says only that you have a security matter. Give no details in the issue. The maintainer will arrange a private channel.
+Report it privately, not as a public issue. On the repository's Security tab, select "Report a vulnerability". If you cannot use that, open an issue that says only that you have a security matter. Give no details in the issue. The maintainer will arrange a private channel.
 
 [The security policy](https://github.com/iainchesworthlabs/arinc-data-loader/blob/develop/SECURITY.md) says which problems it covers. The programs do not authenticate a target or encrypt anything, because ARINC 615A over TFTP has neither. A report that depends on that is a limit of the protocol.
 
 ## Talk to us
 
-For Pro and Enterprise, you can ask for a quote or a trial. You can also ask for the qualification kit, the conformance kit, the platform pack or a port to your platform. Tell us what you load, onto what, how many seats and which versions you use.
+For Pro and Enterprise, you can request a quote or a trial. You can also request the qualification kit, the conformance kit, the platform pack or a port to your platform. Tell us what you load, onto what, how many seats and which versions you use.
 
 The form goes to one person and to no one else. We do not publish anything that you write. There is no automatic reply, but we answer by email, from our own address. Put nothing confidential in the form. Do not paste a load, a media set or a capture from a real aircraft or a customer's equipment. <a href="/privacy/#contact-form">What the form keeps, and for how long</a>.
 
 <form id="contact-form" class="adl-form" method="post" action="/api/contact">
 <input type="hidden" name="source" value="adl">
-<p class="adl-form__help">Fill in every field except the organisation.</p>
+<p class="adl-form__help">Fill in each field but not the organisation.</p>
 <div>
 <label for="cf-name">Your name</label>
 <input id="cf-name" name="name" type="text" autocomplete="name" maxlength="100" required>
@@ -57,7 +57,7 @@ The form goes to one person and to no one else. We do not publish anything that 
 <div>
 <label for="cf-topic">What are you asking about?</label>
 <select id="cf-topic" name="topic" required>
-<option value="">Choose one</option>
+<option value="">Select one</option>
 <option value="pro">The Pro edition</option>
 <option value="enterprise">The Enterprise edition</option>
 <option value="qualification-kit">The qualification kit</option>
@@ -68,7 +68,7 @@ The form goes to one person and to no one else. We do not publish anything that 
 <div>
 <label for="cf-message">Your message</label>
 <textarea id="cf-message" name="message" rows="7" minlength="10" maxlength="4000" required aria-describedby="cf-message-help"></textarea>
-<p id="cf-message-help" class="adl-form__help">Use at least 10 characters and no more than 4,000. Put no more than 2 web addresses in the message.</p>
+<p id="cf-message-help" class="adl-form__help">Use a minimum of 10 characters and no more than 4,000. Put no more than 2 web addresses in the message.</p>
 </div>
 <div class="adl-form__trap" aria-hidden="true">
 <label for="cf-ref">Leave this field empty</label>
@@ -76,7 +76,7 @@ The form goes to one person and to no one else. We do not publish anything that 
 </div>
 <div class="adl-form__consent">
 <input id="cf-consent" name="consent" type="checkbox" value="yes" required>
-<label for="cf-consent">I agree that Iain Chesworth Labs may use what I send here to answer me. <a href="/privacy/#contact-form">What is kept, and for how long</a>.</label>
+<label for="cf-consent">I agree that Iain Chesworth Labs can use what I send here to answer me. <a href="/privacy/#contact-form">What is kept, and for how long</a>.</label>
 </div>
 <button class="icl-button" type="submit">Send message</button>
 </form>
@@ -103,7 +103,7 @@ If a Pro or Enterprise tool stops with exit code 5, the licence is the reason. T
 | Edition | Support |
 | --- | --- |
 | Community | Help from the community on the GitHub issues page. One person maintains the project, so there is no guaranteed response time and no promised schedule for a fix. Only the latest release receives fixes. |
-| Pro | Your order states the support that you get and the versions that we support. If your order does not state them, we answer questions when we can, with no promised response time, and we correct faults in the latest release only. |
+| Pro | Your order states the support that you get and the versions that we support. If your order does not state them, we answer questions when we can, with no promised response time. We correct faults in the latest release only. |
 | Enterprise | Support for the site, on the same terms as Pro, and the [qualification kit](qualification-kit.md) for each supported version. After your licence ends, you can continue to use the versions that we released during its term. |
 
 <!-- OWNER DECISION: the support channel, hours, response times, supported versions and update policy for the paid editions. -->

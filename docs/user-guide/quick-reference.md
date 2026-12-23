@@ -21,13 +21,13 @@ All ports use UDP over IPv4.
 
 | Port | Who listens | For |
 | --- | --- | --- |
-| 59 | The target. The mock target's *TFTP control port*, which you can change. | The loader's requests. The loader window always sends them to port 59. `adl_load` can use another port, with `--target-port`. |
+| 59 | The target. The mock target's *TFTP control port*, which you can change. | The loader's requests. The loader window always sends them to port 59. `adl_load` can use a different port, with `--target-port`. |
 | 1001 | The target (the mock target's *FIND port*, which you can change). The loader, while a FIND runs. | FIND |
 | 59, unless you change it (Preferences, *Control port*) | The loader, during an operation | The target comes back to this port with status files and lists, and with the files in a download. Change the port if the target is on the same computer. |
-| Chosen by the system | The loader, one for each transfer | The files of one transfer |
+| Selected by the system | The loader, one for each transfer | The files of one transfer |
 | 40000 and up | The mock target, for each transfer | Its replies |
 
-On Linux, ports below 1024 need extra privilege ([Troubleshooting](troubleshooting.md#a-port-is-in-use-or-not-allowed)). For the firewall, see [What the firewall asks](installing.md#what-the-firewall-asks).
+On Linux, ports below 1024 need more privilege ([Troubleshooting](troubleshooting.md#a-port-is-in-use-or-not-allowed)). For the firewall, see [What the firewall asks](installing.md#what-the-firewall-asks).
 
 ## Time-outs
 
@@ -113,7 +113,7 @@ Each file has the name `<THW_ID_POS>` and an extension, for example `HNPFMS_L.LC
 | | 1 | The program cannot read the set, or the set does not verify |
 | | 2 | The program cannot use the command line |
 | | 3 | The program cannot use the description, a source file or the folder given |
-| | 4 | `--output` already exists and is not an empty folder |
+| | 4 | `--output` is there and is not an empty folder |
 | | 5 | A local failure: memory, a disk, or standard output |
 | `adl_load` | 0 | The operation completed (`find`: it ran) |
 | | 1 | The operation ran and failed |
@@ -121,15 +121,15 @@ Each file has the name `<THW_ID_POS>` and an extension, for example `HNPFMS_L.LC
 | | 3 | The program cannot read the media set, or the media set changed after the program checked it |
 | | 4 | The target did not answer |
 | | 5 | The program cannot use a port, a folder, the record file or the scenario file |
-| `adl_licence` | 0 | Done: `show` looked, the program imported a file or the file was there already, the program removed a file, or a program accepts the file |
+| `adl_licence` | 0 | Done: `show` looked, the program imported a file or the file was there, the program removed a file, or a program accepts the file |
 | | 1 | The program cannot do it, or a program refuses the file |
 | | 2 | The program cannot use the command line |
 | The three programs with windows | 0 | The window was closed, or `--smoke-test` drew its frame |
-| | 1 | The program failed to create the window |
+| | 1 | The program failed to make the window |
 
 ## Limits
 
-The main limits are:
+The primary limits are:
 
 - 1 to 255 members
 - 64 targets from 1 FIND

@@ -2,53 +2,42 @@
 
 ## Reporting a vulnerability
 
-Please report security vulnerabilities **privately**, not as a public issue or
-pull request, through GitHub's private vulnerability reporting: open the
-repository's **Security** tab and choose **Report a vulnerability**. It opens a
-private advisory that only you and the maintainer can see.
+Report a security vulnerability **privately**. Do not use a public issue or a pull request. In the repository, open the
+**Security** tab and select **Report a vulnerability**. GitHub opens a private advisory. Only you and the maintainer can
+see it.
 
-What helps most:
+Tell us these things:
 
-- what is affected: the version or commit, the platform, and whether it is the
-  ARINC 665 library, the ARINC 615A library or an application built on them;
-- how to reproduce it: the smallest load, header file or message that shows it
-  (a hex dump is fine), and the command line or test that feeds it in;
-- what someone could do with it.
+- What the problem affects: the version or the commit, the platform, and the library or the program.
+- How to see the problem again. Give the smallest load, header file or message that shows it. Also give the command
+  line or the test that uses it. A hex dump is sufficient.
+- What a person could do with it.
 
-Please do not attach a load, media set or capture taken from a real aircraft or
-a customer's equipment.
+Do not attach a load, a media set or a capture from a real aircraft or from the equipment of a customer.
 
-If you cannot use the form (you have no GitHub account, say), open an issue that
-says only that you have a security matter, with no details, and the maintainer
-will reply there to arrange a private channel.
+If you cannot use the form (for example, you have no GitHub account), open an issue. Write only that you have a security matter, and give no
+details. The maintainer will reply there and arrange a private channel.
 
 ### What counts
 
-The code parses and builds ARINC 665 data, speaks ARINC 615A (TFTP over UDP, FIND
-by broadcast) to a target, reads and writes media sets and downloaded files on
-disk, and ships three Qt applications (the loader, the media set generator and
-the mock target). So what counts is:
+The code reads and makes ARINC 665 data. It speaks ARINC 615A to a target (TFTP over UDP, and FIND by broadcast). It reads and writes media
+sets and downloaded files on a disk. The project also supplies programs with a window and command-line programs. These problems count:
 
-- a crash, hang, out-of-bounds read or other memory-safety fault that crafted
-  load, header or media data can cause;
-- the same from a message a target (or anything that can send UDP to the
-  loader's control port) sends: every datagram, status file, file list and file
-  name received from a target is untrusted input;
-- a file name or path from a target or a media set that makes the loader read or
-  write outside the directory it was given;
-- a flaw in the build and workflow files in this repository, or in what the
-  release process publishes.
+- A crash, a hang, an out-of-bounds read or a different memory-safety fault that crafted load, header or media data can cause.
+- The same fault from a message that a target sends. This includes a message from a different sender that can send UDP
+  to the control port of the loader. Each datagram, status file, file list and file name from a target is untrusted
+  input.
+- A file name or a path (from a target or a media set) that makes the loader read or write in a different folder from
+  the one that you gave it.
+- A fault in the build files and the workflow files in this repository, or in the files that the release process publishes.
 
-The applications do not authenticate a target or encrypt anything: ARINC 615A
-over TFTP has neither, and a hostile network is outside what they defend
-against. A report that depends on that is a limit of the protocol, not a
-vulnerability in this code.
+The programs do not authenticate a target and do not encrypt data, because ARINC 615A over TFTP does neither. The programs do not protect
+you against a hostile network. A report that depends on this describes a limit of the protocol. It is not a vulnerability in this code.
 
 ### What to expect
 
-ARINC Data Loader is maintained by one person, so there is no guaranteed response
-time and no promised schedule for a fix. Please allow time before you publish
-details: the advisory is where that is agreed.
+One person maintains ARINC Data Loader, so there is no guaranteed response time and no promised schedule for a fix. Give the maintainer time
+before you publish the details. Use the advisory to agree on the date.
 
 ## Supported versions
 
@@ -61,16 +50,14 @@ Only the latest release receives fixes. Version 1.0.0-rc.1 is a preliminary rele
 
 ## Signed releases
 
-A release's files are signed with the organisation's release key, listed in `SHA512SUMS`, and
-attested by GitHub; [Verifying a release](docs/verifying-releases.md) says how to check them.
-The key is:
+The project signs the files of a release with the organisation's release key. `SHA512SUMS` has the checksum of each file, and GitHub attests
+the files. [Verifying a release](docs/verifying-releases.md) tells you how to check them. The key is:
 
 ```text
 Iain Chesworth Labs Releases <iain.chesworth@gmail.com>
 Fingerprint: FD13 CB8C AC83 1664 8CD9  74D0 8149 254C 4189 4DBE
 ```
 
-The public key is [`docs/signing-key.asc`](docs/signing-key.asc). It is not on a
-keyserver. A key that does not have this fingerprint did not sign a release of this project; if you
-are shown one that claims to, report it as above. If the key is ever revoked or replaced, this
-section says so and gives the new fingerprint.
+The public key is [`docs/signing-key.asc`](docs/signing-key.asc). It is not on a keyserver. If a key has a different fingerprint, it did not
+sign a release of this project. If you see such a key with this name, report it as above. If the project revokes or replaces the key, this
+section will tell you and will give the new fingerprint.

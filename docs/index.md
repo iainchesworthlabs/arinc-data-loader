@@ -36,9 +36,9 @@ description: A C++23 library for the ARINC 615A loading protocol and ARINC 665 m
 <h2>Made to be built into other things</h2>
 <p>The ARINC 615A engine has no socket, thread or clock. The caller tells it the time and the bytes that arrived. The engine answers with the bytes to send. It works in memory that the caller gives it. It throws nothing. Because of this, the same code can run in a desktop tool, in a test with no network and on a real-time operating system.</p>
 <ul class="adl-ticks">
-<li>CMake chooses the operating system. The code uses one platform layer to reach it. The code has no <code>#ifdef</code>.</li>
-<li>A fake platform runs whole loading operations with no network and no real time. This makes your own tests repeatable.</li>
-<li>Every error is a value (<code>std::expected</code>). Nothing throws across a library boundary.</li>
+<li>CMake selects the operating system. The code uses one platform layer to reach it. The code has no <code>#ifdef</code>.</li>
+<li>A fake platform runs full loading operations with no network and no real time. This makes your own tests repeatable.</li>
+<li>Each error is a value (<code>std::expected</code>). Nothing throws across a library boundary.</li>
 <li>The library has the target side too. Put it in your equipment, and a data loader can load it. The source has example targets for Zephyr and FreeRTOS.</li>
 </ul>
 <ul class="adl-links"><li><a href="products/library/">The library</a></li><li><a href="developers/arinc615a-target/">The ARINC 615A target</a></li><li><a href="developers/architecture/">Architecture</a></li></ul>
@@ -55,11 +55,11 @@ description: A C++23 library for the ARINC 615A loading protocol and ARINC 665 m
 <section class="icl-section"><div class="icl-wrap">
 <div class="adl-intro">
 <h2>From files to a loaded target</h2>
-<p>The 3 tools do the whole job on one computer. For a target on your network, give the Data Loader that target's address in place of the Mock Target's address.</p>
+<p>The 3 tools do the full job on one computer. For a target on your network, give the Data Loader that target's address in place of the Mock Target's address.</p>
 </div>
 <ol class="adl-steps">
 <li><h3>Package</h3><p>The Media Set Generator turns your data and support files into an ARINC 665 media set. It reads the set back and verifies it. Then it writes the set into place.</p></li>
-<li><h3>Load</h3><p>The Data Loader checks the media set, finds the target, uploads the loads you choose and downloads files from the target.</p></li>
+<li><h3>Load</h3><p>The Data Loader checks the media set, finds the target, uploads the loads you select and downloads files from the target.</p></li>
 <li><h3>Test</h3><p>The Mock Target stands in for the equipment. You can tell it to misbehave. Then you see how a loading process handles each failure.</p></li>
 </ol>
 <ul class="adl-links"><li><a href="how-to-use/">How to use the tools</a></li><li><a href="guide/demonstration/">The ten-minute demonstration</a></li></ul>
@@ -77,7 +77,7 @@ description: A C++23 library for the ARINC 615A loading protocol and ARINC 665 m
 <tr><th scope="row">FreeRTOS, Zephyr</th><td><span class="adl-chip adl-chip--exp">Experimental</span></td><td><span class="adl-no"><span class="icl-sr">Not offered</span></span></td></tr>
 <tr><th scope="row">QNX, VxWorks, Green Hills INTEGRITY</th><td><span class="adl-chip adl-chip--port">Port written</span></td><td><span class="adl-no"><span class="icl-sr">Not offered</span></span></td></tr>
 </tbody></table></div>
-<ul class="adl-links"><li><a href="platforms/">Every platform, and what has run on it</a></li><li><a href="developers/platform-abstraction/">Porting to your platform</a></li></ul>
+<ul class="adl-links"><li><a href="platforms/">Each platform, and what has run on it</a></li><li><a href="developers/platform-abstraction/">Porting to your platform</a></li></ul>
 </div></section>
 
 <section class="icl-section"><div class="icl-wrap">
@@ -96,19 +96,19 @@ description: A C++23 library for the ARINC 615A loading protocol and ARINC 665 m
 <section class="icl-section icl-section--tint"><div class="icl-wrap">
 <div class="adl-intro">
 <h2>Built to be assessed</h2>
-<p>People look closely at tools that they use on aircraft software. We keep the evidence with the code. We sign every release.</p>
+<p>Persons look carefully at tools that they use on aircraft software. We keep the evidence with the code. We sign each release.</p>
 </div>
 <ul class="adl-stats">
 <li><strong>1,300+</strong><span>test cases, in unit, integration and system tiers</span></li>
-<li><strong>30+</strong><span>fuzz harnesses on the code that reads bytes from outside</span></li>
+<li><strong>30+</strong><span>fuzz harnesses on the code that reads bytes from external sources</span></li>
 <li><strong>90% / 80%</strong><span>line and branch coverage that the build must keep</span></li>
 <li><strong>69</strong><span>faults that we put into the code on purpose, to test the tests</span></li>
 </ul>
 <ul class="adl-ticks">
-<li>A table lists each section of ARINC 665-3 and ARINC 615A-3 with the tests that cover it. It also lists the places where the standard is unclear and the choice that the project made.</li>
+<li>A table lists each section of ARINC 665-3 and ARINC 615A-3 with the tests that cover it. It also lists the places where the standard is unclear and the decision that the project made.</li>
 <li>We compare the files that the library writes, byte for byte, with the files of a second implementation that we wrote separately.</li>
-<li>We ran our programs against an independent open-source implementation of the 2 standards, in both directions. <a href="guide/what-has-been-checked/#checked-against-another-implementation">What we ran, and what we fixed</a>.</li>
-<li>Every release has a signature, checksums, build attestations and a software bill of materials.</li>
+<li>We ran our programs against an independent open-source implementation of the 2 standards, in the two directions. <a href="guide/what-has-been-checked/#checked-against-another-implementation">What we ran, and what we fixed</a>.</li>
+<li>Each release has a signature, checksums, build attestations and a software bill of materials.</li>
 </ul>
 <ul class="adl-links"><li><a href="assurance/">How it is verified</a></li><li><a href="qualification-kit/">The qualification kit</a></li></ul>
 </div></section>
