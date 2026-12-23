@@ -14,7 +14,7 @@ description: The user guide, the developer documentation, release notes, downloa
 <h2>Learn</h2>
 <ul class="icl-grid adl-grid-4">
 <li><article class="icl-card"><h3><a href="../guide/getting-started/">Getting started</a></h3><p>What to read first, and the 10-minute demonstration on one computer.</p></article></li>
-<li><article class="icl-card"><h3><a href="../guide/">User guide</a></h3><p>Every screen and setting of the 3 programs, by task.</p></article></li>
+<li><article class="icl-card"><h3><a href="../guide/">User guide</a></h3><p>Each screen and setting of the 3 programs, by task.</p></article></li>
 <li><article class="icl-card"><h3><a href="../guide/concepts/">ARINC 615A and 665, briefly</a></h3><p>What the 2 standards are, and the words that you will meet.</p></article></li>
 <li><article class="icl-card"><h3><a href="../developers/">Developer documentation</a></h3><p>The libraries, the architecture, the platform layer, building and testing.</p></article></li>
 </ul>
@@ -27,7 +27,7 @@ description: The user guide, the developer documentation, release notes, downloa
 <li><a href="../guide/command-line/">Command line and exit codes</a><p>The command-line programs and what each program returns.</p></li>
 <li><a href="../developers/load-command/">The command adl_load</a><p>Load a target from a script or a CI job.</p></li>
 <li><a href="../developers/arinc615a-target/">The ARINC 615A target</a><p>The target side of the library, for your equipment.</p></li>
-<li><a href="../guide/messages/">Messages and errors</a><p>Every message that the programs show, and what to do about it.</p></li>
+<li><a href="../guide/messages/">Messages and errors</a><p>Each message that the programs show, and what to do about it.</p></li>
 <li><a href="../guide/file-reference/">Files the programs read and write</a><p>Media sets, protocol files, settings and logs.</p></li>
 <li><a href="../guide/glossary/">Glossary</a><p>The terms of the standards and of the programs.</p></li>
 <li><a href="../developers/arinc665-coverage/">ARINC 665-3 coverage</a><p>The standard section by section.</p></li>
@@ -53,7 +53,7 @@ description: The user guide, the developer documentation, release notes, downloa
 <li><a href="../faq/">FAQ</a><p>Short answers about the products and the editions.</p></li>
 <li><a href="../guide/troubleshooting/">Troubleshooting</a><p>What the programs show, and what to check.</p></li>
 <li><a href="https://github.com/iainchesworthlabs/arinc-data-loader/issues">Issues on GitHub</a><p>Report a problem or ask for a feature.</p></li>
-<li><a href="https://github.com/iainchesworthlabs/arinc-data-loader/blob/main/CONTRIBUTING.md">Contributing</a><p>How to send a change.</p></li>
+<li><a href="https://github.com/iainchesworthlabs/arinc-data-loader/blob/develop/CONTRIBUTING.md">Contributing</a><p>How to send a change.</p></li>
 <li><a href="../press/">Press</a><p>Names, descriptions and pictures.</p></li>
 </ul>
 </div></section>

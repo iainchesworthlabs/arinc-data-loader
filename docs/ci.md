@@ -42,6 +42,7 @@ work only.
 | `static-analysis.yml` | The nightly clang-tidy, MSVC Code Analysis, Clang ASan/UBSan and optional SonarQube runs | yes |
 | `scorecard.yml` | OpenSSF Scorecard score, from the default branch | no - skipped |
 | `dependabot-auto-merge.yml` | Queues Dependabot's minor and patch updates of the Actions and the CI tooling once the checks pass | yes |
+| `strip-pr-footer.yml` | Removes the footer that Claude Code on the web adds to the end of a pull request description ([Commit and pull request text](#commit-and-pull-request-text)) | yes |
 | Dependabot (`.github/dependabot.yml`) | Actions pins, the pinned CI tooling, the ClusterFuzzLite base image, the vcpkg baseline | yes |
 
 Every workflow declares `permissions: {}` at the top and gives each job only what it names; every
@@ -224,8 +225,8 @@ requirements that no Catch2 test case checks. It runs in `docs-site` and as the 
 ### Links out of `docs/`
 
 A page may link to the README, the changelog or a source file with a relative link (`../README.md`), which works on GitHub. The site has no
-such file, so `tools/docs/mkdocs_hooks.py` turns the link into one to the file on GitHub (`blob/main/...`, or `tree/main/...` for a
-folder). A link whose target does not exist is left alone, and the build fails on it.
+such file, so `tools/docs/mkdocs_hooks.py` turns the link into one to the file on GitHub (`blob/develop/...`, or `tree/develop/...` for a
+folder). The pages are published from `develop`, and `main` is at the last final release, so a link to `main` can point to a file that is not there. A link whose target does not exist is left alone, and the build fails on it.
 
 **Icon.** The logo and the favicon are the loader's icon. The same hook adds it to the site as `icon.svg`, from
 `packaging/linux/icons/adl_app.svg`, where the Linux package takes it, so there is one copy. That is the address the company's contract
@@ -423,8 +424,9 @@ The Downloads page (`docs/downloads.md`) does not type the version, the date or 
   Any other `releases:` marker stops the build. The same values are in `config.extra.release` for the templates.
 - It refuses an address that is not one of this repository's releases (`repo_url` of `mkdocs.yml`), so the page can link only to them.
 
-**Who refreshes them.** The `Docs` workflow does, on a push to `site` and on no other event: a step before the build runs
-`python3 tools/docs/refresh_release.py` with the job's own token (`GH_TOKEN: ${{ github.token }}` and `contents: read`). A pull request, a push
+**Who refreshes them.** The action `docs-site` does, on a push to `site` and on no other event: a step before the build runs
+`python3 tools/docs/refresh_release.py` with the job's own token (`GH_TOKEN: ${{ github.token }}` and `contents: read`). The step is in
+the action because the action is a site file. `site` runs the `docs.yml` of the last final release, so a step in `docs.yml` waits for the next one. A pull request, a push
 to `develop` and the `Docs (strict)` job of the release workflow build from the files as they are committed. The refresh in the `Docs` run is
 not committed, so the committed `release.json` is only as new as the last time someone committed it. Only a final release (and
 `publish-site.yml`) moves `site`, so after a pre-release the page shows it at the next push to `site`; to show it sooner, refresh by hand,
@@ -736,6 +738,10 @@ carry *no attribution of any kind*:
   That covers the pull request body too, because the squash merge uses it as the commit message; a
   `Word: value` line anywhere else is fine. To end a body with such a line, put a sentence after it.
   Re-running the job does not re-read an edited body; closing and reopening the pull request does.
+- `strip-pr-footer.yml` removes the footer that Claude Code on the web adds each time it writes a
+  description. It removes only that footer, at the end of the text; it does not change commit messages
+  or comments. GitHub starts no workflow for its edit, so a Policy job that failed on the footer stays
+  failed until the next push, or until a draft is marked ready for review.
 - `tools/hooks/commit-msg` applies the attribution rule to the message being committed, with
   `tools/policy/check_text_policy.ps1`. It takes text as `-Text`, `-Path` or stdin and exits `0`
   (clean), `1` (violations) or `2` (bad invocation). Its deny-list is assembled at run time from short

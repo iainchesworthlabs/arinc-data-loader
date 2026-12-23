@@ -160,7 +160,7 @@ nav:
           - Verifying a release: verifying-releases.md
       - The loader:
           - The loader, screen by screen: user-guide/loader.md
-          - Choose and check a media set: user-guide/choose-a-media-set.md
+          - Select and check a media set: user-guide/choose-a-media-set.md
           - Find a target: user-guide/find-a-target.md
           - Upload: user-guide/upload.md
           - Download: user-guide/download.md
@@ -192,7 +192,7 @@ nav:
   - Developers:
       - Developers contents: developers.md
       - Libraries and platforms:
-          - Using the libraries: libraries.md
+          - How to use the libraries: libraries.md
           - The command adl_load: load-command.md
           - The ARINC 615A target: arinc615a-target.md
           - The command adl_target: target-command.md
@@ -215,8 +215,8 @@ nav:
           - The owner's licence tool: licence-owner-tool.md
           - Roadmap: roadmap.md
           - Releases: https://github.com/iainchesworthlabs/arinc-data-loader/releases
-          - Changelog: https://github.com/iainchesworthlabs/arinc-data-loader/blob/main/CHANGELOG.md
-          - Contributing: https://github.com/iainchesworthlabs/arinc-data-loader/blob/main/CONTRIBUTING.md
-          - Security policy: https://github.com/iainchesworthlabs/arinc-data-loader/blob/main/SECURITY.md
-          - Code of conduct: https://github.com/iainchesworthlabs/arinc-data-loader/blob/main/CODE_OF_CONDUCT.md
+          - Changelog: https://github.com/iainchesworthlabs/arinc-data-loader/blob/develop/CHANGELOG.md
+          - Contributing: https://github.com/iainchesworthlabs/arinc-data-loader/blob/develop/CONTRIBUTING.md
+          - Security policy: https://github.com/iainchesworthlabs/arinc-data-loader/blob/develop/SECURITY.md
+          - Code of conduct: https://github.com/iainchesworthlabs/arinc-data-loader/blob/develop/CODE_OF_CONDUCT.md
           - Issues: https://github.com/iainchesworthlabs/arinc-data-loader/issues
