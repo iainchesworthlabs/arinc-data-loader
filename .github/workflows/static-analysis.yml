@@ -83,13 +83,14 @@ jobs:
 
       # The log is kept whether the build passes or fails: a clang-tidy finding
       # is a compile error from Ninja's point of view, and the diagnostic is
-      # the useful part of a red run.
+      # the useful part of a red run. -k 0 goes on after a finding, so one night
+      # reports every finding and not only those of the first file that has one.
       - name: Run clang-tidy
         shell: bash
         run: |
           set -o pipefail
           mkdir -p build/static-analysis
-          cmake --build --preset linux-gcc-tidy 2>&1 | tee build/static-analysis/clang-tidy.log
+          cmake --build --preset linux-gcc-tidy -- -k 0 2>&1 | tee build/static-analysis/clang-tidy.log
 
       - name: Upload clang-tidy log
         if: failure()
@@ -144,12 +145,13 @@ jobs:
       - name: Configure
         run: cmake --preset windows-msvc-analyze
 
+      # -k 0 as for clang-tidy: every finding, not only the first file's.
       - name: Run MSVC Code Analysis
         shell: bash
         run: |
           set -o pipefail
           mkdir -p build/static-analysis
-          cmake --build --preset windows-msvc-analyze 2>&1 | tee build/static-analysis/msvc-analysis.log
+          cmake --build --preset windows-msvc-analyze -- -k 0 2>&1 | tee build/static-analysis/msvc-analysis.log
 
       - name: Upload analysis log
         if: failure()

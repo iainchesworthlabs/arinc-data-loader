@@ -473,7 +473,7 @@ private:
     std::span<std::byte> workspace_;
     bool started_ = false;
 
-    std::array<Slot, slot_count> slots_{};
+    std::array<Slot, slot_count> slots_;
     std::span<std::byte> list_in_;  // the load list, download list or answer from the loader
     std::span<std::byte> list_out_; // our .LCL or .LNL
     std::span<std::byte> status_;   // the status file under way
@@ -509,7 +509,7 @@ private:
     Instant next_status_ = never;
 
     // Upload.
-    std::array<LoadState, max_loads> loads_{};
+    std::array<LoadState, max_loads> loads_;
     std::size_t load_count_ = 0;
     std::size_t load_index_ = 0;
     bool load_open_ = false;             // a load is being received: abandon() is owed if it stops
@@ -518,7 +518,7 @@ private:
     std::optional<adl::arinc665::StreamingLoadVerifier> verifier_;
 
     // Download.
-    std::array<DownloadState, max_download_files> files_{};
+    std::array<DownloadState, max_download_files> files_;
     std::size_t file_count_ = 0;
     std::size_t file_index_ = 0;
     std::uint16_t file_crc_ = 0; // of the file being sent

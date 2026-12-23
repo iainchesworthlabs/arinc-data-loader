@@ -33,6 +33,9 @@ gh workflow run static-analysis.yml --ref develop
 gh workflow run codeql.yml --ref develop
 ```
 
+The clang-tidy and MSVC builds go on after a finding (`-k 0`), so one run reports
+every finding and not only those of the first file that has one.
+
 A manual run supersedes an older one of the same workflow (`cancel-in-progress`):
 the tree that finishes must be the newest tree.
 

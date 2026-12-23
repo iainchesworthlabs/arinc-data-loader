@@ -220,7 +220,14 @@ void Target::start_client(Instant now, std::size_t index) noexcept
         break;
     case Purpose::data_in:
     {
-        const adl::arinc665::UserSuppliedFile& file = verifier_->file(verifier_->current_file());
+        if (!verifier_)
+        {
+            release_slot(index);
+            load_failed(now, "could not read a file of the load");
+            return;
+        }
+        adl::arinc665::StreamingLoadVerifier& verifier = *verifier_;
+        const adl::arinc665::UserSuppliedFile& file = verifier.file(verifier.current_file());
         const auto opened = services_.store->open(slot.name_view(), file.length);
         if (!opened)
         {
@@ -231,7 +238,7 @@ void Target::start_client(Instant now, std::size_t index) noexcept
         slot.io.mode = SlotIo::Mode::load_sink;
         slot.io.sink = services_.store;
         slot.io.sink_handle = *opened;
-        slot.io.verifier = &*verifier_;
+        slot.io.verifier = &verifier;
         slot.io.received = &load_received_;
         load_before_file_ = load_received_;
         if (!slot.plain)
@@ -375,7 +382,7 @@ std::size_t Target::encode_status() noexcept
     }
     else if (kind_ == OperationKind::upload)
     {
-        std::array<LoadProgress, max_loads> progress{};
+        std::array<LoadProgress, max_loads> progress;
         for (std::size_t i = 0; i < load_count_; ++i)
         {
             const LoadState& load = loads_[i];
@@ -398,7 +405,7 @@ std::size_t Target::encode_status() noexcept
     }
     else
     {
-        std::array<FileProgress, max_download_files> progress{};
+        std::array<FileProgress, max_download_files> progress;
         for (std::size_t i = 0; i < file_count_; ++i)
         {
             StatusCode item = files_[i].status;
@@ -601,10 +608,10 @@ void Target::on_header_received(Instant now, std::size_t length) noexcept
         load_failed(now, "the header file is not valid");
         return;
     }
-    verifier_.emplace(std::move(*verifier));
+    const adl::arinc665::StreamingLoadVerifier& accepted = verifier_.emplace(std::move(*verifier));
     const LoadReference& load = loads_[load_index_].reference;
     event(TargetEvent::file_received, load.header_file_name);
-    if (const auto refused = services_.application->on_load_header(load, verifier_->header()))
+    if (const auto refused = services_.application->on_load_header(load, accepted.header()))
     {
         load_failed(now, *refused);
         return;
@@ -619,9 +626,14 @@ void Target::on_header_received(Instant now, std::size_t length) noexcept
 
 void Target::read_next_file(Instant now) noexcept
 {
-    if (verifier_->current_file() >= verifier_->file_count())
+    if (!verifier_)
     {
-        if (!verifier_->finish_load())
+        return;
+    }
+    const adl::arinc665::StreamingLoadVerifier& verifier = *verifier_;
+    if (verifier.current_file() >= verifier.file_count())
+    {
+        if (!verifier.finish_load())
         {
             load_failed(now, "the Load CRC or Load Check Value does not match");
             return;
@@ -630,7 +642,7 @@ void Target::read_next_file(Instant now) noexcept
         return;
     }
     step_ = Step::read_file;
-    const std::size_t index = allocate_slot(Purpose::data_in, verifier_->file(verifier_->current_file()).file_name);
+    const std::size_t index = allocate_slot(Purpose::data_in, verifier.file(verifier.current_file()).file_name);
     if (index == no_slot)
     {
         load_failed(now, "could not read a file of the load");

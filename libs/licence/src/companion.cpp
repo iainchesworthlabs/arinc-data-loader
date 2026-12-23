@@ -387,7 +387,7 @@ Result<std::string> write_payload(const Payload& value)
     text += ",\"version\":" + detail::quote(value.version);
     text += ",\"issued_at\":" + detail::quote(issued);
     text += ",\"manifest_sha512\":" + detail::quote(value.manifest_sha512);
-    text += "}";
+    text += '}';
     return text;
 }
 

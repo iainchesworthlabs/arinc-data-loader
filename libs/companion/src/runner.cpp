@@ -2,7 +2,6 @@
 #include "adl/companion/runner.hpp"
 
 #include <algorithm>
-#include <array>
 #include <cstdint>
 #include <deque>
 #include <span>
@@ -31,7 +30,7 @@ struct WorkFolder
     platform::FileSystem& files;
     std::string path;
 
-    WorkFolder(platform::FileSystem& files_, std::string path_) : files(files_), path(std::move(path_)) {}
+    WorkFolder(platform::FileSystem& file_system, std::string folder) : files(file_system), path(std::move(folder)) {}
     WorkFolder(const WorkFolder&) = delete;
     WorkFolder& operator=(const WorkFolder&) = delete;
 
@@ -310,7 +309,7 @@ Ended pump(platform::Process& process, Collector& collector, std::atomic<int>& p
            std::optional<platform::Instant> deadline, platform::Duration exit_timeout)
 {
     Ended ended;
-    std::array<std::byte, read_buffer_size> buffer{};
+    std::vector<std::byte> buffer(read_buffer_size);
     int handled = 0;
     bool closed = false;
     platform::Instant closed_at{};

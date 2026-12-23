@@ -691,7 +691,7 @@ int sign_manifest_command(std::span<const std::string> arguments, const Console&
         {
             if (options->has("--key-id") || options->has("--key-file") || options->has("--public-key"))
             {
-                return usage_error(console, std::string(message::test_or_public_key));
+                return usage_error(console, message::test_or_public_key);
             }
         }
         else

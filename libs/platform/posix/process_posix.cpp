@@ -199,20 +199,13 @@ struct ChildSetup
         ::sigaction(number, &action, nullptr);
     }
 
-    int failure = 0;
-    if (::dup2(setup.input, 0) < 0 || ::dup2(setup.output, 1) < 0 || ::dup2(setup.error_output, 2) < 0)
-    {
-        failure = errno;
-    }
-    else if (setup.directory != nullptr && ::chdir(setup.directory) != 0)
-    {
-        failure = errno;
-    }
-    else
+    if (::dup2(setup.input, 0) >= 0 && ::dup2(setup.output, 1) >= 0 && ::dup2(setup.error_output, 2) >= 0 &&
+        (setup.directory == nullptr || ::chdir(setup.directory) == 0))
     {
         ::execv(setup.program, setup.argv);
-        failure = errno;
     }
+    // Reached only when one of these calls failed: execv does not return when it succeeds.
+    const int failure = errno;
     const ssize_t written = ::write(setup.report, &failure, sizeof failure);
     static_cast<void>(written);
     ::_exit(127);
