@@ -4,7 +4,7 @@
 The pages are written for GitHub's file view, where `[README](../README.md)` works. On the built site
 there is no README.md beside the pages, so MkDocs cannot resolve the link. This hook rewrites a
 relative link whose target is a file or folder of the repository that is not a page of the site to
-`<repo_url>/blob/main/<path>` (`tree/main` for a folder). A target that does not exist is left alone,
+`<repo_url>/blob/develop/<path>` (`tree/develop` for a folder). A target that does not exist is left alone,
 so MkDocs' own validation (mkdocs.yml, `validation`) reports it and the strict build fails.
 
 A Markdown file of docs/ that the site does not publish (`exclude_docs` in mkdocs.yml: the pages for the people who work on
@@ -19,7 +19,9 @@ import re
 
 from mkdocs.structure.files import File
 
-BRANCH = "main"
+# The pages are published from develop between releases (docs/ci.md, "Publishing the site between releases"). A link to main can
+# point to a file that only develop has, because main is at the last final release.
+BRANCH = "develop"
 
 # [text](target) and ![alt](target); the target has no spaces or parentheses in this documentation.
 _LINK = re.compile(r"(\]\()([^)\s#]*)(#[^)\s]*)?(\))")

@@ -128,6 +128,15 @@ class SitePaths(unittest.TestCase):
                 self.assertNotIn(script, action[:start])
                 self.assertFalse(matches(f"tools/ci/{script}", PATHS))
 
+    def test_the_action_refreshes_the_release_data_for_a_push_to_site_only(self) -> None:
+        # `site` runs the docs.yml of the last final release, so the step has to be in a site file.
+        action = (ROOT / ".github" / "actions" / "docs-site" / "action.yml").read_text(encoding="utf-8")
+        refresh = action.split("- name: Refresh the release data")[1].split("- name:")[0]
+        self.assertIn("if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/site' }}", refresh)
+        self.assertIn("python3 tools/docs/refresh_release.py", refresh)
+        self.assertLess(action.index("refresh_release.py"), action.index("mkdocs build --strict --site-dir"))
+        self.assertNotIn("refresh_release.py", read("docs.yml"))
+
     def test_the_test_runs_in_ctest_and_in_the_docs_job(self) -> None:
         cmake = (ROOT / "tests" / "CMakeLists.txt").read_text(encoding="utf-8")
         self.assertIn("tools/ci/test_publish_site.py", cmake)

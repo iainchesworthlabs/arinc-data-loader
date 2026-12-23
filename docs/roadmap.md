@@ -6,7 +6,7 @@ This page lists what the project built and what it plans, in the order that the 
 
 - A CMake build for Windows, macOS and Linux, with presets, vcpkg, Catch2,
   sanitizers, coverage and warnings as errors.
-- The platform section: CMake chooses the operating system, with no `#ifdef`
+- The platform section: CMake selects the operating system, with no `#ifdef`
   anywhere ([platform isolation](platform-isolation.md)).
 - CI and the repository rules: trunk-based development, no attribution in commits or PRs,
   formatting, platform isolation ([CI](ci.md)).
@@ -56,10 +56,11 @@ in three pull requests, all done:
    and ABORT error texts. It also has the FIND packets and the protocol files. The files are `.LCI`, `.LCL`, `.LCS`,
    `.LUI`, `.LUR`, `.LUS`, `.LND`, `.LNR`, `.LNS`, `.LNO`, `.LNL` and `.LNA`.
 
-    The codec writes the packets and files into caller-supplied buffers and reads them back as checked views.
-    It does not allocate memory, throw exceptions or use RTTI. The project tested it in the same way as the
-    665 formats, against an independent writer. [The codec](arinc615a-codec.md) lists the places where the
-    standard is unclear and what the project chose. It is checked against [one other implementation](status.md#checked-against-another-implementation).
+    The codec writes the packets and files into caller-supplied buffers and reads them back as checked views. It does
+    not allocate memory, throw exceptions or use RTTI. The project tested it in the same way as the 665 formats, against
+    an independent writer. [The codec](arinc615a-codec.md) lists the places where the standard is unclear and what the
+    project selected. It is checked against [one other
+    implementation](status.md#checked-against-another-implementation).
 3. **The engine, the runner and the coverage page (done).** This part has three things:
 
     - The sans-I/O core in `adl::arinc615a`. It has a TFTP client and server with the options, WAIT and ABORT,
@@ -74,24 +75,23 @@ in three pull requests, all done:
     [The engine](arinc615a-engine.md) and [the coverage page](arinc615a-coverage.md) describe this work. It is
     checked against [one other implementation](status.md#checked-against-another-implementation), and against no real equipment.
 
-The 615A work still has these items:
+The 615A work continues to have these items:
 
-- **Check it against a real target or loader.**
-  [The coverage page](arinc615a-coverage.md#places-the-standard-is-unclear) and
-  [the codec page](arinc615a-codec.md#places-the-standard-is-unclear) list the choices that are most likely
-  to differ.
+- **Check it against a real target or loader.** [The coverage
+  page](arinc615a-coverage.md#places-the-standard-is-unclear) and [the codec
+  page](arinc615a-codec.md#places-the-standard-is-unclear) list the selections that are most likely to be
+  different.
 - **A CI job that builds the library with `-fno-exceptions -fno-rtti` on a desktop compiler.** The project wrote the
-  library for these options. The `Zephyr (QEMU, SDK toolchain)` job already builds it in this way for a
-  Cortex-M3.
+  library for these options. The `Zephyr (QEMU, SDK toolchain)` job builds it in this way for a Cortex-M3.
 - **A target on a board.** The target side is built: `adl::arinc615a_target`, the command
   `adl_target` and examples for Zephyr and FreeRTOS ([the ARINC 615A target](arinc615a-target.md)). It has
   run on a desktop and in the two simulators, against this project's own data loader and
   [one other](status.md#checked-against-another-implementation).
 
-The target side is on the `develop` branch and is not in a release yet. `adl_target` is not in the release
-packages. You build it from the source.
+Release 1.0.0-alpha.2 was the first release with the target side. `adl_target` is not in the release packages.
+You build it from the source.
 
-Stage 1 still has the ports for QNX, INTEGRITY and VxWorks (section 6).
+Stage 1 continues to have the ports for QNX, INTEGRITY and VxWorks (section 6).
 
 ## 4. The application
 
@@ -100,7 +100,7 @@ vcpkg. It is the prebuilt kit that `cmake/FindQt6.cmake` finds through `QT_ROOT_
 declare where each system keeps Qt. They also declare the two hooks that the application needs
 (`adl_platform_configure_app`, `adl_platform_deploy_qt_runtime`).
 
-On the three desktop legs, CI installs the kit with a pinned install script. The script checks every archive
+On the three desktop legs, CI installs the kit with a pinned install script. The script checks each archive
 against a pinned SHA-256. CI builds the application with `-DADL_BUILD_APP=ON`. The project built the
 application in slices. [The application](app.md) says what each slice does.
 
@@ -128,11 +128,11 @@ application in slices. [The application](app.md) says what each slice does.
         - the last media set restored at start-up
         - a default target
         - the loader's control port
-        - whether FIND runs before an operation with no chosen target
-        - whether the loader checks a chosen set at once
+        - if FIND runs before an operation with no selected target
+        - if the loader checks a selected set at the same time
         - the log capacity
-    - properties for the media set (identity, loads, every file of `FILES.LUM`, the findings) and for the
-      chosen target (its FIND answer)
+    - properties for the media set (identity, loads, each file of `FILES.LUM`, the findings) and for the
+      selected target (its FIND answer)
     - a validation gate
     - error handling that says what failed and, if the cause is clear, what to do about it
 
@@ -143,10 +143,10 @@ application in slices. [The application](app.md) says what each slice does.
    files from disk and describes the load and the media set. Then the operator generates the directory tree that the
    loader opens. The project built it with `adl::arinc665` and `adl::media_tree`. It verifies the result by reading
    it back. The tests read the result through the loader's own summary ([the generator](media-gen.md)).
-5. **The mock target (done).** `apps/mock_target` is a third Qt application. It is a 615A target over real
-   sockets. With it, a person can demonstrate the dialogues from end to end without an embedded box. The
-   dialogues are FIND, Information, Upload, both Download modes and aborts. In an Upload, the mock target checks the
-   checksums and stores the files to disk.
+5. **The mock target (done).** `apps/mock_target` is a third Qt application. It is a 615A target over real sockets.
+   With it, a person can demonstrate the dialogues from end to end without an embedded box. The dialogues are FIND,
+   Information, Upload, the two Download modes and aborts. In an Upload, the mock target checks the checksums and
+   stores the files to disk.
 
     The mock target also has failure injections that show how the loader handles failures
     ([the mock target](mock-target.md)). Its engine runs in the tests against the loader's real engine on the
@@ -155,46 +155,46 @@ application in slices. [The application](app.md) says what each slice does.
 6. **Download in the window, the loopback test, and the dark/keyboard pass (done).** This slice has three
    parts:
 
-    - The Download operation in both modes: media defined, and operator defined through the engine's deferred
-      choice. "Choose none" cancels the operation in the way that the standard says. The window writes the
+    - The Download operation in the two modes: media defined, and operator defined through the engine's
+      deferred selection. "Choose none" cancels the operation as the standard says. The window writes the
       files to a fresh `DNLD_DATA_<THW_ID_POS>_<number>` directory ([the application](app.md)).
     - An integration test that runs the loader's runner over real sockets against the mock target's engine on
-      127.0.0.1. The test does Information, Upload byte for byte, both Download modes and an abort. The test
-      is `loopback.integration` ([the mock target](mock-target.md)).
+      127.0.0.1. The test does Information, Upload byte for byte, the two Download modes and an abort. The
+      test is `loopback.integration` ([the mock target](mock-target.md)).
     - A dark-scheme and keyboard pass of the loader (shortcuts, initial focus, the focus ring), with automated
-      tests. The offscreen tests render both schemes for all three windows.
+      tests. The offscreen tests render the two schemes for all three windows.
 
     The generator and the mock target use the same controls. The keyboard pass does not cover them. The
     windows have no menus. The project did not try a screen reader ([the keyboard page](user-guide/keyboard.md)).
 7. **The window's minimum set (done).** The project brought the design layer that the sibling applications
-   have to the loader. The layer has these parts:
+   must the loader. The layer has these parts:
 
     - one design-token file (`Theme.qml`)
     - a small component library over it, in `libs/ui/qml` (for example `AppButton`, `SegmentedControl` and
       `FocusRing`)
-    - a first-run screen that sets the essentials once
+    - a first-run screen that sets the essentials one time
     - the address and `<THW_ID_POS>` of the last operation, which the loader remembers across sessions
     - the language machinery, with `qt_add_translations` over an English catalogue
-    - a `LanguageManager` that persists the choice, follows the system locale, sets the layout direction and
-      retranslates the window while the loader runs
+    - a `LanguageManager` that persists the selection, follows the system locale, sets the layout direction
+      and retranslates the window while the loader runs
 
-    The QML is a static module library. The application and the window's test both link it, so the test runs
-    what ships ([the application](app.md)).
+    The QML is a static module library. The application and the window's test the two link it, so the test
+    runs what ships ([the application](app.md)).
 
-The application still has these items:
+The application continues to have these items:
 
 - Review of the draft translations with speakers.
 
     The three programs have the eight languages (English, French, Spanish, German, Yiddish, Hebrew,
     Simplified Chinese and Japanese). They have the pipeline, a picker in each window and the retranslation
-    of the window while the program runs. The right-to-left scripts mirror the window. Every message has a
-    translation in every language.
+    of the window while the program runs. The right-to-left scripts mirror the window. Each message has a
+    translation in each language.
 
     The seven translations are machine drafts. No speaker read them ([translations](translations.md)).
-- FIND over real sockets in the loopback test. The standard fixes FIND to port 1001 on both ends. Two sockets
-  that share a port on one machine are not reliable on every platform. Because of this, the loopback test
-  covers the operations and names the target by hand. A FIND case can join the test if the reuse behaviour
-  proves portable.
+- FIND over real sockets in the loopback test. The standard fixes FIND to port 1001 on the two ends. Two
+  sockets that share a port on one machine are not reliable on each platform. Because of this, the loopback
+  test covers the operations and names the target by hand. A FIND case can join the test if the reuse
+  behaviour proves portable.
 
 ## 5. Profiling
 
@@ -213,18 +213,17 @@ Tracy's listener.
 ## 6. An embedded target
 
 The goal of this stage is a build of the loader library for an embedded RTOS. The first concrete attempt
-is the **Green Hills INTEGRITY support** ([the GHS review](platform-ghs.md)). It has two ports:
-`ghs508` (INTEGRITY 5.0.8, on the shared POSIX sources) and `ghs178b`
-(INTEGRITY-178B, a native port). Both are unbuilt. The support also has `cmake/FindIntegrity.cmake`,
-`cmake/FindIntegrity178.cmake`, the GHS toolchain files and presets. VxWorks
-178C remains the design target that it was.
+is the **Green Hills INTEGRITY support** ([the GHS review](platform-ghs.md)). It has two ports: `ghs508`
+(INTEGRITY 5.0.8, on the shared POSIX sources) and `ghs178b` (INTEGRITY-178B, a native port). The two
+are unbuilt. The support also has `cmake/FindIntegrity.cmake`, `cmake/FindIntegrity178.cmake`, the GHS
+toolchain files and presets. VxWorks 178C stays the design target that it was.
 
 The design of the platform layer fits all of them ([platform abstraction](platform-abstraction.md)).
 The state of each is:
 
 - a design for VxWorks
 - code for QNX
-- code for INTEGRITY that was never compiled
+- code for INTEGRITY that was not compiled
 - **FreeRTOS and Zephyr (lwIP and littlefs for FreeRTOS, and Zephyr's own stack and `fs_*` for Zephyr),
   built and tested on simulators in CI**
 - a selector that takes `-DADL_TARGET_PLATFORM`
@@ -240,30 +239,30 @@ FreeRTOS and Zephyr still need a board. These are the steps:
 - Settle the priority plan against the threads of the network stack.
 - Put the loader and a target on a real link (FIND's broadcast, fragmentation of a 65 KB block).
 - Run on real flash.
-- For FreeRTOS, build the libraries with a cross toolchain (the Zephyr job already builds them with the cross
+- For FreeRTOS, build the libraries with a cross toolchain (the Zephyr job builds them with the cross
   toolchain of its SDK).
 - If the product has the alternatives, add FreeRTOS+TCP and a FAT file system as ports of
   `network_freertos.cpp` and `files_freertos.cpp`.
 
-The rest of the work is:
+The remaining part of the work is:
 
-- An implementation of each platform interface in `libs/platform/vxworks`, with a
-  toolchain file for the cross compiler. The fragment and the branch in `cmake/Platform.cmake` already exist.
-  First, find out which APIs the 178C profile allows (sockets, a file system, `pthread`, dynamic allocation
-  after start-up). Settle the priority plan. Both points are open.
+- An implementation of each platform interface in `libs/platform/vxworks`, with a toolchain file for the
+  cross compiler. The fragment and the branch in `cmake/Platform.cmake` already exist. First, find out which
+  APIs the 178C profile allows (sockets, a file system, `pthread`, dynamic allocation after start-up). Settle
+  the priority plan. The two points are open.
 - The libraries built to what that target allows.
 
     That probably means no exceptions, no RTTI and no heap after start-up. Each of these is a
-    constraint that `adl::arinc665` does not meet yet. The model types hold `std::string`
-    and `std::vector`. The library uses `std::expected` and `std::variant`,
+    constraint that `adl::arinc665` does not meet at this time. The model types hold
+    `std::string` and `std::vector`. The library uses `std::expected` and `std::variant`,
     which need a standard library that has them.
 
-    The library already returns errors as values, computes its CRC tables at compile time, has no static
-    initialisation and no `iostream`. These are steps in that direction.
+    The library returns errors as values, calculates its CRC tables at compile time, has no
+    static initialisation and no `iostream`. These are steps in that direction.
 
     The project wrote the platform layer and the 615A engine for no exceptions, no RTTI, caller-supplied
-    buffers and a sans-I/O core. The 615A codec already meets all four. It does no I/O, allocates nothing,
-    throws nothing and needs no RTTI. The Zephyr job for a Cortex-M3 builds it with exceptions and RTTI off. No
+    buffers and a sans-I/O core. The 615A codec meets all four. It does no I/O, allocates nothing, throws
+    nothing and does not use RTTI. The Zephyr job for a Cortex-M3 builds it with exceptions and RTTI off. No
     job builds it this way with a desktop compiler.
 - A CI job that builds the library for the target with those constraints on. The job makes sure that the
   constraints hold.
@@ -276,25 +275,26 @@ This page does not decide what the certification of the target needs from the co
 desktops. It also writes the SBOM, signs, attests and drafts a release
 ([Releasing](releasing.md)).
 
-On every pull request, CI builds the pages in `docs/` into a site in strict
-mode. CI publishes the site from `main` ([CI](ci.md#documentation-site)). Between releases, it can publish a
-change of the site pages from the branch `site`, after the owner approves it.
-CI enforces the coverage minimum (90% lines, 80% branches). It also enforces the UI and
-system suites. clang-tidy runs nightly with MSVC Code Analysis, CodeQL and Clang's
-sanitizers ([static-analysis.md](static-analysis.md)).
-[Releasing](releasing.md#what-is-not-shipped-and-why) lists what a release does not
-contain: an installer, a trusted Authenticode signature, a Developer ID signature, and icons for Windows and
-macOS.
+On each pull request, CI builds the pages in `docs/` into a site in strict mode. CI publishes the site from
+the branch `site` ([CI](ci.md#documentation-site)). A final release moves `site` to its tag. Between
+releases, CI publishes each change of the site pages that merges into `develop`. CI enforces the coverage
+minimum (90% lines, 80% branches). It also enforces the UI and system suites. clang-tidy runs nightly with
+MSVC Code Analysis, CodeQL and Clang's sanitizers ([static-analysis.md](static-analysis.md)).
+[Releasing](releasing.md#what-is-not-shipped-and-why) lists what a release does not contain: an installer, a
+trusted Authenticode signature, a Developer ID signature, and icons for Windows and macOS.
 
 ## 8. Commands and editions (done)
 
-The release 1.0.0-alpha.1 is a pre-release, published on 2026-12-09. It added four commands that need no window:
+The release 1.0.0-alpha.1 is a pre-release, published on 2026-12-09. It added four commands that do not use window:
 
 - `adl_load` runs one operation on one target ([the command](load-command.md)).
 - `adl_mock` is the mock target.
 - `adl_make_set` makes a media set.
 - `adl_licence` shows and manages the licence on the computer ([your licence](user-guide/licence.md)).
 
-The release also added scenario files, which make the loader or the mock target do something wrong on purpose.
-It added the licence and the editions too. The paid tools of Pro and Enterprise are not in this repository
-([Pricing](pricing.md)).
+The release also added scenario files, which make the loader or the mock target do something incorrect on
+purpose. It added the licence and the editions too. The paid tools of Pro and Enterprise are not in this
+repository ([Pricing](pricing.md)).
+
+Release 1.0.0-alpha.2 added the target library. Release 1.0.0-rc.1 (2026-12-17) added the Pro tools window of the
+loader ([Pro tools](user-guide/pro-tools.md)).

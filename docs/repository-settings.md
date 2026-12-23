@@ -82,7 +82,7 @@ queue.
 ## Dependabot pull requests
 
 Dependabot opens its pull requests against `develop` from `dependabot/*` branches. They go through the
-same required checks and the same queue as a different pull request. Nothing is bypassed. Minor and
+same required checks and the same queue as any other pull request. Nothing is bypassed. Minor and
 patch updates of the Actions and the CI tooling are queued by `dependabot-auto-merge.yml` when the
 checks pass. A major update, and each vcpkg baseline update, waits for a person.
 

@@ -1,11 +1,10 @@
 # Translation glossaries
 
-The terms each machine-drafted catalogue is meant to use for the words of the domain, so that a
-reviewer can see what was decided and change a term in one go. Anything in brackets is a note on the
-term. The catalogues themselves are described in [Translations](translations.md). Nothing here is
-checked by a test, and a catalogue can differ from its table: the notes in a table or under it
-list the differences found by reading the catalogues for the terms they name; other differences may
-exist.
+These tables have the terms that each machine-drafted catalogue uses for the words of the domain. A
+reviewer can see each decision and can change a term in one step. Anything in brackets is a note on
+the term. The catalogues themselves are given in [Translations](translations.md). No test checks
+these tables, and a catalogue can are different from its table. The notes in a table or below it
+list the known differences. Other differences are possible.
 
 ## French (`fr`)
 
@@ -23,7 +22,7 @@ exist.
 | part number | numéro de pièce |
 | upload | téléversement / téléverser |
 | download | téléchargement / télécharger |
-| abort | abandon / abandonner |
+| abort | stop / abandonner |
 | status | statut |
 | status file | fichier de statut |
 | check value | valeur de contrôle |
@@ -158,9 +157,9 @@ exist.
 | typeface | tipografía |
 | firewall | cortafuegos |
 
-Abort and cancel are different words, as the [design system](design-system.md#words) asks: the
-loader's "Abort" button and "Abort the operation" are "Abortar" and "Abortar la operación" (and
-"Abort and close" is "Abortar y cerrar"), and "Cancel" is "Cancelar".
+Abort and cancel are different words, as the [design system](design-system.md#words) tells you.
+The loader's "Abort" button is "Abortar", "Abort the operation" is "Abortar la operación" and
+"Abort and close" is "Abortar y cerrar". "Cancel" is "Cancelar".
 
 ## Hebrew (`he`)
 
@@ -250,7 +249,7 @@ is הפסק וסגור), and "Cancel" is ביטול.
 | data file / support file | דאַטן־טעקע / הילף־טעקע |
 | payload | נוץ־אינהאַלט |
 | tick / untick | אָנצײכענען / אָפּצײכענען |
-| choose | אויסקלײַבן |
+| select | אויסקלײַבן |
 | workbench | אַרבעטס־טיש |
 | rail (side panel) | שטרײַף |
 | evidence | באַװײַז |

@@ -12,19 +12,19 @@ description: Download the ARINC Data Loader programs for Windows, Linux and macO
 <h1>Download ARINC Data Loader</h1>
 <p class="icl-lead">Each release has a portable package of the programs for each desktop system and a development package of the library. It also has the files to check the packages. These packages are the Community edition. They are free.</p>
 <p class="icl-lead">The newest release is version <!-- releases:version -->, published on <!-- releases:date -->. It is a <!-- releases:kind -->.</p>
-<div class="icl-actions"><a class="icl-button" href="#the-files">Choose a file</a><a class="icl-button icl-button--ghost" href="<!-- releases:url -->">Every file of <!-- releases:tag --> on GitHub</a><a class="icl-button icl-button--ghost" href="../whats-new/">Release notes</a></div>
+<div class="icl-actions"><a class="icl-button" href="#the-files">Select a file</a><a class="icl-button icl-button--ghost" href="<!-- releases:url -->">Every file of <!-- releases:tag --> on GitHub</a><a class="icl-button icl-button--ghost" href="../whats-new/">Release notes</a></div>
 </div></section>
 
 <section class="icl-section icl-section--tint" id="the-files"><div class="icl-wrap">
 <h2>The files of the newest release</h2>
-<p>Every file comes from the project's releases on GitHub, and each link goes straight to the file. Every file has a signature, and a checksum file lists them all, so you can <a href="#verify">check what you downloaded</a>.</p>
+<p>Each file comes from the project's releases on GitHub, and each link goes straight to the file. Each file has a signature, and a checksum file lists them all, so you can <a href="#verify">check what you downloaded</a>.</p>
 <!-- releases:downloads -->
 <p>The release has more files than these: the software bills of materials of the Qt modules. They are on <a href="<!-- releases:url -->">the release at GitHub</a>.</p>
 </div></section>
 
 <section class="icl-section"><div class="icl-wrap">
 <h2>The programs</h2>
-<p>Each package has the Data Loader, the Media Set Generator and the Mock Target. It also has 5 command-line programs: <code>adl_load</code>, <code>adl_mock</code>, <code>adl_make_set</code>, <code>adl_licence</code> and <code>adl_write_payloads</code>. The package has the Qt files that the programs need. You do not need to install anything first. Unpack the package. Start a program.</p>
+<p>Each package has the Data Loader, the Media Set Generator and the Mock Target. It also has 5 command-line programs: <code>adl_load</code>, <code>adl_mock</code>, <code>adl_make_set</code>, <code>adl_licence</code> and <code>adl_write_payloads</code>. The package has the Qt files that the programs need. It is not necessary to install anything first. Unpack the package. Start a program.</p>
 <div class="adl-table"><table>
 <thead><tr><th scope="col">System</th><th scope="col">To start</th></tr></thead>
 <tbody>
@@ -40,14 +40,14 @@ description: Download the ARINC Data Loader programs for Windows, Linux and macO
 <div class="adl-two">
 <div>
 <h2>The development package</h2>
-<p>The package has the headers, the static libraries and the <code>adl</code> CMake package of the ADL Library, for Windows, Linux and macOS. It needs no Qt. A program that you build with it needs nothing beside it when it runs.</p>
+<p>The package has the headers, the static libraries and the <code>adl</code> CMake package of the ADL Library, for Windows, Linux and macOS. It does not use Qt. A program that you build with it does not use other files when it runs.</p>
 <p>Its files are in the list <a href="#the-files">above</a>. Unpack the package, and give its folder to CMake as the prefix path.</p>
-<p>The target library, <code>adl::arinc615a_target</code>, is newer than the latest release. To use it now, build it from the source.</p>
-<ul class="adl-links"><li><a href="../products/library/">ADL Library</a></li><li><a href="../developers/libraries/">Using the libraries</a></li></ul>
+<p>The package has the two sides of ARINC 615A. The target library is <code>adl::arinc615a_target</code>. Release 1.0.0-alpha.2 was the first release that had it.</p>
+<ul class="adl-links"><li><a href="../products/library/">ADL Library</a></li><li><a href="../developers/libraries/">How to use the libraries</a></li></ul>
 </div>
 <div>
 <h2>The source</h2>
-<p>The source of the free programs and libraries is on GitHub, under the GPL. Every edition uses it. Build the source with CMake and a C++23 compiler. The FreeRTOS and Zephyr ports use build projects of their own. The command <code>adl_target</code> and the example targets are in the source only.</p>
+<p>The source of the free programs and libraries is on GitHub, under the GPL. Each edition uses it. Build the source with CMake and a C++23 compiler. The FreeRTOS and Zephyr ports use build projects of their own. The command <code>adl_target</code> and the example targets are in the source only.</p>
 <pre class="adl-code"><code>git clone https://github.com/iainchesworthlabs/arinc-data-loader
 cd arinc-data-loader
 cmake --preset linux-gcc-release
@@ -61,11 +61,11 @@ cmake --build --preset linux-gcc-release</code></pre>
 <div class="adl-two">
 <div>
 <h2>How to verify a download</h2>
-<p>Each file has a signature beside it. The signature has the same name with <code>.asc</code> added. <code>SHA512SUMS</code> lists a checksum for every file, and it has a signature too. Every file of a package also has a build attestation. The attestation says that GitHub's runner built the file from this repository. Each release also has a software bill of materials, in SPDX and CycloneDX.</p>
+<p>Each file has a signature adjacent to it. The signature has the same name with <code>.asc</code> added. <code>SHA512SUMS</code> lists a checksum for each file, and it has a signature too. Each file of a package also has a build attestation. The attestation says that GitHub's runner built the file from this repository. Each release also has a software bill of materials, in SPDX and CycloneDX.</p>
 <p>The key is not on a keyserver. A key that arrives with a download proves nothing by itself.</p>
 <ol class="adl-steps">
 <li><h3>Get the release key</h3><p>Download <a href="../signing-key.asc">the public key</a> from this site, and import it into GnuPG.</p></li>
-<li><h3>Compare the fingerprint</h3><p>Compare the fingerprint with the one below and with the one in <a href="https://github.com/iainchesworthlabs/arinc-data-loader/blob/main/SECURITY.md"><code>SECURITY.md</code></a> on GitHub.</p></li>
+<li><h3>Compare the fingerprint</h3><p>Compare the fingerprint with the one below and with the one in <a href="https://github.com/iainchesworthlabs/arinc-data-loader/blob/develop/SECURITY.md"><code>SECURITY.md</code></a> on GitHub.</p></li>
 <li><h3>Check the signature</h3><p>Put the file and its <code>.asc</code> file in one folder. Ask GnuPG to check the file against its signature.</p></li>
 <li><h3>Or check the checksums</h3><p>Check <code>SHA512SUMS</code> with its signature. Then check your file against <code>SHA512SUMS</code>.</p></li>
 </ol>
@@ -87,8 +87,9 @@ gh attestation verify FILE --repo iainchesworthlabs/arinc-data-loader</code></pr
 <section class="icl-section icl-section--tint"><div class="icl-wrap">
 <h2>What the programs need</h2>
 <ul class="adl-ticks">
-<li>The programs need Windows (x86-64), Linux (x86-64) or macOS 14.4 or later on Apple silicon.</li>
-<li>For a target, they need a network path to it that carries UDP over IPv4.</li>
+<li>The programs need Windows (x86-64), Linux (x86-64) or macOS 14.4 or newer on Apple silicon.</li>
+<li>On Linux, they need glibc 2.38 and the C++ library of GCC 13, or newer versions of the two. Ubuntu 22.04 is too old.</li>
+<li>For a target, they must have a network path to it that carries UDP over IPv4.</li>
 <li>The packages do not have a signature for an operating system's store. So Windows and macOS can show a warning the first time a program starts. <a href="../guide/installing/">Installing</a> says what to do.</li>
 </ul>
 </div></section>

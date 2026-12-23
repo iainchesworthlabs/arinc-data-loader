@@ -1,36 +1,32 @@
 # Contributing
 
-Thanks for taking a look at ARINC Data Loader. This guide is short: it is meant
-to save you a round trip on the handful of things that are not obvious from the
-code.
+This guide tells you how a change to ARINC Data Loader is made. It gives the rules that you cannot see in the code.
 
 ## Outside contributions are not accepted for now
 
-Pull requests from outside the project are not accepted for now. The project has
-no contributor agreement yet. Until it has one, it takes no code from outside,
-so that who holds the copyright of the code stays simple. This page will say
-when that changes.
+The project does not accept pull requests from external sources for now. It has no contributor agreement. Until it has
+one, it takes no code from external sources. This keeps the copyright of the code simple. This page will tell you when
+that changes.
 
-Reports are welcome: a defect, a place where the code reads a standard
-differently from your equipment or your tool, a gap in the guide. Open an issue
-for any of them. A security problem is the exception: report it privately, as
-the [security policy](SECURITY.md) says.
+Reports are welcome. Open an issue for:
 
-The rest of this page is how a change to the project is made. The maintainer and
-the automated contributors follow it now, and a contribution will follow it when
-contributions are accepted.
+- a defect
+- a place where the code reads a standard differently from your equipment or your tool
+- a gap in the guide
+
+A security problem is the exception. Report it privately, as the [security policy](SECURITY.md) tells you.
+
+The remaining sections tell you how to make a change to the project. The maintainer and the automated contributors
+follow them. A contribution will follow them when the project accepts contributions.
 
 ## Before you start
 
-For anything more than a typo fix, it is worth opening an issue first to say
-what you are thinking. It avoids duplicated effort and lets us agree on the
-approach before you spend time on it. A security problem is the exception:
-report it privately, as the [security policy](SECURITY.md) says, not in an
-issue. Everyone taking part is held to the [code of conduct](CODE_OF_CONDUCT.md).
+If a change is more than a typo fix, open an issue first. Tell us what you want to do. Then we can agree on the approach before you
+spend time on it. Report a security problem privately, not in an issue ([security policy](SECURITY.md)). The
+[code of conduct](CODE_OF_CONDUCT.md) applies to each person who takes part.
 
-Please check [docs/roadmap.md](docs/roadmap.md) and
-[docs/architecture.md](docs/architecture.md) for what is planned and what is
-deliberately not built yet.
+Read [docs/roadmap.md](docs/roadmap.md) and [docs/architecture.md](docs/architecture.md). They tell you what the project plans, and
+what it does not build yet on purpose.
 
 Automated contributors also follow [AGENTS.md](AGENTS.md).
 
@@ -38,24 +34,20 @@ Automated contributors also follow [AGENTS.md](AGENTS.md).
 
 Development is trunk-based:
 
-- **`develop`** is the trunk and the default branch. Target your pull request
-  here. It is protected: nothing is pushed to it directly, and every pull request
-  goes through the merge queue (see [docs/repository-settings.md](docs/repository-settings.md)).
-- **`main`** holds published releases only. The release workflow moves it to the
-  tagged commit; nobody opens a pull request into it
+- **`develop`** is the trunk and the default branch. Target your pull request here. The branch is protected. Nobody pushes to it
+  directly, and each pull request goes through the merge queue ([docs/repository-settings.md](docs/repository-settings.md)).
+- **`main`** holds published releases only. The release workflow moves it to the tagged commit. Nobody opens a pull request into it
   ([docs/releasing.md](docs/releasing.md)).
-- Branches start with `feature/`, `bugfix/`, `docs/`, `chore/` or `agent/`,
-  followed by a short name of letters, digits, `.`, `_` and `-`. A pull request
-  from any other name is refused by the Policy check, and a `pre-push` hook in
-  `tools/hooks` tells you sooner (see below).
-- Pull requests are **squash-merged**: the pull request title and description
-  become the commit message, so write them as one.
+- The name of a branch starts with `feature/`, `bugfix/`, `docs/`, `chore/` or `agent/`. A short name of letters, digits, `.`, `_`
+  and `-` follows. The Policy check refuses a pull request from a branch with a different name. A `pre-push` hook in `tools/hooks`
+  tells you sooner ([below](#commits-and-pull-requests)).
+- Pull requests are **squash-merged**. The title and the description of the pull request become the commit message. Write them as
+  one.
 - Sign off your commits (`git commit -s`, the Developer Certificate of Origin).
 
 ## Set up your build
 
-[docs/building.md](docs/building.md) has the requirements, the presets and the
-options. The short version, on Windows:
+[docs/building.md](docs/building.md) has the requirements, the presets and the options. On Windows, the short version is:
 
 ```sh
 git clone https://github.com/iainchesworthlabs/arinc-data-loader
@@ -65,132 +57,110 @@ cmake --build --preset windows-msvc-debug
 ctest --preset windows-msvc-debug
 ```
 
-Use `linux-gcc-debug` or `macos-clang-debug` on those systems. All three are
-built and tested by CI; a problem on a compiler or system it does not cover is a
-useful report.
+On the other systems, use `linux-gcc-debug` or `macos-clang-debug`. CI builds and tests all three. A problem on a compiler or a system
+that CI does not cover is a useful report.
 
-## Tests are not optional
+## Each change has a test
 
-New behaviour comes with a test, and a bug fix with the test that failed before
-it. [docs/testing.md](docs/testing.md) says where each kind of test lives and
-how to add one. Debug builds run under AddressSanitizer, and every first-party
-target is compiled with warnings as errors, so a warning is a build failure:
-fix it rather than silence it. The nightly suite adds clang-tidy, MSVC Code
-Analysis and Clang's sanitizers; a red night is worth a look, but it does not
-block a pull request ([docs/static-analysis.md](docs/static-analysis.md)).
+New behaviour comes with a test. A bug fix comes with the test that failed before it. [docs/testing.md](docs/testing.md) tells you where
+each type of test is, and how to add one.
 
-## Platform code: the one rule that is not about style
+Debug builds run with AddressSanitizer. The compiler treats warnings as errors in all of the project's own targets. Thus a warning is a
+build failure. Correct the cause. Do not silence the warning.
 
-The operating system is chosen by CMake, not by the source. Code that differs
-between systems lives in `libs/platform/<name>/`, behind a header in
-`libs/platform/interfaces/`, and the platform's `platform.cmake` names the files
-it compiles. The rules are:
+The nightly suite adds clang-tidy, MSVC Code Analysis and the sanitizers of Clang. A failed night does not block a pull request, but look
+at the result ([docs/static-analysis.md](docs/static-analysis.md)).
 
-- in any first-party C++, the platform directories included: no preprocessor
-  conditional (`#if`, `#ifdef`, `#ifndef`, `#elif`, `#else`, `#endif`) and no
-  `#define` or `#undef`;
-- outside `libs/platform/` and `tests/platform/`: no operating system header
-  (`<windows.h>`, `<unistd.h>`, `<sys/...>`) and no call that asks which system
-  this is (`QSysInfo`, `Q_OS_*`, `Qt.platform`);
-- in any CMake file but `cmake/Platform.cmake`, the platform fragments and the
-  toolchain files in `cmake/toolchains/`: no `WIN32`, `APPLE` or `UNIX` test, and
-  no `CMAKE_SYSTEM_NAME`.
+## Platform code
 
-`tools/checks/check_platform_isolation.ps1` enforces it, and it also runs as the
-`platform.isolation` test, so you will see a violation locally:
+CMake selects the operating system. The source does not. Code that is different between systems is in `libs/platform/<name>/`, behind a
+header in `libs/platform/interfaces/`. The `platform.cmake` of the platform names the files that it compiles. These are the rules:
+
+- The project's C++ has no preprocessor conditional (`#if`, `#ifdef`, `#ifndef`, `#elif`, `#else`, `#endif`), no `#define` and no
+  `#undef`. This includes the platform folders.
+- Outside `libs/platform/` and `tests/platform/`, the code has no operating system header (`<windows.h>`, `<unistd.h>`,
+  `<sys/...>`). It also has no call that requests the name of the system (`QSysInfo`, `Q_OS_*`, `Qt.platform`).
+- CMake files have no `WIN32`, `APPLE` or `UNIX` test, and no `CMAKE_SYSTEM_NAME`. The exceptions are `cmake/Platform.cmake`, the platform
+  fragments and the toolchain files in `cmake/toolchains/`.
+
+`tools/checks/check_platform_isolation.ps1` checks these rules. It also runs as the test `platform.isolation`, so you can see a violation
+on your computer:
 
 ```sh
 pwsh ./tools/checks/check_platform_isolation.ps1
 ```
 
-[docs/platform-isolation.md](docs/platform-isolation.md) explains the reasoning,
-what to do instead of an `#ifdef`, and how to add a platform.
+[docs/platform-isolation.md](docs/platform-isolation.md) gives the reasons. It also tells you what to do as an alternative to an `#ifdef`,
+and how to add a platform.
 
 ## Code style
 
-- C++23, with compiler extensions off. The code uses `std::expected` for
-  failures that are expected and does not throw for them; follow the style of
-  the code around you.
-- Formatting follows the repository's [`.clang-format`](.clang-format): run
-  `clang-format` before committing, or have your editor do it on save.
-- [`.clang-tidy`](.clang-tidy) is the static-analysis configuration: the
-  compiler's own warning set is an error in every build, and clang-tidy runs
-  with warnings as errors on the nightly analysis (see
-  [docs/static-analysis.md](docs/static-analysis.md)). A disabled check carries
-  its reason; add one the same way, and use a `NOLINT` only for a finding from
-  a system macro or a known-safe call, with the reason beside it.
-- Keep the libraries GUI-free and platform-free. Qt belongs in the three
-  applications (`apps/app`, `apps/media_gen`, `apps/mock_target`) and the interface
-  code they share (`libs/ui`), and nowhere else.
+- The language is C++23, with the compiler extensions off. The code uses `std::expected` for expected failures and does not throw for
+  them. Follow the style of the code around your change.
+- The repository's [`.clang-format`](.clang-format) sets the format. Run `clang-format` before you commit, or set your editor to run it
+  when you save.
+- [`.clang-tidy`](.clang-tidy) is the configuration for static analysis. The nightly analysis runs clang-tidy with
+  warnings as errors ([docs/static-analysis.md](docs/static-analysis.md)). Each disabled check has its reason adjacent
+  to it. Do the same if you disable one.
+- Use `NOLINT` only for a finding from a system macro or for a known-safe call. Write the reason adjacent to it.
+- Keep the libraries free of Qt and of platform code. Qt is only in the three applications (`apps/app`, `apps/media_gen`,
+  `apps/mock_target`) and in the interface code that they share (`libs/ui`).
 
 ## Commits and pull requests
 
-- Write each commit message as a short summary line in the imperative ("Add
-  ...", "Fix ...") and, where the reason is not obvious, a few lines on why.
-- **Commit messages, pull request titles and pull request descriptions carry no
-  attribution of any kind**: no co-author trailers, no line crediting anything
-  or anyone with having produced the text or the change, and no mention of the
-  tools used to make it. They describe the change and nothing else. A CI check
-  applies this rule to every commit of a pull request (`docs/ci.md` describes
-  it), and a `commit-msg` hook runs the same script on your machine, if you
-  want to be told before you push.
-- To turn the hooks on (`commit-msg` for the rule above, `pre-push` for the
-  branch name), run this once per clone. The `commit-msg` hook needs PowerShell
-  7; without it, it says so and lets the commit through, and CI still checks:
+- Write each commit message as a short summary line in the imperative ("Add ...", "Fix ..."). If the reason is not clear from the
+  change, add some lines that give it.
+- **Commit messages, pull request titles and pull request descriptions contain no attribution of any type.** They have
+  no co-author trailers. They do not credit a person or a tool with the text or the change, and they do not name the
+  tools that made it. They describe the change and nothing else. A CI check applies this rule to each commit of a pull
+  request ([docs/ci.md](docs/ci.md)).
+- There are two hooks: `commit-msg` for the rule above and `pre-push` for the branch name. To turn them on, run this
+  command one time for each clone:
 
   ```sh
   git config core.hooksPath tools/hooks
   ```
 
-- Keep pull requests focused. A bug fix does not need an unrelated refactor
-  riding along with it.
-- If a person using the program would notice the change, add a changelog
-  fragment: a small file `changelog.d/<name>.<category>.md` (category `added`,
-  `changed`, `deprecated`, `removed`, `fixed` or `security`) holding the entry's
-  text, in the same pull request. You do not edit [CHANGELOG.md](CHANGELOG.md):
-  two pull requests that each add a file do not conflict, and the release
-  assembles the files into it. If nobody using the program would notice (a
-  test, a refactor, CI, a documentation fix), give the pull request the
-  `no-changelog` label instead; the `Changelog fragment` check wants one or the
-  other. [changelog.d/README.md](changelog.d/README.md) has the details.
-- If you change what a window shows or does, change [the user's guide](docs/user-guide/index.md)
-  with it, and make the pictures again ([docs/screenshots.md](docs/screenshots.md)). The
-  `docs.links` test fails on a link or a picture that is not there, and the `docs.paths` test on a path in a
-  code span (`src/...`, `tools/...`) that is not in the repository.
-- The pages in `docs/` are also built into a website, strictly: a link to a page or a heading that is not
-  there fails the `Docs build (strict)` check. A new page goes into `nav` in `mkdocs.yml`. A page that moves
-  or stops being published goes into `tools/docs/site_layout.json`, so that its old address still leads
-  somewhere. Build it before you push with `mkdocs build --strict` or `cmake --build <dir> --target docs`
-  ([docs/ci.md](docs/ci.md#documentation-site)).
-- Do not commit a load, media set or capture taken from real equipment, or
-  build output. The `.gitignore` already keeps build output out; do not work
-  around it. Nor the ARINC standards: they are kept in `docs/specs/` for
-  reference, ignored by git, and not this project's to publish (see
-  [docs/licensing.md](docs/licensing.md)).
+  The `commit-msg` hook must have PowerShell 7. Without it, the hook tells you so and lets the commit through. CI continues to check the commit.
+
+- Keep each pull request to one subject. Do not add an unrelated refactor to a bug fix.
+- If a person who uses the program can see the change, add a changelog fragment in the same pull request. A fragment is a small file,
+  `changelog.d/<name>.<category>.md`, that holds the text of the entry. The categories are `added`, `changed`, `deprecated`, `removed`,
+  `fixed` and `security`. Do not edit [CHANGELOG.md](CHANGELOG.md). The release makes it from the fragments
+  ([changelog.d/README.md](changelog.d/README.md)).
+- If a user cannot see the change (a test, a refactor, CI, a documentation fix), give the pull request the label
+  `no-changelog`. The `Changelog fragment` check must have a fragment or the label.
+- If you change what a window shows or does, change [the user's guide](docs/user-guide/index.md) also. Then make the pictures again
+  ([docs/screenshots.md](docs/screenshots.md)).
+- The `docs.links` test fails on a link or a picture that is not there. The `docs.paths` test fails on a path in a code
+  span (`src/...`, `tools/...`) that is not in the repository.
+- The pages in `docs/` are also the source of the website. The `Docs build (strict)` check fails on a link to a page or
+  a heading that is not there. Before you push, build the site with `mkdocs build --strict` or
+  `cmake --build <dir> --target docs` ([docs/ci.md](docs/ci.md#documentation-site)).
+- Add a new page to `nav` in `mkdocs.yml`. If you move a page or stop its publication, add it to
+  `tools/docs/site_layout.json`. Then its old address continues to go to a page.
+- Do not commit a load, a media set or a capture from real equipment. Do not commit build output. The `.gitignore` keeps build output out.
+- Do not commit the ARINC standards. The project cannot publish them. Keep your copies in `docs/specs/`, which git ignores
+  ([docs/licensing.md](docs/licensing.md)).
 
 ## Opening a pull request
 
-1. Push your topic branch and open a pull request against `develop`.
-2. Make sure the checks are green. [docs/ci.md](docs/ci.md) says what runs, and
-   [docs/repository-settings.md](docs/repository-settings.md) how the protected
-   branches are set up.
-3. Describe what changed and why, and what you ran to check it, on which system.
-4. Once the checks are green it goes through the merge queue and is squash-merged. The rulesets require no approving review (the project has one
-   maintainer), but review comments are still worth settling first.
+1. Push your topic branch. Open a pull request against `develop`.
+2. Make sure that the checks pass. [docs/ci.md](docs/ci.md) tells you what runs.
+   [docs/repository-settings.md](docs/repository-settings.md) tells you how the protected branches are set up.
+3. Write what changed and why. Write what you ran to check it, and on which system.
+4. Answer the review comments. The rulesets need no approving review, because the project has one maintainer.
+5. When the checks pass, add the pull request to the merge queue. The queue squash-merges it.
 
 ## Releases
 
-A release is cut by the maintainer by tagging `develop`, following
-[docs/releasing.md](docs/releasing.md); the release workflow builds, tests,
-packages, signs and drafts it. The packages and how to check them are described
-in [docs/verifying-releases.md](docs/verifying-releases.md).
+The maintainer makes a release with a tag on `develop` ([docs/releasing.md](docs/releasing.md)). The release workflow builds, tests,
+packages and signs it, and makes a draft. [docs/verifying-releases.md](docs/verifying-releases.md) describes the packages and how to check
+them.
 
 ## Licence of contributions
 
-The project is under GPL-3.0-or-later (see [LICENSE](LICENSE) and
-[docs/licensing.md](docs/licensing.md)). No outside contribution is accepted for
-now, as the top of this page says. When that changes, this section will give the
-terms a contribution is accepted under.
+The project is under GPL-3.0-or-later ([LICENSE](LICENSE) and [docs/licensing.md](docs/licensing.md)). The project does not accept outside
+contributions for now. When that changes, this section will give the terms for a contribution.
 
-That is all. If anything here is unclear or out of date, saying so in an issue
-is itself a welcome contribution.
+If a part of this page is not clear or is not up to date, tell us in an issue.

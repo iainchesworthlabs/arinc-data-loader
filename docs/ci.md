@@ -42,12 +42,13 @@ committed work only.
 | `static-analysis.yml` | The nightly clang-tidy, MSVC Code Analysis, Clang ASan/UBSan and optional SonarQube runs | yes |
 | `scorecard.yml` | OpenSSF Scorecard score, from the default branch | no - skipped |
 | `dependabot-auto-merge.yml` | Queues Dependabot's minor and patch updates of the Actions and the CI tooling when the checks pass | yes |
+| `strip-pr-footer.yml` | Removes the footer that Claude Code on the web adds to the end of a pull request description ([Commit and pull request text](#commit-and-pull-request-text)) | yes |
 | Dependabot (`.github/dependabot.yml`) | Actions pins, the pinned CI tooling, the ClusterFuzzLite base image, the vcpkg baseline | yes |
 
 Each workflow declares `permissions: {}` at the top and gives each job only the permissions that it names. Each
 checkout sets `persist-credentials: false`. Each third-party action has a pin to a full commit SHA, with its version
 in a trailing comment. This also applies to each reusable workflow and action of icl-common-infra. The Policy job
-checks this. Pull request data gets to scripts through `env:`, and does not a `${{ }}` in a shell. `zizmor` analyses
+checks this. Pull request data gets to scripts through `env:`, and a script does not put `${{ }}` in a shell command. `zizmor` analyses
 the workflows on each pull request.
 
 ### Public-only workflows
@@ -268,8 +269,8 @@ test case checks. It runs in `docs-site` and as the CTest test `docs.tor_tags`. 
 ### Links out of `docs/`
 
 A page may link to the README, the changelog or a source file with a relative link (`../README.md`), which works on GitHub. The site has no
-such file, so `tools/docs/mkdocs_hooks.py` turns the link into one to the file on GitHub (`blob/main/...`, or `tree/main/...` for a
-folder). A link whose target does not exist is left alone, and the build fails on it.
+such file, so `tools/docs/mkdocs_hooks.py` turns the link into one to the file on GitHub (`blob/develop/...`, or `tree/develop/...` for a
+folder). The pages are published from `develop`, and `main` is at the last final release, so a link to `main` can point to a file that is not there. A link whose target does not exist is left alone, and the build fails on it.
 
 **Icon.** The logo and the favicon are the loader's icon. The same hook adds it to the site as `icon.svg`, from
 `packaging/linux/icons/adl_app.svg`, where the Linux package takes it, so there is one copy. That is the address the company's contract
@@ -403,8 +404,8 @@ change. When a page links to a file outside `docs/` that is there only on `devel
 nothing deploys (see "When a publish is wrong" below).
 
 **What the workflow does.** A push to `develop` that changes a site file starts it. A run by hand from `develop`
-(`gh workflow run publish-site.yml --ref develop`) publishes the site files of the tip of `develop`. A run from a
-different branch does nothing.
+(`gh workflow run publish-site.yml --ref develop`) publishes the site files of the tip of `develop`. A run from any
+other branch does nothing.
 
 1. `plan` compares the site files of the pushed commit with the site files of `site`. It writes the files that would
    change into the job summary: A is added, M is changed and D is deleted. When nothing is different, it says so and the
@@ -428,7 +429,7 @@ The job `guard` calls the shared `site-guard.yml`.
 
 The push passes when each file it changed is a site file. It also passes when the tree of the new tip is the tree of a
 tag that agrees with `v*`. That is the move of a release: a fast-forward to the tag, or the merge commit given below.
-A push that makes the branch passes. A different push fails the job and lists the files that are not site files. The
+A push that makes the branch passes. Any other push fails the job and lists the files that are not site files. The
 `deploy` job must have the guard, so it does not run.
 
 A push to `site` runs the copy of `docs.yml` that `site` holds, and that copy is the last release's. Thus the guard
@@ -498,8 +499,9 @@ The Downloads page (`docs/downloads.md`) does not type the version, the date or 
   marker stops the build. The same values are in `config.extra.release` for the templates.
 - It refuses an address that is not one of this repository's releases (`repo_url` of `mkdocs.yml`), so the page can link only to them.
 
-**Who refreshes them.** The `Docs` workflow does, on a push to `site` and on no other event: a step before the build runs
-`python3 tools/docs/refresh_release.py` with the job's own token (`GH_TOKEN: ${{ github.token }}` and `contents: read`). A pull request, a push
+**Who refreshes them.** The action `docs-site` does, on a push to `site` and on no other event: a step before the build runs
+`python3 tools/docs/refresh_release.py` with the job's own token (`GH_TOKEN: ${{ github.token }}` and `contents: read`). The step is in
+the action because the action is a site file. `site` runs the `docs.yml` of the last final release, so a step in `docs.yml` waits for the next one. A pull request, a push
 to `develop` and the `Docs (strict)` job of the release workflow build from the files as they are committed. The refresh in the `Docs` run is
 not committed, so the committed `release.json` is only as new as the last time someone committed it. Only a final release (and
 `publish-site.yml`) moves `site`, so after a pre-release the page shows it at the next push to `site`; to show it sooner, refresh by hand,
@@ -819,6 +821,10 @@ contain *no attribution of any kind*:
   squash merge uses it as the commit message. A `Word: value` line is permitted in all other places. To end a body
   with such a line, put a sentence after it. If you run the job again, it does not read an edited body again. If you
   close and reopen the pull request, it does.
+- `strip-pr-footer.yml` removes the footer that Claude Code on the web adds each time it writes a description. It
+  removes only that footer, at the end of the text. It does not change commit messages or comments. GitHub starts no
+  workflow for its edit. Thus a Policy job that failed on the footer stays failed until the next push, or until you mark
+  a draft as ready for review.
 - `tools/hooks/commit-msg` applies the attribution rule to the message being committed, with
   `tools/policy/check_text_policy.ps1`. It takes text as `-Text`, `-Path` or stdin and exits `0` (clean), `1`
   (violations) or `2` (bad invocation). It makes its deny-list at run time from short fragments. Thus the file itself
@@ -827,7 +833,7 @@ contain *no attribution of any kind*:
 
 **Rewording.** The generic "generated with/by/using" pattern is deliberately blunt: a sentence such as
 "the header is generated by CMake" trips it. Say "CMake writes the header". The check looks at lines,
-so a markdown heading is checked like a different line.
+so a markdown heading is checked like all other lines.
 
 ## Local hooks
 

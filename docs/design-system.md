@@ -83,7 +83,7 @@ each tone has its own glyph, surface and ink, and the word says which.
 `info` = `textMuted`. A filled red surface thus means a failure (and, separately, a primary
 button). A running job, a warning and a completed load each look different from it and from each
 other. `Theme.toneGlyph`, `toneInk`, `toneTextInk`, `toneFill`, `toneBorder` and `severityTone` are
-the only way a view selects them. A different tone name draws as `neutral`. `StatusChip`, the
+the only way a view selects them. Any other tone name draws as `neutral`. `StatusChip`, the
 `ToneGlyph` and `ToneMessage` components, and the activity log are built from them.
 
 `Theme` keeps the names used before the shared system (`desk`, `panel`, `border`, `ink`, `muted`,
@@ -186,7 +186,7 @@ Geometry are fixed.
 | `RailBlock` | mono 11 `accentInk` ordinal, uppercase DemiBold 11 label with 1.3 px tracking, 2 px rule, content column at 12 px gaps. |
 | `SectionHeader` | optional mono 12 ordinal, uppercase bold 12 label, 2 px rule (`rule: false` hides it), mono 12 summary. Title and summary elide. Used in the dialogs, the upload and download panels and the mock target's right-hand pane. |
 | `Card` | `surface`, 1 px border, 16 px padding. Default box, `flat` or `framed`. No window uses it at present. |
-| `StatusChip` | 22 px floor, 1 px border, a 10 px `ToneGlyph` and the word in bold mono 12 uppercase with 0.6 px tracking (`dot: false` removes the glyph). The tone selects the glyph, ink, fill and border (see the tone table under Colour): `neutral` (default), `ok`, `warn`, `fail`, `accent`. A different tone draws as `neutral`. |
+| `StatusChip` | 22 px floor, 1 px border, a 10 px `ToneGlyph` and the word in bold mono 12 uppercase with 0.6 px tracking (`dot: false` removes the glyph). The tone selects the glyph, ink, fill and border (see the tone table under Colour): `neutral` (default), `ok`, `warn`, `fail`, `accent`. Any other tone draws as `neutral`. |
 | `CheckTile` | `neutral100`, 1 px border, uppercase micro label, bold mono 14 value (`Not set` when empty), 12 px detail that wraps to two lines before it elides, chip. Used for the upload preflight. The tiles sit three across when the page is 720 px wide or more, and one for each row below that. |
 | `StatTile` | micro label over a bold mono 14 value. Used in the media set properties. |
 | `EmptyState` | `neutral100`, 1 px border, 24×2 accent rule, 15 px title, one sentence, actions. |
