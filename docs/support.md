@@ -30,7 +30,7 @@ The smallest load or header file that shows the problem helps most. There is als
 
 Report it privately, not as a public issue. On the repository's Security tab, choose "Report a vulnerability". If you cannot use that, open an issue that says only that you have a security matter. Give no details in the issue. The maintainer will arrange a private channel.
 
-[The security policy](https://github.com/iainchesworthlabs/arinc-data-loader/blob/main/SECURITY.md) says which problems it covers. The programs do not authenticate a target or encrypt anything, because ARINC 615A over TFTP has neither. A report that depends on that is a limit of the protocol.
+[The security policy](https://github.com/iainchesworthlabs/arinc-data-loader/blob/develop/SECURITY.md) says which problems it covers. The programs do not authenticate a target or encrypt anything, because ARINC 615A over TFTP has neither. A report that depends on that is a limit of the protocol.
 
 ## Talk to us
 

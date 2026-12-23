@@ -215,8 +215,8 @@ nav:
           - The owner's licence tool: licence-owner-tool.md
           - Roadmap: roadmap.md
           - Releases: https://github.com/iainchesworthlabs/arinc-data-loader/releases
-          - Changelog: https://github.com/iainchesworthlabs/arinc-data-loader/blob/main/CHANGELOG.md
-          - Contributing: https://github.com/iainchesworthlabs/arinc-data-loader/blob/main/CONTRIBUTING.md
-          - Security policy: https://github.com/iainchesworthlabs/arinc-data-loader/blob/main/SECURITY.md
-          - Code of conduct: https://github.com/iainchesworthlabs/arinc-data-loader/blob/main/CODE_OF_CONDUCT.md
+          - Changelog: https://github.com/iainchesworthlabs/arinc-data-loader/blob/develop/CHANGELOG.md
+          - Contributing: https://github.com/iainchesworthlabs/arinc-data-loader/blob/develop/CONTRIBUTING.md
+          - Security policy: https://github.com/iainchesworthlabs/arinc-data-loader/blob/develop/SECURITY.md
+          - Code of conduct: https://github.com/iainchesworthlabs/arinc-data-loader/blob/develop/CODE_OF_CONDUCT.md
           - Issues: https://github.com/iainchesworthlabs/arinc-data-loader/issues

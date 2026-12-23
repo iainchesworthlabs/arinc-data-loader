@@ -29,6 +29,16 @@ runs:
           --requirement .github/requirements/docs.txt
         echo "$RUNNER_TEMP/docs-venv/bin" >> "$GITHUB_PATH"
 
+    # The Downloads page lists the files of the newest release. Only a push to `site` asks GitHub for that list. Every other build uses
+    # the committed file (docs/ci.md, "Release data for the Downloads page"). The step is here and not in docs.yml because this action is a
+    # site file. `site` runs the docs.yml of the last final release, so a step added there does not run until the next final release.
+    - name: Refresh the release data
+      if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/site' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 tools/docs/refresh_release.py
+
     - name: Build the site (strict)
       shell: bash
       env:
