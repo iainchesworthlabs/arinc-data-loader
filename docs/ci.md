@@ -148,7 +148,7 @@ fails when `README.md` links to the documentation at a different address.
 ### The company kit and the palette
 
 The pages use the company shell: its stylesheet, header and footer. `tools/docs/site-kit/v1/` is a pinned copy of the
-company's kit (version 1.1.2, from the company site's repository at commit `cba3f49`). Nothing is fetched when the
+company's kit (version 1.3.0, from the company site's repository at commit `a362bc6`). Nothing is fetched when the
 site is built or checked, and the files are not edited.
 
 `tools/ci/check_site_kit.py` fails when a file is different from the hash in the copy's own `SHA256SUMS.txt` (it does
