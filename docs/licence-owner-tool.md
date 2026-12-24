@@ -15,10 +15,10 @@ file from the tool only if the file has the signature of a key. The public half 
 `libs/licence/src/trusted_keys.cpp`. The private half of that key is in no repository. A copy of the tool signs with
 whatever key you give it, and a program refuses the result.
 
-- The build makes it with the other tools. It is **never installed, packed or exported**, and no install rule names it.
+- The build makes it with the other tools. It is **not installed, packed or exported**, and no install rule names it.
   The release fails if a package holds it ([the package check](#the-package-check)).
 - Its files are under `GPL-3.0-or-later OR BSD-2-Clause`, as the files of the library are. It includes nothing of this
-  repository but `adl::licence`, and it takes its arguments and files through the standard library.
+  repository but `adl::licence`, and it gets its arguments and files through the standard library.
 - It runs on a desktop only (Windows, Linux, macOS), as the library does.
 
 ## Building and running it
@@ -79,7 +79,7 @@ it. The names are part of the interface of the tool.
 
 ### inspect
 
-Shows what a file says and how its signature stands, whether or not the signature verifies. It exits 0 when it can read
+Shows what a file says and how its signature stands, also if the signature is not correct. It exits 0 when it can read
 the file, so it is for looking. `verify` is for deciding.
 
 | Line | Value |
@@ -152,7 +152,7 @@ a JSON object with these fields. The owner writes the request file. The tool doe
 
 | Field | Meaning |
 | --- | --- |
-| `product` | `adl`. With `--test`, any product token is permitted, so that a test can make a licence for a different product. |
+| `product` | `adl`. With `--test`, all product tokens are permitted, so that a test can make a licence for a different product. |
 | `licence_id` | `ADL-<year>-<six digits>`, for example `ADL-2026-000123`. Six digits that start with 9 (900000 to 999999) are for test licences. The tool refuses them without `--test`. |
 | `kind` | `trial`, `annual` or `enterprise` |
 | `edition` | `pro` or `enterprise` |
@@ -161,7 +161,7 @@ a JSON object with these fields. The owner writes the request file. The tool doe
 | `grace_days` | Days of grace after the end, 0 to 366 |
 | `seats` | 0 for a site licence, or the number of seats |
 | `features` | Names, such as `support` and `data_packs`. A name that ends in `.*` covers everything below it |
-| `machines` | Computer names. A trailing `*` agrees with a prefix. An empty list means any computer |
+| `machines` | Computer names. A trailing `*` agrees with a prefix. An empty list means all computers |
 | `updates_until`, `replaces`, `clock_reset` | Optional. They are the version window, the licence that this one renews, and a token that resets the stored clock one time |
 | `critical` | `[]`. If a name in it is not known to this version, the library refuses the file as made for a newer version |
 
@@ -172,7 +172,7 @@ Next the tool **reads the file back through the library**. It checks the envelop
 of the key that signed it, and that the payload is the same. If a check fails, the tool removes the file and the exit
 code is 1. The tool does not overwrite a file that is there.
 
-`--dry-run` checks the request and prints what the licence will say. It signs nothing, writes nothing and does not use
+`--dry-run` checks the request and prints what the licence will say. It signs nothing, writes nothing and uses no
 key. A run that signs a licence prints `Wrote`, `Bytes`, `Key`, `Test key`, `Signature` and
 `Key trusted by this build`, and then the lines of the licence.
 
@@ -194,7 +194,7 @@ adl_licence_owner sign-manifest --manifest companion.json --out companion.sig \
 
 A companion is a folder of the Pro programs with two files that describe it. `companion.json` is the manifest. It lists
 each file of the folder with its size and SHA-512. `companion.sig` is a signed file of the purpose `companion`. Its
-payload names the manifest by the SHA-512 of the exact bytes of `companion.json`, and says its `id` and `version`. A
+payload names the manifest by the SHA-512 of the bytes of `companion.json`, and says its `id` and `version`. A
 window checks the two before it starts a program of the folder. The format is in
 `libs/licence/include/adl/licence/companion.hpp`, and the plan is `docs/plan/companion-seam.md`, section 5. The owner's
 private repository writes `companion.json`. This command signs it.
@@ -208,16 +208,16 @@ Nothing is signed and nothing is written then. It does not look at the files of 
 | --- | --- |
 | `--manifest <file>` | The manifest, 64 KiB at most |
 | `--out <file>` | The signed file. The tool does not overwrite a file that is there |
-| `--key-id <id>`, `--key-file <file>` | The key that signs, as `issue` takes them |
+| `--key-id <id>`, `--key-file <file>` | The key that signs, as `issue` gets them |
 | `--public-key <file>` | The `.adlownerpub` file that `keygen` wrote for that key. It says what the key is for |
 | `--issued-at <time>` | The time written into the payload. The default is the clock. A window checks it against the dates of the key |
-| `--test` | Signs with the throwaway key `test-companion` and takes no other key option |
-| `--dry-run` | Reads the manifest and prints what the file would say. It signs nothing, writes nothing and does not use key |
+| `--test` | Signs with the throwaway key `test-companion` and accepts no other key option |
+| `--dry-run` | Reads the manifest and prints what the file would say. It signs nothing, writes nothing and uses no key |
 
-**A key for another purpose is refused.** The private key file holds 32 bytes and nothing else, so it cannot say what
-it is for. The public key file does. The tool reads it first. It refuses a key whose purpose is not `companion`, and
-it does so before it opens the private key file. It also refuses a public key file that has a different key id, or
-whose public half is not that of the private key file. A key that signs licences does not sign manifests, and a key
+**A key for a different purpose is refused.** The private key file holds 32 bytes and nothing else, so it cannot say what
+it is for. The public key file does. The tool reads it first. It refuses a key that does not have the purpose `companion`, and
+it does so before it opens the private key file. It also refuses a public key file with a different key id. It refuses
+a public half that is not that of the private key file. A key that signs licences does not sign manifests, and a key
 that signs manifests does not sign licences. The signed data includes the purpose, and a program looks for a key with
 that purpose.
 
@@ -240,8 +240,7 @@ adl_licence_owner sign-keylist --list companion-keys.json --out companion-keys.s
 
 A window does not have the keys that sign companions built in. It has the public keys of the purpose `companion-root`, and
 finds the signing keys in a list that one of them signed ([the list](#the-list-of-signing-keys)). This command signs the list.
-`companion-keys.sig` is a signed file of the purpose `companion-keys`. Its payload names the list by the SHA-512 of the exact
-bytes of `companion-keys.json`, and repeats its `serial` and `issued_at`. The format is in
+`companion-keys.sig` is a signed file of the purpose `companion-keys`. Its payload names the list by the SHA-512 of the bytes of `companion-keys.json`, and repeats its `serial` and `issued_at`. The format is in
 `libs/licence/include/adl/licence/companion_keys.hpp`, and the plan is `docs/plan/companion-seam.md`, section 5.6.
 
 The tool reads the list with the library's own reader (`adl::licence::companion_keys::parse_key_list`) and refuses one that a
@@ -252,13 +251,12 @@ is signed and nothing is written then.
 | --- | --- |
 | `--list <file>` | The list, 64 KiB at most |
 | `--out <file>` | The signed file. The tool does not overwrite a file that is there |
-| `--key-id <id>`, `--key-file <file>` | The key that signs, as `sign-manifest` takes them |
+| `--key-id <id>`, `--key-file <file>` | The key that signs, as `sign-manifest` gets them |
 | `--public-key <file>` | The `.adlownerpub` file that `keygen` wrote for that key. It says what the key is for |
-| `--test` | Signs with the throwaway key `test-companion-root` and takes no other key option |
-| `--dry-run` | Reads the list and prints what the file would say. It signs nothing, writes nothing and does not use key |
+| `--test` | Signs with the throwaway key `test-companion-root` and accepts no other key option |
+| `--dry-run` | Reads the list and prints what the file would say. It signs nothing, writes nothing and uses no key |
 
-**A key that is not for `companion-root` is refused.** The tool reads the public key file first, and refuses a key
-whose purpose is not `companion-root` before it opens the private key file. A key that signs manifests (`companion`)
+**A key that is not for `companion-root` is refused.** The tool reads the public key file first. If the key does not have the purpose `companion-root`, it refuses the key before it opens the private key file. A key that signs manifests (`companion`)
 does not sign the list, and a key that signs the list does not sign manifests. The signed data includes the purpose,
 and a window looks for a key with that purpose. A public key file of a different id or of a different key is refused
 as for `sign-manifest`.
@@ -266,7 +264,7 @@ as for `sign-manifest`.
 As for `sign-manifest`, the tool reads the file again through the library. It checks the envelope, the payload, and
 the signature against the public half of the key. Then it checks the list and the signature together as a window does,
 with this key as the only root key. If a check fails, the tool removes the file and the exit code is 1. A list that a
-real root key signs cannot name a key whose id starts with `test-`, and the read-back says so.
+real root key signs cannot name a key with an id that starts with `test-`, and the read-back says so.
 
 The output is `Wrote`, `Bytes`, `Key`, `Test key`, `Signature` and `Key trusted by this build`, as for `issue`. Then come the lines
 of the list (`Serial`, `Issued`, `Signing keys` and a block for each key) and `Serial`, `Issued` and `List SHA-512` of the payload.
@@ -306,10 +304,10 @@ does not overwrite a file. Before the command tells you that it is complete, it 
 - `new-keylist` writes a list of serial 1 with no key. `--issued-at` is the time written in it, and the clock's time when it is not
   given.
 - `add-key` copies the list, adds the key of a `.adlownerpub` file (which must be for the purpose `companion`) and
-  raises the serial by one. The id of the public key file is the id of the key, and it must not be in the list.
+  increases the serial by one. The id of the public key file is the id of the key, and it must not be in the list.
   `--not-before`, `--not-after` and `--note` are optional. `--issued-at` is the time written in the new list. This is a
   **rotation**.
-- `revoke-key` copies the list, gives the key `--key-id` the time `--from` as `revoked_from`, and raises the serial by
+- `revoke-key` copies the list, gives the key `--key-id` the time `--from` as `revoked_from`, and increases the serial by
   one. What the key signed before that time stays good. This is a **withdrawal**. The command does not remove a key
   from a list. If a key is not in the list, a window does not know it, and treats it as a key from a newer list.
 
@@ -324,17 +322,17 @@ adl_licence_owner keygen --key-id lic-2026-a --purpose licence --out <the same f
 ```
 
 This command makes a key pair for one purpose, `licence`, `revocations`, `companion` or `companion-root`, and writes two
-files into the folder. The folder must be there. It must not be in a git work tree (any folder above it that holds
+files into the folder. The folder must be there. It must not be in a git work tree (a folder above it holds
 `.git`). Someone can commit a key made there by mistake. A key id is lower-case letters, digits and hyphens. A key id
 that starts with `test-` is for `--test` only.
 
 | File | What it holds | What to do with it |
 | --- | --- | --- |
-| `<key id>.adlownerkey` | The private key: 43 characters of base64url and a line end. Where the system has file permissions, only the owner can read the file. This is so from before the tool writes the key. | Keep it **offline**, with two encrypted copies on separate media. Never put it in a repository, an email or a chat. Whoever holds it can make licences that programs accept. The tool does not print it and does not log it. |
+| `<key id>.adlownerkey` | The private key: 43 characters of base64url and a line end. Where the system has file permissions, only the owner can read the file. This is so from before the tool writes the key. | Keep it **offline**, with two encrypted copies on separate media. Do not put it in a repository, an email or a chat. A person who has it can make licences that programs accept. The tool does not print it and does not log it. |
 | `<key id>.adlownerpub` | The public key: one line of JSON, `{"key_id":"lic-2026-a","purpose":"licence","public_key":"<43 characters>"}`. It is not secret. | Keep it with the licence records. `--trust` reads it. Add its key to `libs/licence/src/trusted_keys.cpp` and build a release. The programs of that release then accept the licences that the key signs. |
 
 The extensions are not `.adlkey` and `.adlpub`. The Pro tool that writes the own site keys of a customer uses those
-extensions, in a different format. Two formats under one extension cause mistakes, and one of them is the licence
+extensions, in a different format. Two formats with one extension cause mistakes, and one of them is the licence
 key of the owner.
 
 Make a standby key at the same time, with a different id. Put its public half in the same list. If the signing key
@@ -348,7 +346,7 @@ list](#the-list-of-signing-keys)). A leak of one key does not touch the others.
 A key is 32 bytes (an Ed25519 seed, RFC 8032). There are two procedures to give `keygen` these bytes.
 
 **Without `--seed-file`** the tool draws the bytes from `std::random_device`. The rules of this repository do not let the
-tool make an operating system call of its own. The source of the bytes depends on the standard library that built the
+tool make an operating system call of its own. The source of the bytes is different for the standard library that built the
 tool. The table is from the library sources, read on 2026-11-20. These are the sources: Microsoft's STL
 `stl/src/xrngdev.cpp` and the documentation of `rand_s`, GCC 14's `libstdc++-v3/src/c++11/random.cc`, and LLVM's
 `libcxx/src/random.cpp` and `libcxx/include/__config`:
@@ -356,7 +354,7 @@ tool. The table is from the library sources, read on 2026-11-20. These are the s
 | Built with | `std::random_device` draws from | If it cannot |
 | --- | --- | --- |
 | MSVC (Windows) | `rand_s` of the C runtime, which "uses the operating system to generate cryptographically secure random numbers" (it depends on `RtlGenRandom`) | It throws `std::out_of_range`. |
-| libstdc++ (GCC, and Clang with libstdc++, on Linux) | The first of these that works. First comes the `RDSEED` instruction of the processor, on an Intel or AMD processor that has it (with `RDRAND` to complete what `RDSEED` lacks). Then come `RDRAND`, the `getentropy` call of the kernel, and `/dev/urandom`. | It throws `std::system_error` or `std::runtime_error` ("device not available"). |
+| libstdc++ (GCC, and Clang with libstdc++, on Linux) | The first of these that works. First comes the `RDSEED` instruction of the processor, on an Intel or AMD processor that has it (with `RDRAND` to give the bytes that `RDSEED` does not give). Then come `RDRAND`, the `getentropy` call of the kernel, and `/dev/urandom`. | It throws `std::system_error` or `std::runtime_error` ("device not available"). |
 | libc++ (AppleClang on macOS) | `arc4random()`, the generator of the system on Apple platforms. The file name `/dev/urandom` in the library source is only a token there | It has no failure of its own to report. |
 
 None of the three falls back to a fixed sequence. A failure is an exception, and `keygen` turns the exception into "this
@@ -365,12 +363,12 @@ generator, with seed 5489. The Linux and macOS systems that build this repositor
 `getentropy`, `/dev/urandom` or `arc4random`.
 
 The tool also refuses a result that is all zeros or is the test key, because this means that the source does not work.
-The tool does not ask `entropy()`. libc++ answers 0 for some sources that are good, so the answer has no common meaning
-in the libraries.
+The tool does not ask `entropy()`. libc++ answers 0 for some sources that are good, so the answer does not have the same meaning
+in all the libraries.
 
 **With `--seed-file <file>`** the key is only the 32 bytes of that file, made with a generator that the owner selected.
-The tool reads the file one time, never prints its content and leaves the file as it is. The tool refuses a file of any
-other size (a key written as text, for example). It also refuses 32 bytes that are all zero or are the test key. The
+The tool reads the file one time, does not print its content and does not change the file. The tool refuses a file of a
+different size (a key written as text, for example). It also refuses 32 bytes that are all zero or are the test key. The
 private key file holds the same key. Keep the seed file as carefully as that file, or destroy it.
 
 **For the real keys, use `--seed-file`**. Use bytes that the owner drew on the offline computer that will keep the key. Draw them
@@ -412,15 +410,15 @@ cmake --preset windows-msvc-release -DADL_BUILD_APP=OFF -DADL_BUILD_TESTS=OFF
 cmake --build --preset windows-msvc-release --target adl_licence_owner
 ```
 
-The two options do not include Qt and the tests (Catch2). These are the only parts of the repository that need a
+The two options do not include Qt and the tests (Catch2). These are the only parts of the repository that use a
 package. The tool must have none, and vcpkg installs nothing for it. The configure command continues to find a vcpkg
 checkout, as each configure of the repository does ([Building](building.md#clone) says how).
 
 The program is `build\windows-msvc-release\bin\adl_licence_owner.exe`. On Linux and macOS, use the preset `linux-release` or
 `macos-release`. The program is then `build/<preset>/bin/adl_licence_owner`.
 
-**2. Select the folder that will keep the keys**, on the encrypted drive, outside each git work tree. No folder above it
-holds a `.git`, so it is not a checkout of this repository or of any other. `keygen` refuses a folder in a work tree and
+**2. Select the folder that will keep the keys**, on the encrypted drive, not in a git work tree. No folder above it
+holds a `.git`, so it is not a checkout of a repository. `keygen` refuses a folder in a work tree and
 says so. Make the folder first, because `keygen` does not:
 
 ```powershell
@@ -429,7 +427,7 @@ New-Item -ItemType Directory -Path $keys
 $tool = '.\build\windows-msvc-release\bin\adl_licence_owner.exe'
 ```
 
-**3. Make the licence key**, from a seed file of 32 bytes that the generator of the system draws now
+**3. Make the licence key**, from a seed file of 32 bytes that the generator of the system makes at this time
 ([why a seed file](#where-the-32-bytes-of-a-key-come-from)):
 
 ```powershell
@@ -451,7 +449,7 @@ $seed = [byte[]]::new(32)
 **5. Make the two standbys** with the same two commands, with the ids `lic-2026-b` and `rev-2026-b` (and the seed files
 `lic-2026-b.seed` and `rev-2026-b.seed`).
 
-On Linux and macOS, each of steps 3 to 5 is the same. Set `keys=/media/adl-keys` (any folder not in a work tree) and
+On Linux and macOS, each of steps 3 to 5 is the same. Set `keys=/media/adl-keys` (a folder that is not in a work tree) and
 `tool=build/linux-release/bin/adl_licence_owner`:
 
 ```sh
@@ -470,7 +468,7 @@ Each `keygen` prints these lines:
 - `Public key (hex):`, 64 characters.
 
 It does not print the private key. It reads the two files back before it says anything. If it cannot, it removes them
-and exits 1. The folder now holds, for each key, a `.adlownerkey`, an `.adlownerpub` and the `.seed` that made it.
+and exits 1. At this time, the folder holds, for each key, a `.adlownerkey`, an `.adlownerpub` and the `.seed` that made it.
 
 **6. Destroy the seed files.** They are the keys again, because the `.adlownerkey` holds the same 32 bytes. Or keep them
 as carefully as the `.adlownerkey` files:
@@ -486,7 +484,7 @@ records.
 
 **8. Give the public halves to the programs.** Add one entry for each of the four keys to `builtin_keys()` in
 `libs/licence/src/trusted_keys.cpp`. Each entry has the key id (`lic-2026-a`), the purpose (`licence` or `revocations`)
-and the 32 bytes of the public key. Take the bytes from the `Public key (hex)` line (two characters to a byte) or from the
+and the 32 bytes of the public key. Get the bytes from the `Public key (hex)` line (two characters to a byte) or from the
 `.adlownerpub` file. Add the entries in a pull request, and release.
 
 A program of that release accepts a licence signed with `lic-2026-a` and a revocation list signed with `rev-2026-a`. A
@@ -507,9 +505,9 @@ it does not know as a key of a newer release. A program built before step 8 says
 
 ## The list of signing keys
 
-The keys that sign the manifests of the Pro programs are not in `builtin_keys()` and never will be. A release holds
+The keys that sign the manifests of the Pro programs are not in `builtin_keys()` and will not be. A release holds
 two things that the owner makes. The first is the public keys of the purpose `companion-root`, which are in
-`builtin_root_keys()`. The second is a list, outside the code, that names the keys of the purpose `companion`. A
+`builtin_root_keys()`. The second is a list, not in the code, that names the keys of the purpose `companion`. A
 window uses the list with the highest serial that a root key signed. To add, withdraw or replace a signing key, the
 owner makes a new list. A new release of the programs is not necessary for it. Only a root key that leaks, or a move to the
 reserve root, must have one. The plan page is `docs/plan/companion-seam.md`, section 5.6.
@@ -588,9 +586,9 @@ for one on a network.
 
 A release is necessary only for a change of the root key. This occurs when a root key leaks, or when you move to `root-b`.
 The release gives `root-a` a `revoked_from` in `builtin_root_keys()`, and `root-b` signs a new list. Set
-`revoked_from` to a time that is not later than the first list that you do not trust. A window of an earlier release
+`revoked_from` to a time that is equal to or before the time of the first list that you do not trust. A window of an earlier release
 continues to trust `root-a` until the user replaces it. For this reason, `root-b` is in the list of root keys from the
-start. A leaked root key can sign a list that names any key, so it is the key to keep best.
+start. A leaked root key can sign a list with all possible keys, so it is the most important key to keep safely.
 
 ## Exit codes
 
@@ -606,29 +604,29 @@ Each sentence of the tool is here. `%1` and `%2` stand for what the command fill
 licence number. `tools/ci/check_messages.py` compares this page with `tools/licence/src/messages.hpp`. A sentence that
 someone adds to the code fails the check until this page describes it.
 
-**Every command**
+**All commands**
 
 | Sentence | When |
 | --- | --- |
-| `NOTE: --test uses the throwaway key test-rfc8032-1 of RFC 8032. No ARINC Data Loader program accepts what it signs.` | The first line of the output of any command given `--test`, but not `sign-manifest`. The private half of the key is the one that RFC 8032 prints, so it protects nothing. `signed_file::product_trust_list` never returns it. |
-| `NOTE: --test uses the throwaway key test-companion of RFC 8032. No ARINC Data Loader program accepts what it signs.` | The first line of the output of `sign-manifest --test`. The key is the one of test vector 2 of RFC 8032, and `signed_file::product_trust_list` does not return it either. |
+| `NOTE: --test uses the throwaway key test-rfc8032-1 of RFC 8032. No ARINC Data Loader program accepts what it signs.` | The first line of the output of each command given `--test`, but not `sign-manifest`. The private half of the key is the one that RFC 8032 prints, so it gives no protection. `signed_file::product_trust_list` does not return it. |
+| `NOTE: --test uses the throwaway key test-companion of RFC 8032. No ARINC Data Loader program accepts what it signs.` | The first line of the output of `sign-manifest --test`. The key is the one of test vector 2 of RFC 8032, and `signed_file::product_trust_list` also does not return it. |
 | `NOTE: --test uses the throwaway key test-companion-root of RFC 8032. No ARINC Data Loader program accepts what it signs.` | The first line of the output of `sign-keylist --test` and `check-keylist --test`. The key is the one of test vector 3 of RFC 8032, and `signed_file::product_root_keys` does not return it. |
 | `Run adl_licence_owner --help for the commands.` | After a usage error |
 | `give a command` | No command was given |
 | `unknown command %1` | The first word is not one of the eleven |
-| `unknown option %1 for %2` | An option the command does not take |
+| `unknown option %1 for %2` | An option the command does not accept |
 | `%1 needs a value` | An option that accepts a value was last |
 | `%1 was given twice` | An option that you can give one time was given two times |
 | `%1 needs %2` | A necessary option is missing |
 | `%1 needs one file` | `inspect` or `verify` was given no file, or two |
-| `%1 takes no file name` | A word that is not an option, for a command that takes none |
-| `--test cannot be used with --key-id or --key-file` | The two ways of naming a key |
+| `%1 takes no file name` | A word that is not an option, for a command that accepts none |
+| `--test cannot be used with --key-id or --key-file` | The two procedures to name a key |
 | `%1 needs --test, or --key-id and --key-file` | No key was named |
 | `%1 is not a time like 2026-11-13T02:10:00Z` | A time option that is not one |
 | `%1 is not a key id: use lower-case letters, digits and hyphens, 64 characters at most` | A key id in a different form |
 | `%1 is not a purpose: use licence, revocations, companion or companion-root` | `keygen --purpose` |
 | `an argument is not text that can be used as a file name` | Windows only: an argument has half of a surrogate pair in it, which is not text |
-| `unexpected failure: %1` | The standard library threw an exception (for example, memory ran out). The code expects no other exception. |
+| `unexpected failure: %1` | The standard library threw an exception (for example, memory ran out). The code does not handle other exceptions. |
 
 **Reading and writing files**
 
@@ -651,7 +649,7 @@ someone adds to the code fails the check until this page describes it.
 | `not checked: no key with this id and purpose is known` | The value of `Signature`: no key was given or built in for it |
 | `does not verify: %1` | The value of `Signature`. `%1` says why (the signature, the purpose, the window of the key) |
 | `not readable: %1` | The value of `Payload`: the signature was looked at, and the payload is not one this version reads |
-| `this tool does not know what a file for the purpose %1 holds` | A signed file that is neither a licence nor a revocation list |
+| `this tool does not know what a file for the purpose %1 holds` | A signed file that is not a licence or a revocation list |
 | `the revocation list %1 is refused: %2` | `verify --revocations` was given a list that does not verify |
 | `the public key file %1 is refused: %2` | `--trust` was given a file that is not one |
 | `it is not a public key file as keygen writes it (one line with key_id, purpose and public_key)` | A reason for the sentence above |
@@ -736,12 +734,12 @@ someone adds to the code fails the check until this page describes it.
 ## The test key and the test licences
 
 `--test` signs and checks with the key of test vector 1 of RFC 8032. The RFC prints the private half of this key, and it
-is also in `libs/licence/src/test_keys.cpp`. The key id is `test-rfc8032-1`. The key protects nothing on purpose,
-because the tests of this repository and of the Pro tools need a key. `signed_file::product_trust_list` does not return
-a key whose id starts with `test-`, so no program accepts a file that the key signs.
+is also in `libs/licence/src/test_keys.cpp`. The key id is `test-rfc8032-1`. The key gives no protection on purpose,
+because the tests of this repository and of the Pro tools must have a key. `signed_file::product_trust_list` does not return
+a key with an id that starts with `test-`, so no program accepts a file that the key signs.
 
 Each output of a command run with `--test` says so in its first line. A file that the key signs also shows this:
-`inspect` prints `Test key: yes` for any such file.
+`inspect` prints `Test key: yes` for each such file.
 
 The tool is the same program with and without `--test`. The option is not a build switch.
 
@@ -771,9 +769,9 @@ judges each row with `verify`.
 | --- | --- |
 | `valid`, `expiring`, `grace`, `expired`, `not_yet_valid` | An annual Pro licence in each position against its term. |
 | `clock_suspect` | A valid licence judged when the clock is months behind the latest time seen. |
-| `trial` | 14 days, no grace. It counts as ending soon for its last 3. |
-| `enterprise` | Enterprise, a site licence, with `data_packs`, a version window and a licensee whose name is not in ASCII. |
-| `clock_reset`, `renewal` | A licence with a clock reset token, and one that replaces another. |
+| `trial` | 14 days, no grace. It is in the state "ends soon" for its last 3. |
+| `enterprise` | Enterprise, a site licence, with `data_packs`, a version window and a licensee with a name that is not in ASCII. |
+| `clock_reset`, `renewal` | A licence with a clock reset token, and one that replaces a different licence. |
 | `machines` | A licence for named computers, with a name that ends in `*`. |
 | `revoked`, `revocations_1`, `revocations_2` | A licence and two revocation lists, the second with a higher sequence number and a withdrawn key. |
 | `wrong_product` | Signed for the product `vss`, which a program of this product refuses. |
@@ -816,7 +814,7 @@ python3 tools/release/check_package_contents.py --directory <an unpacked package
 It looks at each file of a `.zip`, a `.tar.gz` or a folder, for these items:
 
 - The **names** of these files:
-    - `adl_licence_owner`, `adl_licence_owner_core`, `adl_licence_sign` and `adl_licence_test_keys`, with any extension,
+    - `adl_licence_owner`, `adl_licence_owner_core`, `adl_licence_sign` and `adl_licence_test_keys`, with all extensions,
       with or without `lib`, or as a macOS bundle.
     - The test programs that contain the test key: `adl_licence_owner_tests`, `adl_licence_test_program`,
       `adl_licence_cli_unit_tests` and `adl_licence_cli_integration_tests`. (The command that a customer runs,
@@ -844,13 +842,13 @@ package of a Release build after the install step.
 
 | Test | What it holds |
 | --- | --- |
-| `tests/licence/owner_test.cpp` (`adl_licence_owner_tests`, `unit`) | UTF-16 to UTF-8: pairs, the edges and each way a surrogate can be alone. Paths and files with names not in the code page. The form of a licence number, a key id and a public key file, with each way the tool refuses it. The options and the placeholders of the sentences. The git work tree check. A signed file that the tool reads back and removes when the check fails. The commands, run against streams: help, issue, verify, a request that is not a licence, and a key file that is not a key. The refusals of keygen: a folder in a work tree, a seed file of the incorrect size, zeros or the test key. `sign-manifest` in process, with the test key and with a key of the owner's. A window with the test key accepts the file, and a release does not. The tests also cover `--dry-run`, `inspect` of the file, each manifest that a window refuses, and each usage error. A key for a different purpose is refused before the tool reads its private half. A public key file that does not agree with the key file is also refused |
-| `tests/licence/test_owner_tool.py` (`licence.owner_tool`, `system`) | The built program as a process: each command and each usage error. The test note and the `Test key` line. The manifest of test licences (a row for each of the eight states), judged by `verify`. The revocation lists. Each refusal of `issue`, which leaves nothing behind. The tool does not overwrite a file. A key made from the random numbers of the system and from a seed file. The tool refuses a seed file that is not 32 bytes of a key. The key signs a licence, and its public file checks the licence. The incorrect purpose. A public key file in each incorrect form. Names not in the code page for a key folder, a request and a licence. The private half of the test key does not appear in any output. `sign-manifest` with the test key: a payload that has the SHA-512 of the manifest, and the same bytes each time. A key from `keygen --purpose companion` signs, and its public file checks the file. The tool refuses a licence key, a revocation key and a public key file of a different key. Each refusal leaves no file. The tests also use names not in the code page |
+| `tests/licence/owner_test.cpp` (`adl_licence_owner_tests`, `unit`) | UTF-16 to UTF-8: pairs, the edges and each condition in which a surrogate can be alone. Paths and files with names not in the code page. The form of a licence number, a key id and a public key file, with each reason why the tool refuses it. The options and the placeholders of the sentences. The git work tree check. A signed file that the tool reads back and removes when the check fails. The commands, run against streams: help, issue, verify, a request that is not a licence, and a key file that is not a key. The refusals of keygen: a folder in a work tree, a seed file of the incorrect size, zeros or the test key. `sign-manifest` in process, with the test key and with a key of the owner's. A window with the test key accepts the file, and a release does not. The tests also cover `--dry-run`, `inspect` of the file, each manifest that a window refuses, and each usage error. A key for a different purpose is refused before the tool reads its private half. A public key file that does not agree with the key file is also refused |
+| `tests/licence/test_owner_tool.py` (`licence.owner_tool`, `system`) | The built program as a process: each command and each usage error. The test note and the `Test key` line. The manifest of test licences (a row for each of the eight states), judged by `verify`. The revocation lists. Each refusal of `issue`, which keeps no file. The tool does not overwrite a file. A key made from the random numbers of the system and from a seed file. The tool refuses a seed file that is not 32 bytes of a key. The key signs a licence, and its public file checks the licence. The incorrect purpose. A public key file in each incorrect form. Names not in the code page for a key folder, a request and a licence. The private half of the test key is not in the output. `sign-manifest` with the test key: a payload that has the SHA-512 of the manifest, and the same bytes each time. A key from `keygen --purpose companion` signs, and its public file checks the file. The tool refuses a licence key, a revocation key and a public key file of a different key. After each refusal, there is no file. The tests also use names not in the code page |
 | `tests/licence/owner_test.cpp`, the commands of the list | `new-keylist`, `add-key` and `revoke-key` in process: a replacement, a withdrawal, each refusal, a full list and the end of the serials. `sign-keylist` with the test root and with a root key of the owner's. A window with the test root accepts the files, and a release does not. The tool refuses a key without the purpose `companion-root` before it reads the private half. `check-keylist` with and without a signature, and `inspect` of the file |
-| `tests/licence/test_owner_tool.py`, `KeyLists` | The same as a process, with keys from `keygen`. The test makes, changes, signs and checks a list, and Python reads the list separately. It also covers the test root, each type of key and list that is refused, the usage errors, and names not in the code page |
+| `tests/licence/test_owner_tool.py`, `KeyLists` | The same as a process, with keys from `keygen`. The test makes, changes, signs and checks a list, and Python reads the list independently. It also covers the test root, each type of key and list that is refused, the usage errors, and names not in the code page |
 | `tests/licence/test_package_check.py` (`licence.package_check`, `system`) | The package check, given above |
 | `tools/licence/fuzz/owner.cpp` (`fuzz.regress.owner`, `fuzz`) | What the tool reads that is not a licence file. These are a public key file, the words of a command line, UTF-16, a licence number and a key id. The tool accepts what the writer writes, and reads it back the same. `tools/fuzz/make_seeds.py` makes the seeds ([Fuzzing](fuzzing.md)) |
 
-A test makes a key only in a scratch folder that it makes and removes, outside any git work tree. CTest points `TEMP` at
+A test makes a key only in a scratch folder that it makes and removes, not in a git work tree. CTest points `TEMP` at
 the build folder, which is in the checkout, so the test looks for a different temporary folder. No real key is there in
 the repository, and no test writes one anywhere else.

@@ -2,7 +2,7 @@
 
 You can use the windows without a mouse. This page says what works in the **loader**. The loader had a keyboard pass
 and has automated tests for it. The generator and the mock target follow the same rules, but they did not have that
-pass at this time. No one checked this with a screen reader. The controls carry accessible names that are the text on
+pass at this time. No one checked this with a screen reader. The controls have accessible names that are the text on
 the screen, so a screen reader can announce them, but no one tested this.
 
 ## Moving around
@@ -17,7 +17,7 @@ the screen, so a screen reader can announce them, but no one tested this.
   - the **Media defined / Operator defined** selection
   - the **targets FIND lists**
 - In these controls, use the **arrow keys** (and **Home** and **End**) to select between their parts. The
-  focus moves with the selection. The selection takes effect immediately. If you press the part that is
+  focus moves with the selection. The selection applies immediately. If you press the part that is
   selected, it stays selected. In the list of targets, **Return** or **Space** selects the target that
   you are on.
 - In the first three, **Up** and **Down** go to the previous part and the next part in each language.
@@ -35,7 +35,7 @@ the screen, so a screen reader can announce them, but no one tested this.
 - In a number field (a port, a time, a count), type the number. You can also use the **up** and
   **down** arrow keys, or the **−** and **+** buttons.
 
-The **edition chip** at the right of the status bar is a button: Tab reaches it, and Enter or Space opens the
+The **edition chip** at the right of the status bar is a button: Tab moves to it, and Enter or Space opens the
 [Licence window](licence.md).
 
 ## Dialogs
@@ -47,7 +47,7 @@ anything. On the error dialog, **Esc** acknowledges the failure, as **OK** does.
 the focus goes back to the control that you opened it from.
 
 In a dialog, **Return** or **Enter** presses the primary button (the filled button: Save, Close or
-OK). If the focus is on a different button, or on a control that uses the key, the key acts on that
+OK). If the focus is on a different button, or on a control that uses the key, the key operates that
 button or control.
 
 There is one exception: the question that you see when you close the loader during a transfer. The focus starts on
@@ -75,5 +75,5 @@ the loader is busy, it asks before it closes.
 ## Voice control and automation
 
 A screen reader or a voice control can use a "set value" action to set a text or number field from
-external sources. UI Automation can also set the field. The loader takes the new text as if you
+external sources. UI Automation can also set the field. The loader uses the new text as if you
 typed it.

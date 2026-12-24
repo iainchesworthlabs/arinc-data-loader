@@ -1,6 +1,6 @@
 # The command adl_target
 
-`adl_target` is an ARINC 615A target with no window. It is [the target engine](arinc615a-target.md) with an example equipment whose flash is a folder.
+`adl_target` is an ARINC 615A target with no window. It is [the target engine](arinc615a-target.md) with an example equipment that uses a folder as its flash.
 
 Use it to try a data loader, and as the starting point for a target of your own. It is not in the release packages. Build it from the source. To try a data loader against faults on purpose, use [the mock target](mock-target.md).
 
@@ -48,7 +48,7 @@ Ports 59 and 1001 are below 1024. Linux and macOS give them only to a program th
 
 | Folder | What is in it |
 | --- | --- |
-| `<folder>/installed/<part number>/` | Each load that arrived whole and passed the checks |
+| `<folder>/installed/<part number>/` | Each load that arrived in full and passed the checks |
 | `<folder>/files/` | What a data loader can download. The target puts `TARGET.LOG` there if the folder is empty |
 | `<folder>/incoming/` | The load that is arriving |
 
@@ -56,7 +56,7 @@ An Information operation lists the folders of `installed/` as the installed part
 
 ## Try it on one computer
 
-This uses high ports, so it needs no privilege.
+This uses high ports, so privilege is not necessary.
 
 ```sh
 adl_write_payloads sets

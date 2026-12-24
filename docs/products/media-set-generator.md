@@ -15,7 +15,7 @@ description: The Media Set Generator turns your data and support files into an A
 <div class="adl-row">
 <div>
 <h2>A full media set from one form</h2>
-<p>The generator requests the selections that the standard leaves to you. These are, for example, names, part numbers and the check values to use. The generator enforces the others. A set has 1 to 255 members. The generator divides the data files in the members. An optional batch file names the load for each target hardware identifier that you list.</p>
+<p>The generator requests the selections that you must make, because the standard does not give them. These are, for example, names, part numbers and the check values to use. The generator enforces the others. A set has 1 to 255 members. The generator divides the data files in the members. An optional batch file names the load for each target hardware identifier that you list.</p>
 <p>A check value can be an 8-bit, 16-bit or 32-bit CRC, MD5 or SHA-1. You select a check value for each listed file, for the file list itself and for the full load.</p>
 </div>
 <figure class="adl-shot"><img src="../../images/gen-ready.png" width="1280" height="1200" loading="lazy" alt="The Media Set Generator with its form filled in and the header chip saying READY."><figcaption>The generator, ready to generate.</figcaption></figure>
@@ -26,7 +26,7 @@ description: The Media Set Generator turns your data and support files into an A
 <div class="adl-row adl-row--flip">
 <div>
 <h2>Verified before it is written into place</h2>
-<p>The generator writes the set to a temporary folder first. Then it reads the set from disk, as the loader does, and verifies each file and check value. Only after this does the generator give the folder its name. Because of this, a full disk or a cancel does not leave a half-written set. The generator never overwrites an existing folder.</p>
+<p>The generator writes the set to a temporary folder first. Then it reads the set from disk, as the loader does, and verifies each file and check value. Only after this does the generator give the folder its name. Because of this, a full disk or a cancel does not cause an incomplete set. The generator does not overwrite a folder that is there.</p>
 <p>The result counts anything that is different from what the standard recommends, and gives the clause.</p>
 </div>
 <figure class="adl-shot"><img src="../../images/gen-complete.png" width="1280" height="1200" loading="lazy" alt="The Media Set Generator after it wrote and verified a media set."><figcaption>Written and verified.</figcaption></figure>
@@ -37,7 +37,7 @@ description: The Media Set Generator turns your data and support files into an A
 <div class="adl-row">
 <div>
 <h2>Mistakes are caught on the form</h2>
-<p>The form shows each mistake where it is, before the generator writes anything. A mistake can be a part number in the incorrect form. It can be a file that the generator cannot read. It can also be a name that the standard does not allow.</p>
+<p>The form shows each mistake where it is, before the generator writes anything. A mistake can be a part number in the incorrect form. It can be a file that the generator cannot read. It can also be a name that the standard refuses.</p>
 <p><a href="../../guide/make-a-media-set/">Each field, and its rules</a></p>
 </div>
 <figure class="adl-shot"><img src="../../images/gen-errors.png" width="1280" height="1200" loading="lazy" alt="The Media Set Generator showing errors next to the fields that have them."><figcaption>The generator shows errors adjacent to their fields.</figcaption></figure>

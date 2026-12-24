@@ -22,8 +22,7 @@ One or more loads travel together on a **media set**. A media set has **members*
 (here, a folder). Each member has list files that say what is on that member. The list files are `LOADS.LUM` and
 `FILES.LUM`, and `BATCHES.LUM` when the set has a batch file.
 
-A **batch file** names the loads that belong to each target hardware ID. The generator can write a batch file. The loader reads and counts batch files, but it does not act
-on them (see [the limits](files-and-limits.md#limits)).
+A **batch file** names the loads that belong to each target hardware ID. The generator can write a batch file. The loader reads and counts batch files, but it does not use them (see [the limits](files-and-limits.md#limits)).
 
 **Part numbers** identify parts. Part numbers have strict shapes. For this reason, the generator checks them while you
 type ([the rules](make-a-media-set.md#the-rules-the-generator-enforces)).
@@ -49,17 +48,17 @@ batch file       optional; names, for each target hardware ID, the loads that be
 - The 3 operations work on different things. *Information* requests the configuration of the target (its hardware and
   the parts in it). *Upload* sends loads from a media set. *Download* fetches files that the target holds.
 
-[Files the programs read and write](../file-reference.md) has the exact layouts. [Limits and known issues](limits.md#limits)
+[Files the programs read and write](../file-reference.md) has the full layouts. [Limits and known issues](limits.md#limits)
 has the limits.
 
 ## ARINC 615A: how a load gets into the equipment
 
-ARINC 615A describes the *conversation* over a network between a **data loader** and a **target**. The data loader is
+ARINC 615A describes the *conversation* through a network between a **data loader** and a **target**. The data loader is
 this program, which the operator uses. The target is the equipment that the loader loads.
 
 The loader and the target exchange small files with a simple file-transfer protocol (TFTP, here over UDP). The loader writes a request file. The
-target answers with **status files** that report the progress of the operation. Files move in the direction that the
-job needs. There are 3 **operations**:
+target answers with **status files** that report the progress of the operation. Files move in the correct direction for the
+job. There are 3 **operations**:
 
 - **Information**: ask the target what it is and what it holds (its hardware and its software parts).
 - **Upload**: send one or more loads from the loader to the target. The standard calls this loading. The program uses

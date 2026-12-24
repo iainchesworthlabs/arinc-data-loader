@@ -11,7 +11,7 @@ description: The qualification kit of the Enterprise edition is the evidence a D
 <section class="adl-head"><div class="icl-wrap">
 <p class="icl-eyebrow">Enterprise edition</p>
 <h1>The qualification kit</h1>
-<p class="icl-lead">The kit is the evidence that a DO-178C project must assess ARINC Data Loader as a tool under DO-330. A program of ours builds it for each supported version and arranges it as DO-330 names its data. The parts that need persons are templates.</p>
+<p class="icl-lead">The kit is the evidence that a DO-178C project must assess ARINC Data Loader as a tool under DO-330. A program of ours builds it for each supported version and puts it in the sequence and with the names of the data in DO-330. The parts that persons must write are templates.</p>
 <ul class="icl-tags"><li>Enterprise edition</li><li>For each supported version</li></ul>
 <div class="icl-actions"><a class="icl-button" href="../support/#talk-to-us">Talk to us about the kit</a><a class="icl-button icl-button--ghost" href="../pricing/">Compare editions</a></div>
 </div></section>
@@ -19,7 +19,7 @@ description: The qualification kit of the Enterprise edition is the evidence a D
 <section class="icl-section icl-section--tint"><div class="icl-wrap">
 <div class="adl-intro">
 <h2>Why a project needs it</h2>
-<p>DO-178C asks a project to consider each tool that can put an error into airborne software, or fail to detect one, within its intended use. Two things set the need for qualification and the tool qualification level. They are how the project uses the tool, and the software level of what the tool touches. The evidence for that qualification is about the tool. The maker of the tool has that evidence.</p>
+<p>DO-178C asks a project to consider each tool that can put an error into airborne software, or fail to detect one, within its intended use. Two things decide if qualification is necessary, and the tool qualification level. They are how the project uses the tool, and the software level of what the tool touches. The evidence for that qualification is about the tool. The maker of the tool has that evidence.</p>
 </div>
 <ul class="icl-points">
 <li><h3>The Media Set Generator</h3><p>It writes the load package. The package has the header file, the lists and the check values. An error in what the tool writes is an error in the package.</p></li>
@@ -31,12 +31,12 @@ description: The qualification kit of the Enterprise edition is the evidence a D
 <section class="icl-section"><div class="icl-wrap">
 <div class="adl-intro">
 <h2>What is in the kit</h2>
-<p>There is one kit for each version, as one folder with a signed list of each file in it. The items are the data items that DO-330 names. A program makes some of them from the project's records. Your persons, or ours, write the others on templates. What each item holds depends on the level that your project needs.</p>
+<p>There is one kit for each version, as one folder with a signed list of each file in it. The items are the data items that DO-330 names. A program makes some of them from the project's records. Your persons, or ours, write the others on templates. The contents of each item are different for each level that a project can have.</p>
 </div>
 <div class="adl-table"><table>
 <thead><tr><th scope="col">Item</th><th scope="col">What it holds</th><th scope="col">Made from</th></tr></thead>
 <tbody>
-<tr><th scope="row">Intended use and operating environment</th><td><p>It says what each program and library function is for. It also gives the platforms and versions, the inputs and outputs, and what is out of scope. A project can adopt or narrow this statement.</p></td><td><p>A template for persons to write</p></td></tr>
+<tr><th scope="row">Intended use and operating environment</th><td><p>It says what each program and library function is for. It also gives the platforms and versions, the inputs and outputs, and what is out of scope. A project can use this statement or decrease its scope.</p></td><td><p>A template for persons to write</p></td></tr>
 <tr><th scope="row">Error analysis</th><td><p>For each function, how it can insert or miss an error, what detects the error, and the evidence.</p></td><td><p>A template for persons to write</p></td></tr>
 <tr><th scope="row">Tool qualification plan</th><td><p>A plan for the qualification at your level. It gives what the qualification claims, the process, and who does what. It is a template that your project completes.</p></td><td><p>A template for persons to write</p></td></tr>
 <tr><th scope="row">Tool operational requirements</th><td><p>What the tool must do when you use it as intended. Each requirement has a number, and a test can check each one.</p></td><td><p>A template for persons to write</p></td></tr>
@@ -81,7 +81,7 @@ MANIFEST.json, MANIFEST.adlrec  the SHA-512 of each file, signed</code></pre>
 <div>
 <h2>Built from the records the project keeps</h2>
 <p>Much of a kit comes from what each release has. These are the tests and their results, the coverage pages, the signed and attested release files, the bill of materials and the change history. The coverage pages put each section of the standards adjacent to its tests.</p>
-<p>A generator puts these records into the kit for a version. It takes a checkout at the release tag and the results of that build's tests. It also takes the bill of materials files, an export of the issues and a list of supported versions. It does not use network. Because of this, the evidence agrees with the code that it describes.</p>
+<p>A generator puts these records into the kit for a version. It uses a checkout at the release tag and the results of that build's tests. It also uses the bill of materials files, an export of the issues and a list of supported versions. It does not use the network. Because of this, the evidence agrees with the code that it describes.</p>
 <ul class="adl-ticks">
 <li>More than 1,300 test cases, golden files from a second implementation, and more than 30 fuzz harnesses.</li>
 <li>Coverage of the libraries held at a minimum of 90 percent of lines and 80 percent of branches.</li>

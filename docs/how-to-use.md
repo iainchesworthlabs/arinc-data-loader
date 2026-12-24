@@ -39,7 +39,7 @@ description: Three steps take a media set from files on your disk to an upload a
 <h2>Step 3: Load and fetch</h2>
 <ol>
 <li>Start <strong>ARINC Data Loader</strong>. On the first screen, press <strong>Start loading</strong>.</li>
-<li>Type the target's address and its identifier. On one computer, FIND does not reach the mock target. If the mock target is on the same computer, set the loader's control port to a different number in Preferences, for example 5900.</li>
+<li>Type the target's address and its identifier. On one computer, FIND does not find the mock target. If the mock target is on the same computer, set the loader's control port to a different number in Preferences, for example 5900.</li>
 <li>Choose the media set folder. The loader reads the folder and checks it.</li>
 <li>Tick the load. Press <strong>Upload</strong>. The header says COMPLETE and the load is at 100 percent.</li>
 <li>Switch to <strong>Download</strong>. Name some files, or let the target list the files. Press <strong>Download</strong>. The files arrive in a new folder.</li>

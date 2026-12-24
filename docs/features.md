@@ -24,7 +24,7 @@ description: What the Data Loader, the Media Set Generator, the Mock Target and 
 <div class="adl-row adl-row--flip">
 <div>
 <h2>Find a target, or name one</h2>
-<p>FIND broadcasts one request on the local network and listens for 3 seconds. It lists a maximum of 64 targets that answer. You can also type the address and the identifier of a target. This reaches a target that does not answer FIND.</p>
+<p>FIND broadcasts one request on the local network and listens for 3 seconds. It lists a maximum of 64 targets that answer. You can also type the address and the identifier of a target. Then you can use a target that does not answer FIND.</p>
 <p><a href="../guide/find-a-target/">Find a target</a> in the guide.</p>
 </div>
 <figure class="adl-shot"><img src="../images/app-find-results.png" width="1280" height="900" loading="lazy" alt="The loader after a FIND that no target answered: the result says 0 targets answered."><figcaption>FIND on one computer finds nothing. You type the address.</figcaption></figure>
@@ -36,7 +36,7 @@ description: What the Data Loader, the Media Set Generator, the Mock Target and 
 <div>
 <h2>Information, upload and download</h2>
 <p>The loader runs the 3 ARINC 615A operations. Upload sends the loads that you tick, with progress for the full job and for each load. Download works in the 2 ways that the standard describes: you name the files, or the target lists the files and you select. You can abort each operation. Each operation has a log and ends with a receipt.</p>
-<p>Downloaded files go into a new folder, <code>DNLD_DATA_&lt;THW_ID_POS&gt;_&lt;number&gt;</code>. The loader does not overwrite an existing file.</p>
+<p>Downloaded files go into a new folder, <code>DNLD_DATA_&lt;THW_ID_POS&gt;_&lt;number&gt;</code>. The loader does not overwrite a file that is there.</p>
 <p><a href="../guide/upload/">Upload</a>, <a href="../guide/download/">Download</a> and <a href="../guide/log-and-receipt/">the log and the receipt</a> in the guide.</p>
 </div>
 <figure class="adl-shot"><img src="../images/app-upload-receipt.png" width="1280" height="900" loading="lazy" alt="The receipt of an upload: the outcome, how many files the target read, and the time it ended."><figcaption>The receipt of an upload.</figcaption></figure>
@@ -47,7 +47,7 @@ description: What the Data Loader, the Media Set Generator, the Mock Target and 
 <div class="adl-row adl-row--flip">
 <div>
 <h2>Make a media set</h2>
-<p>The generator turns the files that you select into an ARINC 665 load and media set. The set has 1 to 255 members and an optional batch file. The generator writes the folder tree that the loader opens. Then it reads the tree back and verifies it. It writes the tree into place only after that. So a full disk or a cancel does not leave a half-written set.</p>
+<p>The generator turns the files that you select into an ARINC 665 load and media set. The set has 1 to 255 members and an optional batch file. The generator writes the folder tree that the loader opens. Then it reads the tree back and verifies it. It writes the tree into place only after that. So a full disk or a cancel does not cause an incomplete set.</p>
 <p><a href="../guide/make-a-media-set/">Make a media set</a> in the guide.</p>
 </div>
 <figure class="adl-shot"><img src="../images/gen-complete.png" width="1280" height="1200" loading="lazy" alt="The media set generator after it wrote and verified a media set."><figcaption>The generator, after it wrote and verified a set.</figcaption></figure>
@@ -58,7 +58,7 @@ description: What the Data Loader, the Media Set Generator, the Mock Target and 
 <div class="adl-row">
 <div>
 <h2>A target that misbehaves on request</h2>
-<p>The mock target answers FIND, Information, Upload and the two Downloads over real UDP sockets. It keeps what you upload on disk. You can make it ask the loader to wait, refuse an operation, drop status files, send an incorrect check value, abort or go silent. Then you can watch what the loader does.</p>
+<p>The mock target answers FIND, Information, Upload and the two Downloads through real UDP sockets. It keeps what you upload on disk. You can make it ask the loader to wait, refuse an operation, drop status files, send an incorrect check value, abort or go silent. Then you can see what the loader does.</p>
 <p>Scenario files make the same faults occur again at the same moments. <a href="../conformance-kit/">The Enterprise conformance kit</a> drives the scenario files of <code>adl_mock</code> and <code>adl_load</code>. <a href="../guide/mock-target/">Run the mock target</a> in the guide.</p>
 </div>
 <figure class="adl-shot"><img src="../images/mock-faults.png" width="1280" height="1320" loading="lazy" alt="The mock target with one fault switched on: Refuse Upload."><figcaption>The mock target with a fault switched on.</figcaption></figure>

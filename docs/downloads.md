@@ -24,7 +24,7 @@ description: Download the ARINC Data Loader programs for Windows, Linux and macO
 
 <section class="icl-section"><div class="icl-wrap">
 <h2>The programs</h2>
-<p>Each package has the Data Loader, the Media Set Generator and the Mock Target. It also has 5 command-line programs: <code>adl_load</code>, <code>adl_mock</code>, <code>adl_make_set</code>, <code>adl_licence</code> and <code>adl_write_payloads</code>. The package has the Qt files that the programs need. It is not necessary to install anything first. Unpack the package. Start a program.</p>
+<p>Each package has the Data Loader, the Media Set Generator and the Mock Target. It also has 5 command-line programs: <code>adl_load</code>, <code>adl_mock</code>, <code>adl_make_set</code>, <code>adl_licence</code> and <code>adl_write_payloads</code>. The package has the Qt files that the programs use. It is not necessary to install anything first. Unpack the package. Start a program.</p>
 <div class="adl-table"><table>
 <thead><tr><th scope="col">System</th><th scope="col">To start</th></tr></thead>
 <tbody>
@@ -40,7 +40,7 @@ description: Download the ARINC Data Loader programs for Windows, Linux and macO
 <div class="adl-two">
 <div>
 <h2>The development package</h2>
-<p>The package has the headers, the static libraries and the <code>adl</code> CMake package of the ADL Library, for Windows, Linux and macOS. It does not use Qt. A program that you build with it does not use other files when it runs.</p>
+<p>The package has the headers, the static libraries and the <code>adl</code> CMake package of the ADL Library, for Windows, Linux and macOS. It does not use Qt. A program that you build with it uses no other files when it runs.</p>
 <p>Its files are in the list <a href="#the-files">above</a>. Unpack the package, and give its folder to CMake as the prefix path.</p>
 <p>The package has the two sides of ARINC 615A. The target library is <code>adl::arinc615a_target</code>. Release 1.0.0-alpha.2 was the first release that had it.</p>
 <ul class="adl-links"><li><a href="../products/library/">ADL Library</a></li><li><a href="../developers/libraries/">How to use the libraries</a></li></ul>
@@ -88,8 +88,8 @@ gh attestation verify FILE --repo iainchesworthlabs/arinc-data-loader</code></pr
 <h2>What the programs need</h2>
 <ul class="adl-ticks">
 <li>The programs need Windows (x86-64), Linux (x86-64) or macOS 14.4 or newer on Apple silicon.</li>
-<li>On Linux, they need glibc 2.38 and the C++ library of GCC 13, or newer versions of the two. Ubuntu 22.04 is too old.</li>
-<li>For a target, they must have a network path to it that carries UDP over IPv4.</li>
+<li>On Linux, they must have glibc 2.38 and the C++ library of GCC 13, or newer versions of the two. Ubuntu 22.04 is too old.</li>
+<li>For a target, they must have a network path to it for UDP over IPv4.</li>
 <li>The packages do not have a signature for an operating system's store. So Windows and macOS can show a warning the first time a program starts. <a href="../guide/installing/">Installing</a> says what to do.</li>
 </ul>
 </div></section>
@@ -106,7 +106,7 @@ gh attestation verify FILE --repo iainchesworthlabs/arinc-data-loader</code></pr
 <h2>Check the package</h2>
 <p>The note that comes with a package gives the commands for your system. They are the same steps as for a public release:</p>
 <ol class="adl-steps">
-<li><h3>The signature</h3><p>Check the signature of the checksum file with the public key. Compare the key's fingerprint, character by character, with the one in your quote and the one on this site. Do not take it from the package. <a href="../guide/verifying-releases/">Verifying a release</a> shows how.</p></li>
+<li><h3>The signature</h3><p>Check the signature of the checksum file with the public key. Compare the key's fingerprint, character by character, with the one in your quote and the one on this site. Do not get it from the package. <a href="../guide/verifying-releases/">Verifying a release</a> shows how.</p></li>
 <li><h3>The checksum</h3><p>Check the checksum of the package against that file.</p></li>
 <li><h3>The tool starts</h3><p>Run <code>--version</code> on a tool. It prints the tool, its version and the version of its events.</p></li>
 </ol>

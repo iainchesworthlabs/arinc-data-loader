@@ -3,14 +3,14 @@
 ## Getting the programs
 
 There is no installer. Each [release on GitHub](https://github.com/iainchesworthlabs/arinc-data-loader/releases)
-has a portable package. The package holds the programs and the Qt files that they need. You do not install anything
+has a portable package. The package holds the programs and the Qt files that they use. You do not install anything
 first. These are the packages:
 
 | System | Package | To start |
 | --- | --- | --- |
 | Windows (x86-64) | `arinc-data-loader-<version>-windows-x86_64-testsigned.zip` | Unpack the folder. Double-click `adl_app.exe` (or `adl_media_gen.exe`, `adl_mock_target.exe`) |
 | Linux (x86-64, glibc 2.38 or newer) | `arinc-data-loader-<version>-linux-x86_64.tar.gz` | Unpack the archive. Run `bin/adl_app`. The archive also has `.desktop` files and icons for a launcher |
-| macOS 14.4 or later (Apple silicon) | `arinc-data-loader-<version>-macos-arm64.dmg` | Open the disk image. Drag the applications onto the `Applications` link. The command-line programs are in the `tools` folder of the image |
+| macOS 14.4 or newer (Apple silicon) | `arinc-data-loader-<version>-macos-arm64.dmg` | Open the disk image. Drag the applications onto the `Applications` link. The command-line programs are in the `tools` folder of the image |
 
 **The Linux package must have glibc 2.38 and the C++ library of GCC 13, or newer versions of the two.** The package
 has its own Qt, but it uses the C library and the C++ library of the system. Ubuntu 24.04, Debian 13, Fedora 39 and
@@ -18,16 +18,16 @@ newer releases have them. Ubuntu 22.04 and Debian 12 do not: the programs exit i
 ``version `GLIBC_2.38' not found``. The project checked this on Ubuntu 22.04 and Ubuntu 26.04. On an older system,
 build the programs from the source code.
 
-The packages are **not signed for any operating system's store**. Windows SmartScreen, macOS Gatekeeper and similar
+The packages are **not signed for the store of an operating system**. Windows SmartScreen, macOS Gatekeeper and equivalent
 checks can warn you the first time a program starts. The reason is that the project has no certificate that they trust.
 On Windows 10 and 11, SmartScreen says "Windows protected your PC" for a package that you downloaded with a browser.
 Press *More info*, then *Run anyway*.
-You can check a download in other ways: with a PGP signature, a checksum list, a build attestation and a bill of
+You can check a download with these other items: a PGP signature, a checksum list, a build attestation and a bill of
 materials. [Verifying a release](../verifying-releases.md) describes these checks. If the warning matters to you, do the
 checks before the first start.
 
 You can also build the programs from the source code. Build them one time, on the computer that will use them.
-[Building](../building.md) lists what you need (CMake, Ninja, a C++23 compiler and the Qt 6.12 libraries) and gives the
+[Building](../building.md) lists the necessary tools (CMake, Ninja, a C++23 compiler and the Qt 6.12 libraries) and gives the
 commands. For work, use a Release build: `windows-msvc-release` on Windows, `linux-gcc-release` on Linux and
 `macos-clang-release` on a Mac. The Debug builds are for developers. On Windows, the Debug builds cannot open the file
 dialogs of the system (see [Building](../building.md#presets)).
@@ -52,8 +52,8 @@ On Windows, the build copies the Qt libraries adjacent to the programs. You can 
 Double-click the program, or run it from a shell. A Linux build finds Qt where the build found it. The Linux package
 has its own Qt. On a Mac, the programs are application bundles that contain Qt.
 
-When you start a program, its window opens. The programs take one option, `--smoke-test`. The option draws the first
-frame, prints `smoke-test: first frame drawn` and exits with code 0. You do not need it.
+When you start a program, its window opens. The programs accept one option, `--smoke-test`. The option draws the first
+frame, prints `smoke-test: first frame drawn` and exits with code 0. It is not necessary for you.
 
 `adl_write_payloads`, `adl_mock`, `adl_make_set`, `adl_load` and `adl_licence` are command-line programs. See
 [Sample media sets](choose-a-media-set.md#sample-media-sets), [Command line and exit codes](command-line.md#adl_mock),
@@ -77,7 +77,7 @@ loader](loader.md#closing-the-window-during-an-operation)).
 - a folded **Defaults** section (**Set up defaults**) where you can type a default target address, a default
   `THW_ID_POS` and a download folder
 
-You can change all of these later in [Preferences](preferences.md). You see the first-run screen one time. Each
+You can change all of these subsequently in [Preferences](preferences.md). You see the first-run screen one time. Each
 subsequent start goes straight to the workbench.
 
 ![The loader's first-run screen](../images/app-first-run.png)
@@ -87,26 +87,26 @@ subsequent start goes straight to the workbench.
 ## What the firewall asks
 
 The programs communicate over UDP. The first time a program listens on the network, the firewall of the operating
-system can stop and ask if to allow the program. The firewall asks the questions and you give the answers. The
+system can stop and ask you if you accept the program. The firewall asks the questions and you give the answers. The
 programs do not change a firewall setting.
 
 The helper scripts in this section (`tools/network-access/`) are in the source
-tree. They are not in a release package. Take them from the repository at the tag of the release that you use. This
+tree. They are not in a release package. Get them from the repository at the tag of the release that you use. This
 table shows what each program opens:
 
 | Program | Listens on | When |
 | --- | --- | --- |
 | Mock target | UDP 1001 (FIND) and 59 (the loader's requests). Then a port of 40000 or higher for each transfer | while it is *SERVING* |
 | Loader | UDP 1001 during a FIND. Its **control port** (59 unless you change it in [Preferences](preferences.md)). A port that the system picks for each transfer | only while it is busy |
-| Generator | nothing | never |
+| Generator | nothing | no |
 
 A target on a different computer contacts the ports of the loader. Because of this, the computer of the loader must
 let those datagrams in. A transfer selects its ports when it starts (TFTP, RFC 1350). For this reason, the helper
-scripts below allow a *program* and not a list of port numbers.
+scripts below open the firewall for a *program* and not a list of port numbers.
 
 ### The demonstration needs no prompt
 
-When the loader and the mock target run on the same computer, no data leaves the computer. Do these steps:
+When the loader and the mock target run on the same computer, all data stays on the computer. Do these steps:
 
 1. Tick **This computer only (127.0.0.1)** in the *Ports* block of the mock target.
 2. Press **Start**.
@@ -118,8 +118,8 @@ loader does the same for its own sockets.
 On Windows, a program that listens on no network interface causes no firewall prompt. The project checked this by
 starting a program from 2 new folders. The bind to 0.0.0.0 made Windows make a rule. The bind to 127.0.0.1 did not.
 
-For this reason, an unattended run of the programs does not stop on a prompt that nobody answers. A loader on *another*
-computer cannot reach a mock target with this box ticked. For that case, untick the box.
+For this reason, an unattended run of the programs does not stop on a prompt that nobody answers. A loader on a *different*
+computer cannot communicate with a mock target when this box is ticked. For that case, untick the box.
 
 ### Windows
 
@@ -133,11 +133,11 @@ narrow rule below. Windows 11 shows no boxes, and *Allow* opens the two types of
 answer, Windows adds rules that block the program on the public networks.
 
 If you press *Allow access*, Windows makes an inbound rule for that path only. The rule is for **TCP and UDP, any
-port, on the private and public networks**. This rule is wider than the programs need. The window stays in front of
+port, on the private and public networks**. This rule gives more access than is necessary for the programs. The window stays in front of
 other programs until you answer it.
 
 **Make the narrow rule first.** The script `tools/network-access/windows/adl_firewall.ps1` makes one rule for each
-program path. The rule allows inbound **UDP only**, on the **Private** profile only, from the **local subnet** only.
+program path. The rule accepts inbound **UDP only**, on the **Private** profile only, from the **local subnet** only.
 Open PowerShell as administrator (right-click, *Run as administrator*). Run the script with the folder that holds the
 programs:
 
@@ -148,17 +148,17 @@ programs:
 | Command | Does |
 | --- | --- |
 | `... -BinDir <folder>` | Adds (or replaces) the rule of each program in the folder |
-| `... -Action Show` | Lists each inbound rule that names a program, and also the broad rules that the prompt made. You do not need an administrator |
+| `... -Action Show` | Lists each inbound rule that names a program, and also the broad rules that the prompt made. An administrator is not necessary |
 | `... -Action Remove -BinDir <folder>` | Removes the rules that this script made for that folder |
 | `... -WhatIf` | Shows the changes that the script will make. It does not make them |
 | `-Profile Private,Public`, `-RemoteAddress Any` | Widens the rule. The defaults are the safe values |
 
 The default rule does not cover a network that Windows calls *Public*. The script tells you if your current network is a
-*Public* network. To fix this, make the network *Private* (Settings, Network and internet). Or widen the rule and accept
-what that allows. You can remove the rules that the prompt made in *Windows Defender Firewall with Advanced Security*
-(`wf.msc`), under *Inbound Rules*. To list the rules, use `-Action Show`.
+*Public* network. To fix this, make the network *Private* (Settings, Network and internet). Or increase the range of the rule and accept
+the effect. You can remove the rules that the prompt made in *Windows Defender Firewall with Advanced Security*
+(`wf.msc`), in *Inbound Rules*. To list the rules, use `-Action Show`.
 
-**Ports 59 and 1001 need no administrator on Windows.** A usual account can bind each port, and Windows shows no UAC
+**An administrator is not necessary for ports 59 and 1001 on Windows.** A usual account can bind each port, and Windows shows no UAC
 prompt (checked). If a port fails with *permission denied* on Windows, the system reserves that port. The command
 `netsh interface ipv4 show excludedportrange protocol=udp` lists the reserved ports. Select a different port.
 
@@ -206,17 +206,17 @@ checked options 1 and 2 on Ubuntu 26.04):
 privilege; see Troubleshooting)`. The dialog of the loader reads "The loader could not use the network or
 its port...". The log line of the loader ends with `(permission denied)`.
 
-**The Linux firewall.** Most desktops have no firewall that blocks the programs. If `ufw` is on, allow your local
+**The Linux firewall.** Most desktops have no firewall that blocks the programs. If `ufw` is on, let your local
 network in with a command such as `sudo ufw allow from 192.168.1.0/24 proto udp`. Use your own subnet. If you use
 `firewalld`, put the subnet in a trusted zone. The project did not try these two methods with these programs.
 
-**AppArmor.** On Ubuntu, Debian and SUSE, a profile can confine each program to the actions that it needs. These actions
+**AppArmor.** On Ubuntu, Debian and SUSE, a profile can limit each program to the necessary actions. These actions
 are: draw a window, keep its settings, use UDP, bind a low port and access the user's own files. The profile of the
 generator has no network access.
 
 The script `tools/network-access/linux/install_apparmor.sh` writes the 3 profiles for a
 build folder. It loads the profiles in **complain** mode. In this mode, nothing is blocked. The system logs each
-action that the profile does not allow:
+action that the profile refuses:
 
 ```bash
 sudo tools/network-access/linux/install_apparmor.sh \
@@ -231,7 +231,7 @@ The option `--print` shows the completed profile and checks that `apparmor_parse
 Put your changes in `/etc/apparmor.d/local/adl_app` (or `adl_mock_target`, `adl_media_gen`). A new installation keeps
 these files.
 
-The profiles let a program write anywhere under these folders: the home folder of the user, `/media`, `/run/media`,
+The profiles let a program write in all parts of these folders: the home folder of the user, `/media`, `/run/media`,
 `/mnt` and `/tmp`. The reason is that the operator selects where media sets and downloads go. To narrow this, edit the
 `owner @{HOME}/** rwk,` lines of the template to the folders that you use. The project **parsed, installed and removed**
 the profiles on Ubuntu 26.04 on WSL 2. The kernel of WSL 2 has no AppArmor, so the project did **not enforce** the
@@ -253,10 +253,10 @@ the programs before they start, with `sudo tools/network-access/macos/adl_macos_
 (`status` lists them). The firewall does not filter loopback traffic, so the setting of the demonstration prevents
 the question.
 
-**Ports below 1024.** Since macOS 10.14, a program can bind a low port without root, but only to *every* interface
-(0.0.0.0). A bind of a low port to a single address such as 127.0.0.1 can need root. For this reason, on a Mac the
-**This computer only** setting of the mock target can fail with *permission denied* on ports 59 and 1001. Leave the
-setting off, or run the mock target as root.
+**Ports below 1024.** Since macOS 10.14, a program can bind a low port without root, but only to *all* interfaces
+(0.0.0.0). A bind of a low port to a single address such as 127.0.0.1 is possibly permitted only for root. For this reason, on a Mac the
+**This computer only** setting of the mock target can fail with *permission denied* on ports 59 and 1001. Do not
+set it, or run the mock target as root.
 
 These 2 macOS statements come from the documentation of Apple and from reports of other projects. This project did **not
 try them** on a Mac.
@@ -265,7 +265,7 @@ try them** on a Mac.
 
 Each program remembers its window size and position between runs. The loader also remembers its
 [Preferences](preferences.md), the last media set folder and the last target. The place where the system keeps this data
-depends on the system (on Windows, the registry under `HKEY_CURRENT_USER\Software\iainchesworthlabs\`). See
+is different for each system (on Windows, the registry in `HKEY_CURRENT_USER\Software\iainchesworthlabs\`). See
 [Where files go](files-and-limits.md#where-files-go).
 
 ## The colours

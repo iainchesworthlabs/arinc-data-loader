@@ -11,7 +11,7 @@ You see findings in four places:
 
 Each finding has two parts: the number of the section of ARINC 665-3 that it is about, and a sentence. This page shows a value that the program fills in as `…`. The sentences are in English in each language. This page lists each sentence that the library `adl::arinc665` can give when it checks a load, a media set, a name or a part number. It gives the section that the project took each sentence from. This page does not copy the standard's own words.
 
-If you want the set to obey the recommendation, change the file with the tool that made it, or change the field in the generator. Then check the set again. If the departure is on purpose, leave it. The sample sets that follow the standard's own examples have such departures on purpose.
+If you want the set to obey the recommendation, change the file with the tool that made it, or change the field in the generator. Then check the set again. If the difference is on purpose, do not change it. The sample sets that follow the standard's own examples have such departures on purpose.
 
 The library also checks a media label (section 3.3 of the standard). None of the programs reads a label. Those messages come only from a program of your own that calls `adl::arinc665::check_label`.
 

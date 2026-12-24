@@ -4,14 +4,14 @@ ARINC Data Loader is free software, and each function of the programs works with
 **licence file** records that a paid **edition** was bought: **Pro** or **Enterprise**. With no
 licence, or with one that has ended, the programs are the **Community** edition.
 
-A licence file does not change the terms that the programs are under ([licensing](../licensing.md)). A licence
+A licence file does not change the terms of the programs ([licensing](../licensing.md)). A licence
 file switches nothing off in a program. The programs show what the licence says. A paid edition adds support,
 data packs and paid tools ([Pricing](../pricing.md)). The paid tools are separate programs.
 A paid edition adds no function to the programs that this guide describes.
 
 One licence file on a computer serves all of the windowed programs: the loader, the media set generator
 and the mock target. Each of them shows the edition in the same places. `adl_write_payloads` has no window
-and shows nothing. `adl_licence` has no window either. It is the command line for the same licence files.
+and shows nothing. `adl_licence` also has no window. It is the command line for the same licence files.
 Use it on a computer with no display, and in scripts ([With the command line](#with-the-command-line)). The paid
 tools read the same licence files.
 
@@ -23,14 +23,14 @@ nothing. It reads the name of the computer only to compare it with the computers
 | Where | What it shows |
 | --- | --- |
 | The **edition chip**, at the right of the status bar | The edition. When the licence is ending or has ended, the chip also shows how much time is left. Press it to open the Licence window |
-| The **Licence** window | Which edition this is, who has the licence and for how long. What the licence includes. Every licence file found. The buttons that import and remove one |
-| The **notice** under the header | One line. It shows when a licence ends soon, is in its grace period or has ended. It also shows when the date of the computer looks incorrect. It does not block anything |
-| The loader's **log** and **receipt** | One line, `Edition: ...`, at the start of each transfer and under the last line of its receipt. It gives the edition that the program ran as and, when a licence is in force, its number ([The log and the receipt](log-and-receipt.md#the-receipt)). `adl_load` writes the same facts in its operation record ([The licence in a record](../file-reference.md#the-licence-in-a-record)) |
+| The **Licence** window | Which edition this is, who has the licence and for how long. What the licence includes. All licence files found. The buttons that import and remove one |
+| The **notice** below the header | One line. It shows when a licence ends soon, is in its grace period or has ended. It also shows when the date of the computer looks incorrect. It does not block anything |
+| The loader's **log** and **receipt** | One line, `Edition: ...`, at the start of each transfer and below the last line of its receipt. It gives the edition that the program ran as and, when a licence is in force, its number ([The log and the receipt](log-and-receipt.md#the-receipt)). `adl_load` writes the same facts in its operation record ([The licence in a record](../file-reference.md#the-licence-in-a-record)) |
 | **About** | The line **Edition**, and a **Licence...** button. The **Licences** button of About shows the third-party notices, which is a different thing |
 | The **Support** window | What the licence says about support, what to send when you request help, and the details of this copy |
 
 The words **Licence** and **Licences** mean two things. **Licence** is your edition. **Licences**, in About, is
-the list of the other persons's software that the programs carry, with their licences.
+the list of the software of other persons that the programs contain, with their licences.
 
 ## The edition chip
 
@@ -47,7 +47,7 @@ with a mark and with a colour.
 
 ## What the Licence window says
 
-The window has the edition in large letters, a chip with the state, and one sentence about it. Under these are the rows
+The window has the edition in large letters, a chip with the state, and one sentence about it. Below these are the rows
 of the licence. The rows are **Licensed to** (the holder), the **Licence number**, the **Term**, the **Seats** and the
 **Computers** it names. The window does not include a row that has nothing to say.
 
@@ -80,7 +80,7 @@ seat is, and the programs count nothing.
 
 ### What this edition includes
 
-A licence names the features it carries. The edition alone grants nothing. The window lists two features, and
+A licence names the features that it gives. The edition alone grants nothing. The window lists two features, and
 says why one is not available. Each paid tool must have a feature too, and the window does not list those.
 
 | Feature | Not available because | Sentence |
@@ -119,7 +119,7 @@ start, the tool says so. The loader shows the tool's sentence and a **Show the l
 | The licence has ended | Your licence has ended. This is the Community edition again, and nothing you made is lost. | **Dismiss** |
 | The date looks incorrect | The date on this computer looks wrong, so the licence cannot be judged. | **Dismiss** |
 
-Each notice has a **Licence** button that opens the Licence window. A notice is not a dialog and does not take
+Each notice has a **Licence** button that opens the Licence window. A notice is not a dialog and does not get
 the focus. **Dismiss** keeps it away for that licence in that state. The program remembers that between runs,
 in its settings. The date warning stays away only until the program closes. **Remind me tomorrow** hides the
 grace period notice for the day.
@@ -154,14 +154,14 @@ which state it is in. The program refuses a licence that is withdrawn or that na
 
 ### Several licence files
 
-If the window finds more than one file, it lists them under **Licence files on this computer**. The program uses one of
+If the window finds more than one file, it lists them in **Licence files on this computer**. The program uses one of
 them. It selects in this order: a licence in its term, then one in its grace period, then one that has ended. In one of
 these groups, Enterprise comes before Pro, and then the licence with the last end date comes first. A file that an
 administrator put in the machine folder has the mark **Installed by an administrator**, and has no **Remove** button.
 
 ### Remove a licence
 
-**Remove licence** takes the licence file in use out of your licence folder, after it asks: **Remove this
+**Remove licence** removes the licence file in use from your licence folder, after it asks: **Remove this
 licence?** The default answer keeps the file. The program is then the Community edition again. Media sets,
 receipts and logs do not change. Keep the licence file, so that you can import it again. The program does not
 remove a file in the machine folder.
@@ -177,7 +177,7 @@ It reads and writes the same files in the same folders, so a licence imported wi
 | --- | --- |
 | See the edition, the licence in force and each licence file | `adl_licence show` |
 | Import a licence file, or a list of withdrawn licences | `adl_licence import <file>` |
-| Check a file as a program would, and keep nothing | `adl_licence verify <file>` |
+| Check a file as a program does, and keep nothing | `adl_licence verify <file>` |
 | Remove a file from your licence folder | `adl_licence remove <name>` |
 
 The sentences that it prints for an import are the ones of [the table above](#import-a-licence), in English only. Two
@@ -198,7 +198,7 @@ it: `none`, `valid`, `expiring`, `grace`, `expired`, `not_yet_valid`, `clock_sus
 | The clock file | `licence-clock.json` in the folder above your licence folder | the same | the same |
 
 The Licence window shows the two folders of this computer. The programs read the files in them that end in
-`.adllic` (a licence) and `.adlrev` (a signed list of withdrawn licences). They read in name order, up to **64 files
+`.adllic` (a licence) and `.adlrev` (a signed list of withdrawn licences). They read in name order, with a maximum of **64 files
 from each folder**. They read nothing larger than **64 KiB**. The window lists a file that is larger, or damaged,
 as not valid. Such a file hides nothing else.
 
@@ -216,7 +216,7 @@ computer back.
 The check finds honest mistakes. It is not a lock. The clock file is a plain file, and deleting it only makes the program
 forget the time. A computer with no licence file keeps no clock file.
 
-If a clock once ran far ahead and the program remembers that, the owner can send a licence that contains a
+It is possible that a clock was much too fast in the past and that the program remembers that. Then the owner can send a licence that contains a
 reset token. When you import it, the program sets the stored time back to the issue date of the licence, one
 time.
 
@@ -249,7 +249,7 @@ A computer with no licence file at all shows the Licence window like this:
 
 The **Support** window opens from a button in the Licence window. It has three cards. It copies text to the clipboard
 and does nothing else. It opens no web browser and no mail program, and it sends nothing. ARINC Data Loader does not
-send data itself. You choose what to share.
+send data itself. You select what to share.
 
 ![The Support window for a licence that includes support](../images/app-licence-support.png)
 
@@ -259,7 +259,7 @@ send data itself. You choose what to share.
 | It lists support and has ended | **Support ended** | Support ended with your licence on *date*. |
 | Anything else | **Community support** | No licence that includes support is installed. Read the guide first, then open an issue on the project's GitHub page. The Community edition has no support promised; the maintainer is one person. |
 
-**Before you write** gives three lines. The first says what you expected and what occurred. The second says which
+**Before you write** gives three lines. The first says the correct result and what occurred. The second says which
 program and which operation it occurred with. The third says to add the details of this copy and the text of the
 activity log.
 

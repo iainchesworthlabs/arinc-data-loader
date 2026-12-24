@@ -1,6 +1,6 @@
 # Files the programs read and write
 
-This page is for engineers and technicians who prepare media sets or look at what the programs leave on disk. It is also for programmers who write or read the same files. It describes the folder tree of a media set, the 12 ARINC 615A protocol files and the folders that the programs make. It also describes the operation record. It shows where the files record each check value or CRC. It also describes the sample writer `adl_write_payloads`.
+This page is for engineers and technicians who prepare media sets or look at what the programs put on the disk. It is also for programmers who write or read the same files. It describes the folder tree of a media set, the 12 ARINC 615A protocol files and the folders that the programs make. It also describes the operation record. It shows where the files record each check value or CRC. It also describes the sample writer `adl_write_payloads`.
 
 The standard describes media, not a folder of members. For this reason the folder layout of a media set is this project's own ([ARINC 665-3 coverage](arinc665-coverage.md#not-yet-verified)). [Another implementation of ARINC 665](status.md#checked-against-another-implementation) reads the trees that these programs write.
 
@@ -26,8 +26,8 @@ ACM-SET-0001/                  the media set folder, named after the media set p
       CONFIG.LDR               support file
 ```
 
-- A member folder has the name `member_` and three digits, from `member_001` to `member_255`. The loader refuses the media set folder if it has any other entry (a stray file, a folder with a different name, `member_000`, `member_256`).
-- The loader also refuses the media set folder if a file or a folder in a member has a name that not each system accepts. A name can use printable ASCII only (no accented letter, no Japanese, no emoji). It cannot have any of the characters `/ \ : * ? " < > |`. It must not end in a dot or a space. It must not be a device name such as `CON`.
+- A member folder has the name `member_` and three digits, from `member_001` to `member_255`. The loader refuses the media set folder if it has other entries (a stray file, a folder with a different name, `member_000`, `member_256`).
+- The loader also refuses the media set folder if a file or a folder in a member has a name that not each system accepts. A name can use printable ASCII only (no accented letter, no Japanese, no emoji). It cannot have the characters `/ \ : * ? " < > |`. It must not end in a dot or a space. It must not be a device name such as `CON`.
 - The loader does not skip such an entry or load the others. It refuses the folder and names the entry, whatever characters the name has. It also refuses a name that is not valid text. Windows and Linux let a file have such a name.
 - The root of each member holds `LOADS.LUM` and `FILES.LUM`. A member has `BATCHES.LUM` only when the set has a batch. Then each member has it. To read a tree, the code must have the first two files on each member. It treats `BATCHES.LUM` as optional.
 - The files of a load are in the folder of the load, the part root directory. Its name is the part number of the load without the hyphens (`ACM47-1234-5678` gives `ACM4712345678`). The standard recommends this name (3.2.4.1.1).
@@ -75,20 +75,20 @@ The source is `GeneratorWorker::run` in [`generator_worker.cpp`](../apps/media_g
 
 ### What a program may choose
 
-The library is more general than the generator. For each load, `build_media_set` takes a part root directory and the member of the header file. The default part root directory is the part number without hyphens. For each data or support file, it takes a member and a folder below the part root, such as `disk001\`.
+The library is more general than the generator. For each load, `build_media_set` gets a part root directory and the member of the header file. The default part root directory is the part number without hyphens. For each data or support file, it gets a member and a folder below the part root, such as `disk001\`.
 
-A batch file and other files (such as `NON_LOAD.CRC` and `DISK.DIR`) can go on any member and in any folder. The sample sets use this ([Scenarios](#scenarios)). `adl::media_tree` refuses two files of one name in one folder of one member.
+A batch file and other files (such as `NON_LOAD.CRC` and `DISK.DIR`) can go on each member and in each folder. The sample sets use this ([Scenarios](#scenarios)). `adl::media_tree` refuses two files of one name in one folder of one member.
 
 A pathname in a set starts with a backslash at the root of the member and ends with a backslash, for example `\ACM4712345678\`. `adl::media_tree` turns each pathname into native folders. A file that is more than 4 directories deep is a finding.
 
-The loader does not assume the generator's layout. It finds each file through `FILES.LUM`, which gives the file's member, folder, name and CRC. A file on a member that `FILES.LUM` does not list is a finding.
+The loader also reads a different layout from that of the generator. It finds each file through `FILES.LUM`, which gives the file's member, folder, name and CRC. A file on a member that `FILES.LUM` does not list is a finding.
 
 ### The list files
 
 | File | Where | What it holds |
 | --- | --- | --- |
 | `LOADS.LUM` | Root of each member | The media set part number, the number of this member and of all members. For each load: its part number, header file name, the member that holds the header file, and its target hardware IDs. It ends with a 16-bit CRC |
-| `FILES.LUM` | Root of each member | For each file on the set except itself: name, folder, member, 16-bit CRC and, if selected, a check value. It ends with its own check value (if selected) and a 16-bit CRC |
+| `FILES.LUM` | Root of each member | For each file on the set, but not for itself: name, folder, member, 16-bit CRC and, if selected, a check value. It ends with its own check value (if selected) and a 16-bit CRC |
 | `BATCHES.LUM` | Root of each member, only if the set has a batch | For each batch: its part number, file name and member. It ends with a 16-bit CRC |
 
 The copies on different members are the same, but not for the member number and the CRC. `FILES.LUM` lists the `LOADS.LUM` and `BATCHES.LUM` of each member, each with its member. It records the CRC of those two files as 0x0000.
@@ -97,7 +97,7 @@ This is what these programs write. A different tool can list on each member only
 
 ### What reading a tree requires
 
-- The folder holds only `member_NNN` folders. Below a member there are only folders and ordinary files. The code refuses a link or any other type of entry.
+- The folder holds only `member_NNN` folders. Below a member there are only folders and ordinary files. The code refuses a link or all other types of entry.
 - Each file and folder name passes the portable name test ([File names](#file-names)).
 - Each member has `LOADS.LUM` and `FILES.LUM`, and the lists agree between members. The one exception is the entries of `FILES.LUM` for `LOADS.LUM` and `BATCHES.LUM`. A difference there is a finding.
 - Each file that `FILES.LUM` lists is there, with the CRC and check value that `FILES.LUM` records.
@@ -134,7 +134,7 @@ The order of the files in each operation:
 
 The loader starts a transfer with a TFTP read request for an initialization file. The loader starts a transfer with a write request for its own lists. The target starts a transfer with a write request to the loader's control port for its status files and lists. In an upload, the target also reads the load's files from the loader. In a download, the target writes the requested files to the loader. Those files are data files and not protocol files.
 
-Each protocol file starts with its length (32 bits, counting itself) and the Protocol Version, the two characters `A4`. Numbers are big endian. The loader's default buffer for a protocol file is 32 KB. The loader refuses a larger file. [ARINC 615A codec](arinc615a-codec.md#the-protocol-files-section-64) has the layouts, and [ARINC 615A engine](arinc615a-engine.md#an-operation-dataloader) has the operations.
+Each protocol file starts with its length (32 bits, counting itself) and the Protocol Version, the two characters `A4`. The most significant byte of a number is first. The loader's default buffer for a protocol file is 32 KB. The loader refuses a larger file. [ARINC 615A codec](arinc615a-codec.md#the-protocol-files-section-64) has the layouts, and [ARINC 615A engine](arinc615a-engine.md#an-operation-dataloader) has the operations.
 
 ## Folders and files the programs create
 
@@ -145,10 +145,10 @@ Each download writes into a new folder, `<download folder>/DNLD_DATA_<THW_ID_POS
 - **The download folder** is a setting in [Preferences](user-guide/preferences.md). The default is `ArincDownloads` in the user's Documents folder. If there is no Documents folder, the default is in the home folder. If the download folder is not there, the loader makes it with its parents.
 - **The number** is the lowest one, from 1, for which no file or folder of that name is there. The loader refuses the download after 10 000 numbers.
 - **The loader makes the folder before the operation starts.** If the folder continues to be empty when the operation ends, the loader removes it. This can occur, for example, when the target refused, did not answer or sent no file. The number is then free again. A folder that holds anything stays.
-- **`THW_ID_POS` must be usable as part of a folder name.** It must be 1 to 240 characters long. It must have no control character, `/` or `\`. `DNLD_DATA_<THW_ID_POS>_1` must pass the portable name test. If `THW_ID_POS` does not meet these rules, the loader refuses the download before it makes anything.
-- **The loader writes only the files that the operation requested, once each.** In the media defined mode, these are the names that the operator typed. The operator can type a maximum of 256 names. Each name is a plain name of at most 254 characters, with no path. In the operator defined mode, these are the names that stay ticked in the target's list. The loader refuses a request to write any other file.
+- **`THW_ID_POS` must be usable as part of a folder name.** It must be 1 to 240 characters long. It must have no control character, `/` or `\`. `DNLD_DATA_<THW_ID_POS>_1` must pass the portable name test. If `THW_ID_POS` does not obey these rules, the loader refuses the download before it makes anything.
+- **The loader writes only the files that the operation requested, each one time.** In the media defined mode, these are the names that the operator typed. The operator can type a maximum of 256 names. Each name is a plain name of at most 254 characters, with no path. In the operator defined mode, these are the names that stay ticked in the target's list. The loader refuses a request to write all other files.
 - **The loader writes each file as `<name>.part`** and renames it when the full file arrives. The loader deletes a file that fails. The loader does not overwrite a file that is there. The loader refuses a name that ends in `.part`. The loader keeps at most 8 files open at the same time.
-- **The loader keeps a file whose check value does not match.** The log says so.
+- **The loader keeps a file that has an incorrect check value.** The log says so.
 - **The loader does not write** the protocol files and the `DNLD_INFO_...` folder that the standard also lists (5.4.4.3).
 
 Sources: [`download_directory.cpp`](../libs/loader_core/src/download_directory.cpp), [`engine_worker.cpp`](../apps/app/core/src/engine_worker.cpp) and [`directory_files.cpp`](../libs/arinc615a_runner/src/directory_files.cpp). The operator's view is [Download](user-guide/download.md#where-the-files-go).
@@ -160,7 +160,7 @@ The generator writes `<output folder>/<media set part number>/member_NNN/...`.
 - The output folder must be there. If it does not, the window says so.
 - The generator writes the set to `<part number>.writing` adjacent to its last folder (for example `.writing_2` if a different folder has that name). It reads the set back from disk and verifies it. Only then does it rename the folder. If anything fails or the operator cancels, the generator removes the `.writing` folder. If it cannot remove the folder, the banner says where the folder is.
 - The last folder has the name of the media set part number. If a folder of that name holds anything, the generator uses the next free name from `<part number>_2` to `<part number>_100`. The generator uses an empty folder of that name. It does not overwrite anything.
-- The generator reads each source file whole into memory.
+- The generator reads all of each source file into memory.
 - The generator writes one load for each media set.
 
 Source: [`generator_worker.cpp`](../apps/media_gen/core/src/generator_worker.cpp). The operator's view is [Make a media set](user-guide/make-a-media-set.md#generate).
@@ -171,7 +171,7 @@ The operator selects the storage folder in the mock target's window. If there is
 
 - **An upload** goes into `<storage folder>/<load folder>/<file name>`. The load folder is the load part number. The target replaces each character other than a letter, a digit, `.`, `_` and `-` with `_`. A part number such as `ACM47-1234-5678` does not change. The target replaces a file of the same name from an earlier upload.
 - **The target stores only a plain file name.** A plain file name has at most 254 characters and is a portable name. It uses only letters, digits, `.`, `_` and `-`. The log reports any other file as "not a safe file name".
-- **A download** serves the ordinary files directly in `<storage folder>/holds`. The target skips folders in `holds`. It reads the list one time, when the operator presses Start. If the operator adds a file later, the target serves it after a stop and a start. The program does not make `holds`.
+- **A download** serves the ordinary files directly in `<storage folder>/holds`. The target skips folders in `holds`. It reads the list one time, when the operator presses Start. If the operator adds a file subsequently, the target serves it after a stop and a start. The program does not make `holds`.
 - **With no storage folder, or nothing in `holds`,** the target holds one text file, `DEMO.TXT`.
 
 Source: [`storage.cpp`](../libs/mock_target_core/src/storage.cpp) (the folders) and [`model.cpp`](../apps/mock_target/core/src/model.cpp) (the log lines the window shows). The operator's view is [Run the mock target](user-guide/mock-target.md#03-storage).
@@ -195,7 +195,7 @@ The layout does not change, so a program can rely on it:
 - **UTF-8**, with no byte order mark. Each line ends in a line feed, and the text ends in one. Each level has an indent of two spaces. Each member and each list entry is on a line of its own. An empty list is `[]`.
 - **The keys are in the order of the table below, and each key is in each record.** A key that does not apply to the operation is `null` or `[]`, so that all records have the same keys. The same record gives the same bytes on each system.
 - **Text is English**, whatever language the window is in. The record has the text of a target as the target sent it. The exception is each byte that is not valid UTF-8, which the record has as U+FFFD.
-- **A time is UTC**, written `2026-11-19T10:15:30Z`, or `null` where the system has no wall clock or the year is outside 0000 to 9999.
+- **A time is UTC**, written `2026-11-19T10:15:30Z`, or `null` where the system has no wall clock or the year is not in 0000 to 9999.
 - **A number is in decimal.**
 - **A reader refuses a `format` it does not know and ignores a key it does not know.** You can add a key without changing `format`. Removing a key, renaming a key or changing what a key means changes `format`.
 
@@ -231,7 +231,7 @@ The table writes a key in a list or an object with the key that holds it. For ex
 | `loads.header_file` | Its header file |
 | `loads.status` | The target's last status for the load, as the name of the status in lower case with underscores. The names are the statuses of ARINC 615A-3 Table 6.4.10-1. They are `accepted`, `in_progress`, `in_progress_with_text`, `completed`, `item_failed`, `operation_denied`, `operation_not_supported`, `aborted_by_target`, `aborted_by_data_loader` and `aborted_by_operator`. `item_failed` means that the target failed the load. The name is the same in each language and each version of the program. It is not a sentence |
 | `loads.percent` | How far the load is, 0 to 100 |
-| `configuration` | For an Information operation, the hardware the target listed. `null` for any other operation, and for an Information operation in which the target not sent its list |
+| `configuration` | For an Information operation, the hardware the target listed. `null` for any other operation, and for an Information operation in which the target did not send its list |
 | `configuration.literal_name` | The piece of hardware's literal name |
 | `configuration.serial_number` | Its serial number |
 | `configuration.parts` | Its parts |
@@ -254,7 +254,7 @@ The table writes a key in a list or an object with the key that holds it. For ex
 
 #### The licence in a record
 
-A program that reads the licence stamps the edition that it ran as, as the window of the loader does in its log and receipt. `adl_load` reads the licence one time, when an operation starts. It reads the folders that the programs read ([Your licence and edition](user-guide/licence.md#where-licence-files-go)). It writes nothing back, not even the clock file.
+A program that reads the licence stamps the edition that it ran as, as the window of the loader does in its log and receipt. `adl_load` reads the licence one time, when an operation starts. It reads the folders that the programs read ([Your licence and edition](user-guide/licence.md#where-licence-files-go)). It writes nothing back, and this includes the clock file.
 
 The licence does not stop or change an operation. A licence that cannot be read is the Community edition. The record does not have the name and address of the licensee.
 
@@ -268,11 +268,11 @@ The licence does not stop or change an operation. A licence that cannot be read 
 
 With no licence file, the value is `{"edition": "community", "state": "none", "number": null}`.
 
-For a licence that has ended, it is `{"edition": "community", "state": "expired", "number": null}`. The record does not have the number of a licence that is not in force. A computer whose system gives no date cannot judge a licence, and the record says `null`. The events of the commands do not contain the licence. It is in the record only. `tests/loader_core/golden/information_licensed.json` is an example.
+For a licence that has ended, it is `{"edition": "community", "state": "expired", "number": null}`. The record does not have the number of a licence that is not in force. If the system of a computer gives no date, the program cannot decide the state of a licence, and the record says `null`. The events of the commands do not contain the licence. It is in the record only. `tests/loader_core/golden/information_licensed.json` is an example.
 
 #### The words of `reason`
 
-The program that ran the operation sets `result`, `reason` and `detail`. The library does not check them. The engine cannot learn some facts from what it is told. Examples are a target that never answered, a port that did not open, and a media set that changed after the check.
+The program that ran the operation sets `result`, `reason` and `detail`. The library does not check them. The engine cannot learn some facts from what it is told. Examples are a target that did not answer, a port that did not open, and a media set that changed after the check.
 
 | `reason` | `result` | Meaning |
 | --- | --- | --- |
@@ -291,19 +291,19 @@ The program that ran the operation sets `result`, `reason` and `detail`. The lib
 
 The text of the log lines is the text of the window. Each sentence is a source string of the translation catalogue of the window, with its numbers and names filled in. A test checks this ([`recorder_wording_test.cpp`](../tests/loader_core/recorder_wording_test.cpp)).
 
-The recorder decides what is a line in the same way as the window. Each status file that the target sends is a line. A load or a file that the target fails is a line the first time and not again. The recorder adds the description of a status only for the statuses whose description the standard says contains a reason.
+The recorder decides what is a line in the same way as the window. Each status file that the target sends is a line. A load or a file that the target fails is a line the first time and not again. The recorder adds the description of a status only if the standard says that the description contains a reason.
 
 ## File names
 
 Three tests apply to file names. All three are in the code.
 
-| Test | Where | What it requires |
+| Test | Where | What is necessary |
 | --- | --- | --- |
-| The standard's rules for a name in a media set (ARINC 665-3, 2.2.2) | `check_file_name`, `check_header_file_name` and the checks for data, support and batch files in `adl::arinc665`. The generator's form applies them, together with the next test | At most 255 characters. Printable ASCII with no blank. None of `~ / : \`. Not `.` or `..`. A header file name starts with a manufacturer's code and ends in `.LUH`. A batch file name ends in `.LUB`. A data file does not use an extension that the standard reserves, but not `.LUP`. A support file does not use one either, but not `.LDR` and `.HDR` |
+| The standard's rules for a name in a media set (ARINC 665-3, 2.2.2) | `check_file_name`, `check_header_file_name` and the checks for data, support and batch files in `adl::arinc665`. The generator's form applies them, together with the next test | At most 255 characters. Printable ASCII with no blank. None of `~ / : \`. Not `.` or `..`. A header file name starts with a manufacturer's code and ends in `.LUH`. A batch file name ends in `.LUB`. A data file does not use an extension that the standard reserves, but `.LUP` is permitted. A support file also does not use one, but `.LDR` and `.HDR` are permitted |
 | `is_portable_file_name` | `adl::arinc665`. `adl::media_tree` applies it to each file and folder name that it writes or reads. The generator's form applies it to the names of the files in its table, to the header file name and to the batch file name. The loader applies it to the download folder name. The mock target applies it before it stores a file | One name that is the same file on each platform. Printable ASCII (0x20 to 0x7E). None of `/ \ : * ? " < >` and not the vertical bar. Not `.` or `..`. Not ending in a dot or a space. Not a device name (`CON`, `PRN`, `AUX`, `NUL`, `COM1` to `COM9`, `LPT1` to `LPT9`, `CONIN$`, `CONOUT$`, in any case, with or without an extension). The length is not limited |
 | `is_safe_file_name` | `adl::arinc615a_runner`. The loader applies it to the file names that an operator types for a media defined download. `DirectoryFileSink` applies it to each name that a target sends | `is_portable_file_name`, at most 254 characters, and not ending in `.part` |
 
-A name can pass the first test and fail the second, for example a name with `*` or `?`, or `CON.LUP`. The generator's form applies the two tests. It marks such a name on its row (or under the header file or batch part number field). The generator does not generate the set until the operator changes the name.
+A name can pass the first test and fail the second, for example a name with `*` or `?`, or `CON.LUP`. The generator's form applies the two tests. It marks such a name on its row (or below the header file or batch part number field). The generator does not generate the set until the operator changes the name.
 
 If a name fails the two tests, the form shows the message of the first test. After the operator corrects the name, the form shows the message of the second test. The second test refuses a tree that something other than the generator wrote, when the code writes or reads it.
 
@@ -311,7 +311,7 @@ If a name fails the two tests, the form shows the message of the first test. Aft
 
 ## Check values and CRCs
 
-ARINC 665 gives a number to each check value type (Table 5.1). The file holds this number. The TFTP option `checksum_<n>` carries it as `<n>`.
+ARINC 665 gives a number to each check value type (Table 5.1). The file holds this number. The TFTP option `checksum_<n>` sends it as `<n>`.
 
 | Number | Type | Length in a file |
 | --- | --- | --- |
@@ -321,7 +321,7 @@ ARINC 665 gives a number to each check value type (Table 5.1). The file holds th
 | 4 | MD5 | 16 bytes |
 | 5 | SHA-1 | 20 bytes |
 
-A file stores a check value in whole 16-bit words, most significant byte first. For this reason an 8-bit CRC uses 2 bytes. A file with no check value has the length 0x0000 and nothing more. The operator does not select the CRCs that the standard fixes (the 16-bit CRC of a file, the Header File CRC, the Load CRC). The operator selects the check values. The generator offers these selections: none, the three CRCs, MD5 and SHA-1.
+A file stores a check value in full 16-bit words, most significant byte first. For this reason an 8-bit CRC uses 2 bytes. A file with no check value has the length 0x0000 and nothing more. The operator does not select the CRCs that the standard fixes (the 16-bit CRC of a file, the Header File CRC, the Load CRC). The operator selects the check values. The generator offers these selections: none, the three CRCs, MD5 and SHA-1.
 
 | Where | What is recorded | Type | Selected by |
 | --- | --- | --- | --- |
@@ -334,11 +334,11 @@ A file stores a check value in whole 16-bit words, most significant byte first. 
 | `FILES.LUM`, itself | A check value, and a CRC at the end of the file | Check value: none or any of the five. CRC: 16-bit | The operator (`FILES.LUM` itself) |
 | `LOADS.LUM`, `BATCHES.LUM` and a batch file | A CRC at the end of the file | 16-bit CRC | Fixed by the standard |
 
-The Load check value and the Load CRC cover the full load. The standard does not say in what order the calculation takes the files. The library takes the header file first, then the data files, then the support files, each in the order that the header file lists them. This is the project's reading, and [one other implementation](status.md#checked-against-another-implementation) shares it ([ARINC 665-3 coverage](arinc665-coverage.md#places-the-standard-is-unclear)).
+The Load check value and the Load CRC cover the full load. The standard does not say in what order the calculation uses the files. The library uses the header file first, then the data files, then the support files, each in the order that the header file lists them. This is the project's reading, and [one other implementation](status.md#checked-against-another-implementation) shares it ([ARINC 665-3 coverage](arinc665-coverage.md#places-the-standard-is-unclear)).
 
 In the TFTP exchange, `checksum_<n>` contains the check value of one file as hexadecimal characters:
 
-- **When the target reads a file from the loader** (an upload), the option names the file. This occurs when a load holds two files of one name. The value is the 16-bit CRC that the header file records. The loader serves the file of that name with the matching CRC. If only one file has the name, the loader serves it, for any value of the option. If some files have the name and none matches, the loader tells the target that the file is not found.
+- **When the target reads a file from the loader** (an upload), the option names the file. This occurs when a load holds two files of one name. The value is the 16-bit CRC that the header file records. The loader serves the file of that name with the applicable CRC. If only one file has the name, the loader serves it, for all values of the option. If some files have the name and none agrees, the loader tells the target that the file is not found.
 - **When the target writes a file to the loader** (a download), the option gives the check value for the loader to verify. If the check value does not agree, the loader reports it in the log, keeps the file and continues the operation.
 
 The project did not check which check value a real target requests in an upload ([Where files go, and limits](user-guide/files-and-limits.md#what-has-not-been-checked)).
@@ -370,7 +370,7 @@ The program is in [`main.cpp`](../apps/write_payloads/main.cpp) and the scenario
 | `boeing777` | `ACM-777-SET` | 1 | A Boeing 777 load (Appendix F-2). The data files are `ACM12345.001` and `ACM12345.002`. The legacy header `ACM12345.HDR` and `CONFIG.LDR` are support files. `DISK.DIR` and `NON_LOAD.CRC` are in the root of the member and in no header file. The header file is `ACM61.LUH` |
 | `arinc615-boeing777` | `ACM-ALL-SET` | 1 | A load that the two types of loader can use (Appendix F-3). The data file is `ACM12345.001`. The support files are `ACM12345.HDR`, `CONFIG.LDR` and `EXCONFIG.LDR`. The header file is `ACM62.LUH` |
 
-The three Appendix F sets record no check value beyond the 16-bit CRCs, which are always written.
+The three Appendix F sets record no check value other than the 16-bit CRCs, which are always written.
 
 ## The media set description
 
@@ -433,9 +433,9 @@ Two loads, two members and a batch. The files that it names are in a folder `pay
 
 ### The keys
 
-A key marked necessary must be there. You can leave out any other key, and then the default applies. A JSON `null` is the same as leaving the key out. A string that is there must hold a minimum of one character. To say "no comment", leave `comment` out.
+A key marked necessary must be there. All other keys are optional, and the default applies if they are not there. A JSON `null` is the same as no key. A string that is there must hold a minimum of one character. To say "no comment", do not include `comment`.
 
-**The whole file**
+**The full file**
 
 | Key | Value |
 | --- | --- |
@@ -462,7 +462,7 @@ A **check type** is one of `none`, `crc8`, `crc16`, `crc32`, `md5` and `sha1`: t
 | --- | --- | --- |
 | `part_number` | Required. The load part number, in the form `MMMCC-SSSS-SSSS` with the right check characters (section 2.1). Two loads cannot have the same one | |
 | `header_file` | The header file's name: a manufacturer's code, then the others, ending in `.LUH`, and a name each system accepts. Two loads cannot have the same one | The first three characters of the part number, then `.LUH` |
-| `type` | The load type. `null` is for none. The other values are one of `OPS`, `NDB`, `ADB` and `TST`, or an object `{"description": ..., "id": ...}`. The four words are the four types of the window: operational software 0x0001, navigation database 0x0002, aeronautical database 0x0003 and test software 0x0004. The header file has the English words that the window writes. The object is for a type that the system designer assigned. The description is 1 to 255 printable ASCII characters, and the id is 0 to 65535 | none |
+| `type` | The load type. `null` is for none. The other values are one of `OPS`, `NDB`, `ADB` and `TST`, or an object `{"description": ..., "id": ...}`. The four words are the four types of the window: operational software 0x0001, navigation database 0x0002, aeronautical database 0x0003 and test software 0x0004. The header file has the English words that the window writes. The object is for a type that the system designer gave. The description is 1 to 255 printable ASCII characters, and the id is 0 to 65535 | none |
 | `target_hardware_ids` | A list of 0 to 64 target hardware IDs, each 4 to 15 characters or an ARINC 429 equipment code (section 1.5). One two times is refused | empty |
 | `check` | The load check value that the header file records: a check type | `none` |
 | `files` | Required. A list of 1 to 2000 objects, below, in the order of the header file's lists. A minimum of one is a data file | |
@@ -513,7 +513,7 @@ A new key can add each of them.
 
 ## The media set inspection
 
-`adl_make_set inspect <folder> --json` reads any media set, not only one that `adl_make_set` made. It writes **one JSON object on one line**. The object says what a comparison, a manifest or a rule about the part numbers and layout of a site needs. It is not an event: it has no `event` and no `t`, and no `started` or `finished`. It contains its own outcome, so a folder that is not a media set is a document too, with the lists empty. The program writes it one time, when the work is done, and writes nothing else to standard output.
+`adl_make_set inspect <folder> --json` reads all media sets, not only one that `adl_make_set` made. It writes **one JSON object on one line**. The object has the data for a comparison, a manifest or a rule about the part numbers and layout of a site. It is not an event: it has no `event` and no `t`, and no `started` or `finished`. It contains its own outcome, so a folder that is not a media set is a document too, with the lists empty. The program writes it one time, when the work is done, and writes nothing else to standard output.
 
 The document is UTF-8, written by hand. The keys are in the order of the tables below. It has no spaces, and it ends with a line feed. On Windows, a carriage return can come before the line feed. A reader accepts the two.
 
@@ -523,7 +523,7 @@ Each string is valid UTF-8, and the writer writes each byte that is not part of 
 
 ### The keys
 
-**The whole document**
+**The full document**
 
 | Key | Value |
 | --- | --- |
@@ -553,7 +553,7 @@ Each string is valid UTF-8, and the writer writes each byte that is not part of 
 | `user_defined_data` | `{"loads_list": ..., "files_list": ..., "batches_list": ...}`: the user defined data of each list as upper-case hexadecimal, an empty string for none. `batches_list` is `null` when the set has no batch |
 | `files_list_check_type` | The check type word of the check value that `FILES.LUM` records for itself |
 | `files_list_check_value` | Its value, or `null` |
-| `member_sizes` | A list with one entry for each member read, in order: `{"member": ..., "files": ..., "size": ...}`. Each entry has the number of the member, how many files are on it and their size in bytes. It counts each file on the member: the lists, `FILES.LUM` (which is in neither `files` nor `unlisted_files`) and any file that `FILES.LUM` does not list. So the sum of `size` over the members is what the set takes on disk, which the sizes in `files` and `unlisted_files` do not give |
+| `member_sizes` | A list with one entry for each member read, in order: `{"member": ..., "files": ..., "size": ...}`. Each entry has the number of the member, how many files are on it and their size in bytes. It counts each file on the member: the lists, `FILES.LUM` (which is not in `files` or `unlisted_files`) and each file that `FILES.LUM` does not list. So the sum of the `size` values of the members is the space that the set uses on disk. The sizes in `files` and `unlisted_files` do not give this sum |
 
 **Each of `loads`** (from `LOADS.LUM` and the header file)
 
@@ -579,7 +579,7 @@ Each string is valid UTF-8, and the writer writes each byte that is not part of 
 | `size` | The size in bytes of the file on its member |
 | `crc16` | The 16-bit CRC, 4 upper-case hexadecimal digits |
 | `check_type`, `check_value` | The check value that the *header file* records for the file: a check type word and its value, or `none` and `null` |
-| `member`, `pathname` | Where the file is. The tool finds it as ARINC 665-3 section 3.2.4.2 says. First it looks for the file of that name below the folder of the load. Then it looks for the one with the CRC that the header records. Then it takes the first |
+| `member`, `pathname` | Where the file is. The tool finds it as ARINC 665-3 section 3.2.4.2 says. First it looks for the file of that name below the folder of the load. Then it looks for the one with the CRC that the header records. Then it uses the first |
 
 **Each of `batches`**
 
@@ -729,7 +729,7 @@ The commands do not say that a target is correct or incorrect. They say what the
 
 The file is UTF-8 JSON. The strict reader of the licence library reads it. The file has no comment, no trailing comma and no repeated key. It has at most eight levels of nesting. It has whole numbers only. The reader refuses a number with a fraction or an exponent wherever a number is wanted.
 
-The file is at most 256 KiB. The reader refuses a key that this version does not know. It does not ignore it, so that a misspelt `per_mile` cannot silently leave a fault out.
+The file is at most 256 KiB. The reader refuses a key that this version does not know. It does not ignore it, so that a misspelt `per_mile` cannot remove a fault with no message.
 
 ### The top level
 
@@ -744,7 +744,7 @@ The file is at most 256 KiB. The reader refuses a key that this version does not
 
 ### A step
 
-A step says when it is in effect (`when`). It says which of the datagrams the loader sends it acts on (`on`). It says what it does to them (`do`). The events and the sentences count steps from 1.
+A step says when it is in effect (`when`). It says which of the loader's datagrams it acts on (`on`). It says what it does to them (`do`). The events and the sentences count steps from 1.
 
 | Key | Value |
 | --- | --- |
@@ -753,9 +753,9 @@ A step says when it is in effect (`when`). It says which of the datagrams the lo
 | `on` | optional, below. Not for `abort` or `silent`, which act on the operation |
 | `count` | optional: 1 to 1000000, or `"all"`. Each time the trigger occurs, the step acts on this many of the next datagrams that agree with `on` (default 1). With `"all"`, it acts on each datagram that agrees from then on. Not for `abort` or `silent` |
 | `per_mille` | optional, 1 to 1000. The chance, in thousandths, that the step acts on a datagram that it could act on. The own random numbers of the step give the draw (below). The file of the mock target draws one time for each occurrence of the trigger. The unit of the loader is the datagram, so it draws for each datagram |
-| `comment` | optional, 1 to 200 characters, never used |
+| `comment` | optional, 1 to 200 characters, not used |
 
-When more than one step can act on a datagram, the first in the list does, and the others wait for the next. A step whose chance says no does not take the datagram.
+When more than one step can act on a datagram, the first in the list does, and the others wait for the next. If the chance of a step gives no action, the step does not use the datagram.
 
 **`when`** has only one trigger. The loader counts what it receives: a request is a request the target sends to it.
 
@@ -766,7 +766,7 @@ When more than one step can act on a datagram, the first in the list does, and t
 | `after_ms` (0 to 86400000) | this many milliseconds after the operation started, which is when the loader sent its first datagram. `0` is from the start |
 | `every` (1 to 1000000, or 10 to 86400000 with `after_ms`) | after the first time, again each so many requests, status files or milliseconds. Not for `abort` or `silent` |
 | `times` (1 to 1000000) | at most so many times in all. Not for `abort` or `silent` |
-| `operation` | `information`, `upload`, `download_media_defined` or `download_operator_defined`: the step is in effect only in a run of that operation, and is not counted as unused in another |
+| `operation` | `information`, `upload`, `download_media_defined` or `download_operator_defined`: the step is in effect only in a run of that operation. In a different run, it is not in the list of steps that were not used |
 
 **`on`** names the datagrams a step acts on. A datagram must agree with each key that you give.
 
@@ -774,7 +774,7 @@ When more than one step can act on a datagram, the first in the list does, and t
 | --- | --- |
 | `datagram` | One of `request`, `option_ack`, `ack`, `data`, `error` (WAIT and ABORT included), `reply` and `any` (the default). `reply` is the first datagram that the loader sends in answer to a request of the target, whatever it is. For `wait` the default is `reply` |
 | `file` | the file the datagram's transfer is for: a name (letters of either case), or an extension from its dot (`".LUS"`) for each file with it |
-| `block` | a `data` or `ack` datagram of this block number, 0 to 65535. A block sent again matches again |
+| `block` | a `data` or `ack` datagram of this block number, 0 to 65535. A block that is sent again agrees again |
 
 ### What the steps do
 
@@ -782,25 +782,25 @@ When more than one step can act on a datagram, the first in the list does, and t
 | --- | --- | --- | --- |
 | `drop` | none | the datagram is not sent | send its own last datagram again after its time-out (2 s, one retry), and continue when the loader sends again |
 | `duplicate` | `copies` 2 to 16 (2) | the loader sends the datagram that many times in a row. Some copies of a request are a burst | answer a repeated request with its first answer. Acknowledge a repeated block again and write it one time. Do not send a block again because of a duplicate acknowledgement |
-| `delay` | `ms` 1 to 60000, or `min_ms` and `max_ms` 0 to 60000. The random numbers of the step give the time, so it must have a `seed` | the loader sends the datagram later. After the 2 s time-out, the target has sent its own datagram again, so the late one arrives as a duplicate | as for a duplicate. Ignore a late block of a transfer that has moved on |
-| `reorder` | `within_ms` 1 to 60000 (1000) | the loader holds the datagram and sends it after the next datagram that the loader sends, to anyone. One transfer is lock-step, so this shows between two transfers. If none follows within `within_ms`, the loader sends the datagram then | ignore a block or an acknowledgement that is not the expected one, or answer it with the last acknowledgement. Do not write it out of place |
+| `delay` | `ms` 1 to 60000, or `min_ms` and `max_ms` 0 to 60000. The random numbers of the step give the time, so it must have a `seed` | the loader sends the datagram subsequently. After the 2 s time-out, the target has sent its own datagram again, so the late one arrives as a duplicate | as for a duplicate. Ignore a late block of a transfer that has moved on |
+| `reorder` | `within_ms` 1 to 60000 (1000) | the loader holds the datagram and sends it after the next datagram that the loader sends, to anyone. One transfer is lock-step, so this shows between two transfers. If none follows in `within_ms`, the loader sends the datagram then | ignore a block or an acknowledgement that is not the correct one, or answer it with the last acknowledgement. Do not write it out of place |
 | `corrupt` | `offset` 0 to 65535 (4), `xor` 1 to 255 (1) | the loader changes one byte of the datagram. It is byte `offset`, counted from the first byte of the datagram (4 is the first byte of the data of a block). The loader combines the byte with `xor` by an exclusive OR. Past the end, it is the last byte | find the damage with the check value the load's header file holds for the file, and fail that load in its status file |
 | `check_value` | none | in the next option acknowledgement that contains a `checksum_<n>` option, the loader changes the first hexadecimal digit of the value. The loader has such an option only when it echoes one that the target sent in a read request | the option is the own value of the target coming back. A value that is not what the target sent is not what it requested. Note it, and go by the check value of the header file |
-| `length` | `delta` -65535 to 65535, not 0 | the loader makes the datagram `delta` bytes longer (zeros) or shorter (cut). A last block that is cut makes the file shorter than the `tsize` announced. A block cut in the middle is a short block, which ends a file | a file whose length is not the size announced fails the transfer. A block longer than the block size is an illegal operation (error 4) |
+| `length` | `delta` -65535 to 65535, not 0 | the loader makes the datagram `delta` bytes longer (zeros) or shorter (cut). A last block that is cut makes the file shorter than the `tsize` announced. A block cut in the middle is a short block, which ends a file | a file with a length different from the size that was given fails the transfer. A block longer than the block size is an illegal operation (error 4) |
 | `error` | `code` 0 to 65535, `text` 1 to 64 characters (none) | the loader replaces the datagram with an ERROR packet | end that transfer. The operation goes on if it can |
 | `wait` | `seconds` 1 to 65535 | the loader replaces the datagram, which is meant to be the answer to a request, with `WAIT:seconds`. With `count` more than 1, each request gets this answer | stop that transfer, ask again after the seconds, and give up after a number of tries of its own (the loader's is 10) |
 | `abort_message` | `status`: `"0x"` and four hexadecimal digits | the loader replaces the datagram with `ABORT:XXXX`. The loader goes on as if it had sent its own answer. This is how the loader answers a status file with a code that it must not use | end the operation and say so in its last status file. 0x1004 and 0x1005 are the two codes of the loader. The standard, as this project reads it, does not define what a target does with a different code, and the report says what it did |
 | `abort` | `status`: `"0x1004"` or `"0x1005"` (`"0x1005"`) | the own abort of the loader at that moment (the abort of the operator). The open transfers get `ABORT`, and the loader answers the next status file with it | stop its transfers and confirm with a status file that contains the loader's code. The loader then ends as `aborted` with the abort confirmed |
-| `silent` | `for_ms` 1 to 86400000 (none) | the loader sends nothing, for `for_ms` or, with none, for the remaining part of the operation | give up on its transfers after its retries, and end the operation or time it out. Never hang. The own time-out of the loader is 13 seconds |
+| `silent` | `for_ms` 1 to 86400000 (none) | the loader sends nothing, for `for_ms` or, with none, for the remaining part of the operation | give up on its transfers after its retries, and end the operation or time it out. Do not stop with no answer. The own time-out of the loader is 13 seconds |
 
 The loader goes on as if the network had lost or damaged the datagram. A step does not change the time-outs and retries of the loader.
 
 ### Random numbers
 
-A scenario that uses `per_mille` or a delay range has a `seed`, and the same scenario against the same target gives the same history. The generator is SplitMix64, with integer arithmetic only, so that any program can reproduce it. The seed starts a first generator. Its nth output seeds the generator of step n, so that what one step draws does not depend on what a different did.
+A scenario that uses `per_mille` or a delay range has a `seed`, and the same scenario against the same target gives the same history. The generator is SplitMix64, with integer arithmetic only, so that all programs can calculate it again. The seed starts a first generator. Its nth output seeds the generator of step n, so that what one step draws is not changed by what a different step did.
 
-A chance draws one number from [1, 1000]. The step acts when the number is at most `per_mille`. A delay range draws one number from [`min_ms`, `max_ms`]. The two draws use rejection, so that each number is as likely as any other. A step with an `after_ms` trigger is as repeatable as the clock and the own timing of the target.
+A chance draws one number from [1, 1000]. The step acts when the number is at most `per_mille`. A delay range draws one number from [`min_ms`, `max_ms`]. The two draws use rejection, so that each number has the same chance. A step with an `after_ms` trigger is as repeatable as the clock and the own timing of the target.
 
 ### When the file is refused
 
-`adl_load` refuses the file before it opens a port or writes anything. It gives one sentence that names the file, the step and the key (`step 3: "seconds" must be a whole number from 1 to 65535`), and it exits with 5. The strict reader says only that a file is not valid JSON, with no place in it. A step can be in effect and never act, because the datagram that it waited for did not come. This is not an error. The last event lists the steps that never acted, so that you can see a run that did not do what the file says.
+`adl_load` refuses the file before it opens a port or writes anything. It gives one sentence that names the file, the step and the key (`step 3: "seconds" must be a whole number from 1 to 65535`), and it exits with 5. The strict reader says only that a file is not valid JSON, with no place in it. A step can be in effect but not act, because the datagram that it waited for did not come. This is not an error. The last event lists the steps that did not act, so that you can see a run that did not do what the file says.

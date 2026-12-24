@@ -11,7 +11,7 @@ seconds)...". It waits 3 seconds. Then it reports how many targets answered.
 
 ![The targets that answered a FIND](../images/app-find-results.png)
 
-Each answer is a row under **FOUND**. The row has the `THW_ID_POS` of the target in bold, and under it the address, the
+Each answer is a row in **FOUND**. The row has the `THW_ID_POS` of the target in bold, and below it the address, the
 type name and the position. **Click a row** to select it. The loader copies the address and the `THW_ID_POS` into the 2
 fields, and the row says **SELECTED**. **Properties...** then shows everything that the target said: hardware ID, type
 name, position, literal name and manufacturer code.
@@ -21,11 +21,11 @@ If the FIND answer gives a hardware ID and a position, the loader joins them wit
 always edit the field.
 
 **If nothing answers.** FIND goes out as a broadcast. A broadcast does not cross routers, and a firewall can block it.
-Some targets do not answer FIND at all, or you reach them over AFDX (a network that has no broadcast). To reach these
+Some targets do not answer FIND at all, or you communicate with them through AFDX (a network that has no broadcast). To use these
 targets, type the address and the `THW_ID_POS` into the fields by hand.
 
 The target must listen on UDP port 59, and the
-identifier must be the one that the target expects. See [Troubleshooting](troubleshooting.md#find-finds-nothing).
+identifier must be the correct one for the target. See [Troubleshooting](troubleshooting.md#find-finds-nothing).
 
 **FIND and an operation together.** In [Preferences](preferences.md), the setting **Find the target automatically**
 makes the loader run FIND by itself. This occurs when you start an operation with no usable target (the chip says **NOT

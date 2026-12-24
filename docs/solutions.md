@@ -36,11 +36,11 @@ description: How makers of loader hardware, suppliers of loadable software, test
 <div>
 <p class="adl-kicker">For suppliers of avionics software</p>
 <h2>Package loadable software</h2>
-<p>Supply each software part as an ARINC 665 media set. The set has the header file, the data and support files, the lists and the check values. The files are in the arrangement that a loader expects.</p>
+<p>Supply each software part as an ARINC 665 media set. The set has the header file, the data and support files, the lists and the check values. The files are in the structure that a loader must have.</p>
 <ul class="adl-ticks">
 <li>The Media Set Generator builds a set from a form. It verifies the set by reading it from disk.</li>
 <li>The command <code>adl_make_set</code> does the same in your build pipeline, with no window. It uses a description file.</li>
-<li>Before the set leaves you, the check reports each place where the set is different from the standard's recommendations, with the clause.</li>
+<li>Before you send the set, the check reports each place where the set is different from the standard's recommendations, with the clause.</li>
 <li>You get sample sets, which include the ARINC 615 and Boeing 777 layouts of Appendix F. Use the sets to try a loader.</li>
 <li>Pro adds a media set pipeline for batches of sets from one table, for comparison and for manifests.</li>
 </ul>
@@ -55,9 +55,9 @@ description: How makers of loader hardware, suppliers of loadable software, test
 <div>
 <p class="adl-kicker">For test labs and integrators</p>
 <h2>Test benches and CI</h2>
-<p>Test a loading process without the equipment. Use a target that fails on demand in eight ways. Run the same operations again in continuous integration.</p>
+<p>Test a loading process without the equipment. Use a target that has eight types of faults when you tell it. Run the same operations again in continuous integration.</p>
 <ul class="adl-ticks">
-<li>The Mock Target answers over real sockets. It waits, refuses, drops, corrupts, aborts or goes silent when you tell it to.</li>
+<li>The Mock Target answers through real sockets. It waits, refuses, drops, corrupts, aborts or goes silent when you tell it to.</li>
 <li>The Data Loader gives a log and a receipt for each operation. You can use them to compare runs.</li>
 <li>In a script or a CI job, <code>adl_load</code> and <code>adl_mock</code> do the same with no window. A scenario file repeats the same faults.</li>
 <li>In your own tests, the library's fake platform runs full operations with no network. Time in the fake platform moves only when the test tells it to move. Because of this, a failure repeats each time.</li>

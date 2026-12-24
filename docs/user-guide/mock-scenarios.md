@@ -1,10 +1,10 @@
 # Scenarios for the mock target
 
-A scenario is a file that says which fault the [mock target](../mock-target.md) shows, and when. It is for a test that you run again. The same file gives the same faults at the same moments. So you can show a loader that failed on Tuesday the same failure on Wednesday. `adl_mock` takes one with the option `--scenario` ([command line](command-line.md#adl_mock)). The [mock target's window](mock-target.md#a-scenario-file) takes the same file with its **Scenario file...** button.
+A scenario is a file that says which fault the [mock target](../mock-target.md) shows, and when. It is for a test that you run again. The same file gives the same faults at the same moments. So you can show a loader that failed on Tuesday the same failure on Wednesday. `adl_mock` accepts one with the option `--scenario` ([command line](command-line.md#adl_mock)). The [mock target's window](mock-target.md#a-scenario-file) opens the same file with its **Scenario file...** button.
 
 A scenario is a list of steps. Each step has a trigger and an action. A trigger is, for example, the second request, the fourth status file, or twenty seconds into an operation. An action is a fault of the mock target, a delay, or a fault on the datagrams that the target sends. A fault on datagrams can lose one, send one two times, send one late, or send two in the incorrect order. A seed fixes everything that chance decides, so that "lose half of the status files" loses the same ones each time.
 
-The mock target is a simulated target, not a real one. A scenario makes it misbehave on purpose, in the ways listed below. It does not say what a real target does.
+The mock target is a simulated target, not a real one. A scenario causes it to make errors on purpose, as listed below. It does not say what a real target does.
 
 ## An example
 
@@ -82,7 +82,7 @@ A second example is about the datagrams. Its steps do four things. They lose som
 
 ## The file
 
-The file is JSON in UTF-8, at most 262144 bytes. The program accepts only files that fully obey the format. It refuses a comment, a trailing comma, a key that appears two times, text that is not UTF-8, and more than 8 levels of nesting. Numbers are whole numbers. Where the program wants a number, it refuses a number with a fraction or an exponent.
+The file is JSON in UTF-8, at most 262144 bytes. The program accepts only files that fully obey the format. It refuses a comment, a trailing comma, a key that is there two times, text that is not UTF-8, and more than 8 levels of nesting. Numbers are whole numbers. Where the program wants a number, it refuses a number with a fraction or an exponent.
 
 The program refuses a key that this version does not know. It does not ignore the key, so that a mistyped key cannot be a fault that does not occur. The sentence that refuses the key shows it as JSON writes it (a new line in it is `\n`). It shows no more than the first 64 characters of the key, with `...` after them when the key is longer.
 
@@ -94,7 +94,7 @@ Other scenario files of the same family have the same top level and the same sha
 | `format` | 1 | Required. A larger number is refused as made for a newer version |
 | `name` | Text | Optional, 1 to 64 characters, no control character |
 | `description` | Text | Optional, 1 to 1000 characters |
-| `seed` | A whole number | Optional, 0 to 9007199254740991. Needed when a step uses `per_mille` or a range of delays |
+| `seed` | A whole number | Optional, 0 to 9007199254740991. Necessary when a step uses `per_mille` or a range of delays |
 | `steps` | A list of steps | Required, 0 to 1000 steps. An empty list, `"steps": []`, is a scenario that changes nothing |
 
 The steps have numbers from 1, in the order of the file. The sentences and the events use that number.
@@ -105,7 +105,7 @@ The steps have numbers from 1, in the order of the file. The sentences and the e
 | --- | --- | --- |
 | `when` | An object | Required: what makes the step occur, below |
 | `do` | An object | Required: what it does, below |
-| `per_mille` | A whole number | Optional, 1 to 1000. Each time the trigger occurs, the step applies with this chance in a thousand. For `drop_datagram`, `duplicate_datagram` and `reorder_datagram`, the chance applies to each datagram that the step acts on. Without it, the step always applies. Needs a `seed` |
+| `per_mille` | A whole number | Optional, 1 to 1000. Each time the trigger occurs, the step applies with this chance in a thousand. For `drop_datagram`, `duplicate_datagram` and `reorder_datagram`, the chance applies to each datagram that the step acts on. Without it, the step always applies. A `seed` is necessary |
 | `on` | An object | Optional, for `delay`, `drop_datagram`, `duplicate_datagram` and `reorder_datagram` only: which of the target's datagrams the step acts on ([below](#on-and-count-the-datagrams-a-step-acts-on)) |
 | `count` | A whole number | Optional, 1 to 65535, for the same four actions: how many datagrams the step acts on each time it fires. Without it, one |
 | `comment` | Text | Optional, 1 to 200 characters. The program does not use it |
@@ -127,7 +127,7 @@ A request counts when the target starts to answer it. A request that the target 
 
 `request` counts from the start of the run. `status_file` and `after_ms` count from the start of each operation. So a step with one of them can fire in each operation. `times` limits that to a number in the full run.
 
-When some steps fire at the same moment, they act in the order of the file. A `wait` answers the request, so a `refuse`, an `invalid_init_file` and a `corrupt_served` for the same request do nothing. An `abort` wins over a `drop_status_file` for the same status file. The target does not lose a status file that ends an operation. The events show a `drop_status_file` for it as applied, and it does nothing.
+When some steps fire at the same moment, they act in the order of the file. A `wait` answers the request, so a `refuse`, an `invalid_init_file` and a `corrupt_served` for the same request do nothing. An `abort` has priority over a `drop_status_file` for the same status file. The target does not lose a status file that ends an operation. The events show a `drop_status_file` for it as applied, and it does nothing.
 
 ### `on` and `count`: the datagrams a step acts on
 
@@ -141,7 +141,7 @@ The actions `delay`, `drop_datagram`, `duplicate_datagram` and `reorder_datagram
 
 The actions do not touch what the data loader sends.
 
-When the trigger of such a step occurs, and its chance says yes, the trigger arms the step. An armed step acts on the datagrams that follow, up to `count` of them (one, if `count` is not given). Then it waits for its trigger to occur again. That arms it afresh with a new count. When an operation ends, it drops the steps that continue to be armed.
+When the trigger of such a step occurs, and its chance says yes, the trigger arms the step. An armed step acts on the datagrams that follow, a maximum of `count` of them (one, if `count` is not given). Then it waits for its trigger to occur again. That arms it afresh with a new count. When an operation ends, it drops the steps that continue to be armed.
 
 A datagram goes to the first armed step, in the order of the file, with an `on` that agrees with it. The other steps stay armed for the next datagram.
 
@@ -149,8 +149,8 @@ A datagram goes to the first armed step, in the order of the file, with an `on` 
 
 | Key | Value | Meaning |
 | --- | --- | --- |
-| `datagram` | `request`, `option_ack`, `ack`, `data`, `error` or `any` | The type of datagram. `any` is the same as no key, and also takes the answers to a FIND, which no other word does |
-| `file` | Text of 1 to 64 characters | The file of the datagram's transfer, as the target names it. `HNPFMS_L.LUS` is a status file. `APP.LUP` is a file of an upload. Upper and lower case are the same. A name that starts with a dot is an extension. `.LUS` is each file whose name ends in `.LUS` |
+| `datagram` | `request`, `option_ack`, `ack`, `data`, `error` or `any` | The type of datagram. `any` is the same as no key, and also includes the answers to a FIND, which no other word includes |
+| `file` | Text of 1 to 64 characters | The file of the datagram's transfer, as the target names it. `HNPFMS_L.LUS` is a status file. `APP.LUP` is a file of an upload. Capitals and small letters are the same. A name that starts with a dot is an extension. `.LUS` is each file with a name that ends in `.LUS` |
 | `block` | A whole number, 0 to 65535 | The block number of an `ack` or a `data` datagram. With the type `request`, `option_ack` or `error` it is refused. The acknowledgement of an option acknowledgement is block 0 |
 
 The trigger of a step with `request` arms the step when the target starts to answer that request. The step can then act on the answer. The trigger of a step with `status_file` arms the step when the target is about to send that status file. The step can then act on the blocks of that file. The time of a step with `after_ms` arms the step, and the step acts on the datagrams after it.
@@ -165,11 +165,11 @@ The trigger of a step with `request` arms the step when the target starts to ans
 | `refuse` | `code`: `"0x1000"` (denied, the default) or `"0x1002"` (not supported) | Refuses the operation this request requests | `request` |
 | `invalid_init_file` | none | Serves an initialization file of an invalid structure | `request` |
 | `drop_status_file` | none | Loses a status file: that one, or with `after_ms` the next one | `status_file`, `after_ms` |
-| `abort` | none | The target aborts the operation (0x1003): in place of that status file, or with `after_ms` at once | `status_file`, `after_ms` |
+| `abort` | none | The target aborts the operation (0x1003): in place of that status file, or with `after_ms` immediately | `status_file`, `after_ms` |
 | `silent` | none | The target says nothing more in this operation: not that status file, or with `after_ms` from then on. A new request wakes it | `status_file`, `after_ms` |
-| `corrupt_served` | none | Flips the lowest bit of the middle byte of a file the target serves. It leaves the check value as it was for the file before, so the data loader's check fails. With `request`, the file is the initialization file of that request. With `status_file` or `after_ms`, it is the next file a download serves. In an upload or an Information operation, the target serves no file, and the action does nothing there | `request`, `status_file`, `after_ms` |
+| `corrupt_served` | none | Flips the lowest bit of the middle byte of a file the target serves. It keeps the check value from the file before the change, so the data loader's check fails. With `request`, the file is the initialization file of that request. With `status_file` or `after_ms`, it is the next file a download serves. In an upload or an Information operation, the target serves no file, and the action does nothing there | `request`, `status_file`, `after_ms` |
 | `wrong_checksum` | none | Writes an incorrect check value option: the next one it writes. This is the action for what the target itself says about a file. The data loader reports it as a check value that does not agree, and keeps the file | `status_file`, `after_ms` |
-| `delay` | `ms`, 1 to 60000. Or `min_ms` and `max_ms`, 0 to 60000, the smaller number not more than the larger | Holds back the datagrams the step acts on by that long (the next one, or the next `count` that agree with `on`). With `min_ms` and `max_ms`, the program draws the time from the seed, one time, when the trigger occurs. The datagrams after it follow as usual. TFTP waits for each block, so the full transfer is that much later | `request`, `status_file`, `after_ms` |
+| `delay` | `ms`, 1 to 60000. Or `min_ms` and `max_ms`, 0 to 60000, the smaller number not more than the larger | Delays the datagrams that the step acts on by that time (the next one, or the next `count` that agree with `on`). With `min_ms` and `max_ms`, the program draws the time from the seed, one time, when the trigger occurs. The datagrams after it follow as usual. TFTP waits for each block, so the full transfer is longer by that time | `request`, `status_file`, `after_ms` |
 | `drop_datagram` | none | Does not send the datagram. The side that waits for it sends again after its own time-out. The data loader sends a block again when the acknowledgement of that block does not arrive. The target sends a block of a status file again when it hears nothing | `request`, `status_file`, `after_ms` |
 | `duplicate_datagram` | `copies`, 2 to 16, default 2 | Sends the datagram `copies` times in a row, so with 2 the target sends it two times | `request`, `status_file`, `after_ms` |
 | `reorder_datagram` | `within_ms`, 1 to 60000, default 1000 | Holds the datagram back and sends it straight after the next datagram that the target sends. A dropped or delayed datagram does not count. If none has gone by then, the target sends it after `within_ms`. What was sent first arrives second | `request`, `status_file`, `after_ms` |
@@ -186,7 +186,7 @@ More examples of `do`:
 { "action": "reorder_datagram", "within_ms": 400 }
 ```
 
-An action waits for the thing it acts on. This is the next status file, the next file that the target serves, the next check value that it writes, or the next datagram. When the operation ends, the program drops an action that found nothing to act on. At the end of the run, the program reports as `scenario_idle` a step on datagrams that fired and met no datagram that matched. This version refuses a new action word from a subsequent format, because running half a scenario gives a false picture. `adl_mock --scenario-actions` lists the words that this version knows.
+An action waits for the thing it acts on. This is the next status file, the next file that the target serves, the next check value that it writes, or the next datagram. When the operation ends, the program drops an action that found nothing to act on. At the end of the run, the program reports as `scenario_idle` a step on datagrams that fired but found no datagram that agreed. This version refuses a new action word from a subsequent format, because running half a scenario gives a false picture. `adl_mock --scenario-actions` lists the words that this version knows.
 
 ## The seed
 
@@ -194,9 +194,9 @@ Chance has an effect in two places only: `per_mille`, and a range of delays. If 
 
 The numbers come from SplitMix64, written out in integer arithmetic only, so that each system and each standard library gives the same ones. The `seed` starts a generator, and its nth output starts the generator of step n.
 
-A step draws numbers each time its trigger occurs. It takes one number for `per_mille` (if it has one). Then it takes one for a range of delays (if it has one). It draws a number each time, also if the chance says no. So only the number of times that the trigger has occurred has an effect on what a step draws.
+A step draws numbers each time its trigger occurs. It uses one number for `per_mille` (if it has one). Then it uses one for a range of delays (if it has one). It draws a number each time, also if the chance says no. So only the number of times that the trigger has occurred has an effect on what a step draws.
 
-The three actions that act on one datagram each are `drop_datagram`, `duplicate_datagram` and `reorder_datagram`. They take no number when their trigger occurs. They take one for `per_mille`, from the same generator, for each datagram that agrees with `on`. So `"per_mille": 100` loses about one in ten of the datagrams that agree with `on`. For the same seed, it loses the same ones if the program sends the same datagrams in the same order. A datagram that the chance spares does not count against `count`.
+The three actions that act on one datagram each are `drop_datagram`, `duplicate_datagram` and `reorder_datagram`. They use no number when their trigger occurs. They use one for `per_mille`, from the same generator, for each datagram that agrees with `on`. So `"per_mille": 100` loses about one in ten of the datagrams that agree with `on`. For the same seed, it loses the same ones if the program sends the same datagrams in the same order. A datagram that the chance spares does not count against `count`.
 
 The program draws a number in a range by rejection, so that each number has the same chance. A chance of `per_mille` applies when a draw from 1 to 1000 is at most that number.
 
@@ -212,12 +212,12 @@ The program reads the file before it opens anything. If the program cannot use t
 
 Each run, with a scenario or not, says the same in `started`. `scenario_features` is the list of those words, in the order of the table above. A program that has no such key knows none of the words `drop_datagram`, `duplicate_datagram` and `reorder_datagram`. It refuses a scenario that uses one, with exit code 5.
 
-With `--scenario`, the events change in four ways. Everything else is as in [the command line](command-line.md#what-it-writes).
+With `--scenario`, there are four changes in the events. Everything else is as in [the command line](command-line.md#what-it-writes).
 
 - `started` has `"--scenario"` in `faults`, and the keys `scenario` (the path as given), `scenario_steps` (the number of steps) and `scenario_seed` (the seed, or `null`).
 - The program writes a `scenario_step` event each time the trigger of a step occurs, before what the action causes.
 - The program writes a `scenario_datagram` event each time a datagram agrees with a step, before the datagram goes.
-- `stopped` has `scenario_unused` and `scenario_idle`. `scenario_unused` holds the numbers of the steps that did not fire. `scenario_idle` holds the numbers of the steps on datagrams that fired and met no datagram that matched. A step that did not fire is not an error. This is how you can see a run that did not do what the file says.
+- `stopped` has `scenario_unused` and `scenario_idle`. `scenario_unused` holds the numbers of the steps that did not fire. `scenario_idle` holds the numbers of the steps on datagrams that fired but found no datagram that agreed. A step that did not fire is not an error. This is how you can see a run that did not do what the file says.
 
 A `scenario_step` has these keys adjacent to `event` and `t`:
 
@@ -264,7 +264,7 @@ The format number of the events stays 1. The format adds keys and one event, and
 | --- | --- |
 | `the file cannot be read (<reason>)` | The file is missing, is a folder, or cannot be opened. The reason comes from the system |
 | `the file is larger than 262144 bytes` | A scenario file is not that large. Check that this is the file that you mean |
-| `it is not valid JSON, or it has a repeated key, a comment, a trailing comma, text that is not UTF-8, or is nested deeper than 8 levels` | The reader says only that the file is not strict JSON. It does not say where. Check for a comma after the last member, a comment, a key that appears two times, and text in a code page |
+| `it is not valid JSON, or it has a repeated key, a comment, a trailing comma, text that is not UTF-8, or is nested deeper than 8 levels` | The reader says only that the file is not strict JSON. It does not say where. Check for a comma after the last member, a comment, a key that is there two times, and text in a code page |
 | `the file must be one JSON object` | The file holds a list or a single value |
 | `"kind" is missing; it must be "adl-mock-scenario"` | Put the type at the top of the file |
 | `"kind" must be "adl-mock-scenario"` | A different type of file |
@@ -285,7 +285,7 @@ The format number of the events stays 1. The format adds keys and one event, and
 | `step <n>: "when" needs exactly one of "request", "status_file" and "after_ms"` | Give one trigger and no more |
 | `step <n>: "when" has the key "<key>", which this version does not know` | A mistyped key in `when` |
 | `step <n>: "<key>" must be a whole number from <low> to <high>` | A number not in its range, or not a whole number. The tables above give the ranges. The same sentence covers `count`, `copies`, `within_ms` and `block` |
-| `step <n>: "<key>" is missing; it is a whole number from <low> to <high>` | A key the action needs |
+| `step <n>: "<key>" is missing; it is a whole number from <low> to <high>` | A key that the action must have |
 | `step <n>: "operation" must be one of "information", "upload", "download_media_defined" or "download_operator_defined"` | Use one of the four words |
 | `step <n> uses "per_mille" but the scenario has no "seed"` | Give the scenario a `seed`. The program gives the same sentence for a range of delays, with `min_ms` in it |
 | `step <n>: "do" is missing; it says what the step does` | Give the step a `do` |
@@ -294,11 +294,11 @@ The format number of the events stays 1. The format adds keys and one event, and
 | `step <n>: "action" must be a word of lower-case letters, digits and "_"` | The word of an action is one of the twelve in the table above |
 | `step <n>: the action "<action>" is not one this version knows (it may be for a newer version)` | The word is mistyped, or the file is for a newer version |
 | `step <n>: "<action>" does not go with a "<trigger>" trigger; it goes with <triggers>` | The action must have a trigger that it can act on, as the table says |
-| `step <n>: "do" has the key "<key>", which this version does not know` | A key the action does not take |
+| `step <n>: "do" has the key "<key>", which this version does not know` | A key that the action does not accept |
 | `step <n>: "code" must be "0x1000" or "0x1002"` | The two codes a target refuses with |
 | `step <n>: "delay" needs "ms", or "min_ms" and "max_ms"` | Give a time, or a range |
 | `step <n>: "delay" takes "ms", or "min_ms" and "max_ms", not both` | Give one form |
-| `step <n>: "on" and "count" go with the datagram actions and "delay"` | `on` and `count` are for `delay`, `drop_datagram`, `duplicate_datagram` and `reorder_datagram`. Take them out of the step, or use one of those actions |
+| `step <n>: "on" and "count" go with the datagram actions and "delay"` | `on` and `count` are for `delay`, `drop_datagram`, `duplicate_datagram` and `reorder_datagram`. Remove them from the step, or use one of those actions |
 | `step <n>: "on" must be an object` | `on` is an object with `datagram`, `file` and `block`, or `{}` |
 | `step <n>: "on" has the key "<key>", which this version does not know` | A mistyped key in `on` |
 | `step <n>: "datagram" must be one of "request", "option_ack", "ack", "data", "error" or "any"` | Use one of the six words |

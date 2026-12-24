@@ -26,7 +26,7 @@ description: A C++23 library for the ARINC 615A loading protocol and ARINC 665 m
 <li><article class="icl-card"><p class="adl-kicker">For developers</p><h3><a href="products/library/">ADL Library</a></h3><p>The ARINC 615A engines for the data loader and for the target, the ARINC 665 media set code and a platform layer. They are static libraries with a CMake package.</p><span class="icl-card__tag">Embed it</span></article></li>
 <li><article class="icl-card"><p class="adl-kicker">Desktop tool</p><h3><a href="products/data-loader/">Data Loader</a></h3><p>Find targets on the network, read what they hold, upload loads and download files. Each operation has a log and a receipt.</p><span class="icl-card__tag">Load targets</span></article></li>
 <li><article class="icl-card"><p class="adl-kicker">Desktop tool</p><h3><a href="products/media-set-generator/">Media Set Generator</a></h3><p>Turn your files into an ARINC 665 load and media set with its lists and check values. The generator reads the set back to verify it.</p><span class="icl-card__tag">Package loads</span></article></li>
-<li><article class="icl-card"><p class="adl-kicker">Desktop tool</p><h3><a href="products/mock-target/">Mock Target</a></h3><p>A software target that answers a loader over real network sockets. It waits, refuses, aborts or goes silent when you ask it to.</p><span class="icl-card__tag">Test without hardware</span></article></li>
+<li><article class="icl-card"><p class="adl-kicker">Desktop tool</p><h3><a href="products/mock-target/">Mock Target</a></h3><p>A software target that answers a loader through real network sockets. It waits, refuses, aborts or goes silent when you ask it to.</p><span class="icl-card__tag">Test without hardware</span></article></li>
 </ul>
 </div></section>
 
@@ -36,7 +36,7 @@ description: A C++23 library for the ARINC 615A loading protocol and ARINC 665 m
 <h2>Made to be built into other things</h2>
 <p>The ARINC 615A engine has no socket, thread or clock. The caller tells it the time and the bytes that arrived. The engine answers with the bytes to send. It works in memory that the caller gives it. It throws nothing. Because of this, the same code can run in a desktop tool, in a test with no network and on a real-time operating system.</p>
 <ul class="adl-ticks">
-<li>CMake selects the operating system. The code uses one platform layer to reach it. The code has no <code>#ifdef</code>.</li>
+<li>CMake selects the operating system. The code uses one platform layer to connect to it. The code has no <code>#ifdef</code>.</li>
 <li>A fake platform runs full loading operations with no network and no real time. This makes your own tests repeatable.</li>
 <li>Each error is a value (<code>std::expected</code>). Nothing throws across a library boundary.</li>
 <li>The library has the target side too. Put it in your equipment, and a data loader can load it. The source has example targets for Zephyr and FreeRTOS.</li>
@@ -87,15 +87,15 @@ description: A C++23 library for the ARINC 615A loading protocol and ARINC 665 m
 </div>
 <ul class="icl-grid adl-grid-4">
 <li><article class="icl-card"><h3><a href="solutions/#build-a-data-loader">Build a data loader</a></h3><p>Put the ARINC 615A engine in your ground support equipment or loader hardware, on a desktop system or an RTOS.</p></article></li>
-<li><article class="icl-card"><h3><a href="solutions/#package-loadable-software">Package loadable software</a></h3><p>Make ARINC 665 media sets in your build with the generator or the library. Check them before they leave.</p></article></li>
+<li><article class="icl-card"><h3><a href="solutions/#package-loadable-software">Package loadable software</a></h3><p>Make ARINC 665 media sets in your build with the generator or the library. Check them before you send them.</p></article></li>
 <li><article class="icl-card"><h3><a href="solutions/#test-benches-and-ci">Test benches and CI</a></h3><p>Test a loading process against a target that fails on request. Run it in continuous integration with no hardware.</p></article></li>
-<li><article class="icl-card"><h3><a href="solutions/#certification-projects">Certification projects</a></h3><p>Assess the tools in your own programme, with the evidence of the qualification kit.</p></article></li>
+<li><article class="icl-card"><h3><a href="solutions/#certification-projects">Certification projects</a></h3><p>Do an assessment of the tools in your own programme, with the evidence of the qualification kit.</p></article></li>
 </ul>
 </div></section>
 
 <section class="icl-section icl-section--tint"><div class="icl-wrap">
 <div class="adl-intro">
-<h2>Built to be assessed</h2>
+<h2>Made for an assessment</h2>
 <p>Persons look carefully at tools that they use on aircraft software. We keep the evidence with the code. We sign each release.</p>
 </div>
 <ul class="adl-stats">
@@ -106,7 +106,7 @@ description: A C++23 library for the ARINC 615A loading protocol and ARINC 665 m
 </ul>
 <ul class="adl-ticks">
 <li>A table lists each section of ARINC 665-3 and ARINC 615A-3 with the tests that cover it. It also lists the places where the standard is unclear and the decision that the project made.</li>
-<li>We compare the files that the library writes, byte for byte, with the files of a second implementation that we wrote separately.</li>
+<li>We compare the files that the library writes, byte for byte, with the files of a second implementation that we wrote independently.</li>
 <li>We ran our programs against an independent open-source implementation of the 2 standards, in the two directions. <a href="guide/what-has-been-checked/#checked-against-another-implementation">What we ran, and what we fixed</a>.</li>
 <li>Each release has a signature, checksums, build attestations and a software bill of materials.</li>
 </ul>

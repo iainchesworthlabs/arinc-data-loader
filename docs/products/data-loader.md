@@ -6,7 +6,7 @@ description: The Data Loader checks an ARINC 665 media set, finds ARINC 615A tar
 ---
 <section class="adl-head"><div class="icl-wrap">
 <p class="icl-eyebrow">Data Loader</p>
-<h1>Load targets over Ethernet, with a record of each step</h1>
+<h1>Load targets through Ethernet, with a record of each step</h1>
 <p class="icl-lead">A desktop ARINC 615A data loader for Windows, Linux and macOS. It checks the media set first. Then it finds the target, reads it, uploads to it and downloads from it.</p>
 <div class="icl-actions"><a class="icl-button" href="../../downloads/">Download</a><a class="icl-button icl-button--ghost" href="../../guide/loader/">The loader, screen by screen</a></div>
 </div></section>
@@ -26,7 +26,7 @@ description: The Data Loader checks an ARINC 665 media set, finds ARINC 615A tar
 <div class="adl-row adl-row--flip">
 <div>
 <h2>Find a target, or name one</h2>
-<p>FIND broadcasts one request on the local network. It listens for three seconds and lists the targets that answer, a maximum of 64. You can also name a target by its address and identifier. With this method, you can reach a target that does not answer FIND or is behind a router.</p>
+<p>FIND broadcasts one request on the local network. It listens for three seconds and lists the targets that answer, a maximum of 64. You can also name a target by its address and identifier. With this method, you can communicate with a target that does not answer FIND or is behind a router.</p>
 <p><a href="../../guide/find-a-target/">Find a target</a></p>
 </div>
 <figure class="adl-shot"><img src="../../images/app-information.png" width="1280" height="900" loading="lazy" alt="The loader after an Information operation on a target."><figcaption>What a target holds, from the Information operation.</figcaption></figure>
@@ -37,7 +37,7 @@ description: The Data Loader checks an ARINC 665 media set, finds ARINC 615A tar
 <div class="adl-row">
 <div>
 <h2>Upload and download</h2>
-<p>Upload sends the loads that you tick, with progress for the full job and for each load. Download works in the two ways that the standard describes. In the first way (media defined), you name the files. In the second way (operator defined), the target lists the files and you select. The loader puts downloaded files in a new folder for each operation and does not overwrite an existing file. You can abort each operation.</p>
+<p>Upload sends the loads that you tick, with progress for the full job and for each load. Download works in the two ways that the standard describes. In the first way (media defined), you name the files. In the second way (operator defined), the target lists the files and you select. The loader puts downloaded files in a new folder for each operation and does not overwrite a file that is there. You can abort each operation.</p>
 <p><a href="../../guide/upload/">Upload</a> and <a href="../../guide/download/">Download</a></p>
 </div>
 <figure class="adl-shot"><img src="../../images/app-upload-running.png" width="1280" height="900" loading="lazy" alt="An upload in progress: the progress of the whole job and of the load."><figcaption>An upload in progress.</figcaption></figure>
@@ -48,7 +48,7 @@ description: The Data Loader checks an ARINC 665 media set, finds ARINC 615A tar
 <div class="adl-row adl-row--flip">
 <div>
 <h2>A log and a receipt for each operation</h2>
-<p>Each operation has an activity log that you can copy. Each operation ends with a receipt. The receipt gives COMPLETE or FAILED, what the target did, and the time that the operation ended. A failure says what went wrong. If the loader knows what to do next, the failure also says that.</p>
+<p>Each operation has an activity log that you can copy. Each operation ends with a receipt. The receipt gives COMPLETE or FAILED, what the target did, and the time that the operation ended. A failure says what the problem was. If the loader knows what to do next, the failure also says that.</p>
 <p><a href="../../guide/log-and-receipt/">The log, the receipt and failures</a></p>
 </div>
 <figure class="adl-shot"><img src="../../images/app-upload-receipt.png" width="1280" height="900" loading="lazy" alt="The receipt of an upload: the outcome, how many files the target read, and the time it ended."><figcaption>The receipt of an upload.</figcaption></figure>

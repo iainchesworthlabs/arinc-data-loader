@@ -2,7 +2,7 @@
 
 This page is for engineers and technicians who prepare and load software, and for programmers who evaluate the code. It lists the terms that the documents use. It says what each term means here and links to the page that tells you about it in full.
 
-The documents use the terms of the standards in the sense of two reports. One report is ARINC Report 665-3 (*Loadable Software Standards*, published 12 August 2005). The other is ARINC Report 615A-3 (*Software Data Loader Using Ethernet Interface*, published 30 June 2007). A term that is the project's own, such as *finding* or *receipt*, says so. The project makes no claim about any other edition of either standard.
+The documents use the terms of the standards in the sense of two reports. One report is ARINC Report 665-3 (*Loadable Software Standards*, published 12 August 2005). The other is ARINC Report 615A-3 (*Software Data Loader Using Ethernet Interface*, published 30 June 2007). A term that is the project's own, such as *finding* or *receipt*, says so. The project makes no claim about other editions of the two standards.
 
 - **Abort.** The operator's request to stop an operation. The loader tells the target. The operation ends when the target confirms, or after 13 seconds of silence from the target. See [Upload](user-guide/upload.md#while-it-runs).
 
@@ -10,7 +10,7 @@ The documents use the terms of the standards in the sense of two reports. One re
 
 - **AFDX.** A network that has no broadcast. FIND cannot find a target on it. The operator types the address and `THW_ID_POS` by hand. See [Find a target](user-guide/find-a-target.md#find-a-target-find).
 
-- **ARINC 615A.** The standard for the conversation between a data loader and a target over a network. The two exchange small files by TFTP over UDP. The code follows ARINC Report 615A-3. See [What ARINC 615A and 665 are](user-guide/concepts.md#arinc-615a-how-a-load-gets-into-the-equipment) and [ARINC 615A-3 coverage](arinc615a-coverage.md).
+- **ARINC 615A.** The standard for the conversation between a data loader and a target through a network. The two exchange small files by TFTP over UDP. The code follows ARINC Report 615A-3. See [What ARINC 615A and 665 are](user-guide/concepts.md#arinc-615a-how-a-load-gets-into-the-equipment) and [ARINC 615A-3 coverage](arinc615a-coverage.md).
 
 - **ARINC 665.** The standard for the packaging of loadable software. It covers the header, data and support files of a load, their check values, and the media set that contains them. The code follows ARINC Report 665-3. See [What ARINC 615A and 665 are](user-guide/concepts.md#arinc-665-how-a-load-is-packaged) and [ARINC 665-3 coverage](arinc665-coverage.md).
 
@@ -20,11 +20,11 @@ The documents use the terms of the standards in the sense of two reports. One re
 
 - **Check value.** A number calculated from the contents of a file. It shows that the file arrived unchanged. ARINC 665 has 5 types, numbered 1 to 5: 8-bit CRC, 16-bit CRC, 32-bit CRC, MD5 and SHA-1. The log and the TFTP option call it a checksum. See [Check values and CRCs](file-reference.md#check-values-and-crcs).
 
-- **Config file (`CONFIG.LDR`, `EXCONFIG.LDR`).** Two support files that ARINC 615 adds to a load. The standard's Appendix F lists them for loads that ARINC 615 and Boeing 777 loaders can load too. The generator allows the `.LDR` extension for a support file. See [File names](user-guide/make-a-media-set.md#file-names).
+- **Config file (`CONFIG.LDR`, `EXCONFIG.LDR`).** Two support files that ARINC 615 adds to a load. The standard's Appendix F lists them for loads that ARINC 615 and Boeing 777 loaders can load too. The generator accepts the `.LDR` extension for a support file. See [File names](user-guide/make-a-media-set.md#file-names).
 
 - **Conformance suite.** The tests that run the same checks on the fake platform and on the real host of each platform. They show that the two behave alike. See [Testing](testing.md#the-fake-and-the-conformance-suite). (This project's own term, not the standard's.)
 
-- **Control port.** UDP port 59 in the standard. The target takes the loader's requests on it. The loader also has a control port of its own. You set it in Preferences, and it is 59 unless you change it. The target contacts the loader on that port. A loader and a target on one computer need different numbers. See [What ARINC 615A and 665 are](user-guide/concepts.md#words-this-guide-uses) and [Preferences](user-guide/preferences.md).
+- **Control port.** UDP port 59 in the standard. The target receives the loader's requests on it. The loader also has a control port of its own. You set it in Preferences, and it is 59 unless you change it. The target contacts the loader on that port. A loader and a target on one computer must have different numbers. See [What ARINC 615A and 665 are](user-guide/concepts.md#words-this-guide-uses) and [Preferences](user-guide/preferences.md).
 
 - **CRC.** A check value of 8, 16 or 32 bits. ARINC 665 fixes the calculation. Each file listed in `FILES.LUM` has a 16-bit CRC, also if the operator selects a different check value. See [Check values and CRCs](file-reference.md#check-values-and-crcs).
 
@@ -38,9 +38,9 @@ The documents use the terms of the standards in the sense of two reports. One re
 
 - **Download.** The operation that fetches files from a target. In the media defined mode, the operator names the files. In the operator defined mode, the target lists what it can give and the operator picks. See [Download](user-guide/download.md).
 
-- **Fake platform.** An in-memory stand-in for `adl::platform`. It has a clock that moves only when the test tells it, a network and files. Because of it, the tests do not use socket and no real second. See [Platform abstraction](platform-abstraction.md#the-fake-platform). (This project's own term, not the standard's.)
+- **Fake platform.** An in-memory stand-in for `adl::platform`. It has a clock that moves only when the test tells it, a network and files. Because of it, the tests use no socket and no real time. See [Platform abstraction](platform-abstraction.md#the-fake-platform). (This project's own term, not the standard's.)
 
-- **`FILES.LUM`.** The list file of each file on the media set except itself. For each file it has the name, folder, member and 16-bit CRC. It also has a check value, if the operator selected one. `FILES.LUM` has a check value of its own. See [The list files](file-reference.md#the-list-files).
+- **`FILES.LUM`.** The list file of each file on the media set, but not for itself. For each file it has the name, folder, member and 16-bit CRC. It also has a check value, if the operator selected one. `FILES.LUM` has a check value of its own. See [The list files](file-reference.md#the-list-files).
 
 - **FIND.** The request that the loader broadcasts on the local network to ask which targets are there. Each target that hears it answers with its identity. It uses UDP port 1001 (the FIND port). The loader listens for 3 seconds. See [Find a target](user-guide/find-a-target.md#find-a-target-find).
 
@@ -60,7 +60,7 @@ The documents use the terms of the standards in the sense of two reports. One re
 
 - **`LOADS.LUM`.** The list file of the loads of a media set. For each load it has the part number, header file name, member and target hardware IDs. Each member has one. See [The list files](file-reference.md#the-list-files).
 
-- **Loopback.** The address 127.0.0.1. Network traffic to this address stays on one computer. The demonstration and the `loopback.integration` test run the loader and the mock target over it. See [Installing](user-guide/installing.md#the-demonstration-needs-no-prompt).
+- **Loopback.** The address 127.0.0.1. Network traffic to this address stays on one computer. The demonstration and the `loopback.integration` test run the loader and the mock target on it. See [Installing](user-guide/installing.md#the-demonstration-needs-no-prompt).
 
 - **Media set.** The folder tree that holds one or more loads. It has one folder for each member. Each folder has its list files. See [The media set on disk](file-reference.md#the-media-set-on-disk).
 
@@ -76,9 +76,9 @@ The documents use the terms of the standards in the sense of two reports. One re
 
 - **Receipt.** The summary that the loader shows after a transfer. It has the outcome, the detail, and the target, media set and loads involved. See [The log, the receipt and failures](user-guide/log-and-receipt.md#the-receipt). (This project's own term, not the standard's.)
 
-- **Runner.** `adl::arinc615a_runner`, the thin code that drives the engine over the platform's sockets and clock. One thread runs it. See [ARINC 615A engine](arinc615a-engine.md#the-runner). (This project's own term, not the standard's.)
+- **Runner.** `adl::arinc615a_runner`, the thin code that drives the engine through the platform's sockets and clock. One thread runs it. See [ARINC 615A engine](arinc615a-engine.md#the-runner). (This project's own term, not the standard's.)
 
-- **Sans-I/O.** Code that holds no thread, socket, clock or file system. The caller tells it the time and the bytes that arrived. It answers with the bytes to send and the time of the next call that it needs. The project wrote the 615A codec, the loader's engine and the target's engine this way. See [ARINC 615A engine](arinc615a-engine.md#sans-io).
+- **Sans-I/O.** Code that holds no thread, socket, clock or file system. The caller tells it the time and the bytes that arrived. It answers with the bytes to send and the time of the next necessary call. The project wrote the 615A codec, the loader's engine and the target's engine this way. See [ARINC 615A engine](arinc615a-engine.md#sans-io).
 
 - **Simulated target.** In the tests, a 615A target that runs in memory on the fake platform (`tests/engine/sim_target.cpp`). It is not the mock target. See [Testing](testing.md#the-simulated-target). (This project's own term, not the standard's.)
 
@@ -88,7 +88,7 @@ The documents use the terms of the standards in the sense of two reports. One re
 
 - **Target.** The equipment that the loader loads, or the mock target that replaces it. The source code also has a library for the equipment side and an example target, `adl_target`. See [What ARINC 615A and 665 are](user-guide/concepts.md#words-this-guide-uses) and [The ARINC 615A target](arinc615a-target.md).
 
-- **TFTP.** A simple file-transfer protocol, here over UDP (RFC 1350, with the options of RFCs 2347 to 2349). Each ARINC 615A exchange except FIND is a TFTP file transfer. See [ARINC 615A codec](arinc615a-codec.md#tftp-section-532).
+- **TFTP.** A simple file-transfer protocol, here over UDP (RFC 1350, with the options of RFCs 2347 to 2349). Each ARINC 615A exchange, but not FIND, is a TFTP file transfer. See [ARINC 615A codec](arinc615a-codec.md#tftp-section-532).
 
 - **`THW_ID_POS`.** The name that a target has in file names: the hardware ID, an underscore and the position, for example `HNPFMS_L`. A target with no position has the hardware ID alone. The names of the protocol files and of the download folder use it. The project did not confirm with a real target how the loader forms it from a FIND answer. See [What ARINC 615A and 665 are](user-guide/concepts.md#words-this-guide-uses) and [Find a target](user-guide/find-a-target.md#find-a-target-find).
 
