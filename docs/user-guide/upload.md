@@ -5,7 +5,7 @@ loader, one at a time. The target checks the files and reports its progress in s
 
 ## Before you start
 
-The **Upload** view of the workbench says what continues to be needed. It has 3 **preflight tiles**:
+The **Upload** view of the workbench says what is not done. It has 3 **preflight tiles**:
 
 | Tile | In place when |
 | --- | --- |
@@ -13,7 +13,7 @@ The **Upload** view of the workbench says what continues to be needed. It has 3 
 | **Media set** | you selected a set and the loader checked it (**CHECKED**) |
 | **Loads** | you ticked a minimum of one load (**SET**). If not, the tile says **NONE** |
 
-A banner under the tiles says what to do next. The messages are "Choose a media set first", "The media set is not
+A banner below the tiles says what to do next. The messages are "Choose a media set first", "The media set is not
 valid", "Tick at least one load" and "Choose or find a target". The last 2 messages have the buttons **Tick all loads**
 and **Find targets**. Each message has a button that does what the message says.
 
@@ -42,7 +42,7 @@ from the target. The result says if the target confirmed.
 
 ## When it ends
 
-The header says **COMPLETE** or **FAILED**, and a **receipt** comes into view under the payload. The receipt has these parts:
+The header says **COMPLETE** or **FAILED**, and a **receipt** comes into view below the payload. The receipt has these parts:
 
 ![A finished upload and its receipt](../images/app-upload-complete.png)
 
@@ -64,7 +64,7 @@ that CRC.
 
 If only one file has the name, the loader serves that file, whatever check value the request contains. If some files
 have the name and the request contains no 16-bit CRC, the loader serves the first of them in `FILES.LUM`. If some
-files have the name and none matches, the loader tells the target that the file is not found. The target then ends the
+files have the name and none agrees, the loader tells the target that the file is not found. The target then ends the
 operation.
 
 The loader reads the files from the media set folder when the target asks. It does not copy the files beforehand. The
@@ -75,7 +75,7 @@ If a file changed after the check (edited, replaced or removed), the loader does
 change before it contacts the target, it sends nothing at all. If it finds the change when the target opens a file, the
 loader refuses that file and the upload ends.
 
-A file can also change after the target opened it, while the target is reading it. The loader cannot take back the bytes
+A file can also change after the target opened it, while the target is reading it. The loader cannot cancel the bytes
 that it has sent. It compares the file with the check again when the target's transfer of that file ends. If the file is
 different, the upload counts as failed ("the media set changed after it was checked"), also when the target said that it
 completed, and the result names the file. The target can have the file as it was when the transfer started, or part of a

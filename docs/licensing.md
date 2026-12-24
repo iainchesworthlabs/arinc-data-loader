@@ -1,23 +1,23 @@
 # Licensing
 
 This page is an engineering inventory. It lists the licence that applies to the project, what the project uses,
-and what continues to be open. It is not legal advice, and it does not change the licence. It covers this
+and what is not decided. It is not legal advice, and it does not change the licence. It covers this
 repository only. The paid tools of Pro and Enterprise are not in this repository, and they have their own terms.
 
 ## Summary
 
 1. **The project is GPL-3.0-or-later** (`LICENSE`, `vcpkg.json`). Source files (C++, QML, CMake, Python, shell
-   and PowerShell) contain a one-line SPDX comment that names GPL-3.0-or-later. `REUSE.toml` gives every other
-   file the same licence and the copyright holder, and it gives the fonts their own licence. `reuse lint`
+   and PowerShell) contain a one-line SPDX comment that names GPL-3.0-or-later. `REUSE.toml` gives all other
+   files the same licence and the copyright holder, and it gives the fonts their own licence. `reuse lint`
    checks this. The licence texts are in `LICENSES/`. The project also offers two parts, the licence library
    and the owner's licence tool, under the BSD 2-Clause licence (item 7).
 2. **The third-party code in use is a build tool (vcpkg) and a test framework
-   (Catch2, BSL-1.0).** The project does not link either of them into anything that it distributes. At build
+   (Catch2, BSL-1.0).** The project does not link the two of them into something that it distributes. At build
    time, the two RTOS test programs (`tests/platform/zephyr`, `tests/platform/freertos`) and the two
    target examples (`examples/`) fetch these components. They link them into those programs only,
    and the project distributes none of them. The components are Zephyr (Apache-2.0) and its
    littlefs module (BSD-3-Clause), FreeRTOS-Kernel (MIT), lwIP (BSD-3-Clause) and littlefs (BSD-3-Clause).
-   The project does not copy any of it into this repository.
+   The project does not copy it into this repository.
 
    If a product links the platform layer to one of them, the product distributes that component. The component's own
    licence applies to it, adjacent to this project's GPL-3.0-or-later. The product also contains the notice of the
@@ -58,7 +58,7 @@ repository only. The paid tools of Pro and Enterprise are not in this repository
    the two OFL texts.
 
 7. **The project offers the licence library and the owner's licence tool under two licences.** Their own files
-   contain `GPL-3.0-or-later OR BSD-2-Clause`, and you can use them under either one. The files are:
+   contain `GPL-3.0-or-later OR BSD-2-Clause`, and you can use them under one of the two. The files are:
    - The headers, the sources and the build files of `libs/licence`. The sources are the signed-file
      reader, the strict JSON reader, the Ed25519 wrapper, the licence states and the words.
    - Its tests in `tests/licence`.
@@ -70,12 +70,12 @@ repository only. The paid tools of Pro and Enterprise are not in this repository
    - [The owner's licence tool](licence-owner-tool.md) in `tools/licence`, with its fuzz harness and seeds.
 
    The texts are `LICENSES/GPL-3.0-or-later.txt` and `LICENSES/BSD-2-Clause.txt`. The reason for two
-   licences is this. Software outside this repository, which is not under the GPL, uses the
+   licences is this. Software that is not in this repository, which is not under the GPL, uses the
    same files at a pinned commit. Three things in that part are not under the pair:
    - Monocypher (`third_party/monocypher`, item 2) keeps its own terms, BSD-2-Clause or CC0-1.0.
    - The Project Wycheproof vectors (`tests/licence/data/wycheproof`) are Apache-2.0, unchanged,
      from Google and the Wycheproof contributors.
-   - Nothing outside the paths above changes. `libs/platform`, the other libraries, the programs and the remaining
+   - Nothing changes that is not in the paths above. `libs/platform`, the other libraries, the programs and the remaining
      part of the tests stay GPL-3.0-or-later. That includes `libs/licence_platform`. It fills in the store's file
      interface with `adl::platform::FileSystem` and selects the product's folders. It uses the platform layer, so
      it is GPL-3.0-or-later only. Its tests are in `tests/licence_platform`. The same is true of
@@ -84,8 +84,8 @@ repository only. The paid tools of Pro and Enterprise are not in this repository
      which checks the folder of a companion through `adl::platform::FileSystem`, with its tests in
      `tests/companion/folder_test.cpp`.
 
-   The library includes nothing from this repository. It takes the C++ standard library and Monocypher.
-   (`tests/licence` also takes Catch2, which is BSL-1.0.) Its CMake files use this repository's
+   The library includes nothing from this repository. It uses the C++ standard library and Monocypher.
+   (`tests/licence` also uses Catch2, which is BSL-1.0.) Its CMake files use this repository's
    warning, sanitizer and coverage targets and `adl_add_fuzz_target`. A user of the code under the
    BSD terms writes their own build for it. `tools/fuzz/make_seeds.py` makes the seeds from the golden
    data. It is GPL-3.0-or-later like the other tools.
@@ -112,11 +112,11 @@ that the package ships.
 ARINC Report 615A-3. Aeronautical Radio, Inc. publishes them. They are third-party
 documents under the terms of their publisher. The project's licence does **not** cover them.
 
-Do not assume that the terms under which you obtained them allow redistribution. Check this first.
-Most such standards do not allow it.
+Do not think that you can distribute them again with the terms with which you got them. Check this first.
+Most such standards do not let you do it.
 
 A developer keeps them in `docs/specs/`. This lets the code and the comments cite them. Because `.gitignore`
-excludes `docs/specs/*.pdf`, they do not enter the repository or its history. Git tracks only
+contains `docs/specs/*.pdf`, they do not enter the repository or its history. Git contains only
 `docs/specs/README.md`, which names them.
 
 To work on the code, put your own copies there. Do not force them in

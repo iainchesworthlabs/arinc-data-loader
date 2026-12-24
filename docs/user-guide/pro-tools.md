@@ -11,7 +11,7 @@ Only the loader has this. The media set generator and the mock target start no P
 
 - It does not download, install, update or repair a Pro tool.
 - It opens no connection to find, check or start one. It sends nothing and counts nothing.
-- It does not start a Pro tool that you did not request. The one exception is a setting that you turn on
+- It does not start a Pro tool that you did not request. The one exception is a setting that you start
   ([keep the record of every operation](#keep-the-record)).
 - It does not refuse a Pro tool because of a licence, and it does not grey or hide a button because of one. A tool that
   has no licence says so, in its own words, and the loader shows them ([When a tool says its licence does not cover
@@ -50,7 +50,7 @@ for nothing and says nothing.
 
 A Pro package is signed with a key of the owner's. The loader does not have that key built in. Its code holds the
 public keys that sign a **list of signing keys**, and it finds the list in a file. A new list adds a signing key, or
-withdraws a key that is no longer trusted. You do not need a new release of the loader for this.
+withdraws a key that is no longer trusted. A new release of the loader is not necessary for this.
 
 The list is two files, `companion-keys.json` and `companion-keys.sig`. The loader looks for it in two places:
 
@@ -64,8 +64,8 @@ The loader uses the list that has the highest number (its *serial*) of the lists
 keys. The loader does not use a list that is damaged or has no signature. It does not use a list that an unknown key
 signed. The list of Pro tools says why. The loader also does not use a list with a lower number than one that it used
 before. It keeps the highest number in `companion-keys-seen.json` in your data folder. Because of this, an old list
-cannot get a key that was withdrawn. You can delete that file. It is not secret and not a licence. Deleting it takes
-away that protection and nothing else.
+cannot get a key that was withdrawn. You can delete that file. It is not secret and not a licence. If you delete it, you
+remove that protection and nothing else.
 
 The loader checks which list to use each time it looks for Pro tools and each time it starts one. A list can withdraw
 a key from a date. The key is then withdrawn for each Pro package that was signed on or after that date. The package
@@ -89,7 +89,7 @@ that was found and not used is listed with a sentence of its own:
 
 ## The list of Pro tools
 
-The list is reached from the **Licence** window, with the **Pro tools** button. The button is there when the loader found a
+You open the list from the **Licence** window, with the **Pro tools** button. The button is there when the loader found a
 Pro package (a package that failed a check counts, so that the list can say why), and when the licence in force is a Pro or an
 Enterprise licence (the list then says that nothing was found). With no Pro package and no paid licence the loader shows
 nothing about Pro tools, and points to nothing.
@@ -102,7 +102,7 @@ again** looks again.
 
 | What the list says | When |
 | --- | --- |
-| No Pro tools were found on this computer. | Nothing is in either folder |
+| No Pro tools were found on this computer. | There is nothing in the two folders |
 | Found and checked | The Pro package passed each check. Its roles are offered |
 | Signed with the key *name*. | The key that signed the package |
 | These Pro tools need a newer version of ARINC Data Loader. This is version *n*. | The package, its signing key, or a tool's events number is newer than this loader knows. The loader does not offer a download |
@@ -137,7 +137,7 @@ The loader makes a record when an Information, Upload or Download operation ends
 `adl_load --record` writes ([The operation record](../file-reference.md#the-operation-record)), made by the same code.
 It holds the target, the loads or files, the log and how the operation ended. It also holds the edition that the
 loader ran as. The loader writes no file for it. If you tell a Pro tool to keep it, the loader gives the tool a copy
-in a temporary folder. The loader then removes this folder. A new operation takes the record away.
+in a temporary folder. The loader then removes this folder. A new operation removes the record.
 
 ### Keep the record
 
@@ -146,7 +146,7 @@ in a temporary folder. The loader then removes this folder. A new operation take
    signed.
 3. **Open the folder** shows the archive.
 
-The settings are in the list of Pro tools, under **Keeping records**, and are kept between runs.
+The settings are in the list of Pro tools, in **Keeping records**, and are kept between runs.
 
 | Setting | What it does |
 | --- | --- |
@@ -195,12 +195,12 @@ terminal. The button then says **End it now**, and a second press ends the progr
 that it started end by themselves. The loader says: Stopped.
 
 If you close the window while a tool runs, the loader asks first: A Pro tool is running. **Stop and close** asks the tool to stop,
-and ends it if it does not. **Keep working** leaves everything as it is. One Pro tool runs at a time.
+and ends it if it does not. **Keep working** changes nothing. One Pro tool runs at a time.
 
 <a id="the-tools-licence"></a>
 ## What the loader says of a tool's result
 
-The loader shows one sentence and, under it, what the tool wrote, in the tool's own words (English), quoted and marked as the tool's.
+The loader shows one sentence and, below it, what the tool wrote, in the tool's own words (English), quoted and marked as the tool's.
 The exit code of a Pro tool is what decides.
 
 | Exit code | What the loader says |
@@ -242,7 +242,7 @@ sentence of a Pro tool stays in English, quoted.
 ## What is kept and sent
 
 - **Kept**: the archive folder, the key file's name, the signed-by text and the setting for each operation, in the
-  loader's settings. Nothing about a Pro tool is kept otherwise.
+  loader's settings. Nothing more about a Pro tool is kept.
 - **Sent**: nothing. The loader reads files on this computer and starts programs on it.
 
 See also: [Your licence and edition](licence.md), [The log, the receipt and failures](log-and-receipt.md),

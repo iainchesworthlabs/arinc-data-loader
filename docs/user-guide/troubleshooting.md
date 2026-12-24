@@ -24,7 +24,7 @@ Check these items in this order:
    A firewall can block that port too. See
    [Installing](installing.md#what-the-firewall-asks).
 5. **Is the target on port 59?** The loader window always sends its request to port 59 of the target's address. It
-   cannot reach a target that listens on a different port. The command `adl_load` can, with `--target-port`. The
+   cannot communicate with a target that listens on a different port. The command `adl_load` can, with `--target-port`. The
    *control port* in Preferences is the loader's own port. It is not the target's port.
 6. **Did the operation start and then stop answering?** If a target stops writing status files, the loader waits 13
    seconds. Then it reports **data load protocol time-out**. The mock target does this on purpose if you tick *Go
@@ -32,17 +32,17 @@ Check these items in this order:
 
 ## FIND finds nothing
 
-"0 targets answered" means that no answer reached the loader in 3 seconds. FIND is a broadcast on the local
+"0 targets answered" means that no answer arrived at the loader in 3 seconds. FIND is a broadcast on the local
 network. These are the causes:
 
-- It **does not reach a target on the same computer**. This is usual in the demonstration. Type the address by hand.
+- It **does not find a target on the same computer**. This is usual in the demonstration. Type the address by hand.
 - It **does not cross routers**. Some networks, for example AFDX, have no broadcast. Type the address by hand.
 - A **firewall** on the loader's computer can drop the answer (UDP port 1001). A firewall on the target's computer can
   drop the request. A computer with some network adapters can send the broadcast out of the incorrect adapter.
 - The target must listen on port 1001. For the mock target, this is the *FIND port*.
 
-To reach a target that does not answer FIND, type the address and `THW_ID_POS`. The target must listen on UDP port 59.
-The identifier must be the one that the target expects.
+To use a target that does not answer FIND, type the address and `THW_ID_POS`. The target must listen on UDP port 59.
+The identifier must be the correct one for the target.
 
 ## A port is in use, or not allowed
 
@@ -54,16 +54,16 @@ copy of the loader is running, and that no other program holds the control port 
   its file traffic to that port.
 - **A different copy of the loader runs**, or an earlier copy is not closed at this
   time.
-- **The mock target does not start.** It stays *STOPPED*. An error banner under **OPERATION**
+- **The mock target does not start.** It stays *STOPPED*. An error banner in **OPERATION**
   says why. The banner says "The TFTP and FIND ports must each be between 1 and 65535" or
   `the FIND port could not be bound: port 1001: ...`. The activity log does not show this error.
   These are the causes and the cures:
     - A different program uses port 59 or 1001.
-    - The error is *permission denied*. On Linux and macOS, a port below 1024 needs more privilege. On Windows,
+    - The error is *permission denied*. On Linux and macOS, more privilege is necessary for a port below 1024. On Windows,
       the same error can come from a port that the system reserved.
     - On Linux, give the program `CAP_NET_BIND_SERVICE` or lower `net.ipv4.ip_unprivileged_port_start`. See
       [Installing](installing.md#linux).
-- **The loader fails at the start of every operation on Linux** ("the loader's port could not be
+- **The loader fails at the start of all operations on Linux** ("the loader's port could not be
   opened (permission denied)"). Its default control port is 59, which is below 1024. Set the
   *Control port* in Preferences to 5900, or give `adl_app` the capability as above.
 - **A Windows or macOS firewall window is open in front of the other windows**, or an automated run stopped at the
@@ -73,7 +73,7 @@ copy of the loader is running, and that no other program holds the control port 
     - For a target on the network, run `tools/network-access/windows/adl_firewall.ps1` one time. The script is in
       the source tree. The release packages do not contain it.
 - **The loader window always sends to port 59 of the target.** If you move the mock target to a different TFTP port,
-  the window cannot reach it. In a demonstration, keep the mock target on port 59. Move the *loader's* control port.
+  the window cannot communicate with it. In a demonstration, keep the mock target on port 59. Move the *loader's* control port.
 
 ## The media set will not open, or says INVALID
 
@@ -82,8 +82,8 @@ copy of the loader is running, and that no other program holds the control port 
   the reason is `no media set members`. The dialog adds the hint "Choose the folder the media set was written to,
   ...". Select the folder that *contains* `member_001`. The window shows "Choose a folder with one folder per
   member." only before you select a folder.
-- **Something else is in the folder.** The folder that you select must hold only the `member_NNN` folders. Any
-  other file or folder directly in it, for example `desktop.ini`, `Thumbs.db` or `.DS_Store`, makes the
+- **Something else is in the folder.** The folder that you select must hold only the `member_NNN` folders. All
+  other files or folders directly in it, for example `desktop.ini`, `Thumbs.db` or `.DS_Store`, make the
   full set unreadable. The reason is `unexpected entry in the tree` with the path of that entry. Move that
   entry out of the folder.
 - **INVALID** with a different reason: the loader read the set and found a problem. It found a missing file, a file

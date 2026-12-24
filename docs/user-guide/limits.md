@@ -13,7 +13,7 @@ This page lists the limits of the programs and the known problems. The project r
 | Part number of a media set | 15 characters | ARINC 665-3 |
 | Part number of a load or a batch | `MMMCC-SSSS-SSSS` | ARINC 665-3 |
 | Loads for each media set the generator makes | 1 (the loader reads sets with more) | The generator |
-| File size in the generator | The size that fits in memory. The generator reads each file whole | The generator |
+| File size in the generator | The size that fits in memory. The generator reads all of each file into memory | The generator |
 | Media set size in the loader | If you select or re-check a set, the loader reads each file of it fully into memory. During an upload, the loader reads the files again from disk, in blocks, when the target asks | The loader |
 | Files the loader keeps open at the same time | 8 | The loader |
 | Targets one FIND lists | 64 | The loader |
@@ -35,8 +35,8 @@ The project reviewed this page. It checked the numbers in the 8, 64, 240, 256, F
 
 - They do not run on the equipment. The mock target is not a real target. The development package has a library
   for the equipment side, and the source code has example programs ([The ARINC 615A target](../arinc615a-target.md)).
-- FIND does not reach a target on the same computer. It does not cross routers. It cannot work on a network with no broadcast, such as AFDX. A firewall can block it. If FIND does not work, type the address ([Find a target](find-a-target.md)).
-- They do not authenticate a target or encrypt anything. ARINC 615A over TFTP has neither.
+- FIND does not find a target on the same computer. It does not cross routers. It cannot work on a network with no broadcast, such as AFDX. A firewall can block it. If FIND does not work, type the address ([Find a target](find-a-target.md)).
+- They do not authenticate a target or encrypt anything. ARINC 615A over TFTP has no authentication and no encryption.
 - They use IPv4 and UDP only.
 
 ## Known problems
@@ -46,7 +46,7 @@ Each problem has a procedure to prevent it. The dates are the dates of the sourc
 | Problem | How to prevent it | Source |
 | --- | --- | --- |
 | If the loader and the mock target run on one computer, FIND reports "0 targets answered". The reason is not known. | Type the target's address and `THW_ID_POS`. The [demonstration](demonstration.md) does this. | [Troubleshooting](troubleshooting.md#find-finds-nothing) and the 0.1.0 changelog (22 October 2026) |
-| In a Debug build that you make from source on Windows, the system's folder chooser ("Choose folder...") does not work. The reason is that Debug builds run under AddressSanitizer. A release package does not have this problem. | Build a Release configuration, or use a package. | The 0.1.0 changelog (22 October 2026) |
+| In a Debug build that you make from source on Windows, the system's folder chooser ("Choose folder...") does not work. The reason is that Debug builds run with AddressSanitizer. A release package does not have this problem. | Build a Release configuration, or use a package. | The 0.1.0 changelog (22 October 2026) |
 | On Linux, the mock target's ports (59 and 1001) and the loader's default control port (59) are below 1024. The system does not give them to an ordinary program. | Set the loader's control port to 5900 in Preferences. Or give the program the capability. Or lower `net.ipv4.ip_unprivileged_port_start` ([Installing](installing.md#linux)). | The 0.1.0 changelog (22 October 2026) |
 | No speaker read 7 of the 8 translations. They are machine drafts. The ARINC 665 findings, the platform's error codes, what a target itself sends and the mock target's protocol log lines stay in English. Chinese and Japanese use the system's fonts. A system without those fonts shows empty boxes. | Use English, or report the wording that is incorrect ([Languages and colour](languages-and-colour.md)). | The 0.1.0 changelog (22 October 2026) |
 | The loader reads a batch file and counts it. It does nothing more with it. | Tick the loads to send. | [Where files go, and limits](files-and-limits.md#limits) |
@@ -57,7 +57,7 @@ Each problem has a procedure to prevent it. The dates are the dates of the sourc
 
 - The project did not check the programs against real equipment. It checked them against [one other implementation](../status.md#checked-against-another-implementation) of the two standards.
 - If the standards are unclear, the selections are the project's own. The selections that are most likely to be different from a real device are in these places. In ARINC 665, it is the order of the files in the Load CRC. In the codec, they are the status codes and the FIND manufacturer code. In the engine, they are the time-outs for the `.LNO`, `.LCL` and `.LNL` files. The coverage pages have the lists ([ARINC 665-3](../arinc665-coverage.md#places-the-standard-is-unclear), [ARINC 615A codec](../arinc615a-codec.md#places-the-standard-is-unclear), [ARINC 615A-3](../arinc615a-coverage.md#places-the-standard-is-unclear)).
-- The way a target's hardware ID and position become its `THW_ID_POS` follows the standard's examples. The project did not confirm it with a real target. You can edit the field.
+- The hardware ID and position of a target become its `THW_ID_POS` as in the examples of the standard. The project did not confirm it with a real target. You can edit the field.
 - The project did not check which check value a real target requests each file of an upload.
 - The project did not check a media set of many gigabytes or a very slow or lossy network. It did not check a target that is busy with a different loader.
 - The project did not check FIND with more than one network adapter or across routers.

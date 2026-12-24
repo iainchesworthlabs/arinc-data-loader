@@ -2,7 +2,7 @@
 
 This page lists the messages that the programs show. It gives the meaning of each message and what to do. The texts are the English ones. `%1`, `%2` and so on stand for a name, a number or a reason that the program fills in. `%n` stands for a count. In a different language the words are different, but the meaning is the same.
 
-Other pages hold the rest:
+Other pages have the other messages:
 
 - The lines of the loader's activity log, the notices, the outcomes and the failure dialogs: [The log, the receipt and failures](log-and-receipt.md).
 - The messages of the media set check, the *findings*: [Findings of the media set check](findings.md). Related pages are [Select and check a media set](choose-a-media-set.md) and the coverage page for [ARINC 665-3](../arinc665-coverage.md).
@@ -26,7 +26,7 @@ A test (`docs.messages`) checks that this guide holds each message of the progra
 | `No load was chosen.` | You pressed **Upload** and no load is ticked. | Tick at least one load. |
 | `No file was named.` | You pressed **Download** in the media defined mode with no file name in the list. | Type a file name. Press **Add**. |
 | `"%1" is not a safe file name.` | A file name for a media defined download is not a plain name. | Give the file the name that the target knows. Use a plain name of at most 254 characters, without a path. |
-| `Choose the target from the list, then run the operation again.` | **Find the target automatically** is on, and more than one target answered or no target answered. | Select a target from the list under **FOUND**, or type a target. Then start the operation again. |
+| `Choose the target from the list, then run the operation again.` | **Find the target automatically** is on, and more than one target answered or no target answered. | Select a target from the list in **FOUND**, or type a target. Then start the operation again. |
 | `FIND could not run (%1).` | The loader could not open the network for FIND. `%1` says why. | Make sure that no other program uses UDP port 1001. Make sure that the system lets the loader use the network ([Troubleshooting](troubleshooting.md#a-port-is-in-use-or-not-allowed)). |
 
 ### While a job runs

@@ -4,7 +4,7 @@ To the loader, a media set is a **folder that holds one folder for each member**
 writes this layout, and `adl_write_payloads` writes it for its samples (see [Sample media
 sets](#sample-media-sets)).
 
-The selected folder can hold only the `member_NNN` folders. Any other file or folder directly in it makes the full
+The selected folder can hold only the `member_NNN` folders. All other files or folders directly in it make the full
 set unreadable. Examples are `desktop.ini`, `Thumbs.db` and `.DS_Store`. If you select the incorrect level (a member
 folder, or a folder above the set), the chip says **INVALID**. See
 [Troubleshooting](troubleshooting.md#the-media-set-will-not-open-or-says-invalid).
@@ -28,7 +28,7 @@ load).
 **Warnings.** Findings are places where the set is different from what the standard *recommends*. The loader can read
 the set. An example is a data file with a size that is not a multiple of 16 bits.
 
-The loader lists the first 3 findings under a **WARNING** chip. **Show all warnings** shows the others. The properties
+The loader lists the first 3 findings below a **WARNING** chip. **Show all warnings** shows the others. The properties
 of the set list the findings too. Findings do not stop an upload.
 
 ![A set with a warning](../images/app-set-warnings.png)

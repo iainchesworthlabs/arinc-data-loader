@@ -60,12 +60,12 @@
   - the index of its files and the `FileSource` that an upload reads them through
   - the `DNLD_DATA_<THW_ID_POS>_<number>` folder where a download writes its files
   - the target's address
-  - one operation: an `OperationPlan` of what the operator selected, and `run_operation`. It runs over the host's sockets with the operator's `OperationGate`. It returns a result and a reason
+  - one operation: an `OperationPlan` of what the operator selected, and `run_operation`. It runs through the host's sockets with the operator's `OperationGate`. It returns a result and a reason
 
   `run_operation` holds the loader's control port for the one operation. So two of them cannot share port 59 on one
   address. The `OperationPool` (`operation_pool.hpp`) holds the port one time and runs one operation for each
   target at the same time. Each operation has its own engine object and transfer sockets. The pool gives each
-  datagram on the control port to the operation whose target sent it.
+  datagram on the control port to the operation of the target that sent it.
 
   One address has one operation at a time. The pool drops a datagram from an address that has none, and it counts the
   datagram. The pool runs on the thread that calls its `step()`. It builds its results with the same `make_result` as
@@ -90,8 +90,8 @@
   does it move the folder into place. If a step fails, it removes what it wrote. Its failures are values. The window
   turns them into its words in 8 languages, and the command turns them into English.
 
-  `inspect_set` reads any media set into the facts that a manifest or a comparison needs. The generator's window
-  (`apps/media_gen/core`) and the command `adl_make_set` (`apps/make_set`) the two call `libs/set_maker`. So they
+  `inspect_set` reads a media set into the facts that a manifest or a comparison uses. The generator's window
+  (`apps/media_gen/core`) and the command `adl_make_set` (`apps/make_set`) call `libs/set_maker`. So they
   cannot be different.
 - **`libs/samples`** holds the sample loads and media sets as data. These are the golden scenario of
   `tests/golden/make_golden.py` and the ARINC 615 and Boeing 777 layouts of Appendix F. The tests build from it.
@@ -99,7 +99,7 @@
   **`apps/write_payloads`** also builds from it. This is the `adl_write_payloads` program. It writes the samples to a
   directory. You can then try other loaders on them.
 - **`apps/mock`** is `adl_mock`, the mock target as a command. It has no window and no Qt. It is a function
-  (`adl::mock::cli::run_command`) over `libs/mock_target_core`, with a command line, one line or one JSON object for
+  (`adl::mock::cli::run_command`) on `libs/mock_target_core`, with a command line, one line or one JSON object for
   each event, and exit codes. `main()` only calls the function. So the tests run it in a thread and put the loader's
   real engine against it.
 - **`apps/load`** is the `adl_load` program. It does one ARINC 615A operation on one target, or FIND, with no window
@@ -110,7 +110,7 @@
   and the streams that it writes to. The library is not exported and not installed, so that a test can run a full
   command on the fake platform. `adl::loader_core` does the work of an operation.
 
-  `adl_load serve` is the one command that runs some operations at the same time. Its loop (`serve.cpp`) takes
+  `adl_load serve` is the one command that runs some operations at the same time. Its loop (`serve.cpp`) gets
   request lines from a `LineSource`. A `LineSource` is the program's standard input, read on a thread of its own
   (`stream_source.cpp`), or a test's script. The loop runs the requests on the `OperationPool` of the loader core. So
   one process holds the loader's control port for all of them.
@@ -127,10 +127,10 @@
   (`adl_load_scenario`, on a desktop, which has the scenario libraries). A platform that has none gets a source
   that refuses the option with a sentence.
 
-  The licence that an operation ran under goes into its record. `adl_load_cli` knows only a `LicenceSource`
+  The record of an operation includes the licence that the program had at that time. `adl_load_cli` knows only a `LicenceSource`
   (`licence.hpp`), a function from the host to the edition, the state and the number. So it and its tests build on
   each platform. The `main` of the program gives it the source that reads this computer's licence files
-  (`adl_load_licence`, on a desktop, over `adl::licence_platform::stamp_of`). A platform with no licence files gets a
+  (`adl_load_licence`, on a desktop, on `adl::licence_platform::stamp_of`). A platform with no licence files gets a
   source that reads none.
 - **`libs/platform`** is the only place that knows which operating system this is. The program must have these things
   from the system: files, memory, threads and priorities, a clock, UDP sockets and message queues. The window runs the
@@ -150,14 +150,14 @@
 
   Its engine is **sans-I/O**. It is a set of state machines. The time and the bytes that arrive drive them. They
   return the bytes to send and the next time at which you must call them. The engine has no thread, socket,
-  clock or file system inside.
+  clock or file system in it.
 
   - `TftpTransfer` is one file transfer (client or server, sending or receiving).
-  - `DataLoader` runs an Information, Upload or Download operation over some transfers at the same time. It has the
+  - `DataLoader` runs an Information, Upload or Download operation with some transfers at the same time. It has the
     time-outs and retries of Attachment 4 and the abort paths.
   - `FindClient` is FIND.
 
-  The engine reaches the files of an upload and a download through two small interfaces, `FileSource` and
+  The engine gets access to the files of an upload and a download through two small interfaces, `FileSource` and
   `FileSink`.
 
   The library is platform-free and allocates nothing of its own. The one exception is the value of a checksum, which
@@ -180,17 +180,16 @@
   the tests check the engine against a different reading of the standard and not against the engine itself.
 
   It uses the codec and the figures in `limits.hpp` (the time-outs, the retry count and the default block size). So
-  the tests do not check those figures separately. It is the TFTP of the simulated target of `tests/engine` and of
+  the tests do not check those figures independently. It is the TFTP of the simulated target of `tests/engine` and of
   the mock target application.
 - **`libs/mock_target_core`** is the logic of the mock target without a window and without Qt. It has the engine that
   behaves as an ARINC 615A target (`MockEngine`, event-driven and single-threaded, speaking through the `TargetLink`
-  seam). It also has the link that runs the engine over the platform's UDP sockets.
+  seam). It also has the link that runs the engine through the platform's UDP sockets.
 
   The library is not installed and not in the `adl` package. The mock target application runs it on a worker thread.
-  The tests run it against the loader's engine on the fake platform and over loopback sockets.
+  The tests run it against the loader's engine on the fake platform and through loopback sockets.
 - **`libs/loader_scenario`** makes the loader misbehave on purpose, repeatably, so that a supplier can see how a target
-  reacts. A scenario is an ordered list of steps. Each step says when it is in effect, which of the datagrams that the
-  loader sends it acts on, and what it does to them.
+  reacts. A scenario is an ordered list of steps. Each step says when it is in effect, which of the loader's datagrams it changes, and what it does to them.
 
   A step can drop a datagram. It can send a datagram two times or late. It can change a byte, a check value or
   the length. It can answer with an ERROR, WAIT or ABORT. It can abort at a selected moment. It can go silent.
@@ -204,11 +203,11 @@
   The library has no Qt and no platform code. It is on a desktop only (the reader uses the strict JSON reader of the
   licence library). It is not part of the installed `adl` package.
 - **`libs/mock_scenario`** is the scenario of the mock target. It is a file that says which fault occurs when. The
-  time is the nth request, the nth status file, or a time since the operation started. The fault is any fault that
+  time is the nth request, the nth status file, or a time since the operation started. The fault can be each fault that
   the mock target has. It can also be a delay. It can also be a fault on a datagram that the target sends (lost,
   repeated, late or reordered).
 
-  The library reads the file over the shared reader of `libs/scenario_base` and writes it back in one form. It also has
+  The library reads the file on the shared reader of `libs/scenario_base` and writes it back in one form. It also has
   a `ScenarioPlayer`, which is the `FaultPlan` that the engine asks.
 
   The engine knows nothing of files or seeds. `adl/mock/fault_plan.hpp`, in `libs/mock_target_core`, is the interface.
@@ -216,11 +215,11 @@
   For each datagram that the engine is about to send, the terms are send, drop, repeat, delay or hold.
 
   The library is a desktop library, like the licence library that it reads JSON with. It is not installed. `adl_mock`
-  and the window of the mock target the two accept a scenario through it.
+  and the window of the mock target accept a scenario through it.
 - **`libs/arinc615a_runner`** is the thin layer that is the only 615A code that calls the platform. It opens the
   sockets that the engine requests. It waits on all of them from one thread with `Network::wait_readable`. It reads
   the platform's monotonic clock. It runs what the engine answers. Its `serve()` does the same for a target. It
-  also has a `FileSource` and a `FileSink` over a directory of the platform's files.
+  also has a `FileSource` and a `FileSink` on a directory of the platform's files.
 
   This makes the engine portable to an RTOS: a port replaces the runner. It also makes the engine testable without a
   network. The tests replace the platform with the fake, and they replace the target with a simulated one.
@@ -234,7 +233,7 @@
   - the revocation list
 
   The library is GUI-free and platform-free. It reads no clock and does not ask the computer's name, so the caller
-  passes them in. It reaches files only through a small interface of its own (`Files`, in `store.hpp`) that the caller
+  passes them in. It gets access to files only through a small interface of its own (`Files`, in `store.hpp`) that the caller
   fills in. So the tests check each state, a full disk included.
 
   On top of that interface is the store. The store has these parts:
@@ -252,7 +251,7 @@
   library. Nothing a program does depends on a licence: the windows show what it says and switch nothing off.
 
   Signing is a separate target (`adl_licence_sign`) for the owner's tool and the tests. The published test key is also
-  a separate target (`adl_licence_test_keys`). No program links either. The library uses no product name but not in
+  a separate target (`adl_licence_test_keys`). No program links the two. The library uses no product name but not in
   `product.hpp`, `trusted_keys.cpp` and `revocations_release.cpp`. Because of this, it can move into a repository that
   more than one product shares.
 
@@ -265,14 +264,14 @@
   lists each file with its size and SHA-512. `companion.sig` signs that list with the purpose `companion`. The library
   reads the manifest and the payload of the signature, and calculates the SHA-512 with Monocypher. It checks the two
   files in the order of section 5.3 of the plan, steps 1 to 5. The plan is `docs/plan/companion-seam.md`, which is not
-  published. It does this over bytes. The answer is a reason (`Reason`: `signature_missing`, `needs_newer_window`,
+  published. It does this on bytes. The answer is a reason (`Reason`: `signature_missing`, `needs_newer_window`,
   `signature_invalid`, `key_withdrawn`, `manifest_invalid`, `wrong_system`, `files_differ`, and two more), with what
   was compared. `builtin_keys()` holds no key of the purpose `companion`, and it will not hold one. The keys that sign
   companions are in a signed list (`adl/licence/companion_keys.hpp`, namespace `adl::licence::companion_keys`). The
   list is two files, `companion-keys.json` and `companion-keys.sig`, with the purpose `companion-keys`. A key of the
   purpose `companion-root` signs the list, and `builtin_root_keys()` holds those keys (`root-a` and `root-b`). The
   library reads and writes the list, its payload and the file of the highest serial seen, and checks the two files
-  over bytes (`check_key_list`). A new list adds, replaces or withdraws a key, with no new release. Only a change of a
+  on bytes (`check_key_list`). A new list adds, replaces or withdraws a key, with no new release. Only a change of a
   root key must have a release. The answer of the check is a reason (`list_missing`, `signature_missing`,
   `unreadable`, `needs_newer_window`, `signature_invalid`, `root_key_withdrawn`, `list_invalid`, `rolled_back`). The
   test keys `test-companion` and `test-companion-root` are in `adl_licence_test_keys`.
@@ -321,14 +320,14 @@
   The library is under the GPL alone, because it uses `adl::platform`. `libs/licence` is also offered under the BSD
   2-Clause licence ([licensing](licensing.md)). `libs/licence_platform` is on a desktop only, and it is not part of the
   installed `adl` package. The 3 Qt applications link it (through the licence model of `libs/ui`).
-- **`libs/licence_cli`** holds the commands of `adl_licence`: `show`, `import`, `remove` and `verify`, over the store
+- **`libs/licence_cli`** holds the commands of `adl_licence`: `show`, `import`, `remove` and `verify`, on the store
   and `libs/licence_platform`. `adl::licence_cli::run` accepts the command line and an `Environment` (the files, the
   folders, the time, the computer's name and the keys). It writes to two streams. So a test gives it files in memory, a
   clock of its own and the published test key. `SystemEnvironment` fills in the `Environment` from this computer.
 
   The library links `adl::licence` and no signing code, so no program that ships holds a key or the test key. It is
   under the GPL alone and on a desktop only. It is not part of the installed `adl` package.
-- **`apps/licence`** is the `adl_licence` program around those commands. It takes its arguments through
+- **`apps/licence`** is the `adl_licence` program around those commands. It gets its arguments through
   `adl::platform::arguments`. It reads one environment variable, `ADL_SETTINGS_DIR`, through
   `adl::licence_platform::environment_variable`. The target is `adl_licence_program`, because `adl_licence` is the
   library of the licence. The file is `adl_licence`.
@@ -343,7 +342,7 @@
   The build makes it with the other tools and does not install it. A package check fails a release that holds it.
   Its entry point is the one part that is different between systems. CMake picks the entry point by the name of the
   platform ([the tool](licence-owner-tool.md)).
-- **`libs/scenario_base`** is what the scenario files of the mock target and of the loader have in common. It has
+- **`libs/scenario_base`** has the parts that are the same in the scenario files of the mock target and of the loader. It has
   these parts:
 
   - the random numbers. They use SplitMix64, with integer arithmetic only. So a seed gives the same numbers on each
@@ -354,11 +353,11 @@
   It is a desktop library, like the licence library that it reads with, and it is not installed. The 2 types of
   scenario build on it and add their own actions.
 - **`apps/app`**, **`apps/media_gen`** and **`apps/mock_target`** are the Qt 6.12 applications. They are thin layers
-  over the libraries:
+  on the libraries:
 
   - a window to select a media set, run FIND, pick a target and run the Information, Upload and Download operations
   - a generator for the media set that those operations load
-  - a mock target over real sockets
+  - a mock target through real sockets
 
   The engine runs on a thread of its own (the runner blocks). It reports to the window through queued signals. An
   atomic flag that the runner polls aborts the engine. The `core/` of each application is its logic without a window.
@@ -377,8 +376,8 @@ A library does not depend on one above it. `adl::arinc665` does not link
 
 ## The embedded direction
 
-The roadmap includes a build of the loader library for VxWorks 178C. The design of the platform layer takes this
-build into account:
+The roadmap includes a build of the loader library for VxWorks 178C. The design of the platform layer includes this
+build:
 
 - a platform is a directory and a branch in the selector
 - the interfaces are sufficiently small for an RTOS with a flash file system or with none
@@ -447,8 +446,8 @@ convention of this repository applies to its code.
 | Private and protected data members | `snake_case` with a trailing underscore | `current_language_` |
 
 The classes that QML reads (`apps/*/core` and `libs/ui`) name their properties, signals, slots and invokable
-functions in `camelCase`, which is the convention of QML. The roles of a list model take the `PascalCase` of Qt
-(`SourcePathRole`). The `.clang-tidy` file in each of those directories allows the two cases for a method. A new
+functions in `camelCase`, which is the convention of QML. The roles of a list model use the `PascalCase` of Qt
+(`SourcePathRole`). The `.clang-tidy` file in each of those directories lets a method use the two cases. A new
 class has the same case as the classes around it.
 
 ## Command-line programs
@@ -466,21 +465,21 @@ A program that runs from a command line and opens no window follows these rules.
 - **A path comes from an argument with `adl::platform::path_from_utf8`**, not from `std::filesystem::path{argument}`.
   On Windows, that reads the bytes in the code page. It makes a different name without an error.
 - **Text for the person comes from a path with `to_utf8(path.u8string())`** (`paths.hpp`), not `path.string()` or
-  `path.generic_string()`. On Windows, those give the code page again. They throw for a character outside it.
+  `path.generic_string()`. On Windows, those give the code page again. They throw for a character that is not in it.
 - **`apps/make_set`** is `adl_make_set`. The program is `run_command` in a library of its own (`adl_make_set_cli`,
   not installed), so that the tests run it on temporary folders. `main.cpp` is only the call. It has no Qt. It is a
   desktop program, because it reads the description file with the strict JSON reader of the licence library
   (`adl/licence/json.hpp`). Only a desktop build has that reader. It writes JSON by hand
   (`json.hpp`): events, one line each, and the inspection document, one line.
-- The three Qt programs take their arguments through Qt, which reads the command line itself, and are not
-  concerned.
+- The three Qt programs get their arguments through Qt, which reads the command line itself, so this does not
+  apply to them.
 
 [Platform abstraction](platform-abstraction.md#the-programs-arguments-argumentshpp) has how each platform does it.
 
 ## Choices the libraries make
 
 - **C++23, extensions off.** The build compiles each first-party target with warnings as
-  errors (`cmake/CompilerWarnings.cmake`). Debug builds run under AddressSanitizer (and
+  errors (`cmake/CompilerWarnings.cmake`). Debug builds run with AddressSanitizer (and
   UBSan where the compiler has it).
 - **Failures are values.** An operation that can fail returns
   `std::expected<T, adl::arinc665::Error>`. The platform layer returns `adl::platform::Result<T>`, and its interface
@@ -488,30 +487,30 @@ A program that runs from a command line and opens no window follows these rules.
   `adl::media_tree::TreeError`.
 
   Nothing in the library throws for an expected failure. Running out of memory is not an expected failure. The model
-  types hold `std::string` and `std::vector`, so the library is not yet free of the heap.
-- **Nothing happens before `main`.** The compiler calculates the CRC tables (`constexpr`). A call to
+  types hold `std::string` and `std::vector`, so the library continues to use the heap.
+- **Nothing occurs before `main`.** The compiler calculates the CRC tables (`constexpr`). A call to
   `IntegrityChecker::make` selects a checker. The earlier design registered checkers in a factory from static
   initialisers. This depends on the order of initialisation of the translation units.
 - **Closed sets are variants.** A `std::variant` holds the 5 check-value algorithms (3 CRCs, MD5 and SHA-1). So a
-  selection at run time does not use allocation.
+  selection at run time allocates no memory.
 - **Values, not hierarchies.** The load model is plain types with defaulted
   comparison. There is no virtual `OutputStream`. Writing a file is a function
   that returns bytes. It is not a stream operator on a base class.
-- **No `iostream` in `adl::arinc665`.** It takes and returns spans of bytes. Files
+- **No `iostream` in `adl::arinc665`.** It accepts and returns spans of bytes. Files
   and sockets belong to the layers above: sockets through `adl::platform` and files
   through `adl::media_tree`. The library reads a media set from `MediaMember`s, and each member holds its files in
   memory. `adl::media_tree` gets them from a directory.
-- **Three layers inside the library.** The bottom layer is bytes: `WordWriter` and `WordReader` (private,
+- **Three layers in the library.** The bottom layer is bytes: `WordWriter` and `WordReader` (private,
   `libs/arinc665/src/wire.hpp`), the CRCs, MD5 and SHA-1. In the layer above, each file format is a plain model type.
   Each type has an `encode_*` function and a `decode_*` function. The types are `HeaderFile`, `BatchFile`, `LoadsList`,
-  `FilesList` and `BatchesList`. The top layer has the operations that need some files: `build_load`/`verify_load` and
+  `FilesList` and `BatchesList`. The top layer has the operations on more than one file: `build_load`/`verify_load` and
   `build_media_set`/`read_media_set`.
 - **A decoder reads by pointer and checks what it reads.** A decoder checks lengths, pointers and
   CRCs before it believes a field. A damaged file is an `Error`, not undefined behaviour.
-  `tests/unit/robustness_test.cpp` runs each decoder over each truncation and bit change of a
+  `tests/unit/robustness_test.cpp` runs each decoder on each truncation and bit change of a
   good file.
-- **"Must" is an error, "should" is a finding.** If the standard requires
-  something (a data file, a CRC that matches), the operation fails. If the standard
+- **"Must" is an error, "should" is a finding.** If the standard makes
+  something necessary (a data file, a correct CRC), the operation fails. If the standard
   recommends something (a part number format, a file name), the work continues and a
   `Finding` names the section. A loader must read loads that are not
   perfect.
@@ -532,7 +531,7 @@ A program that runs from a command line and opens no window follows these rules.
 
 The earlier code is not in this repository. It did not do most of this. Its header file `OutputStream` did not
 compile, and its pointers were placeholders. Writing a load to a directory returned `false`. The code declared MD5 and SHA-1
-and never wrote them. `adl::media_tree` writes a media set to a directory and reads one from it.
+and did not write them. `adl::media_tree` writes a media set to a directory and reads one from it.
 
 ## The standards
 

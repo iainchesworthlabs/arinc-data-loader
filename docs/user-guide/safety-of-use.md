@@ -31,5 +31,5 @@ These are the reasons:
 ## What to do
 
 - Check what you load with a method that you trust, and also with these programs.
-- If you use the programs in work that must have evidence about the tool, your own programme decides how you use the tool. Your programme also decides what assessment the tool needs. [Assurance](../assurance.md) says which evidence is there and which evidence is not there.
+- If you use the programs in work that must have evidence about the tool, your own programme decides how you use the tool. Your programme also decides what assessment is necessary for the tool. [Assurance](../assurance.md) says which evidence is there and which evidence is not there.
 - Report a problem that you find ([Support](../support.md)).

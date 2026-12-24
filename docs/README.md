@@ -1,7 +1,7 @@
 # ARINC Data Loader
 
 ARINC Data Loader implements two standards for software in aircraft equipment. ARINC 665 tells you how to package loadable software into
-a *media set*. ARINC 615A tells you how a data loader moves a load to and from a target over an Ethernet network. The project has programs
+a *media set*. ARINC 615A tells you how a data loader moves a load to and from a target through an Ethernet network. The project has programs
 for Windows, Linux and macOS, and the libraries that they use:
 
 | | What it is |
@@ -110,7 +110,7 @@ These pages are HTML in Markdown files. The website shows them in their last for
 | [ARINC 615A engine](arinc615a-engine.md) | The protocol state machines and the runner |
 | [ARINC 615A coverage](arinc615a-coverage.md) | The loading protocol standard, section by section |
 | [The ARINC 615A target](arinc615a-target.md) | The equipment's side: the target engine, and how to put it in your equipment |
-| [The command adl_target](target-command.md) | A target with no window, whose flash is a folder |
+| [The command adl_target](target-command.md) | A target with no window, that uses a folder as its flash |
 | [The application](app.md) | The loader, for developers: threads, models, what it does and does not check |
 | [The media set generator](media-gen.md) | The generator, for developers |
 | [The mock target](mock-target.md) | The mock target, for developers |

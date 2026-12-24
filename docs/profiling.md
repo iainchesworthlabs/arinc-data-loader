@@ -13,10 +13,10 @@ cmake --build --preset windows-msvc-release
 That adds vcpkg's `profiling` manifest feature. It has the Tracy **client** (`Tracy::TracyClient`, a
 shared library). For the host, it also has Tracy's command-line tools (`tracy-capture`,
 `tracy-csvexport`, …), so that you can record and dump a trace without the GUI profiler. The version
-is vcpkg's pinned port, 0.13.1. The GUI profiler used to read a trace should be the same release.
+is vcpkg's pinned port, 0.13.1. The GUI profiler used to read a trace must be the same release.
 
 **Do not ship it.** The client opens a TCP listener and answers UDP discovery broadcasts, which a
-loader on an aircraft network must not do. Release presets leave `ADL_ENABLE_TRACY` off.
+loader on an aircraft network must not do. Release presets do not set `ADL_ENABLE_TRACY`.
 
 ## The instrumentation names
 
@@ -26,9 +26,9 @@ have the same names in `namespace adl::profiling`. No instrumented file mentions
 
 | Name | Meaning |
 | --- | --- |
-| `Zone` | a scoped zone, named on construction and located by `std::source_location::current()` |
+| `Zone` | a scoped zone, named on construction and identified by `std::source_location::current()` |
 | `frame_mark()` | a frame boundary |
-| `plot(name, value)` | a value plotted over time |
+| `plot(name, value)` | a value on a graph against time |
 | `thread_name(name)` | the thread's name in the profiler |
 | `app_info(text)` | the program, for the trace's header |
 
@@ -55,7 +55,7 @@ Zones are named `<area>: <action>`, so a trace can be read by area and by operat
 | Application core | read and validate media set, index the media set, open a media set file, progress to the load/download model, the operator's actions (select media set, check media set, find targets, read information, upload, download) |
 | Window | `app: load QML` (compile and instantiate), frame marks, `ui.frame_ms`, `ui.fps`, `ui.render_ms` |
 
-The window's frame loop is `apps/app/frame_profiler.cpp`: Qt emits `frameSwapped` on the GUI thread
+The window's frame loop is `apps/app/frame_profiler.cpp`: Qt sends `frameSwapped` on the GUI thread
 (the frame mark and the interval) and `beforeRendering`/`afterRendering` on the render thread (the
 render time, connected directly so it is measured where it occurs). Threads are named `gui`,
 `engine` and Qt's render thread.
@@ -66,13 +66,13 @@ zones of the libraries they use.
 Not instrumented, and why:
 
 
-- **GPU zones.** Tracy's GPU zones need the graphics API's own instrumentation. Qt's RHI does not
-  expose it. The render thread's CPU time is plotted, the GPU's is not.
+- **GPU zones.** The graphics API's own instrumentation is necessary for Tracy's GPU zones. Qt's RHI does not
+  give access to it. The render thread's CPU time is plotted, the GPU's is not.
 - **3D.** This window draws no 3D scene. Qt Quick's 2D scene graph is what the frame plots cover.
 - **QML bindings and JavaScript.** There is no QML-level instrumentation. The C++ the QML calls is
   zoned, and the frame marks show when the scene graph is not keeping up.
 - **Platform sockets and files.** The zones sit at the layers above them (media tree, media source,
-  TFTP), where the meaning is. A per-recv zone would swamp the trace.
+  TFTP), where the meaning is. A zone for each recv makes too much data in the trace.
 
 ## Taking a trace
 
@@ -104,18 +104,18 @@ build\windows-msvc-release\bin\adl_app_qml_test.exe
 build\windows-msvc-release\vcpkg_installed\x64-windows\tools\tracy\tracy-csvexport.exe trace.tracy > trace.csv
 ```
 
-A capture holds zone start/end pairs with their times. `tracy-csvexport` emits one row for each
+A capture holds zone start/end pairs with their times. `tracy-csvexport` writes one row for each
 zone with its name, thread, and timing. Because the client is built for on-demand profiling,
 start the capture before the workload.
 
 ## Reading the trace
 
-- The **frame marks** separate frames. `ui.frame_ms` above ~16.7 ms means the GUI is not holding
+- The **frame marks** separate frames. `ui.frame_ms` above ~16.7 ms means that the GUI does not keep
   60 Hz, and `ui.render_ms` splits the render thread's part from the GUI thread's.
 - The **app: load QML** zone is the window's start-up cost. Its children (Qt's own work) are not
   instrumented, so read it as one figure.
 - An operation is the `615a: run operation` zone. In it, the engine's status files, its file
-  transfers and the media set reads appear as their own zones. The engine thread is `engine`.
+  transfers and the media set reads have their own zones. The engine thread is `engine`.
 - For an upload the volume is in `app: index the media set` (one time, when the set is read) and in
   the transfers (`615a: file sent`). The check value update is the CPU cost of verification.
 - A **progress** stall shows as a long `app: progress to the load/download model` or a gap between
@@ -129,16 +129,16 @@ of some KiB. It then runs an Upload and a media Download against the simulated t
 below are from one such capture on a Windows workspace. The absolute numbers are not important,
 because the fixture is very small. The *shape* is the start for a profile of real work.
 
-The headless suite is `adl_app_tests`, which had 43 tests more than 4.9 s at the time of the capture. It now has
-more tests, and nobody measured the figures again. It produced 2,292 zones. The figures below are from that capture,
+The headless suite is `adl_app_tests`, which had 43 tests more than 4.9 s at the time of the capture. At this time it has
+more tests, and nobody measured the figures again. It gave 2,292 zones. The figures below are from that capture,
 with the capture of the window test for the frame loop.
 
 | Zone | Calls | Mean | Max | Reading |
 | --- | ---: | ---: | ---: | --- |
-| `media_tree: write set` | 17 | 15.7 ms | 17.4 ms | A media set written to disk. The cost is in the OS: one directory for each member and some files, each made and closed. The Windows file system and the virus scanner take most of the time. The code itself is some `ofstream` writes. This is `adl_media_gen`'s and the tests' path, not the loader's. |
+| `media_tree: write set` | 17 | 15.7 ms | 17.4 ms | A media set written to disk. The cost is in the OS: one directory for each member and some files, each made and closed. The Windows file system and the virus scanner use most of the time. The code itself is some `ofstream` writes. This is `adl_media_gen`'s and the tests' path, not the loader's. |
 | `media_tree: read set` | 36 | 1.8 ms | 7.6 ms | The loader's path, one time for each selected media set: enumerate the members and read the three index files. Dominated by opening files, not parsing. |
 | `app: read and validate media set` | 36 | 1.9 ms | 7.7 ms | The read plus ARINC 665 verification, on the **engine** thread. The difference from the row above is the verification. |
-| `615a: run operation` | 24 | 0.21 ms | 0.65 ms | One whole 615A operation against the simulated target (no network latency). |
+| `615a: run operation` | 24 | 0.21 ms | 0.65 ms | One full 615A operation against the simulated target (no network latency). |
 | `arinc665: check value update` | 1,297 | 2.0 µs | 23.5 µs | The CRC/MD5/SHA-1 engine: verification is cheap for each block. A large set scales with bytes, not with file count. |
 | `arinc665: build load` / `build media set` | 35 / 19 | 37 µs / 68 µs | 65 µs / 81 µs | The formats themselves are negligible adjacent to the file system. |
 | `615a: file sent` / `file received` | 180 / 41 | 6 µs / 8 µs | 157 µs / 205 µs | Per-file handling in the engine. |
@@ -154,10 +154,9 @@ with the capture of the window test for the frame loop.
   operation has not been profiled, so if the window keeps drawing at 60 Hz during one is not shown here.
   It is what the design (engine on its own thread, signals back) is meant to give.
 - **The file system is.** Writing a set costs ~16 ms for a tiny one. Reading one costs ~2 ms.
-  Nothing in the parsing or the checksums is worth attention at this scale. For a real media set
-  the read and the verification scale with bytes and files, and that is where the next trace
-  should look (a many-hundred-MB set, a real target).
-- **Two GUI-slot outliers exist and are not code hotspots.** `chooseMediaSet` includes the
+  Nothing in the parsing or the checksums is important at this scale. For a real media set
+  the read and the verification scale with bytes and files, and that is the subject for the next trace (a many-hundred-MB set, a real target).
+- **There are two unusual GUI-slot times, and they are not code hotspots.** `chooseMediaSet` includes the
   settings write-through (`QSettings::sync`, deliberate: a preference must survive a crash) at ~4
   ms. `uploadSelected`/`downloadSelected`/`readInformation` show minima near 0 and maxima of 9 to
   22 ms. This is wall-clock sampling of the GUI thread while the engine thread starts and runs
@@ -166,10 +165,10 @@ with the capture of the window test for the frame loop.
 
 ### What to profile next
 
-- An upload of a real (hundreds of MB) media set to a target over a real network. The engine's
+- An upload of a real (hundreds of MB) media set to a target through a real network. The engine's
   transfer path and the platform's sockets will use most of the time, and not the formats. The
   zones are there.
-- The generator writing a large set: the write path's per-file cost is the number to watch, and
+- The generator writing a large set: the write path's per-file cost is the number to monitor, and
   it is OS-bound.
 - GPU zones, if the renderer ever becomes the limit: they must have the RHI's own
   instrumentation, which this build does not add.

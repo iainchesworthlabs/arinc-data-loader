@@ -1,6 +1,6 @@
 # Performance
 
-*For developers. What CI runs is [CI](ci.md). The tests of correctness are in [Testing](testing.md).*
+*For developers. What CI runs is [CI](ci.md). The tests for correct operation are in [Testing](testing.md).*
 
 Some parts run on each byte of a load or each packet of a transfer. Catch2's `BENCHMARK` measures their speed, so that
 you see immediately when a change makes one of them slower:
@@ -23,10 +23,9 @@ python3 tools/ci/perf_compare.py --results build/linux-perf/perf
 ## The budget
 
 `perf-budget.json` holds three values for each benchmark. The first is the mean time in nanoseconds on one runner
-class. The second is the percentage that a result can be over it (`threshold_percent`). The third is some nanoseconds
-of slack (`slack_ns`), for a benchmark that is too short for the clock.
+class. The second is the percentage that a result can be more than it (`threshold_percent`). The third is a tolerance of some nanoseconds (`slack_ns`), for a benchmark that is too short for the clock.
 
-`tools/ci/perf_compare.py` prints the table and adds it to the job summary. It fails when a result is over its limit,
+`tools/ci/perf_compare.py` prints the table and adds it to the job summary. It fails when a result is more than its limit,
 when a benchmark has no entry, or when an entry has no benchmark. While `enforce` is `false`, which is how the file
 starts, it reports and does not fail.
 
@@ -35,7 +34,7 @@ and not from a developer's computer. The job's `benchmark-results` artifact hold
 runner:
 
 1. Run the `Benchmarks (Linux, GCC)` job some times on `develop` (`gh workflow run ci.yml --ref develop -f legs=perf`).
-2. Take the reports from the artifact into a directory and run
+2. Get the reports from the artifact into a directory and run
    `python3 tools/ci/perf_compare.py --results <directory> --update`.
 3. Read the diff of `perf-budget.json`, set `enforce` to `true`, and commit it.
 

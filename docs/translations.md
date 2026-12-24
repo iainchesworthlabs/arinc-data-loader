@@ -33,7 +33,7 @@ holds it to that), which is a smaller claim than that each translation is right.
 Each family has one file for each language (`de es fr he ja yi zh_CN`) and an English file, `_en.ts`,
 which holds only the plural forms (see below). `cmake/AdlUi.cmake` (`adl_add_app_translations`,
 `adl_generate_ui_translations`) runs lupdate with `-no-obsolete`, compiles the files with lrelease and
-embeds the `.qm` under `:/i18n`. The shared interface's are embedded in each program by
+embeds the `.qm` in `:/i18n`. The shared interface's are embedded in each program by
 `adl_add_ui_support`. `adl::ui::LanguageManager` (`libs/ui/language_manager.cpp`, shared by the three
 programs) installs Qt's own catalogue, the shared one and the program's for the language, sets the
 application's layout direction and typeface, and calls `QQmlEngine::retranslate()`.
@@ -49,7 +49,7 @@ Chinese and Japanese have one. English has no catalogue for ordinary strings but
 for these, because the source holds only the "(s)" form: `_en.ts` is lupdate's output through
 `lconvert -pluralonly`, installed like the others.
 
-A sentence can carry only one `%n`. "Checked media set %1: 2 loads, 3 files" is thus a sentence with
+A sentence can have only one `%n`. "Checked media set %1: 2 loads, 3 files" is thus a sentence with
 two arguments, each of which is a plural phrase of its own.
 
 ### Text the engine says
@@ -80,30 +80,29 @@ These are **not** translated, and stay English in each language:
 1. Write it with `qsTr()` (QML) or, in C++, with `tr()` of a class with `Q_OBJECT` or
    `Q_DECLARE_TR_FUNCTIONS`. Text that outlives the moment is a `Message`. A count is a `%n`
    message with "(s)" for the plural, with the count given. Do not build a plural with
-   `n == 1 ? a : b`. Then there are two plain messages, and neither follows the plural forms of
+   `n == 1 ? a : b`. Then there are two plain messages, and the two do not follow the plural forms of
    the language. The headline of the Upload view is one such message,
    `qsTr("Upload %n load(s) to %1", "", n)`.
 2. `cmake --build <dir> --target update_translations` extracts each catalogue. A new or reworded
    string arrives `unfinished`.
 3. Give it its translation in the seven languages (and its two forms in `_en.ts` if it is plural),
-   and take `unfinished` off. `tests/unit/translations_test.cpp` fails until each message is
+   and remove `unfinished`. `tests/unit/translations_test.cpp` fails until each message is
    completed and well-formed. The `translations.current.*` tests fail when a catalogue no longer
-   agrees with the sources (lupdate is run over a copy and compared, ignoring `<location>` lines).
+   agrees with the sources (lupdate is run on a copy and compared, ignoring `<location>` lines).
 4. Commit the `.ts` files.
 
 To add a language:
 
 - Add a `.ts` file in each of the four directories with lupdate. Make sure that its `language="..."` attribute is the
-  bare code, because lupdate takes it from the file name (`adl_ui_fr.ts` gave `ui_fr`).
+  bare code, because lupdate gets it from the file name (`adl_ui_fr.ts` gave `ui_fr`).
 - Add the code to `ADL_TRANSLATED_LANGUAGES` (`cmake/AdlUi.cmake`).
-- Add its line, with the typeface that it needs, to the table in `libs/ui/language_manager.cpp`.
+- Add its line, with its typeface, to the table in `libs/ui/language_manager.cpp`.
 - Add it to the list in `tests/unit/translations_test.cpp` and to the code lists in `apps/app/tests/qml_test.cpp`.
 
 `qml_test.cpp` names the codes in two places. The first checks the layout direction that Qt gives each code. It has a list
-of the left-to-right codes, and a separate check for Hebrew and Yiddish. The second is the loop over the seven
+of the left-to-right codes, and a separate check for Hebrew and Yiddish. The second is the loop for the seven
 languages. It installs each catalogue in the open window and checks the text, the layout direction and the typeface.
-The generator's and the mock target's window tests loop over Hebrew and Yiddish only, so a new left-to-right language
-needs no change there.
+The generator's and the mock target's window tests loop on Hebrew and Yiddish only, so no change is necessary there for a new left-to-right language.
 
 ## Right to left
 
@@ -130,7 +129,7 @@ which a mirrored bar turns round.
 The others are the note of `AppCheckBox`, and the chevron and padding of `AppComboBox`. They are
 also the steppers and padding of `AppSpinBox`, and the unit and padding of `AppTextField`.
 `SegmentedControl` interchanges Left and Right with `mirrored`, so the arrow that goes to the
-neighbour on the right still does. When you add a control, place things with anchors or layouts,
+neighbour on the right continues to do so. When you add a control, place things with anchors or layouts,
 or test `control.mirrored` (or `LayoutMirroring.enabled` on a plain item) for the one `x` you
 cannot prevent.
 
@@ -170,7 +169,7 @@ Archivo has no Hebrew letters and no Chinese or Japanese characters.
   shows empty boxes for those two languages. Install a font such as Noto Sans CJK. On a real Windows
   desktop, the fallback fonts of the system draw the two. A line can mix glyph weights where the
   fallback changes font. The pictures below are in the light scheme, and there is no dark picture of
-  either. **The offscreen window tests cannot draw them**: Qt's offscreen platform has no fallback
+  the two. **The offscreen window tests cannot draw them**: Qt's offscreen platform has no fallback
   fonts on Windows, so a picture made there shows boxes for Chinese and Japanese. The tests check
   the text, not the glyphs. The pictures below come from the real Windows platform.
 
@@ -186,11 +185,11 @@ upload, download, abort, check value) are what a speaker will recognise or not, 
 
 The words of the Pro tools (the list, the three buttons, the run dialog and the sentences that say how a tool's call
 ended, `ProTools*.qml` and `apps/app/core/src/companion_model.cpp`) are machine drafts like the others, and none was
-reviewed. Read the sentences that name an exit code or the licence first: they are the ones a person acts on. A tool's
+reviewed. Read the sentences that name an exit code or the licence first: they are the ones that tell a person what to do. A tool's
 own sentence stays English, quoted, and is not in a catalogue.
 
 Read these next: the small status chips (SET, FOUND, SELECTED, ...), the fault-injection labels of
 the mock target and the sentences with more than one count. The chips are single words, and their
-grammatical gender depends on what they label. A review is a pull request that edits the `.ts`
+grammatical gender agrees with what they label. A review is a pull request that edits the `.ts`
 file of its language. If a term changes, edit each message that uses it. The tests above keep the
 placeholders, the plural forms and the identifiers correct.

@@ -4,8 +4,8 @@ This guide tells you how a change to ARINC Data Loader is made. It gives the rul
 
 ## Outside contributions are not accepted for now
 
-The project does not accept pull requests from external sources for now. It has no contributor agreement. Until it has
-one, it takes no code from external sources. This keeps the copyright of the code simple. This page will tell you when
+The project does not accept pull requests from external sources at this time. It has no contributor agreement. Until it has
+one, it does not accept code from external sources. This keeps the copyright of the code simple. This page will tell you when
 that changes.
 
 Reports are welcome. Open an issue for:
@@ -21,12 +21,12 @@ follow them. A contribution will follow them when the project accepts contributi
 
 ## Before you start
 
-If a change is more than a typo fix, open an issue first. Tell us what you want to do. Then we can agree on the approach before you
-spend time on it. Report a security problem privately, not in an issue ([security policy](SECURITY.md)). The
-[code of conduct](CODE_OF_CONDUCT.md) applies to each person who takes part.
+If a change is more than a typo fix, open an issue first. Tell us what you want to do. Then we can agree on the procedure before you
+start the work. Report a security problem privately, not in an issue ([security policy](SECURITY.md)). The
+[code of conduct](CODE_OF_CONDUCT.md) applies to each person who does work on the project.
 
 Read [docs/roadmap.md](docs/roadmap.md) and [docs/architecture.md](docs/architecture.md). They tell you what the project plans, and
-what it does not build yet on purpose.
+what it does not build at this time on purpose.
 
 Automated contributors also follow [AGENTS.md](AGENTS.md).
 
@@ -78,7 +78,7 @@ header in `libs/platform/interfaces/`. The `platform.cmake` of the platform name
 
 - The project's C++ has no preprocessor conditional (`#if`, `#ifdef`, `#ifndef`, `#elif`, `#else`, `#endif`), no `#define` and no
   `#undef`. This includes the platform folders.
-- Outside `libs/platform/` and `tests/platform/`, the code has no operating system header (`<windows.h>`, `<unistd.h>`,
+- Code that is not in `libs/platform/` or `tests/platform/` has no operating system header (`<windows.h>`, `<unistd.h>`,
   `<sys/...>`). It also has no call that requests the name of the system (`QSysInfo`, `Q_OS_*`, `Qt.platform`).
 - CMake files have no `WIN32`, `APPLE` or `UNIX` test, and no `CMAKE_SYSTEM_NAME`. The exceptions are `cmake/Platform.cmake`, the platform
   fragments and the toolchain files in `cmake/toolchains/`.
@@ -149,7 +149,7 @@ and how to add a platform.
 2. Make sure that the checks pass. [docs/ci.md](docs/ci.md) tells you what runs.
    [docs/repository-settings.md](docs/repository-settings.md) tells you how the protected branches are set up.
 3. Write what changed and why. Write what you ran to check it, and on which system.
-4. Answer the review comments. The rulesets need no approving review, because the project has one maintainer.
+4. Answer the review comments. An approving review is not necessary in the rulesets, because the project has one maintainer.
 5. When the checks pass, add the pull request to the merge queue. The queue squash-merges it.
 
 ## Releases
@@ -160,7 +160,6 @@ them.
 
 ## Licence of contributions
 
-The project is under GPL-3.0-or-later ([LICENSE](LICENSE) and [docs/licensing.md](docs/licensing.md)). The project does not accept outside
-contributions for now. When that changes, this section will give the terms for a contribution.
+The project is under GPL-3.0-or-later ([LICENSE](LICENSE) and [docs/licensing.md](docs/licensing.md)). The project does not accept contributions from external sources at this time. When that changes, this section will give the terms for a contribution.
 
 If a part of this page is not clear or is not up to date, tell us in an issue.

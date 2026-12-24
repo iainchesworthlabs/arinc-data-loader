@@ -12,7 +12,7 @@ At the top, the header has the **ADL** mark and the name, a **readiness chip**, 
 **NOT READY** or **READY**. It says **RUNNING** while a job runs. After the job, it says **COMPLETE** or **FAILED** until
 the next job starts. The status bar at the bottom says the same.
 
-Under the header, a [licence notice](licence.md#the-notice-under-the-header) can show. It shows when a licence ends soon
+Below the header, a [licence notice](licence.md#the-notice-under-the-header) can show. It shows when a licence ends soon
 or is in its grace period. It also shows when a licence has ended, or when the date of the computer looks incorrect. The
 notice is not a dialog. At the right of the status bar, the **edition chip** says which edition this is (**Community**,
 **Pro** or **Enterprise**). When you press the chip, it opens the [Licence window](licence.md).
@@ -29,16 +29,16 @@ does not scroll.
 - **Find** looks for targets on the network (FIND). See
   [Find a target](find-a-target.md). **FOUND** lists the targets that answered. Click
   a target to fill in its address and `THW_ID_POS`. The row of the target then says **SELECTED**.
-- **Address** takes the IPv4 address of the target. This is 4 numbers from 0 to 255 with dots between them
-  (`10.0.0.2`). **THW_ID_POS** takes the identifier of the target (`HNPFMS_L`). Type these values for a target
-  that does not answer FIND, or for a target that you reach over AFDX. AFDX has no broadcast.
+- **Address** is for the IPv4 address of the target. This is 4 numbers from 0 to 255 with dots between them
+  (`10.0.0.2`). **THW_ID_POS** is for the identifier of the target (`HNPFMS_L`). Type these values for a target
+  that does not answer FIND, or for a target that you use through AFDX. AFDX has no broadcast.
 - **Properties...** shows what the loader knows about the target ([Preferences and the other
   dialogs](preferences.md#target-properties)).
 
 **02 Media set** is what the loader uploads. See [Select and check a media set](choose-a-media-set.md).
 
 - A chip says **NOT CHOSEN**, **CHECKING**, **CHECKED**, **INVALID** or **UNCHECKED**.
-- **Choose folder...** picks the folder. **Re-check** reads and checks
+- **Choose folder...** selects the folder. **Re-check** reads and checks
   the set again. **Properties...** shows everything in the set.
 - **LOADS** lists the loads in the set, each with a check box. **All** and **None** tick and
   untick each load. An upload sends the ticked loads. While an upload runs, each ticked load
@@ -74,7 +74,7 @@ shows a progress bar with a percentage while a job runs. An example of the text 
 at least one ticked load and a target." On the right, it has these buttons:
 
 - **Read information** (Upload view only) asks the target what it holds.
-- The primary button, **Upload** or **Download**, stays dimmed until the loader has everything that the job needs.
+- The primary button, **Upload** or **Download**, stays dimmed until the loader has all the data for the job.
 - **Abort** is available only while an operation runs (not during a FIND or a media set check).
 
 ## The footer
@@ -89,7 +89,7 @@ If a job runs, the loader asks first when you close the window.
 ![The question asked when the window is closed during an operation](../images/app-close-dialog.png)
 
 **Keep working** closes the question. **Abort and close** asks the target to abort. The loader closes when the
-target confirms. This can take a maximum of 13 seconds.
+target confirms. This can continue for a maximum of 13 seconds.
 
 ## What a first start looks like
 

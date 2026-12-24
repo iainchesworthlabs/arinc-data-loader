@@ -4,7 +4,7 @@
 
 **Preferences** (the button at the top right of the loader) opens a page of selections in two
 columns. The loader keeps the selections between runs. **Save** writes your changes and closes the
-page. **Cancel** and the Esc key close the page and leave all selections as they were. The language
+page. **Cancel** and the Esc key close the page and do not change the selections. The language
 is the one exception: it changes immediately (see [Languages and colour](languages-and-colour.md)).
 
 ![Preferences](../images/app-preferences.png)
@@ -12,12 +12,12 @@ is the one exception: it changes immediately (see [Languages and colour](languag
 | Setting | Default | What it does |
 | --- | --- | --- |
 | **Language** | The system's language, if there is a translation for it. If there is not, English | The language of the window. See [Languages and colour](languages-and-colour.md) |
-| **Default address** | empty | The IPv4 address that the loader puts in the **Address** field of the workbench when the loader starts, until you start an operation. After an operation, the loader puts the last target back instead (see below). The loader also uses this address again when you clear the field |
+| **Default address** | empty | The IPv4 address that the loader puts in the **Address** field of the workbench when the loader starts, until you start an operation. After an operation, the loader puts the last target back (see below). The loader also uses this address again when you clear the field |
 | **Default THW_ID_POS** | empty | The same default for the target identifier (for example `HNPFMS_L`) |
-| **Find the target automatically** | off | If you press **Read information**, **Upload** or **Download** with no target selected, the loader runs FIND first. If only one target answers, the loader uses it and the operation continues. If the `THW_ID_POS` of that target is unusable, the loader stops the operation and shows a message. If no target answers, or some answer, nothing starts. The loader lists the answers under **FOUND** and waits for you to select ([details](find-a-target.md#find-a-target-find)) |
+| **Find the target automatically** | off | If you press **Read information**, **Upload** or **Download** with no target selected, the loader runs FIND first. If only one target answers, the loader uses it and the operation continues. If the `THW_ID_POS` of that target is unusable, the loader stops the operation and shows a message. If no target answers, or some answer, nothing starts. The loader lists the answers in **FOUND** and waits for you to select ([details](find-a-target.md#find-a-target-find)) |
 | **Check the media set as soon as it is chosen** | on | A media set must pass the check before an upload. If this is off, press **Re-check** in the media set block |
 | **Last media set** | (shown, read-only) | The folder that you selected last time. The loader opens it again, without a message, when the loader starts |
-| **Control port** | 59 | The UDP port on which the loader answers the target during an operation (1 to 65535). The standard says 59. **If the target runs on the same computer as the loader, change the port**, for example to 5900. The target uses 59. The loader sends any value other than 59 to the target as an option in the request. A target that follows the standard then moves its file traffic to that port |
+| **Control port** | 59 | The UDP port on which the loader answers the target during an operation (1 to 65535). The standard says 59. **If the target runs on the same computer as the loader, change the port**, for example to 5900. The target uses 59. The loader sends each value other than 59 to the target as an option in the request. A target that follows the standard then moves its file traffic to that port |
 | **Download folder** | `Documents/ArincDownloads` | The folder in which each download makes its own `DNLD_DATA_<THW_ID_POS>_<number>` folder. Press **Choose folder...** to select it. The loader makes the folder if it is not there |
 | **Activity lines kept** | 2000 | The number of lines that the [activity log](log-and-receipt.md#the-activity-log) keeps (100 to 1 000 000). The loader removes the oldest lines first |
 
@@ -79,7 +79,7 @@ The generator and the mock target have the same About box.
 
 - **An operation is running.** If you close the window while a job runs, the loader asks first. The
   selections are **Keep working** and **Abort and close**. **Abort and close** asks the target to abort
-  and waits for the target to confirm. This can take a maximum of 13 seconds. The window stays open
+  and waits for the target to confirm. This can continue for a maximum of 13 seconds. The window stays open
   until then.
 - **The operation failed.** Each failed operation opens one dialog. The dialog shows what occurred and
   the detail. If the loader knows what you can do about the failure, the dialog also shows it. See

@@ -6,7 +6,7 @@ and signs the release.*
 Each GitHub release has the packages and these items:
 
 - `SHA512SUMS` has the SHA-512 of each file in the release but not the signatures and itself.
-- A detached PGP signature `<file>.asc` is there for **every** file, `SHA512SUMS` included. The organisation's
+- A detached PGP signature `<file>.asc` is there for **each** file, `SHA512SUMS` included. The organisation's
   release key makes the signature.
 - A GitHub **build-provenance attestation** is there for each file but not the signatures. It says that the
   release workflow of this repository built the file from this commit on GitHub's runners.
@@ -35,7 +35,7 @@ Each check answers a different question. Use the checks that you can:
 The public key is [`docs/signing-key.asc`](signing-key.asc) in this repository. The same file is in each
 release as `arinc-data-loader-release-key.pgp`. The project signed release 0.1.0 with an earlier key, `C6B4 AD93 067E B501 F450  5BCF 3FF3 6825 5329 8A53`. That release lists
 `SHA256SUMS`. For that release, use `SHA256SUMS` and `sha256sum` in the steps below. A different workflow made its
-attestation, so leave out `--signer-workflow` in step 3. The key is **not** on a keyserver.
+attestation, so do not use `--signer-workflow` in step 3. The key is **not** on a keyserver.
 
 Do not trust a key because it came with the download. Compare the fingerprint above with
 the fingerprint in [SECURITY.md](../SECURITY.md), which is a separate file. Also compare it with the
@@ -43,7 +43,7 @@ repository on GitHub, as you see it.
 
 ## 1. Check the signatures
 
-You need [GnuPG](https://gnupg.org/) (`gpg`). Download the files of the release into one directory. Then run these commands:
+You must have [GnuPG](https://gnupg.org/) (`gpg`). Download the files of the release into one directory. Then run these commands:
 
 ```sh
 gpg --import arinc-data-loader-release-key.pgp     # or docs/signing-key.asc from the repository
@@ -54,8 +54,7 @@ gpg --verify arinc-data-loader-1.0.0-rc.1-linux-x86_64.tar.gz.asc arinc-data-loa
 ```
 
 A good signature says `Good signature from "Iain Chesworth Labs Releases <...>"`. gpg also prints
-`WARNING: This key is not certified with a trusted signature!` unless you have signed the key
-yourself. This warning is normal. The fingerprint comparison above is the check.
+`WARNING: This key is not certified with a trusted signature!` unless you signed the key. This warning is usual. The fingerprint comparison above is the check.
 
 ## 2. Check the checksums
 
@@ -69,8 +68,8 @@ shasum -a 512 --check SHA512SUMS                  # macOS
 Get-FileHash -Algorithm SHA512 .\arinc-data-loader-1.0.0-rc.1-windows-x86_64-testsigned.zip
 ```
 
-A signature on `SHA512SUMS` covers each file that it lists. A good signature on `SHA512SUMS` and a matching
-sum are as good as a signature on the file.
+A signature on `SHA512SUMS` covers each file that it lists. A good signature on `SHA512SUMS` and a sum
+that agrees are equivalent to a signature on the file.
 
 ## 3. Check the attestation
 
@@ -105,20 +104,20 @@ tools/release/verify_release.sh ./downloaded-release docs/signing-key.asc
 - **The packages are not code-signed by a certificate that operating systems trust.** The
   Windows programs have an Authenticode signature from the organisation's test certificate. The name of the package includes
   `-testsigned`. The name of a build without signing includes `-unsigned`. On macOS, there is no Developer ID signature and no notarisation. The PGP signature above is the
-  project's own. Expect the system to show a warning the first time:
+  project's own. The system will show a warning the first time:
   - *Windows* (SmartScreen): the message is "Windows protected your PC". Verify the zip first. Then select
     **More info** and then **Run anyway**. Windows trusts the test signature only on a machine that has the
     test CA installed
     ([how](https://github.com/iainchesworthlabs/icl-common-infra/blob/develop/docs/test-signing.md)).
   - *macOS* (Gatekeeper): the bundles have an ad hoc signature, not a signature of an identified developer.
     An Apple-silicon Mac must have an ad hoc signature to run them at all. First verify the disk image.
-    Then open the application with a right click and **Open**, or allow it under *System Settings, Privacy
+    Then open the application with a right click and **Open**, or approve it in *System Settings, Privacy
     & Security*. A file that you download with a browser has a quarantine flag. The command
     `xattr -dr com.apple.quarantine adl_app.app` removes the flag from a copy that you verified.
   - *Linux*: the system shows no prompt. The tar.gz unpacks into a directory of its own.
 - **Qt is in the packages as separate shared libraries**, under the LGPL. The
   [notices](../notices/README.md) in `NOTICES.txt` say this. `NOTICES.txt` is in each package, and in each
-  program under About, Licences. You can replace the libraries with a different build of the same Qt
+  program in About, Licences. You can replace the libraries with a different build of the same Qt
   version.
 - **Reproducibility.** GitHub's hosted runners make the builds from a pinned toolchain
   ([CI](ci.md), "What CI pins"). The builds are not bit-for-bit reproducible. The attestation tells you
@@ -126,8 +125,7 @@ tools/release/verify_release.sh ./downloaded-release docs/signing-key.asc
 
 ## If a check fails
 
-Do not run the file. A mismatch can be a damaged download, so download the file again and compare. A bad signature on a
-file whose sum agrees `SHA512SUMS` means that `SHA512SUMS` or the signature is not what the project published. In either
-case, report it privately, as [SECURITY.md](../SECURITY.md) describes. If the project revokes or replaces the release
+Do not run the file. A mismatch can be a damaged download, so download the file again and compare. If a file has a bad signature but its sum agrees with `SHA512SUMS`, then `SHA512SUMS` or the signature is not what the project published. In the
+two cases, report it privately, as [SECURITY.md](../SECURITY.md) describes. If the project revokes or replaces the release
 key itself, it will announce this. The announcement will be in `SECURITY.md` and in the release notes of the first
 release that the project signs with the new key.

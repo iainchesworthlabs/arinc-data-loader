@@ -1,20 +1,20 @@
 # How to use the libraries
 
-*For a programmer who wants to use the ARINC 665 or ARINC 615A code in a program of their own. Persons
-who only run the programs need the [user's guide](user-guide/index.md).*
+*For a programmer who wants to use the ARINC 665 or ARINC 615A code in a program of their own. For persons
+who only run the programs, see the [user's guide](user-guide/index.md).*
 
 Each release has a **development package** adjacent to the programs. The package contains the headers, the static
-libraries and a CMake package called `adl`. It contains the libraries that do not need Qt. A program that uses them
-does not use operating-system header:
+libraries and a CMake package called `adl`. It contains the libraries that do not use Qt. A program that uses them
+includes no header of the operating system:
 
 | Target | What it is |
 | --- | --- |
 | `adl::arinc665` | ARINC 665 media sets, loads, batch files and check values |
 | `adl::arinc615a` | The ARINC 615A codec and the data loader's state machines (no sockets, no threads) |
 | `adl::arinc615a_target` | The target's side of ARINC 615A: the equipment that is loaded ([the target](arinc615a-target.md)) |
-| `adl::arinc615a_runner` | The runner. It drives those state machines, and the target's, over the sockets of `adl::platform`. It also has a file source and a file sink for a directory |
+| `adl::arinc615a_runner` | The runner. It drives those state machines, and the target's, through the sockets of `adl::platform`. It also has a file source and a file sink for a directory |
 | `adl::media_tree` | A media set as a directory tree on disk |
-| `adl::loader_core` | What the loader does besides showing a window. It reads a media set on disk and checks it into a report. It also has the index of its files, the folder that a download goes into and a target's address. It makes one operation and runs it against a target. It has the record of an operation, with the recorder that fills it and the writer of the [file that holds it](file-reference.md#the-operation-record) |
+| `adl::loader_core` | What the loader does other than its window. It reads a media set on disk and checks it into a report. It also has the index of its files, the folder that a download goes into and a target's address. It makes one operation and runs it against a target. It has the record of an operation, with the recorder that fills it and the writer of the [file that holds it](file-reference.md#the-operation-record) |
 | `adl::platform` | The platform interfaces (files, memory, threads, clock, UDP sockets, queues) and this host's implementation of them |
 
 The package of release 1.0.0-alpha.1 does not have `adl::arinc615a_target`. The package of release 1.0.0-alpha.2 and newer has it.
@@ -44,10 +44,10 @@ target_compile_features(my_tool PRIVATE cxx_std_23)
 target_link_libraries(my_tool PRIVATE adl::media_tree)    # brings adl::arinc665 with it
 ```
 
-- The libraries are **static**, so the program does not use files from the package when it runs. The package does not use Qt.
+- The libraries are **static**, so the program uses no files from the package when it runs. The package does not use Qt.
 - The code is C++23. It uses `std::expected` and `std::span`, so the compiler and its standard library must have
   them. [Building](building.md#requirements) lists the compilers that CI uses.
-- **The interfaces are not yet stable.** The version file of the package accepts the same minor version only.
+- **The interfaces are not stable at this time.** The version file of the package accepts the same minor version only.
   For example, `find_package(adl 1.0 ...)` finds 1.0.x and not 1.1.
 - CI installs the development package into an empty folder and builds a program against it
   (`tests/packaging/consumer`, the test `system.install_consumer`). If a header or a library is missing from the
@@ -102,7 +102,7 @@ The program shows two things:
   recommends (a part number format, a file name). Each departure is a `Finding` that names the clause.
 - **Reading is in two steps.** `adl::media_tree` reads the members from disk and does no ARINC 665 parsing.
   `adl::arinc665::read_media_set` parses and checks them and does no file input. A program that gets the members
-  in another way can use the second step alone. The split makes this possible.
+  differently can use the second step alone. The split makes this possible.
 
 To make a media set, use `adl::arinc665::build_media_set`. It accepts a description of the loads and returns the
 members. Then use `adl::media_tree::write_media_set_tree`, which writes the members to a folder.
@@ -117,7 +117,7 @@ bytes. The program gives the engine the time and the bytes that arrived. The eng
 To run a full operation over UDP, a program uses `adl::arinc615a_runner`. The runner opens the sockets and drives
 the engine through `adl::platform`. `adl::platform::make_host()` gives this machine's implementation. A program
 for a different system, or a test, can drive the engine itself with no network. [ARINC 615A
-engine](arinc615a-engine.md) describes the interfaces, the memory that the engine needs and the selections that
+engine](arinc615a-engine.md) describes the interfaces, the memory that the engine uses and the selections that
 the project made where the standard is unclear.
 
 `adl::arinc615a_target` is the other end of the link. It answers a data loader and checks each load as it arrives.

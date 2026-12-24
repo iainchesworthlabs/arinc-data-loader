@@ -71,7 +71,7 @@ The outcome of an operation is one of these. It shows in the receipt and in `Fin
 | data load protocol time-out | No status file arrived for 13 seconds |
 | the target was silent longer than its exception timer | The target said that it will be quiet for a while. It stayed quiet for longer |
 | protocol error | A file had an invalid structure, or a file arrived out of turn |
-| local error | The loader cannot read or write something that it needs (a file or the download folder) |
+| local error | The loader cannot read or write something that is necessary (a file or the download folder) |
 | the media set changed after it was checked | Upload only: a file of the set was edited, replaced or removed after the check, before it was sent or while it was being read. The detail names the file. See [Upload](upload.md#which-files-the-target-gets) |
 
 ## The receipt
@@ -90,7 +90,7 @@ stopped.
 - A **Read information** run also ends with **COMPLETE** or **FAILED** in the header. It also shows a
   receipt in the Upload view, in the form of the upload receipt.
 
-Each receipt has one more line under the last one. The line says which edition the program ran as, as the log does at
+Each receipt has one more line below the last one. The line says which edition the program ran as, as the log does at
 the start of the transfer: `Edition: Pro, licence ADL-2026-000123`, or `Edition: Community`. It names the licence that
 was in force when the transfer started. It does not change if the licence ends while the transfer runs. The line is
 words only. A licence does not stop a function of the loader.
@@ -123,7 +123,7 @@ a hint for these failures:
 Two things look like failures but do not open a dialog. First, if a target address is not four
 numbers, the chip says **NOT SET**. The loader also dims the buttons (see [Name a target by
 hand](find-a-target.md#name-a-target-by-hand)). Second, if **Find the target automatically** is on
-and a FIND finds no target or some targets, no operation starts. The loader lists the answers under
+and a FIND finds no target or some targets, no operation starts. The loader lists the answers in
 **FOUND**, and the log says, for example, "2 targets answered."
 
 Select the target from the list, or type the target. Then start the operation again.

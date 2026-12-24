@@ -16,21 +16,21 @@ Levels 1 to 6 are checks that the project made itself, with code that it wrote. 
 
 | Level | What it means | What it does not show |
 | --- | --- | --- |
-| 1. Unit-tested | A test program checks a piece of code against its contract. The test uses the standard's own numbers and examples. It uses the test vectors of RFC 1321 (MD5) and FIPS 180 (SHA-1). It uses round trips. It also uses each truncation, bit change and random input of a good file. The checks run under the sanitizers of the Debug build. For the programs, the level includes the windows that Qt Quick Test loads offscreen and drives | That the standard was read correctly |
-| 2. Second implementation | A test compares the code with a second implementation of the same thing, written separately. The tests compare the ARINC 665 header file, batch file and list files with the output of Python scripts in `tests/golden`. They compare the 615A packets and protocol files in the same way. The comparison is byte for byte. The scripts share no code with the library. The simulated target and the mock target use `adl::arinc615a_mini` for TFTP. The project wrote it separately from the TFTP of the engine. The platform's conformance suite runs the same checks on the fake platform and on the real host | A misreading that the two implementations share. `adl::arinc615a_mini` uses the codec and the figures in `limits.hpp`. Because of this, no independent check covers the 2 second time-out, the retry count and the default block size |
+| 1. Unit-tested | A test program checks a piece of code against its contract. The test uses the standard's own numbers and examples. It uses the test vectors of RFC 1321 (MD5) and FIPS 180 (SHA-1). It uses round trips. It also uses each truncation, bit change and random input of a good file. The checks run with the sanitizers of the Debug build. For the programs, the level includes the windows that Qt Quick Test loads offscreen and drives | That the standard was read correctly |
+| 2. Second implementation | A test compares the code with a second implementation of the same thing, written independently. The tests compare the ARINC 665 header file, batch file and list files with the output of Python scripts in `tests/golden`. They compare the 615A packets and protocol files in the same way. The comparison is byte for byte. The scripts share no code with the library. The simulated target and the mock target use `adl::arinc615a_mini` for TFTP. The project wrote it independently of the TFTP of the engine. The platform's conformance suite runs the same checks on the fake platform and on the real host | A misreading that the two implementations share. `adl::arinc615a_mini` uses the codec and the figures in `limits.hpp`. Because of this, no independent check covers the 2 second time-out, the retry count and the default block size |
 | 3. Simulated target | The tests run full operations through the runner on the fake platform against the simulated target of `tests/engine`. The clock moves only when the test tells it. The network can lose, repeat and reorder datagrams, from fixed seeds. The target can, for example, wait, go silent, abort or send an incorrect checksum | That a real target behaves like the simulated one |
-| 4. Loopback sockets | `loopback.integration` runs the loader's runner over the real host's UDP sockets on 127.0.0.1 against the mock target's engine | Anything between two machines. The mock target's TFTP is the same second implementation. This level checks the sockets and the runner. It does not check the decisions that the project made where the standard is unclear |
+| 4. Loopback sockets | `loopback.integration` runs the loader's runner through the real host's UDP sockets on 127.0.0.1 against the mock target's engine | Anything between two machines. The mock target's TFTP is the same second implementation. This level checks the sockets and the runner. It does not check the decisions that the project made where the standard is unclear |
 | 5. Full programs on Windows | The three programs run together on one Windows machine, and a script drives them through the full demonstration. The system tests also start each program on all three desktops. Each program must draw its first window and exit with 0 | Linux and macOS by hand. More than one machine |
 | 6. Simulator | The platform conformance suite and the 615A engine tests run on an RTOS simulator. The simulators are FreeRTOS on its POSIX simulator port, Zephyr on `native_sim`, and Zephyr on QEMU. On QEMU, a Cortex-A9 runs the full suite and a Cortex-M3 runs a smoke program without exceptions | A board: interrupts, a real link, real flash |
 | 7. A different tool | One of three things occurs. A different tool reads a media set that this project wrote. Or this project reads a media set that a different tool wrote. Or the project exchanges the 615A dialogue with the loader or target of a different author | Behaviour that the run did not exercise. The project did this one time, against one implementation ([below](#checked-against-another-implementation)) |
 
 ### How the tests were tested
 
-The project also checked the tests. It broke the code on purpose and ran the tests. It broke the ARINC 665 library in 6 ways. It broke the 615A codec in 25 ways and the engine in 38 ways. It made one break at a time.
+The project also checked the tests. It broke the code on purpose and ran the tests. It broke the ARINC 665 library with 6 different errors. It broke the 615A codec with 25 different errors and the engine with 38. It made one break at a time.
 
-The tests caught each break except one. At first, the tests missed 1 break in the codec and 6 breaks in the engine. The project added a test for each of those.
+The tests found all the breaks but one. At first, the tests missed 1 break in the codec and 6 breaks in the engine. The project added a test for each of those.
 
-One engine break does not fail any test. It is equivalent to the code as written. See [Testing](testing.md#breaking-the-code-on-purpose).
+One engine break does not cause a test to fail. It is equivalent to the code as written. See [Testing](testing.md#breaking-the-code-on-purpose).
 
 The coverage job fails if the portable code has less than 90% of lines or less than 80% of branches covered. The job also fails if the window-free logic of the programs has less coverage than a lower floor ([Testing](testing.md#coverage)).
 
@@ -42,7 +42,7 @@ The columns are the levels above. The table uses these entries.
 - **none** means that the project did nothing at this level.
 - **n/a** means that the level does not apply to the component.
 - **via X** means that the component runs in the tests of X and has no tests of its own at this level.
-- **partly** means that the notes below explain the entry.
+- **partly** means that the notes below tell you about the entry.
 
 | Component | 1 Unit | 2 Second impl. | 3 Simulated target | 4 Loopback | 5 Windows | 6 Simulator | 7 A different tool |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -106,10 +106,10 @@ The columns are the levels above. The table uses these entries.
 | Platform | Status | What has run |
 | --- | --- | --- |
 | Windows | Supported | CI builds and tests it with MSVC, in a Release build and in a build with AddressSanitizer. The release workflow builds, tests and packages the Release preset. The project used it by hand |
-| Linux | Supported | CI builds and tests it with GCC (Release and Debug) and with Clang (AddressSanitizer with UBSan, and ThreadSanitizer). The maintainer ran it in a container (GCC 15, Debug under AddressSanitizer and UBSan, and Release). Nobody drove the windows by hand |
+| Linux | Supported | CI builds and tests it with GCC (Release and Debug) and with Clang (AddressSanitizer with UBSan, and ThreadSanitizer). The maintainer ran it in a container (GCC 15, Debug with AddressSanitizer and UBSan, and Release). Nobody drove the windows by hand |
 | macOS | Supported, not tried by hand | CI builds and tests it with AppleClang, in a Release build. Nobody ran it on a Mac by hand |
-| FreeRTOS | Experimental | CI builds it. The conformance suite and the 615A engine tests run on the kernel's POSIX simulator port. The setup is FreeRTOS-Kernel V11.2.0, lwIP 2.2.1 over its loopback interface, and littlefs on a RAM block device. CI also builds the example target and loads it with `adl_load`. Nobody built it with an embedded toolchain |
-| Zephyr | Experimental | CI builds it. The conformance suite and the 615A engine tests run on `native_sim` (Zephyr 4.4.2, its own IPv4/UDP stack over its loopback interface, littlefs on simulated flash). The full suite also runs on QEMU as a Cortex-A9 with the Zephyr SDK's own toolchain. A smoke program runs on a Cortex-M3 without exceptions. CI also builds the example target and loads it with `adl_load`. No board ran it |
+| FreeRTOS | Experimental | CI builds it. The conformance suite and the 615A engine tests run on the kernel's POSIX simulator port. The setup is FreeRTOS-Kernel V11.2.0, lwIP 2.2.1 through its loopback interface, and littlefs on a RAM block device. CI also builds the example target and loads it with `adl_load`. Nobody built it with an embedded toolchain |
+| Zephyr | Experimental | CI builds it. The conformance suite and the 615A engine tests run on `native_sim` (Zephyr 4.4.2, its own IPv4/UDP stack through its loopback interface, littlefs on simulated flash). The full suite also runs on QEMU as a Cortex-A9 with the Zephyr SDK's own toolchain. A smoke program runs on a Cortex-M3 without exceptions. CI also builds the example target and loads it with `adl_load`. No board ran it |
 | QNX Neutrino | Port written | Code is there. The selector accepts it only if you give `-DADL_ACCEPT_UNBUILT_PLATFORM=ON`. The Enterprise target example for QNX builds with QNX SDP 8.0 for `aarch64le` and `x86_64`. In an `x86_64` virtual machine, `adl_load` found that target, read its configuration, uploaded a load and downloaded a file. Nothing ran on a board |
 | INTEGRITY 5.0.8 (GHS) | Unbuilt | Code is there. Nobody compiled or ran it. No GHS toolchain is there on the project's machines |
 | INTEGRITY-178B (GHS) | Unbuilt | Code is there. Nobody compiled it. `Threading::spawn` and the `FileSystem` are `unsupported` on purpose |
@@ -144,7 +144,7 @@ On 2026-12-10 the project ran its programs against Thomas Vogt's tool suites for
 
 The first run did not pass everything. It found these faults in this project. All of them are corrected.
 
-- The list of a media defined download of two or more files was laid out incorrectly. Because of this, neither side was able to download more than one file by name from the other.
+- The list of a media defined download of two or more files was laid out incorrectly. Because of this, the two sides could not download more than one file by name from the other.
 - The loader refused a file that arrived before the target's acknowledgement of the loader's list.
 - The mock target read only the first load of an upload of two, and said the upload was complete.
 - The mock target requested files with the header file's check value, not the 16-bit CRC.
@@ -170,7 +170,7 @@ Media sets that the other tool wrote are test fixtures in `tests/fixtures/other_
 
 - The project ran no ARINC 615A operation against real equipment. This includes FIND, Information, Upload and Download ([Testing](testing.md#known-gaps) and [Where files go, and limits](user-guide/files-and-limits.md#what-has-not-been-checked)).
 - No tool that is used on an aircraft programme read a media set from this project, or wrote one that the project read.
-- The project settled the places where the standards are unclear with its own selections. [ARINC 665-3 coverage](arinc665-coverage.md#places-the-standard-is-unclear), [ARINC 615A codec](arinc615a-codec.md#places-the-standard-is-unclear) and [ARINC 615A-3 coverage](arinc615a-coverage.md#places-the-standard-is-unclear) list the selections. The first selections to confirm against a real device are these:
+- The project made its own selections where the standards are not clear. [ARINC 665-3 coverage](arinc665-coverage.md#places-the-standard-is-unclear), [ARINC 615A codec](arinc615a-codec.md#places-the-standard-is-unclear) and [ARINC 615A-3 coverage](arinc615a-coverage.md#places-the-standard-is-unclear) list the selections. The first selections to confirm against a real device are these:
   - ARINC 665: the order of the files in the Load CRC, which one other implementation shares.
   - The codec: the status codes and the FIND manufacturer code. One other implementation shares its text lengths and checksum values.
   - The engine: the time-outs applied to `.LNO`, `.LCL` and `.LNL`.
@@ -183,15 +183,15 @@ The project builds the Pro and Enterprise tools in a private repository. This is
 
 - **All of them.** CI tests them on Windows and Linux. They drive the free `adl_load` and `adl_mock`. The project did not run them on macOS or against real equipment.
 - **The rig, records, lab and media tools** (`adl_rig`, `adl_records`, `adl_lab` and `adl_media`). Their tests run against stand-ins for the free commands. The project also ran each of them by hand against the real free commands on Windows, and corrected the faults that it found.
-- **The conformance kit** (`adl_conformance`). On one Windows computer, on loopback, the kit ran each case on each operation it applies to. It ran them against `adl_mock --scenario` and `adl_load --scenario` of version 0.1.2. That was 131 runs. Of these, 88 ended as expected. 41 only say what occurred. 1 ended differently from what the kit expected. For 1 run, the kit was unable to judge the result. The project then ran the full library again in WSL Debian (GCC 14) on the same computer, with the same counts. The project did not run it on macOS or on a Linux computer that is not WSL. It did not run it against a target other than `adl_mock`, or against a loader other than `adl_load` ([the conformance kit](conformance-kit.md)).
+- **The conformance kit** (`adl_conformance`). On one Windows computer, on loopback, the kit ran each case on each operation it applies to. It ran them against `adl_mock --scenario` and `adl_load --scenario` of version 0.1.2. That was 131 runs. Of these, 88 had the correct result. 41 only say what occurred. 1 result was different from the correct result. For 1 run, the kit could not judge the result. The project then ran the full library again in WSL Debian (GCC 14) on the same computer, with the same counts. The project did not run it on macOS or on a Linux computer that is not WSL. It did not run it against a target other than `adl_mock`, or against a loader other than `adl_load` ([the conformance kit](conformance-kit.md)).
 - **The qualification kit generator** (`adl_qualkit`). It ran one time on a checkout of the public `develop` branch, and its author read the result. No assessor saw the kit. The kit has templates for the seven items that persons write. The project has drafts of these items. No person reviewed the drafts ([the qualification kit](qualification-kit.md)).
-- **The platform pack** (`adl_platform`). The project ran the tool on the Windows platform of the public `develop` branch (commit 3de348d, MSVC 19.51, Debug). `check` found 0 errors and 0 warnings. `run` passed 79 of 79 tests of the platform suite in 78.8 seconds. It also passed 79 of 79 on a copy of the Windows platform that sits outside the checkout. On Linux (Debian 13 under WSL2, GCC 14.2), 78 of 79 tests passed. The one that failed sends a datagram of 8196 bytes over the loopback address. That WSL2 computer used the mirrored network mode. In that mode, the kernel did not supply a UDP datagram larger than 1472 bytes. A short Python program that is not part of this project showed the same result. The same test passes in CI on Ubuntu. On Linux, it also built and ran the FreeRTOS test project (POSIX simulator) and the Zephyr test project (`native_sim`), and their tests passed. It did not run with QNX, INTEGRITY or VxWorks, with a run-prefix, on a board, or with an embedded toolchain. The tool used for the sample run was a development build, which checks no licence ([the platforms page](platforms.md)).
+- **The platform pack** (`adl_platform`). The project ran the tool on the Windows platform of the public `develop` branch (commit 3de348d, MSVC 19.51, Debug). `check` found 0 errors and 0 warnings. `run` passed 79 of 79 tests of the platform suite in 78.8 seconds. It also passed 79 of 79 on a copy of the Windows platform that is not in the checkout. On Linux (Debian 13 in WSL2, GCC 14.2), 78 of 79 tests passed. The one that failed sends a datagram of 8196 bytes through the loopback address. That WSL2 computer used the mirrored network mode. In that mode, the kernel did not supply a UDP datagram larger than 1472 bytes. A short Python program that is not part of this project showed the same result. The same test passes in CI on Ubuntu. On Linux, it also built and ran the FreeRTOS test project (POSIX simulator) and the Zephyr test project (`native_sim`), and their tests passed. It did not run with QNX, INTEGRITY or VxWorks, with a run-prefix, on a board, or with an embedded toolchain. The tool used for the sample run was a development build, which checks no licence ([the platforms page](platforms.md)).
 
 ### Conditions not tried
 
 - A media set of many gigabytes, a very slow or lossy network, and a target that is busy with a different loader.
 - FIND with more than one network adapter, or across routers.
-- The windows at scales other than 100%, keyboard use and screen readers beyond the controls' accessible names.
+- The windows at scales other than 100%, keyboard use and screen readers other than for the controls' accessible names.
 - The translations. A machine drafted the first versions of seven of the eight languages. No speaker read them ([Translations](translations.md)).
 - Timing on a real-time system. The tests run the time-outs on a clock that moves only when the test tells it ([ARINC 615A-3 coverage](arinc615a-coverage.md#not-yet-verified)).
 
@@ -200,16 +200,16 @@ The sources for this group are [Where files go, and limits](user-guide/files-and
 ### In the tests
 
 - No job runs the 615A tests with exceptions and RTTI switched off. The Zephyr job on QEMU compiles the libraries that way for a Cortex-M3 and runs only a platform smoke program. No job builds them that way with a desktop compiler ([ARINC 615A codec](arinc615a-codec.md#shape) and [Testing](testing.md#known-gaps)).
-- The loopback test does not include FIND over real sockets. This is because two sockets that share port 1001 on one machine are not reliable on each platform ([Roadmap](roadmap.md#4-the-application)).
-- The conformance suite cannot show a data race. The tests do not ask a real allocator for an impossible quantity of memory under the sanitizers ([Testing](testing.md#known-gaps)).
+- The loopback test does not include FIND through real sockets. This is because two sockets that share port 1001 on one machine are not reliable on each platform ([Roadmap](roadmap.md#4-the-application)).
+- The conformance suite cannot show a data race. The tests do not ask a real allocator for a quantity of memory that is too large, with the sanitizers ([Testing](testing.md#known-gaps)).
 
 ### Platforms and embedded targets
 
 - FreeRTOS and Zephyr: no board ran them ([Platform abstraction](platform-abstraction.md#the-freertos-and-zephyr-ports) and [Roadmap](roadmap.md#6-an-embedded-target)). These items continue to be open:
   - Interrupt latency.
-  - A real link (FIND's broadcast that leaves a machine, a 65 KB datagram that the network fragments on the wire).
+  - A real link (FIND's broadcast that goes out of a machine, a 65 KB datagram that the network fragments on the wire).
   - Real flash.
-  - A priority plan that the project settles against the threads of the network stack.
+  - A priority plan that the project makes final after a check with the threads of the network stack.
   - A FreeRTOS build with an embedded toolchain.
 - Nobody compiled the two INTEGRITY ports. VxWorks has no code in this repository. The port of the Enterprise example builds and did not run.
 - "No allocation after start-up" is a goal and is not a fact. `adl::arinc665` allocates. The platform layer also allocates for each handle ([Platform abstraction](platform-abstraction.md#gaps-and-risks)).
@@ -222,7 +222,7 @@ The sources for this group are [Where files go, and limits](user-guide/files-and
   - Notarisation.
   - Icons for Windows and macOS.
   - Builds for architectures other than Windows x86-64, Linux x86-64 and macOS arm64.
-- The profiling work that remains has three items ([Roadmap](roadmap.md#5-profiling)):
+- The profiling work that is not done has three items ([Roadmap](roadmap.md#5-profiling)):
   - A trace of an I/O-bound upload of a media set of many gigabytes.
-  - The target's transfer timing over a real network.
+  - The target's transfer timing through a real network.
   - GPU zones.

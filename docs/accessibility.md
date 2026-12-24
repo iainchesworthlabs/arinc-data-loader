@@ -7,7 +7,7 @@ layout: prose
 ---
 # Accessibility
 
-This page says what the programs do for accessibility. It also says what the project did not check. It is not a statement of conformance with any standard. The project did not try a screen reader with the programs. Nobody made any check below on a platform other than the one named.
+This page says what the programs do for accessibility. It also says what the project did not check. It is not a statement of conformance with a standard. The project did not try a screen reader with the programs. Nobody made the checks below on a platform other than the one named.
 
 ## What the programs do
 
@@ -17,7 +17,7 @@ The FIND answers and the tabs are each one tab stop. They move with the arrow ke
 
 The media set generator and the mock target use the same controls. The project did not do a keyboard pass on them, and they have no automated keyboard test. The [keyboard page](user-guide/keyboard.md) lists the keys.
 
-**Names for assistive technology.** Buttons, fields, drop-downs and number fields have names in the code. The name of each button is its text. For the loader, tests check the names of 9 buttons and of the identifier fields. They also check that a field set from external sources reaches the program.
+**Names for assistive technology.** Buttons, fields, drop-downs and number fields have names in the code. The name of each button is its text. For the loader, tests check the names of 9 buttons and of the identifier fields. They also check that a field set from external sources goes into the program.
 
 The generator and the mock target have no test of names. In some places, their name is longer than the text on the screen. For example, the name of the About button is "About the generator".
 
@@ -25,13 +25,13 @@ Some lists have a name for the list and no name for each row. These are the acti
 
 **Colour.** The programs follow the system's light or dark setting. Each status has a symbol, a word and a colour. A test checks that each type of status has its own symbol.
 
-A test checks that the text of each status has a minimum contrast of 4.5 to 1 against its surface. The test also checks that borders and progress bars have a contrast of a minimum of 3 to 1. The test does this in the two schemes. The project used the WCAG 2.2 AA contrast ratios as a guide for the design. The project did not check the programs against the standard as a whole.
+A test checks that the text of each status has a minimum contrast of 4.5 to 1 against its surface. The test also checks that borders and progress bars have a contrast of a minimum of 3 to 1. The test does this in the two schemes. The project used the WCAG 2.2 AA contrast ratios as a guide for the design. The project did not check the programs against the full standard.
 
-**Motion.** Two things animate. They are the busy mark and the sweep of a progress bar that has no known length. When the system requests reduced motion, the two stop. The code does this. No test sets the system preference.
+**Motion.** Two things animate. They are the busy mark and the sweep of a progress bar that has no known length. When the system requests less motion, the two stop. The code does this. No test sets the system preference.
 
 **Languages.** The programs are available in 8 languages. Hebrew and Yiddish mirror the full window. Tests check this for the loader, and for the other 2 programs they check only the language picker. Of the translations, 7 are machine drafts that no speaker reviewed.
 
-**Text size.** The type follows the display scaling of the system. The programs have no text size setting of their own. They do not use the system's text size setting. The project did not try any display scale other than 100 percent.
+**Text size.** The type follows the display scaling of the system. The programs have no text size setting of their own. They do not use the system's text size setting. The project tried only a display scale of 100 percent.
 
 ## What has not been checked, or does not exist
 
