@@ -179,6 +179,7 @@ code { font-family: var(--icl-font-mono); font-size: 0.92em; }
 .icl-card { position: relative; display: flex; flex-direction: column; gap: var(--icl-space-3); height: 100%; padding: var(--icl-space-5); background: var(--app-tint); border: 1px solid var(--icl-border); border-top: 4px solid var(--app-accent); border-radius: var(--icl-radius-m); color: var(--icl-fg); transition: transform var(--icl-ease), border-color var(--icl-ease); }
 .icl-card:hover { transform: translateY(-2px); border-color: var(--app-accent); }
 .icl-card__icon { width: 3.5rem; height: 3.5rem; border-radius: 0.875rem; }
+img.icl-card__icon { display: block; object-fit: cover; background: var(--app-primary); } /* an app's own icon, published by the app */
 .icl-card h3 { margin: 0; }
 .icl-card p { margin: 0; color: var(--icl-fg-muted); }
 .icl-card a { color: inherit; text-decoration: none; }
@@ -194,6 +195,7 @@ code { font-family: var(--icl-font-mono); font-size: 0.92em; }
 .icl-family__more { margin-top: var(--icl-space-5); }
 .icl-glyph rect { fill: var(--app-primary); }
 .icl-glyph path, .icl-glyph circle { fill: none; stroke: var(--app-on-primary); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.icl-glyph text { fill: var(--app-on-primary); font: 700 34px var(--icl-font); text-anchor: middle; } /* initial of an app that has no icon yet */
 .icl-tags { display: flex; flex-wrap: wrap; gap: var(--icl-space-2); margin: 0; padding: 0; list-style: none; }
 .icl-tags li { padding: 0.125rem var(--icl-space-3); border: 1px solid var(--icl-border); border-radius: 999px; background: var(--icl-surface); color: var(--icl-fg); font-size: var(--icl-step--1); }
 .icl-install { margin: var(--icl-space-5) 0; padding: var(--icl-space-4) var(--icl-space-5); background: var(--icl-surface-2); border: 1px solid var(--icl-border); border-radius: var(--icl-radius-s); overflow-x: auto; font-family: var(--icl-font-mono); font-size: var(--icl-step--1); line-height: 1.7; }
@@ -354,7 +356,13 @@ code { font-family: var(--icl-font-mono); font-size: 0.92em; }
 
 /* ---------- Line art (inline SVG, decorative, takes the text colour of its block) ---------- */
 .icl-art { position: absolute; right: var(--icl-space-5); top: var(--icl-space-5); width: min(34%, 8rem); height: auto; opacity: 0.32; pointer-events: none; }
-.icl-tile > :not(.icl-art), .icl-hero--family > .icl-wrap { position: relative; }
+/* The tile is its own stacking context and the art sits behind its text (z-index -1), so no child needs
+   position: relative to stay above the art. A positioned child would become the containing block of the
+   tile link's ::after overlay and shrink the clickable area to that child (the heading only). */
+.icl-tile { isolation: isolate; }
+.icl-tile .icl-art { z-index: -1; }
+@media (max-width: 39.99rem) { .icl-tile .icl-art { top: auto; bottom: var(--icl-space-4); width: 4rem; } }
+.icl-hero--family > .icl-wrap { position: relative; }
 .icl-hero--family { position: relative; }
 .icl-hero--family .icl-art { top: 50%; bottom: auto; right: var(--icl-gutter); width: min(40%, 22rem); transform: translateY(-50%); opacity: 0.28; }
 @media (max-width: 39.99rem) { .icl-hero--family .icl-art { top: auto; bottom: var(--icl-space-4); transform: none; width: 9rem; opacity: 0.22; } }
