@@ -14,8 +14,8 @@
 // reach every program first.
 //
 // The shop has a key and a standby of its own, `adl-shop-2026-a` and `adl-shop-2026-b`. They sign licences and not
-// revocation lists, so a fault in the shop cannot withdraw a licence, and a release can withdraw them without a change to
-// the owner's keys. The private halves are in AWS KMS and cannot be exported.
+// revocation lists, so a fault in the shop cannot withdraw a licence, and a release can withdraw them without a change
+// to the owner's keys. The private halves are in AWS KMS and cannot be exported.
 //
 // There is no key of the purpose `companion` here, and there will be none: the keys that sign companions are not
 // compiled in one by one. They are in a signed list (`companion-keys.json` and `companion-keys.sig`,
@@ -73,7 +73,7 @@ std::span<const TrustedKey> builtin_keys()
                    always,
                    never,
                    std::nullopt},
-        // adl-shop-2026-a: licence, for the shop only. Made on 2026-12-24 in AWS KMS, which never gives out the private half.
+        // adl-shop-2026-a: licence, for the shop only. Made on 2026-12-24 in AWS KMS.
         TrustedKey{"adl-shop-2026-a",
                    "licence",
                    {0xa7, 0x51, 0xb6, 0x40, 0x89, 0xa9, 0x0b, 0x5f, 0xd6, 0x4e, 0x43, 0x49, 0x2a, 0x31, 0x70, 0xe8,
@@ -81,7 +81,7 @@ std::span<const TrustedKey> builtin_keys()
                    always,
                    never,
                    std::nullopt},
-        // adl-shop-2026-b: licence, for the shop only. Made on 2026-12-24 in AWS KMS, which never gives out the private half.
+        // adl-shop-2026-b: licence, for the shop only. Made on 2026-12-24 in AWS KMS.
         TrustedKey{"adl-shop-2026-b",
                    "licence",
                    {0x94, 0xbb, 0xe9, 0x57, 0x54, 0x3a, 0xc6, 0xb6, 0x80, 0x14, 0x4e, 0xff, 0x42, 0xe6, 0x31, 0x04,
