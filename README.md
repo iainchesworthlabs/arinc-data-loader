@@ -1,7 +1,8 @@
 # ARINC Data Loader
 
 An ARINC 615A and ARINC 665 data loader in C++23, for Windows, Linux and macOS. The project wrote the code from the
-standards and builds it with CMake.
+standards and builds it with CMake. This repository is the Community edition. It has the programs, the libraries and
+the source, and it is free under the GPL. [Pricing](docs/pricing.md) compares it with the Pro and Enterprise editions.
 
 [![CI](https://github.com/iainchesworthlabs/arinc-data-loader/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/iainchesworthlabs/arinc-data-loader/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/iainchesworthlabs/arinc-data-loader/actions/workflows/codeql.yml/badge.svg)](https://github.com/iainchesworthlabs/arinc-data-loader/actions/workflows/codeql.yml)

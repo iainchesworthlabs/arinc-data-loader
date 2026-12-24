@@ -22,8 +22,8 @@ description: The conformance kit of the Enterprise edition runs scripted ARINC 6
 <p>A loader and a target that work on a good day do not tell you much. The faults show on the other days. A datagram goes missing, a target answers WAIT, one side aborts the operation, or a partner goes quiet. The kit makes each of these occur, the same way each time, and writes down what your side did.</p>
 </div>
 <ul class="icl-points">
-<li><h3>Your target</h3><p>You write the loading function of a target. The kit plays a loader against it. It loses an acknowledgement, repeats a block, holds a datagram back, aborts and goes silent. The kit uses the free command <code>adl_load</code> for this.</p></li>
-<li><h3>Your loader</h3><p>You write a loader of your own. The kit starts the free command <code>adl_mock</code> as a target with a fault. Then it starts your loader against it. The target refuses, waits, aborts, serves a bad file or says nothing.</p></li>
+<li><h3>Your target</h3><p>You write the loading function of a target. The kit plays a loader against it. It loses an acknowledgement, repeats a block, holds a datagram back, aborts and goes silent. The kit uses the Community command <code>adl_load</code> for this.</p></li>
+<li><h3>Your loader</h3><p>You write a loader of your own. The kit starts the Community command <code>adl_mock</code> as a target with a fault. Then it starts your loader against it. The target refuses, waits, aborts, serves a bad file or says nothing.</p></li>
 <li><h3>Your own cases</h3><p>A plan can add a case from a scenario file that you write. You give the two sentences that the report shows: what the case does, and what must occur.</p></li>
 </ul>
 </div></section>
@@ -76,11 +76,11 @@ description: The conformance kit of the Enterprise edition runs scripted ARINC 6
 <div>
 <h2>What you need</h2>
 <ul class="adl-ticks">
-<li>The free <code>adl_load</code> and <code>adl_mock</code> of a public release, which accept a scenario file. The kit starts them as programs of their own.</li>
+<li>The commands <code>adl_load</code> and <code>adl_mock</code> of a Community release, which accept a scenario file. The kit starts them as programs of their own.</li>
 <li>For a target, an address that <code>adl_load</code> can connect to, and its position. For a loader, a command line that starts it, or you start it by hand and the kit says what to start.</li>
 <li>A licence that includes the conformance kit. A licence is not necessary for <code>check</code> and <code>list</code>.</li>
 </ul>
-<p>The scenario files are those of the free programs, so you can try each fault by hand first. <a href="../guide/mock-scenarios/">The guide to scenarios</a> says how.</p>
+<p>The scenario files are those of the Community programs, so you can try each fault by hand first. <a href="../guide/mock-scenarios/">The guide to scenarios</a> says how.</p>
 <ul class="adl-links"><li><a href="../guide/what-has-been-checked/#the-paid-tools">What has been checked</a></li><li><a href="../pricing/">Compare editions</a></li></ul>
 </div>
 </div>
@@ -90,7 +90,7 @@ description: The conformance kit of the Enterprise edition runs scripted ARINC 6
 <div class="adl-two">
 <div>
 <h2>A report, from a real run</h2>
-<p>This is the shape of a report. It comes from one case, run one time on a Windows computer, with the kit as the loader and the free <code>adl_mock</code> as the target. The report names the case and the operation. It says what the kit did and what must occur, and cites the section of ARINC 615A-3. Then it says what occurred.</p>
+<p>This is the shape of a report. It comes from one case, run one time on a Windows computer, with the kit as the loader and the Community command <code>adl_mock</code> as the target. The report names the case and the operation. It says what the kit did and what must occur, and cites the section of ARINC 615A-3. Then it says what occurred.</p>
 <p>The standard sets no limit for this case, so the result is <code>observed</code>. The report says what the target did and does not judge it. A case that the standard does judge ends as <code>as_expected</code> or <code>differs</code>. The run folder also has the same report as JSON, and a JUnit file.</p>
 </div>
 <div>
@@ -118,10 +118,10 @@ NO  CASE           OPERATION    RESULT    SECONDS
 <section class="icl-section icl-section--tint"><div class="icl-wrap">
 <div class="adl-two">
 <div>
-<h2>Built on the free programs</h2>
-<p>The kit holds no protocol engine of its own. It drives <code>adl_load</code> and <code>adl_mock</code>, which each person can read, build and run under the GPL. A session is a scenario file and the events that the command writes. So you can repeat a result of the kit with the free programs and no licence.</p>
+<h2>Built on the Community programs</h2>
+<p>The kit holds no protocol engine of its own. It drives <code>adl_load</code> and <code>adl_mock</code>, which each person can read, build and run under the GPL. A session is a scenario file and the events that the command writes. So you can repeat a result of the kit with the Community programs and no licence.</p>
 <ul class="adl-ticks">
-<li>We ran each case on each operation that it applies to, against the free <code>adl_mock</code> and <code>adl_load</code>. We ran them on Windows and again in Debian on WSL, with the same counts the two times.</li>
+<li>We ran each case on each operation that it applies to, against the Community commands <code>adl_mock</code> and <code>adl_load</code>. We ran them on Windows and again in Debian on WSL, with the same counts the two times.</li>
 <li>The kit does not hide a case that is different. The run ends with exit code 1, and the report says what occurred.</li>
 <li>The kit starts no program through a shell, and opens no port itself.</li>
 </ul>

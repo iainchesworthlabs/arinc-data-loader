@@ -99,6 +99,6 @@ for (const auto&amp; finding : set-&gt;findings)
 
 <section class="icl-section icl-cta"><div class="icl-wrap">
 <h2>The library in each edition</h2>
-<p class="icl-lead">The library is open source under the GPL, and each edition uses it. Pro adds support for your integration. Enterprise adds the qualification kit.</p>
+<p class="icl-lead">The library is part of the Community edition, free under the GPL. Each edition uses it. Pro adds support for your integration. Enterprise adds the qualification kit.</p>
 <div class="icl-actions"><a class="icl-button" href="../../pricing/">Compare editions</a><a href="../../developers/">Developer documentation</a></div>
 </div></section>
