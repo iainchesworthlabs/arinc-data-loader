@@ -1,0 +1,1 @@
+**The programs accept licences that the ARINC Data Loader shop signs.** Each program now carries two more public keys, `adl-shop-2026-a` and its standby `adl-shop-2026-b`. They sign licences only, and not lists of withdrawn licences. The shop is not open yet. [Your licence and edition](../docs/user-guide/licence.md#a-licence-the-program-cannot-check).

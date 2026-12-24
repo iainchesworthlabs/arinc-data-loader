@@ -414,23 +414,26 @@ TEST_CASE("signed file: a product trusts no test key", "[licence][envelope]")
     REQUIRE(kept[0].key_id == "lic-2026-a");
 }
 
-TEST_CASE("signed file: this release trusts the four public keys of ARINC Data Loader and no others",
+TEST_CASE("signed file: this release trusts the six public keys of ARINC Data Loader and no others",
           "[licence][envelope]")
 {
     // The public halves made by `adl_licence_owner keygen` on 2026-11-21 and checked against their
     // `.adlownerpub` files: a signing key and a standby for each of the two purposes. The hex is written here
-    // from the key files, not from trusted_keys.cpp, so a byte changed there fails this test.
+    // from the key files, not from trusted_keys.cpp, so a byte changed there fails this test. The two keys of the
+    // shop were made in AWS KMS on 2026-12-24, and their hex is from what `aws kms get-public-key` printed.
     struct Expected
     {
         std::string_view key_id;
         std::string_view purpose;
         std::string_view public_key;
     };
-    constexpr std::array<Expected, 4> expected{{
+    constexpr std::array<Expected, 6> expected{{
         {"lic-2026-a", "licence", "8e4da274de8dbfa62c64b64a0b6a369b1bf7f660fc00f6aa1b635ad180ea5355"},
         {"rev-2026-a", "revocations", "ace666578367051b5ec737908edea9b241e45a4031b49344a76a8ab20aa319f6"},
         {"lic-2026-b", "licence", "469ec39ad1f8900942dc996469bc9efff59511263fb9320b907027821db28c06"},
         {"rev-2026-b", "revocations", "0797724ffea1a523d64ab4c50fe1007b772ef29f6ba6510d34506681e28d1737"},
+        {"adl-shop-2026-a", "licence", "a751b64089a90b5fd64e43492a3170e8d0fad0c491d1ae7e86fddbdcd6640004"},
+        {"adl-shop-2026-b", "licence", "94bbe957543ac6b680144eff42e6310436cec3e5fe30a1f32925d1232be52ac4"},
     }};
 
     const auto release = sf::product_trust_list();
