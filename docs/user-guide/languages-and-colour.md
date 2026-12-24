@@ -48,7 +48,7 @@ right.
 use the Noto Sans Hebrew typeface that comes with the programs.
 
 Noto Sans Hebrew has no Chinese or Japanese characters, and no typeface for these characters comes with
-the programs. Chinese and Japanese need a Chinese or Japanese font on the system. Windows, macOS and
+the programs. For Chinese and Japanese, a Chinese or Japanese font must be on the system. Windows, macOS and
 ordinary Linux desktops have such a font. A bare container does not have one, and it shows boxes.
 
 ![The loader in Japanese](../images/app-workbench-japanese.png)

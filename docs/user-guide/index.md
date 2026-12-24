@@ -22,7 +22,7 @@ This guide is for the person who prepares loads and puts them into equipment. Th
 
 1. [Getting started](getting-started.md) gives the necessary items, and tells you how to get, check and start the
    programs.
-2. [What ARINC 615A and ARINC 665 are](concepts.md) tells you about each standard, the data model and the words in this guide.
+2. [What ARINC 615A and ARINC 665 are](concepts.md) tells you about the standards, the data model and the words.
 3. [The demonstration](demonstration.md) shows the full job on one computer in about ten minutes. It has a picture of each screen. If you read only one page, read this page.
 
 ## By task
@@ -30,7 +30,7 @@ This guide is for the person who prepares loads and puts them into equipment. Th
 | I want to... | Read |
 | --- | --- |
 | Install, check a download and start | [Installing and starting the programs](installing.md), [Verifying a release](../verifying-releases.md) |
-| Make a media set from my own files. Know what the standard requires for its names | [Make a media set](make-a-media-set.md) |
+| Make a media set from my own files. Know the rules of the standard for its names | [Make a media set](make-a-media-set.md) |
 | Practise, or show someone, without a real target. Make a target behave incorrectly on purpose | [Run the mock target](mock-target.md) |
 | Open a media set and check it | [Select and check a media set](choose-a-media-set.md) |
 | Find a target, or name a target by hand. Read what the target holds | [Find a target and read its information](find-a-target.md) |

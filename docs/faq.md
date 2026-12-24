@@ -18,7 +18,7 @@ Short answers. Each one links to the page that has more. The guide has [a longer
 : For media sets, the standard is ARINC Report 665-3, *Loadable Software Standards* (published 12 August 2005). For the loading protocol, the standard is ARINC Report 615A-3, *Software Data Loader Using Ethernet Interface* (published 30 June 2007). TFTP follows RFC 1350 with the options of RFCs 2347 to 2349. The code cites the standards by section. The project wrote the code from these editions. See [Where the standards go](specs/README.md).
 
 **Do I need the standards to use it?**
-: No. The guide tells you about the words that you will meet ([Glossary](glossary.md)). The standards are the publisher's documents. They are not in this repository.
+: No. The guide tells you about the words that you will see ([Glossary](glossary.md)). The standards are the publisher's documents. They are not in this repository.
 
 **Is it independent of the people who publish the standards?**
 : Yes. ARINC is the name of the standards' publisher. Iain Chesworth Labs wrote this project from the standards. The project is not affiliated with the publisher. <!-- OWNER DECISION: confirm the wording about the name ARINC, and whether a trademark line should be added. -->
@@ -31,7 +31,7 @@ Short answers. Each one links to the page that has more. The guide has [a longer
 ## Testing and evidence
 
 **What did the project test it against?**
-: The project tested it against its own test targets. One is a simulated target on a fake platform. The other is the Mock Target, over real sockets on Windows, Linux and macOS. The project also tested the engines on FreeRTOS and Zephyr simulators. We compare the files that the library writes with the files of a second implementation that we wrote.
+: The project tested it against its own test targets. One is a simulated target on a fake platform. The other is the Mock Target, through real sockets on Windows, Linux and macOS. The project also tested the engines on FreeRTOS and Zephyr simulators. We compare the files that the library writes with the files of a second implementation that we wrote.
 
     We also ran our programs against Thomas Vogt's open-source ARINC 665 and ARINC 615A tools, in the two directions. The first run found faults in our code. We fixed them, and each operation that we tried then passed. The fixes are in release 1.0.0-alpha.2 and newer.
 
@@ -49,7 +49,7 @@ Short answers. Each one links to the page that has more. The guide has [a longer
 : The tools run on Windows (x86-64), Linux (x86-64, glibc 2.38 or newer) and macOS (Apple silicon, 14.4 or newer). The library runs on them too. It also runs on FreeRTOS and Zephyr as experimental ports. [Platforms](platforms.md) lists each port and what ran on it.
 
 **Why does FIND find nothing?**
-: FIND is a broadcast on the local network. It does not reach a target on the same computer or cross routers. It cannot work on a network with no broadcast. A firewall can block it. Type the target's address. See [Troubleshooting](user-guide/troubleshooting.md#find-finds-nothing).
+: FIND is a broadcast on the local network. It does not find a target on the same computer or go through routers. It cannot work on a network with no broadcast. A firewall can block it. Type the target's address. See [Troubleshooting](user-guide/troubleshooting.md#find-finds-nothing).
 
 **How do I check a download?**
 : Each release has checksums, a signature for each file and a build attestation. [Verifying a release](verifying-releases.md) says how.

@@ -9,7 +9,7 @@ layout: prose
 
 ## Before you ask
 
-- The [guide](user-guide/index.md) groups its pages by task. [Troubleshooting](user-guide/troubleshooting.md) lists what the programs show and what to check, with the most common first.
+- The [guide](user-guide/index.md) groups its pages by task. [Troubleshooting](user-guide/troubleshooting.md) lists what the programs show and what to check, with the most frequent first.
 - [FAQ](faq.md) and the guide's [longer list of questions](user-guide/faq.md) answer the questions that persons ask first.
 - [What has been checked](status.md) says what the project did not try. Use it to see if a problem is a known gap.
 
@@ -18,7 +18,7 @@ layout: prose
 Open an issue on the project's [GitHub issues](https://github.com/iainchesworthlabs/arinc-data-loader/issues) page. Use the bug report form. The form requests:
 
 - the version, which About or the option `--version` shows, and the platform
-- what occurred and what you expected
+- what occurred and the result that you must have
 - the steps to reproduce it
 - the activity log text and the text of any dialog.
 
@@ -28,9 +28,9 @@ The smallest load or header file that shows the problem helps most. There is als
 
 ## Report a security problem
 
-Report it privately, not as a public issue. On the repository's Security tab, select "Report a vulnerability". If you cannot use that, open an issue that says only that you have a security matter. Give no details in the issue. The maintainer will arrange a private channel.
+Report it privately, not as a public issue. On the repository's Security tab, select "Report a vulnerability". If you cannot use that, open an issue that says only that you have a security matter. Give no details in the issue. The maintainer will give you a private channel.
 
-[The security policy](https://github.com/iainchesworthlabs/arinc-data-loader/blob/develop/SECURITY.md) says which problems it covers. The programs do not authenticate a target or encrypt anything, because ARINC 615A over TFTP has neither. A report that depends on that is a limit of the protocol.
+[The security policy](https://github.com/iainchesworthlabs/arinc-data-loader/blob/develop/SECURITY.md) says which problems it covers. The programs do not authenticate a target or encrypt anything, because ARINC 615A over TFTP has no authentication and no encryption. A report about that is a limit of the protocol.
 
 ## Talk to us
 
@@ -87,12 +87,12 @@ A licence is one file with the ending `.adllic`. It names the features that it g
 
 Import the file with `adl_licence import <file>`. Check it with `adl_licence show`. The tools use the best licence in the folder, so an old licence can stay. [The command line page](user-guide/command-line.md#adl_licence) has the commands.
 
-If a Pro or Enterprise tool stops with exit code 5, the licence is the reason. The tool prints one sentence that says which feature it needs and, in brackets, why the licence does not give it:
+If a Pro or Enterprise tool stops with exit code 5, the licence is the reason. The tool prints one sentence that says which feature is necessary for it and, in brackets, why the licence does not give it:
 
 | In brackets | What it means, and what to do |
 | --- | --- |
 | the licence does not include the feature | The licence does not name this tool. Ask us to add the feature |
-| the licence has ended | The term is over. Ask us to renew it |
+| the licence has ended | The term is completed. Ask us to renew it |
 | the licence does not name this computer | The licence is for other computers. Tell us the name of this one |
 | the licence needs a newer version | A newer version made the file, or this version does not know the key that signed it. Use a newer version of the tool. Check that the file came from us |
 

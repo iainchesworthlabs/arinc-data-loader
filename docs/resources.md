@@ -15,7 +15,7 @@ description: The user guide, the developer documentation, release notes, downloa
 <ul class="icl-grid adl-grid-4">
 <li><article class="icl-card"><h3><a href="../guide/getting-started/">Getting started</a></h3><p>What to read first, and the 10-minute demonstration on one computer.</p></article></li>
 <li><article class="icl-card"><h3><a href="../guide/">User guide</a></h3><p>Each screen and setting of the 3 programs, by task.</p></article></li>
-<li><article class="icl-card"><h3><a href="../guide/concepts/">ARINC 615A and 665, briefly</a></h3><p>What the 2 standards are, and the words that you will meet.</p></article></li>
+<li><article class="icl-card"><h3><a href="../guide/concepts/">ARINC 615A and 665, briefly</a></h3><p>What the 2 standards are, and the words that you will see.</p></article></li>
 <li><article class="icl-card"><h3><a href="../developers/">Developer documentation</a></h3><p>The libraries, the architecture, the platform layer, building and testing.</p></article></li>
 </ul>
 </div></section>
@@ -49,7 +49,7 @@ description: The user guide, the developer documentation, release notes, downloa
 <section class="icl-section"><div class="icl-wrap">
 <h2>Help and the project</h2>
 <ul class="adl-cards">
-<li><a href="../support/">Support</a><p>Help, problem reports, security reports and how to reach us.</p></li>
+<li><a href="../support/">Support</a><p>Help, problem reports, security reports and how to contact us.</p></li>
 <li><a href="../faq/">FAQ</a><p>Short answers about the products and the editions.</p></li>
 <li><a href="../guide/troubleshooting/">Troubleshooting</a><p>What the programs show, and what to check.</p></li>
 <li><a href="https://github.com/iainchesworthlabs/arinc-data-loader/issues">Issues on GitHub</a><p>Report a problem or ask for a feature.</p></li>

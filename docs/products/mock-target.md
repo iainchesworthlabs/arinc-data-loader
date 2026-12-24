@@ -7,7 +7,7 @@ description: The Mock Target answers an ARINC 615A loader over real network sock
 <section class="adl-head"><div class="icl-wrap">
 <p class="icl-eyebrow">Mock Target</p>
 <h1>A target on your desk that fails when you ask it to</h1>
-<p class="icl-lead">The Mock Target answers a loader over real network sockets, as this project reads ARINC 615A. It answers FIND and serves Information, Upload and the two Downloads. It keeps what a loader uploads to it. You can set it to wait, refuse, drop, corrupt, abort or go silent.</p>
+<p class="icl-lead">The Mock Target answers a loader through real network sockets, as this project reads ARINC 615A. It answers FIND and serves Information, Upload and the two Downloads. It keeps what a loader uploads to it. You can set it to wait, refuse, drop, corrupt, abort or go silent.</p>
 <div class="icl-actions"><a class="icl-button" href="../../downloads/">Download</a><a class="icl-button icl-button--ghost" href="../../guide/mock-target/">Run the Mock Target</a></div>
 </div></section>
 
@@ -25,10 +25,10 @@ description: The Mock Target answers an ARINC 615A loader over real network sock
 <div class="adl-row adl-row--flip">
 <div>
 <h2>Faults on request</h2>
-<p>Each fault shows what a loading process does when a target does not behave well. The window shows the number of armed faults. One button turns all of them off.</p>
+<p>Each fault shows what a loading process does when a target does not operate correctly. The window shows the number of armed faults. One button turns all of them off.</p>
 <ul class="adl-ticks">
 <li>Answer WAIT, one time or on each request.</li>
-<li>Refuse Information, Upload or either Download.</li>
+<li>Refuse Information, Upload or one of the two Downloads.</li>
 <li>Drop every Nth status file.</li>
 <li>Corrupt the files it serves, or send an incorrect check value.</li>
 <li>Abort after N status files.</li>
@@ -47,7 +47,7 @@ description: The Mock Target answers an ARINC 615A loader over real network sock
 </div>
 <ul class="icl-points">
 <li><h3>Test benches</h3><p>Practise a loading procedure, or train persons in it, with no equipment on the bench.</p></li>
-<li><h3>Your own loader</h3><p>Point the loader that you develop at the Mock Target. Watch each failure path.</p></li>
+<li><h3>Your own loader</h3><p>Point the loader that you develop at the Mock Target. See the result of each failure.</p></li>
 <li><h3>Demonstrations</h3><p>Show the full loading process on one computer, from a media set to a receipt, in about ten minutes.</p></li>
 </ul>
 <p>The Mock Target is not code for your equipment. For that, the library has <a href="../library/#the-target-side">the target side</a>.</p>

@@ -14,16 +14,16 @@ Green Hills is the vendor, INTEGRITY the operating system, MULTI (with `ccppc`,
 
 | Platform | Status | What that means |
 | --- | --- | --- |
-| `ghs508` (INTEGRITY 5.0.8) | **unbuilt** | The port is written on the shared `posix/` sources plus a small INTEGRITY delta. No GHS toolchain or INTEGRITY 5.0.8 headers were available when it was written, so it has never been compiled |
-| `ghs178b` (INTEGRITY-178B) | **unbuilt** | A native port written against the supplied tree's application API, following the timing pattern of the vendor's own ARINC 615A module. Three interfaces say `unsupported` on purpose: `Threading::spawn`, the whole `FileSystem` and `Processes::start` (see below). Never compiled |
+| `ghs508` (INTEGRITY 5.0.8) | **unbuilt** | The port is written on the shared `posix/` sources plus a small INTEGRITY delta. No GHS toolchain or INTEGRITY 5.0.8 headers were available when it was written, so nobody compiled it |
+| `ghs178b` (INTEGRITY-178B) | **unbuilt** | A native port written against the supplied tree's application API, with the timing pattern of the vendor's own ARINC 615A module. Three interfaces say `unsupported` on purpose: `Threading::spawn`, the full `FileSystem` and `Processes::start` (see below). Not compiled |
 
-Neither is a desktop: no Qt, no installers, and the tests are not built for them
+The two are not desktops: no Qt, no installers, and the tests are not built for them
 (`ADL_BUILD_TESTS=OFF`). The selector refuses the two until
 `-DADL_ACCEPT_UNBUILT_PLATFORM=ON`.
 
 ## The two source trees
 
-The two live outside the repository, in the licensed installations of the vendor's products, and are found at configure
+The two are not in the repository. They are in the licensed installations of the vendor's products, and CMake finds them at configure
 time (see [Finding the distributions](#finding-the-distributions)). Nothing from them is vendored into the repository.
 
 ### `int508` — INTEGRITY 5.0.8, commercial
@@ -47,7 +47,7 @@ says which one is missing.
 
 ### `int178B` — INTEGRITY-178B
 
-What the folder is: a **kernel/BSP source distribution with a partial
+What the folder is: a **kernel/BSP source distribution with an incomplete
 application include set** (`rtos-i40-178B-bae-04252008`), plus prebuilt
 libraries for two boards.
 
@@ -57,7 +57,7 @@ libraries for two boards.
 | C library subset | `ansi/` | ctype, errno, float, limits, math, stdbool, stddef, stdint, stdlib, string. **No `stdio.h`, no `unistd.h`, no `sys/stat.h`** |
 | C++ headers | `eecxx/` | Green Hills *Embedded* C++ (`new`, `cstddef`, ..., `yvals.h`) |
 | BSP and kernel | `bsp/`, `kernel/`, `asp/`, `intlib/`, `shared/` | Sources and kernel-side headers (`kernel/task.h`, `kernel/clock.h`, `kernel/semaphore.h` are kernel internals) |
-| IP stack | `tcpip/ipflite/`, `INTEGRITY-include/ipflite/` | BSD-style socket calls over `ipflite` |
+| IP stack | `tcpip/ipflite/`, `INTEGRITY-include/ipflite/` | BSD-style socket calls on `ipflite` |
 | Prebuilt libraries | `rsimp2a-bae/`, `sim800/`, `ippc*/` | `libINTEGRITY.a`, `libkernel.a`, `libbsp.a`, `libipflite.a`, `libipfliteclient.a`, `libansi_178b.a`, per-CPU `ippc` archives |
 | Linker | `INTEGRITY.ld` | GHS `-sec` map with `.picbase`, `.textchecksum`, `.datachecksum` |
 | Build file | `target/rsimp2a-bae.bld` | `:toolchain=ghs`, `:processor=ppc`, `:ppc_cputype=ppc7400`, `:defines=INT_178B CLIBS_178B NO_TRACEPOINTS`, `:nostdinc=true`, `:staticlink=true`, `-Xnosmallprologue` |
@@ -77,15 +77,15 @@ The header defines only `SO_SNDBUF`, `SO_RCVBUF`, `SO_SNDLOWAT`, `SO_RCVLOWAT`,
 
 ### What the 178B tree does not provide
 
-Read as a list of *headers*, the tree declares none of the following for an
-application. Read as the vendor's own ARINC 615A module (application code for
-this OS, in `modules/ghs/arinc615a/`), most of them exist after all, in a
-shape that is not POSIX. That module is the evidence the port builds on:
+As a list of *headers*, the tree declares none of the following for an
+application. As used in the vendor's own ARINC 615A module (application code for
+this OS, in `modules/ghs/arinc615a/`), most of them are there, in a
+form that is not POSIX. That module is the evidence the port builds on:
 
 - **No sleep**, but `SetClockAlarm` on a virtual clock and `WaitForActivity`
   together are the sleep and the time-out of the module, and of the port.
 - **No timed wait.** `WaitForSemaphore` has no time-out. The module registers
-  the semaphore and the clock as activities and acts on the id that
+  the semaphore and the clock as activities and uses the id that
   `WaitForActivity` returns. This is the timed wait of the module and of the
   port.
 - **No readable monotonic clock.** `GetTimeOfCurrentPartitionWindow` returns the
@@ -106,7 +106,7 @@ tree declares no API for them.
 
 `Processes::start` (starting a different program, `process.hpp`) is `unsupported` on the two ports also. The 178B
 image is fixed when it is built, and the port holds an `UnsupportedProcesses` (`unsupported_processes.hpp`). INTEGRITY
-5.0.8 is POSIX, but this project assumes it has no `fork` (its programs are part of the image). The assumption was not
+5.0.8 is POSIX, but for this project it has no `fork` (its programs are part of the image). The assumption was not
 checked against the headers. The fragment of `ghs508` names `posix/process_unsupported.cpp` in place of
 `posix/process_posix.cpp`. The tests of processes warn and return on the two.
 
@@ -136,13 +136,13 @@ cmake/
 There are two platform names, not one `ghs` with a profile. The fragments have a
 different status, different sources and different libraries. The contract has one
 directory for each platform, and `platform.fragments` checks each one on each host.
-`ADL_TARGET_PLATFORM` is `ghs508` or `ghs178b`. CMake has no system name for either, so
+`ADL_TARGET_PLATFORM` is `ghs508` or `ghs178b`. CMake has no system name for the two, so
 it is always named explicitly.
 
 ## The 5.0.8 port
 
 INTEGRITY 5.0.8 is POSIX, so the port is the shared POSIX sources plus the
-per-system functions `posix/posix_os.hpp` already abstracts:
+per-system functions `posix/posix_os.hpp` abstracts:
 
 | Interface | Implementation |
 | --- | --- |
@@ -151,8 +151,8 @@ per-system functions `posix/posix_os.hpp` already abstracts:
 | `Threading` | `posix/threads_posix.cpp` (`pthread_create`, `pthread_mutex_t`, a mutex + condition variable as the semaphore) |
 | `Clock` | `posix/clock_posix.cpp` (`clock_gettime(CLOCK_MONOTONIC)`, `nanosleep`) |
 | `Network` | `posix/network_posix.cpp` (`socket`, `bind`, `sendto`, `recvmsg`, `poll`, non-blocking sockets) |
-| `Ipc` | `detail::RingIpc` over the threading above |
-| `paths` | `ghs508/paths_ghs508.cpp`: INTEGRITY has no `/proc/self/exe`, so `executable_path` returns empty, and so do `computer_name`, `user_data_directory` and `machine_config_directory` (the interface allows that) |
+| `Ipc` | `detail::RingIpc` on the threading above |
+| `paths` | `ghs508/paths_ghs508.cpp`: INTEGRITY has no `/proc/self/exe`, so `executable_path` returns empty, and so do `computer_name`, `user_data_directory` and `machine_config_directory` (the interface accepts that) |
 | per-system | `ghs508/os_ghs508.cpp`: `host_name`, `is_real_time`, `init_condition`, `wait_condition`, `apply_priority`, `name_current_thread`, `flush_to_storage` |
 
 Libraries, from the BSP package: `INTEGRITY`, `posix`, `socket`, `net`, `c`.
@@ -162,7 +162,7 @@ to the loader task. The port links the runtime, not the BSP.
 **To verify against the installed headers** (each is a place INTEGRITY's POSIX
 can are different from Linux's): `pread`, `fstatat`, `dirfd`, `poll`, `mlock`,
 `pthread_condattr_setclock`, `fsync`, `SO_REUSEPORT`. A missing one becomes a
-function in `posix_os.hpp` with an implementation for each POSIX system, the way
+function in `posix_os.hpp` with an implementation for each POSIX system, as
 the condition-variable clock is. It is not an `#ifdef`.
 
 ## The 178B port
@@ -173,15 +173,15 @@ sleep or timed wait. The vendor's own ARINC 615A module gave the answer
 for this OS. Its timing model is the one the port copies:
 
 1. `CreateVirtualClock(PrimaryClock, CLOCK_ALARM, &clock)` makes an alarm clock
-   for each task over the `PrimaryClock`. This is the extern that `INTEGRITY.h`
+   for each task on the `PrimaryClock`. This is the extern that `INTEGRITY.h`
    declares. `FindClock` is in a kernel-internal header, so the port uses the
    same externs as the vendor's module.
 2. `CreateActivity(task, prio, false, id, &activity)` and
    `AsynchronousReceive(activity, (Object)object, NULL)` register an object (a
    semaphore or a clock) as a source of activity for the task.
 3. `SetClockAlarm(clock, false, NULL, &deadline)` arms a one-shot alarm at an
-   *absolute* time, and `WaitForActivity(&id)` blocks until any registered
-   source fires. The id says which. A timed wait has these steps: register the
+   *absolute* time, and `WaitForActivity(&id)` blocks until one of the registered
+   sources fires. The id says which. A timed wait has these steps: register the
    semaphore and the clock, set the alarm, and wait. The id then says if the
    semaphore was posted or the time ended. You cannot read a virtual clock made
    with `CLOCK_ALARM` alone, because a read must have `CLOCK_READTIME`. Thus the
@@ -193,15 +193,15 @@ The port:
 | Interface | Implementation |
 | --- | --- |
 | `MemoryProvider` | A static 512 KiB block (`.bss`), first-fit with coalescing. No OS call, nothing allocated after start-up. `resident` is the same memory: an application partition does not page |
-| `Clock` | `GetClockTime` on the primary clock for `now()` (a virtual alarm clock cannot be read). `SetClockAlarm` + `WaitForActivity` for `sleep_for`. The RTC clock (the `RealTimeClock` extern) for wall time, `unsupported` when absent |
+| `Clock` | `GetClockTime` on the primary clock for `now()` (a virtual alarm clock cannot be read). `SetClockAlarm` + `WaitForActivity` for `sleep_for`. The RTC clock (the `RealTimeClock` extern) for wall time, `unsupported` when it is not there |
 | `Threading` | `Mutex` from `CreateHighestLockerSemaphore`. `Semaphore` from `CreateSemaphore`/`ReleaseSemaphore` with the ceiling counted in the object, the poll from `TryToObtainSemaphore`, and the timed wait from the pattern above. `spawn` returns `unsupported`: application tasks are configured into the kernel image, and the tree has no client task-creation call |
 | `FileSystem` | Each method returns `unsupported`. The tree declares no application file API (`fcntl.h` has `open`/`creat`/`fcntl` and nothing else). A product supplies the storage adapter the design doc describes for targets without one |
-| `Network` | `ipflite`: non-blocking `recvfrom` + `select` for the waits, `socket_close`, `getsockname`. `wait_readable` is one `select` over the sockets. Broadcast and port reuse cannot be asked of the stack (the header declares no `SO_BROADCAST`/`SO_REUSEADDR`), which is commented at each place it matters |
-| `Ipc` | `detail::RingIpc` over the native semaphores |
+| `Network` | `ipflite`: non-blocking `recvfrom` + `select` for the waits, `socket_close`, `getsockname`. `wait_readable` is one `select` on the sockets. Broadcast and port reuse cannot be asked of the stack (the header declares no `SO_BROADCAST`/`SO_REUSEADDR`), which is commented at each place it matters |
+| `Ipc` | `detail::RingIpc` on the native semaphores |
 | `Processes` | `UnsupportedProcesses`: `start` returns `unsupported`. The image is fixed when it is built |
 | `paths` | Empty, as on 5.0.8 |
 
-The port is a working skeleton of everything the interfaces need except those
+The port is a working skeleton of all the parts of the interfaces, without those
 two deliberate `unsupported`s. The source marks each uncertain spelling, so that
 somebody verifies it against the module and the User's Guide at the first
 compile. These are the meaning of a `WaitForActivity` id, if a completed
@@ -215,16 +215,16 @@ The decision, stated one time so it is not re-argued file by file:
 - **The interfaces are C++23 and stay C++23.** Nothing in
   `libs/platform/interfaces/adl/platform/` is weakened for a toolchain, and no
   platform code is written to an older standard.
-- **The GHS toolchain is assumed to support the C++23 language.** A 2008-era
-  MULTI would not. The toolchain this work targets does. The standard
-  *library* is where the gap can appear, and that is the only gap the shims
+- **The GHS toolchain must support the C++23 language.** A
+  MULTI from 2008 does not. The toolchain this work targets does. The standard
+  *library* is where the gap can be, and that is the only gap the shims
   cover.
 - **A missing standard header gets a shim on the GHS side**, not a change to an interface. The interfaces and the
   platform sources include five headers that are C++20 or newer: `<expected>`, `<span>`, `<bit>`, `<compare>` and
   `<filesystem>`. These have shims in `libs/platform/ghs/std/` (GHS's extensionless-header convention). Each shim has
   only what this code base uses. Thus a new use fails to compile against the shim, which is the purpose.
-- **Selection is automatic, and per header.** `cmake/GhsStdShims.cmake` compiles
-  a probe for each header with the located toolchain. If the toolchain does not
+- **Selection is automatic, and for each header.** `cmake/GhsStdShims.cmake` compiles
+  a probe for each header with the toolchain that it found. If the toolchain does not
   have a header, the fragment puts the directory of the shim
   (`libs/platform/ghs/std/<header>/`) first in the include path of the platform.
   Thus the shim comes before the toolchain's own headers. There is one directory
@@ -233,11 +233,11 @@ The decision, stated one time so it is not re-argued file by file:
   error that names the file to add. Where there is no compiler (the
   `platform.fragments` check) nothing is probed, because a fragment declares and
   only a real build compiles.
-- **Anything older than C++20 is assumed present** (`<string_view>`,
-  `<optional>`, `<variant>`, `<chrono>`, ...): a toolchain that says it is C++23
-  but does not have those must have a new set of shims, not a changed interface.
+- **Anything older than C++20 must be there** (`<string_view>`,
+  `<optional>`, `<variant>`, `<chrono>`, ...): some toolchains can say that they are C++23
+  but not have those. They must have a new set of shims, not a changed interface.
 
-Two consequences follow. `paths.hpp` returns `std::filesystem::path` and stays
+There are two results. `paths.hpp` returns `std::filesystem::path` and stays
 as it is. A toolchain without `<filesystem>` gets the minimal shim: a `path`
 that constructs from anything, compares, and is always empty. This is correct on
 INTEGRITY, where `executable_path()` returns `{}`. And the platform code keeps
@@ -252,16 +252,16 @@ Only GHS builds compile them.
 `cmake/FindIntegrity.cmake` and `cmake/FindIntegrity178.cmake` are module-mode
 packages (`find_package(Integrity)` / `find_package(Integrity178)`). Each
 accepts a root on the command line or in the environment and searches the usual
-places. Neither vendors anything.
+places. The two do not include vendor files.
 
 | Input | Meaning |
 | --- | --- |
-| `INTEGRITY_ROOT` | The INTEGRITY 5.x installation: the directory holding `include/INTEGRITY.h` and the GHS runtime libraries |
+| `INTEGRITY_ROOT` | The INTEGRITY 5.x installation: the directory with `include/INTEGRITY.h` and the GHS runtime libraries |
 | `INTEGRITY_BSP_ROOT` | The board package (the `int508` directory of the installation): `bsp/`, `target/`, the prebuilt `rsimp2a/` |
 | `INTEGRITY_BSP` | Board name, default `rsimp2a` |
 | `INTEGRITY_TARGET_CPU` | Default `ppc7455` |
 | `INTEGRITY_VERSION` | Default `5.0.8` (also derived from an `intNNN` root) |
-| `INTEGRITY_TOOLCHAIN_ROOT` | The MULTI installation holding `ccppc`/`cxppc` |
+| `INTEGRITY_TOOLCHAIN_ROOT` | The MULTI installation with `ccppc`/`cxppc` |
 | `INTEGRITY178_ROOT` | The 178B tree (the `int178B` directory of the installation) |
 | `INTEGRITY178_BSP` | Board, default `rsimp2a-bae` |
 | `INTEGRITY178_TARGET_CPU` | Default `ppc7400` |
@@ -272,7 +272,7 @@ Results, for the two: `_FOUND`, `_VERSION`, `_INCLUDE_DIRS`, `_LIBRARIES`,
 `_ASSEMBLER`, `_LINKER` and `_BUILD_TOOL`. There is also an imported
 `_::Runtime` target with the include directories, definitions, options and
 libraries. A platform fragment adds that one target to
-`ADL_PLATFORM_LINK_LIBRARIES`. The contract does not grow a variable for each
+`ADL_PLATFORM_LINK_LIBRARIES`. The contract does not get a new variable for each
 toolchain.
 
 The find modules fail with an explanation only when the platform is actually
@@ -291,13 +291,13 @@ INTEGRITY platform module (it has the GHS compiler modules). It sets the
 compilers to `ccppc`/`cxppc` and it sets the CPU flag. It sets
 `CMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY`, because the link of a GHS
 executable must have the INTEGRITY linker directives, and `gbuild` does it. The
-CMake build produces the static libraries and objects. The last INTEGRITY image
+CMake build makes the static libraries and objects. The last INTEGRITY image
 is linked by the product's `.gpj`/`.bld`, as the vendor intends, and
-`FindIntegrity` exposes the linker script and BSP sources for it.
+`FindIntegrity` gives the linker script and BSP sources for it.
 
 ## Open questions
 
-These need answers before either platform can be compiled:
+Answers to these questions are necessary before the two platforms can be compiled:
 
 1. **The 178B file system and task table.** The port's `FileSystem` and `spawn`
    are `unsupported`, because the tree has no application file API and no client
@@ -305,7 +305,7 @@ These need answers before either platform can be compiled:
    `FileSystem`, and if the loader's runner thread is a configured task.
 2. **Which board.** 5.0.8 has `rsimp2a` and `riu5554`. 178B has `rsimp2a-bae`
    and `sim800`. The defaults above are the ones the build files in the trees
-   name. A product can use another.
+   name. A product can use a different one.
 
 [C++ standard and shims](#c-standard-and-shims) answers the C++-level question
 that was first in this list. The interfaces stay C++23. If a GHS standard

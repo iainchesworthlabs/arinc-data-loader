@@ -16,7 +16,7 @@ Tell us these things:
 Do not attach a load, a media set or a capture from a real aircraft or from the equipment of a customer.
 
 If you cannot use the form (for example, you have no GitHub account), open an issue. Write only that you have a security matter, and give no
-details. The maintainer will reply there and arrange a private channel.
+details. The maintainer will reply there and give you a private channel.
 
 ### What counts
 
@@ -32,7 +32,7 @@ sets and downloaded files on a disk. The project also supplies programs with a w
 - A fault in the build files and the workflow files in this repository, or in the files that the release process publishes.
 
 The programs do not authenticate a target and do not encrypt data, because ARINC 615A over TFTP does neither. The programs do not protect
-you against a hostile network. A report that depends on this describes a limit of the protocol. It is not a vulnerability in this code.
+you against a hostile network. If a report is about this, it describes a limit of the protocol. It is not a vulnerability in this code.
 
 ### What to expect
 

@@ -14,7 +14,7 @@ description: Community is free and open source, for the bench. Pro is for the ri
 <section class="adl-head"><div class="icl-wrap">
 <p class="icl-eyebrow">Pricing</p>
 <h1>The bench, the rig and the programme</h1>
-<p class="icl-lead">Community has everything for one engineer at a bench. It is free and open source. Pro is for the rig. It is for many targets, unattended, and it keeps the record. Enterprise is for the programme. It covers the whole site and gives the evidence for certification work.</p>
+<p class="icl-lead">Community has everything for one engineer at a bench. It is free and open source. Pro is for the rig. It is for many targets, unattended, and it keeps the record. Enterprise is for the programme. It is for the full site and gives the evidence for certification work.</p>
 </div></section>
 
 <section class="icl-section icl-section--tint"><div class="icl-wrap">
@@ -67,7 +67,7 @@ description: Community is free and open source, for the bench. Pro is for the ri
 </li>
 </ul>
 <p class="icl-muted">We built the Pro tools and the Enterprise kits. CI tests them on Windows and Linux. The tools that talk to a target use the free commands <code>adl_load</code> and <code>adl_mock</code>. For the detail, see <a href="../guide/what-has-been-checked/">What has been checked</a>. We quote Pro and Enterprise on request.</p>
-<p class="icl-muted">The free programs and libraries stay under the GNU General Public License in each edition. The paid tools are separate programs, with licence terms of their own. The Community programs do the same with or without a licence. A paid edition takes nothing away. For the detail, see <a href="../licensing/">Licensing</a>.</p>
+<p class="icl-muted">The free programs and libraries stay under the GNU General Public License in each edition. The paid tools are separate programs, with licence terms of their own. The Community programs do the same with or without a licence. A paid edition removes nothing. For the detail, see <a href="../licensing/">Licensing</a>.</p>
 </div></section>
 
 <section class="icl-section"><div class="icl-wrap">
@@ -115,7 +115,7 @@ description: Community is free and open source, for the bench. Pro is for the ri
 <details><summary>What support do I get with Pro or Enterprise?</summary><p>Your order states the support that you get and the versions that we support. If your order does not state them, we answer questions when we can, with no promised response time. In that case, we correct faults in the latest release only.</p></details>
 <details><summary>Can I try Pro first?</summary><p>Yes. Ask us for a trial licence. The Community programs and libraries are free, so you can try them.</p></details>
 <details><summary>What occurs when a licence ends?</summary><p>You lose nothing that you made. Without a licence, you can read and check a record that Pro wrote. After an Enterprise licence ends, the tools that we released during its term continue to work. This is because a programme that relies on a kit keeps the tool at that version.</p></details>
-<details><summary>Is Enterprise one licence for everything?</summary><p>No. A licence file names the features that it gives. A licence can name the conformance kit and not a platform pack. It can name the platform pack of one platform and not another. Each tool says in one sentence which feature it needs.</p></details>
+<details><summary>Is Enterprise one licence for everything?</summary><p>No. A licence file names the features that it gives. A licence can name the conformance kit and not a platform pack. It can name the platform pack of one platform and not that of a different platform. Each tool says in one sentence which feature is necessary for it.</p></details>
 <details><summary>Does the qualification kit qualify the tool for my project?</summary><p>Your project qualifies a tool for its own use of the tool. Your authority accepts the qualification. The kit is the evidence about the tool. <a href="../qualification-kit/">The qualification kit</a> says what is in the kit and who does what.</p></details>
 <details><summary>How do I buy?</summary><p>Tell us the edition, how many seats or which site, and which versions you use. Then we send a quote. <a href="../support/#talk-to-us">Talk to us</a>.</p></details>
 </div>

@@ -20,13 +20,13 @@ The source code has one, as an example to start from. It has these parts:
 
 The development package of release 1.0.0-alpha.2 and newer has the library. The command and the examples are in the source only. See [The ARINC 615A target](../arinc615a-target.md).
 
-The programs in a release are for the operator's computer, the source side. `adl_mock_target` and `adl_mock` act as a target in demonstrations and tests. They are not real targets. See [What these programs are, and are not](concepts.md#what-these-programs-are-and-are-not).
+The programs in a release are for the operator's computer, the source side. `adl_mock_target` and `adl_mock` operate as a target in demonstrations and tests. They are not real targets. See [What these programs are, and are not](concepts.md#what-these-programs-are-and-are-not).
 
 ### Which standards does it follow, and are they needed to use it?
 
 The code follows ARINC Report 665-3 (Loadable Software Standards) and ARINC Report 615A-3 (Software Data Loader Using Ethernet Interface). It cites them by section. For TFTP, the code also follows RFC 1350 with the options of RFCs 2347 to 2349.
 
-You do not need the standards to use the programs. The user's guide tells you about the words that you will see. You must have the standards to check the code's citations. The standards are not in the repository, because they are documents of the publisher, Aeronautical Radio, Inc., under the publisher's terms. You cannot redistribute most such standards. `.gitignore` excludes the PDFs.
+The standards are not necessary to use the programs. The user's guide tells you about the words that you will see. You must have the standards to check the code's citations. The standards are not in the repository, because they are documents of the publisher, Aeronautical Radio, Inc., with the terms of the publisher. You cannot redistribute most such standards. `.gitignore` keeps the PDFs out of the repository.
 
 Anyone who wants the standards puts their own copies in `docs/specs/`. See [Licensing](../licensing.md#the-standards), [Where the standards go](../specs/README.md) and [coverage of ARINC 665-3](../arinc665-coverage.md) and [of ARINC 615A-3](../arinc615a-coverage.md).
 
@@ -72,19 +72,19 @@ Each release has `SHA512SUMS`, a PGP signature for each file, and a GitHub build
 
 ### Why do the loader and the mock target ask the firewall for access, and which ports do they use?
 
-The programs use UDP. The first time a program listens on a network interface, the operating system can ask if to allow it. The programs do not change a firewall setting. The mock target listens on UDP 1001 (FIND) and on port 59 (the loader's requests). For each transfer, it also listens on a port from 40000 up.
+The programs use UDP. The first time a program listens on a network interface, the operating system can ask you if you accept it. The programs do not change a firewall setting. The mock target listens on UDP 1001 (FIND) and on port 59 (the loader's requests). For each transfer, it also listens on a port from 40000 up.
 
 The loader listens on port 1001 during a FIND. It also listens on its own control port (59 unless you change it in Preferences). For each transfer, it listens on a port that the system picks. The loader window always sends its requests to port 59 of the target. The generator listens on nothing.
 
-If the loader and the mock target run on one computer, tick "This computer only (127.0.0.1)" in the mock target. Use 127.0.0.1 as the target's address. Then nothing listens on the network, and Windows does not ask. On Linux, ports below 1024 need more privilege. See [What the firewall asks](installing.md#what-the-firewall-asks) and [A port is in use, or not allowed](troubleshooting.md#a-port-is-in-use-or-not-allowed).
+If the loader and the mock target run on one computer, tick "This computer only (127.0.0.1)" in the mock target. Use 127.0.0.1 as the target's address. Then nothing listens on the network, and Windows does not ask. On Linux, more privilege is necessary for ports below 1024. See [What the firewall asks](installing.md#what-the-firewall-asks) and [A port is in use, or not allowed](troubleshooting.md#a-port-is-in-use-or-not-allowed).
 
 ### How does the loader find a target, and what if FIND finds nothing?
 
 FIND broadcasts one request on UDP port 1001. It listens for 3 seconds. It lists the targets that answer, 64 at most, with their identity.
 
-Click a target to fill in its address and `THW_ID_POS`. If nothing answers, type the address and `THW_ID_POS` by hand. This reaches a target that does not answer FIND. The target must listen on UDP port 59. The identifier must be the one that the target expects.
+Click a target to fill in its address and `THW_ID_POS`. If nothing answers, type the address and `THW_ID_POS` by hand. Then you can use a target that does not answer FIND. The target must listen on UDP port 59. The identifier must be the correct one for the target.
 
-FIND does not reach a target on the same computer. It does not cross routers. A firewall can block it. You cannot use it on AFDX, which has no broadcast. A computer with some network adapters can send the broadcast out of the incorrect adapter. See [Find a target](find-a-target.md) and [FIND finds nothing](troubleshooting.md#find-finds-nothing).
+FIND does not find a target on the same computer. It does not cross routers. A firewall can block it. You cannot use it on AFDX, which has no broadcast. A computer with some network adapters can send the broadcast out of the incorrect adapter. See [Find a target](find-a-target.md) and [FIND finds nothing](troubleshooting.md#find-finds-nothing).
 
 ### Where do the programs put files?
 
@@ -143,19 +143,19 @@ editions](../editions.md#the-editions).
 
 ### Where do I report a bug?
 
-Open an issue on the project's GitHub repository with the bug report form. The form requests the version (from About), the platform, what occurred, what you expected, the steps to reproduce, and logs. A report must have the log text and the dialog. The smallest load or header file that shows the problem helps most.
+Open an issue on the project's GitHub repository with the bug report form. The form requests the version (from About), the platform, what occurred, the result that you must have, the steps that cause the problem, and logs. A report must have the log text and the dialog. The smallest load or header file that shows the problem helps most.
 
 One person does all the work on the project, so there is no guaranteed response time. Feature requests have a form of their own. For more than a small change, open an issue before you open a pull request. See [Troubleshooting](troubleshooting.md), the [bug report form](../../.github/ISSUE_TEMPLATE/bug_report.yml) and [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 ### Where do I report a security problem?
 
-Report it privately. Do not report it as a public issue. Open the repository's Security tab and select "Report a vulnerability". If you have no GitHub account, open an issue that says only that there is a security matter, with no details. The maintainer will arrange a private channel. Do not attach a load, media set or capture taken from a real aircraft or a customer's equipment.
+Report it privately. Do not report it as a public issue. Open the repository's Security tab and select "Report a vulnerability". If you have no GitHub account, open an issue that says only that there is a security matter, with no details. The maintainer will give you a private channel. Do not attach a load, media set or capture taken from a real aircraft or a customer's equipment.
 
 The policy counts these as security problems:
 
 - Crashes and memory faults from crafted data.
 - Crashes and memory faults from a message that someone sends to the loader's control port.
-- A file name or path that makes the loader read or write outside its folder.
+- A file name or path that causes the loader to read or write in a folder other than its own.
 - Faults in the build and release files.
 
 The programs do not authenticate a target or encrypt data, because ARINC 615A over TFTP does not have these functions. If that is the cause of a problem, the problem is a limit of the protocol. See [SECURITY.md](../../SECURITY.md).

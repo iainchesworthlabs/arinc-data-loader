@@ -1,7 +1,7 @@
 # Download
 
 Download fetches files from the target into a folder on your computer. To switch the work area to **Download**, use the
-**Upload / Download** switch. Download does not need a media set.
+**Upload / Download** switch. A media set is not necessary for Download.
 
 ![The download view](../images/app-download-ready.png)
 
@@ -11,9 +11,8 @@ Each download writes into a **new folder** named `DNLD_DATA_<THW_ID_POS>_<number
 **Destination** shows the download folder. Set it with **Choose folder...** (or in [Preferences](preferences.md)). The
 number is the lowest free number, starting at 1.
 
-A download that gets no file leaves no folder behind, so its number is free again. This applies if the target refuses
-the download or does not answer, if you cancel or abort it, or if the loader cannot run it. A download that got even a
-single file keeps its folder.
+A download that gets no file does not keep a folder, so its number is free again. This applies if the target refuses
+the download or does not answer, if you cancel or abort it, or if the loader cannot run it. A download that got one file or more keeps its folder.
 
 You cannot download from a target if its `<THW_ID_POS>` cannot be part of a folder name. A name like this has one of
 these characters: a colon, an asterisk, a question mark, a quote, an angle bracket or a bar. It can also have a
@@ -21,7 +20,7 @@ character that is not in printable ASCII. **Download** stays dimmed with the usu
 needs a target, a destination and ..."). No message names the identifier. (The other rules for an identifier are in
 [the limits](files-and-limits.md#limits).)
 
-The loader writes a file under a temporary name. It renames the file when all of the file has arrived. It does not
+The loader writes a file with a temporary name. It renames the file when all of the file has arrived. It does not
 overwrite a file that is there. **Open folder** opens the folder of the last download.
 
 ## The two modes

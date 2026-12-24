@@ -22,7 +22,7 @@ edition in `docs/specs/`.
 - The tests compare each format byte for byte with a second implementation (`tests/golden/make_golden.py`). It is a
   separate implementation, written from the standard's tables. The comparison catches a mistake in the C++. It cannot
   catch a misreading that the two share.
-- The tests also read media sets that a tool from someone else wrote
+- The tests also read media sets that a tool of a different author wrote
   ([Checked against another implementation](#checked-against-another-implementation)).
 - The library writes and reads the files of a media set in memory. Putting them on a disk is not part of this library.
   `adl::media_tree` (`libs/media_tree`) writes the members to a directory tree and reads one back. It maps the standard's
@@ -34,15 +34,15 @@ edition in `docs/specs/`.
 | --- | --- | --- | --- |
 | 1.3.2, 3.4 | Words of 16 bits, multi-byte values most significant byte first | `wire.hpp` `WordWriter`/`WordReader` | `golden_test`, `header_file_test`, `batch_file_test`, `media_files_test` (and the other golden and layout tests) |
 | 1.3.3 | Text is ASCII | strings are `std::string`, and the bytes stay as given | `header_file_test` |
-| 1.4.1 | Format versions 0x8004 (load), 0x9004 (batch), 0xA004 (media) | `FileFormatVersion`. The decoders require the class and a version that is these or later | `header_file_test`, `batch_file_test`, `media_files_test` (damage) and `load_test` |
+| 1.4.1 | Format versions 0x8004 (load), 0x9004 (batch), 0xA004 (media) | `FileFormatVersion`. The decoders make sure of the class and a version that is these or newer | `header_file_test`, `batch_file_test`, `media_files_test` (damage) and `load_test` |
 | 1.4.2 | Creators do not add fields of their own at expansion points | the encoders write none, and there is no place to add one | by construction |
-| 1.4.3 | A tool reads a newer version of its class through the pointers | each decoder walks by pointer and steps over what it does not know. A decoder accepts a newer version number | `header_file_test` ("read by its pointers"), `batch_file_test`, `media_files_test` |
+| 1.4.3 | A tool reads a newer version of its class through the pointers | each decoder walks by pointer and ignores what it does not know. A decoder accepts a newer version number | `header_file_test` ("read by its pointers"), `batch_file_test`, `media_files_test` |
 | 1.4.4 | Absolute pointers count words from the start, and "20" is for the Load PN. Relative pointers give the distance to the next entry, and this includes the pointer. They are 0 in the last entry | header, lists and batch encoders and decoders | `header_file_test` ("fixed layout", "pointer of a list entry"), `batch_file_test`, `media_files_test` |
 | 1.5 | Target hardware IDs: four hex characters (ARINC 429), or 4 to 15 characters that start with a manufacturer's code | `check_target_hardware_id` | `naming_test` |
-| 1.6 | Electronic distribution | the file formats do not depend on the medium. The library does not build packaging for distribution | n/a |
+| 1.6 | Electronic distribution | the file formats are the same for each medium. The library does not build packaging for distribution | n/a |
 | 2.1.1 | Part number `MMMCC-SSSS-SSSS`, upper-case alphanumerics, no I O Q Z in SSSS-SSSS, no blanks | `check_load_part_number`, `make_load_part_number` | `part_number_test` |
-| 2.1.1 | A 615A loader does not refuse a part number for its format | `PartNumber` holds any text. A departure from the format is a finding | `part_number_test` |
-| 2.1.2 | ARINC assigns the manufacturer's codes | the library does not hold the list (Attachment 1), so it checks a code for its form only | n/a |
+| 2.1.1 | A 615A loader does not refuse a part number for its format | `PartNumber` holds text of all types. A departure from the format is a finding | `part_number_test` |
+| 2.1.2 | ARINC gives the manufacturer's codes | the library does not hold the list (Attachment 1), so it checks a code for its form only | n/a |
 | 2.1.3, App. E | Check characters: exclusive-or of the characters without delimiters, two upper-case hex digits (`ACM47-1234-5678`) | `check_characters` | `part_number_test` (the standard's example) |
 | 2.2.1 | A load is a header file, one or more data files and optional support files. File names are unique in a load and are case-sensitive. Header and data files are whole words | `HeaderFile`, `build_load`. Zero data files is an **error**, and the other items are findings | `header_file_test`, `load_test` |
 | 2.2.2 | File names have a maximum of 255 characters, are printable, have none of `~ / : \` and are not `.` or `..`. The header file name starts with the manufacturer's code | `check_file_name`, `check_header_file_name` | `naming_test` (see [the file name list](#places-the-standard-is-unclear)) |
@@ -50,35 +50,35 @@ edition in `docs/specs/`.
 | 2.2.3.1.1 | Header File Length: words, itself included | `encode_header_file`, `decode_header_file` | `header_file_test`, `golden_test` |
 | 2.2.3.1.2 | Load File Format Version | as 1.4.1 | as 1.4.1 |
 | 2.2.3.1.3 | Part Flags: bit 0 set means a download part. The other 15 bits are 0 | `PartFlags` | `header_file_test`, `load_test` |
-| 2.2.3.1.4-.11 | The eight absolute pointers. 0x0000 where a part is omitted (support files, user data, load type, positions) | `encode_header_file` writes them, and `decode_header_file` checks each against the body | `header_file_test` ("nothing optional", "outside the body") |
+| 2.2.3.1.4-.11 | The eight absolute pointers. 0x0000 where a part is not there (support files, user data, load type, positions) | `encode_header_file` writes them, and `decode_header_file` checks each against the body | `header_file_test` ("nothing optional", "outside the body") |
 | 2.2.3.1.12, .15, .19, .23, .30, .43, .55, .56, .58 | Expansion points | the decoder skips them by pointer on reading | `header_file_test` |
 | 2.2.3.1.13-.14 | Load PN: length, text, NUL to a full word | `WordWriter::string` | `header_file_test` ("odd-length"), `golden_test` |
-| 2.2.3.1.16-.18 | Load Type Description, Load Type ID. They are absent when the pointer is 0 | `LoadType` | `header_file_test`, `limits_test` |
+| 2.2.3.1.16-.18 | Load Type Description, Load Type ID. They are not there when the pointer is 0 | `LoadType` | `header_file_test`, `limits_test` |
 | 2.2.3.1.20-.22 | Target HW IDs (count, each length and text) | `HeaderFile::target_hardware_ids` | `header_file_test`, `limits_test` |
 | 2.2.3.1.24-.29 | Target HW IDs with positions, each with its positions. The ID is in the list (recommended) | `TargetHardware`, `check_header_file` | `header_file_test`, `golden_test` |
 | 2.2.3.1.32-.42 | Data files: relative pointer, name, PN, length in words, CRC-16, length in bytes (64 bits), check value | `DataFile` | `header_file_test` ("a data file's length is given in words and in bytes"), `load_test`, `golden_test` |
 | 2.2.3.1.31 | A minimum of one data file | **error** on writing and reading | `header_file_test`, `load_test` |
 | 2.2.3.1.37, .39 | A half-word at the end of a data file counts as a word. The words and the bytes must agree | `words_of`. A disagreement is an **error** on reading | `header_file_test` |
 | 2.2.3.1.44-.54 | Support files: pointer, name, PN (can be empty), length in bytes (32 bits), CRC-16, check value | `SupportFile` | `header_file_test`, `load_test`, `golden_test` |
-| 2.2.3.1.40-.42, .52-.54, .59-.61 | Check value: length (which counts its own two fields), type and value. When it is unused: 0x0000 and nothing more | `WordWriter::check_value`, `WordReader::check_value` | `header_file_test`, `integrity_checker_test` |
+| 2.2.3.1.40-.42, .52-.54, .59-.61 | Check value: length (which counts its own two fields), type and value. When it is not used: 0x0000 and nothing more | `WordWriter::check_value`, `WordReader::check_value` | `header_file_test`, `integrity_checker_test` |
 | 2.2.3.1.57 | User defined data, whole words, optional | `HeaderFile::user_defined_data` | `header_file_test`, `golden_test` |
-| 2.2.3.1.61 | Load Check Value over the full load without its own fields and the two CRCs | `build_load`, `verify_load`, `StreamingLoadVerifier` | `load_test` ("a load verifies as it arrives, whatever the size of the pieces"), `golden_test`, `other_tool_test` ("another tool's set of two loads and a batch, with check values, verifies") |
-| 2.2.3.1.62 | Header File CRC-16 over the header without itself and the Load CRC | `encode_header_file`, `decode_header_file` (**error** `bad_crc`) | `header_file_test`, `robustness_test` |
-| 2.2.3.1.63 | Load CRC-32 over the full load without itself, calculated after the Header File CRC | `build_load`, `verify_load`, `StreamingLoadVerifier` | `load_test` ("the streaming verifier checks the Load CRC of the whole load"), `golden_test`, `other_tool_test` ("a media set another tool made is read and verifies") |
+| 2.2.3.1.61 | Load Check Value of the full load without its own fields and the two CRCs | `build_load`, `verify_load`, `StreamingLoadVerifier` | `load_test` ("a load verifies as it arrives, whatever the size of the pieces"), `golden_test`, `other_tool_test` ("another tool's set of two loads and a batch, with check values, verifies") |
+| 2.2.3.1.62 | Header File CRC-16 of the header without itself and the Load CRC | `encode_header_file`, `decode_header_file` (**error** `bad_crc`) | `header_file_test`, `robustness_test` |
+| 2.2.3.1.63 | Load CRC-32 of the full load without itself, calculated after the Header File CRC | `build_load`, `verify_load`, `StreamingLoadVerifier` | `load_test` ("the streaming verifier checks the Load CRC of the whole load"), `golden_test`, `other_tool_test` ("a media set another tool made is read and verifies") |
 | 2.2.3.2, 2.2.3.3 | Data and support file content is the supplier's | the library holds it as opaque bytes | `load_test` |
 | 2.2.4 | Compression and encryption of files. CRCs and check values are of the last form | the library does not look in a file, so its CRCs are of the bytes that the caller gives it. Compressing or encrypting is for the caller | n/a |
 | 2.3.1, 2.3.1.1-.20 | Batch file: version, PN, comment, load-list blocks with a position, loads (header file name, load PN), CRC-16 | `BatchFile`, `encode_batch_file`, `decode_batch_file` | `batch_file_test`, `golden_test`, `other_tool_test` ("another tool's set of two loads and a batch, with check values, verifies", "the batches of every sample set name only loads that are on it") |
 | 3.1 | Media set PN: at most 15 characters, no blanks, no hyphen at the end, no I Q Z | `check_media_set_part_number` | `part_number_test` |
 | 3.2 | 1 to 255 members. X is from 1 to Y | `MediaSetIdentity`. X = 0 or X > Y is an **error** | `media_files_test`, `media_set_test` |
-| 3.2.1 | LOADS.LUM, FILES.LUM and BATCHES.LUM are in the root of each member. This code writes BATCHES.LUM only when the set has a batch. It reads BATCHES.LUM as optional. FILES.LUM lists all files but itself. Files are within four directories. A file is fully on one member | `build_media_set`, `read_media_set` | `media_set_test` |
+| 3.2.1 | LOADS.LUM, FILES.LUM and BATCHES.LUM are in the root of each member. This code writes BATCHES.LUM only when the set has a batch. It reads BATCHES.LUM as optional. FILES.LUM lists all files but itself. Files are in a maximum of four directories. A file is fully on one member | `build_media_set`, `read_media_set` | `media_set_test` |
 | 3.2.2 | Reserved extensions (Table 3.2.2-1) | `is_reserved_extension`, and the file name checks | `naming_test` |
 | 3.2.3.1, .1-.25 | LOADS.LUM: PN, X and Y, for each load a PN, header file name, member and target IDs, then user data and CRC-16 | `LoadsList`, `encode_loads_list`, `decode_loads_list` | `media_files_test`, `golden_test` |
 | 3.2.3.2, .1-.30 | FILES.LUM: for each file a name, pathname, member, CRC-16 and check value, then user data, then its own check value and CRC-16 | `FilesList`, `encode_files_list`, `decode_files_list` | `media_files_test`, `media_set_test`, `golden_test`, `other_tool_test` ("another tool's two-member set is read, with a finding about its file lists") |
 | 3.2.3.2.20 | A file's CRC in FILES.LUM is of the full file. For LOADS.LUM and BATCHES.LUM it is 0x0000 | `build_media_set` | `crc_test`, `media_files_test`, `media_set_test` |
 | 3.2.3.3, .1-.22 | BATCHES.LUM: for each batch a PN, file name and member, then user data and CRC-16 | `BatchesList`, `encode_batches_list`, `decode_batches_list` | `media_files_test`, `golden_test` |
 | 3.2.3 | The lists are the same on each member but for X and the CRC | `build_media_set` builds them from one description. `read_media_set` refuses members that disagree (**error** `inconsistent`) | `media_set_test` |
-| 3.2.4.1.1 | A load's files are under its part root directory, named for the PN without hyphens | `PlacedLoad::part_root_directory` | `media_set_test` |
-| 3.2.4.1.1-.2 | ARINC 615 and Boeing legacy parts: `diskNNN` directories under the part root | `FilePlacement::subdirectory` | `media_set_test`, `compatibility_test` |
+| 3.2.4.1.1 | A load's files are in its part root directory, named for the PN without hyphens | `PlacedLoad::part_root_directory` | `media_set_test` |
+| 3.2.4.1.1-.2 | ARINC 615 and Boeing legacy parts: `diskNNN` directories in the part root | `FilePlacement::subdirectory` | `media_set_test`, `compatibility_test` |
 | 3.2.4.2 | Resolving a file name: in the part root directory, then by CRC, then the first | `resolve_listed` in `media_set.cpp` | `media_set_test` (duplicate names), `compatibility_test` |
 | 3.2.4.3 | Directory structure for electronic distribution | not built (see 1.6) | n/a |
 | 3.3 | Label: the seven necessary items, the recommended identification, the date format | `MediaLabel`, `format_label`, `check_label` | `media_label_test` |
@@ -86,7 +86,7 @@ edition in `docs/specs/`.
 | 3.4 | Media types: FAT disks, PC Cards, ISO 9660 CDs, hard disks | the file system is not in the library | n/a |
 | 4.1-4.2 | CRC definition and rules: most significant bit first, no reflection | `Crc<>`, `make_crc_table` | `crc_test` |
 | 4.3 | Parameters: CRC-8 (X^8+1, init 0), CRC-16 (0x1021, init 0xFFFF), CRC-32 (0x04C11DB7, init and xor-out 0xFFFFFFFF). The check values for `00 01 ... FF` | `crc8_parameters`, `crc16_parameters`, `crc32_parameters` | `crc_test` (also as `static_assert`) |
-| 4.4.1 | A CRC stored in its own domain leaves its field out | each file's CRC covers all before it. The Load CRC does not include its own two words | `crc_test`, `load_test`, `robustness_test` |
+| 4.4.1 | A CRC stored in its own domain does not include its field | each file's CRC covers all before it. The Load CRC does not include its own two words | `crc_test`, `load_test`, `robustness_test` |
 | 4.4.2 | CRC-16 for small files, CRC-32 a maximum of 512 MB: split larger files | advice to the supplier. The code does not enforce it | n/a |
 | 5.1 | Check values are stored big-endian in whole words. A value of odd size has a zero byte before it | `IntegrityChecker::check_value`, `crc_bytes` | `integrity_checker_test` |
 | 5.2, Table 5.1 | Types 1 to 5 and their lengths: CRC-8 (2 bytes), CRC-16 (2), CRC-32 (4), MD5 (16), SHA-1 (20) | `CheckValueType`, `check_value_length`, `IntegrityChecker` | `check_value_type_test`, `integrity_checker_test` |
@@ -124,16 +124,16 @@ These are the selections the library had to make. In these places the text, a ta
 thing, or do not say sufficient. The code holds each selection in one place, so a change is small. Each selection is
 worth a check against a load from a different tool.
 
-1. **What order the Load CRC and Load Check Value take the files in.** Sections 2.2.3.1.61 and
+1. **The order of the files for the Load CRC and the Load Check Value.** Sections 2.2.3.1.61 and
    2.2.3.1.63 say "the entire load". They list the data files, the support files and the header.
-   They give no order. The library takes the header file first. Then it takes the data files, then
+   They give no order. The library uses the header file first. Then it uses the data files, then
    the support files. Each group is in the order that the header lists it (`load.cpp`,
-   `load_check_value`/`load_crc`). The Load CRC covers the header except its last two words, which
-   are the Load CRC. The Load Check Value covers the header up to its own fields. So it does not
+   `load_check_value`/`load_crc`). The Load CRC is for the header without its last two words, which
+   are the Load CRC. The Load Check Value is for the header until its own fields. So it does not
    include the Header File CRC and the Load CRC too.
 
    **The maintainer confirmed this as the intended order** (header, data files, support files), and
-   [another implementation](status.md#checked-against-another-implementation) takes the files in the same order.
+   [another implementation](status.md#checked-against-another-implementation) uses the files in the same order.
 2. **The support file entry.** Table 2.2.3-1 and the field descriptions give a
    support file a 32-bit length in bytes. They also give it a CRC-16 and a check value. Figure C-1
    shows a different entry for support files. It has a 32-bit length followed by the CRC. Then it has a *64-bit*
@@ -148,12 +148,12 @@ worth a check against a load from a different tool.
    The standard says it is "the pointer to the first word in the group of data for the next block". The
    library writes it as a relative pointer, like the other list pointers. The value
    is the distance from the pointer to the next block's pointer.
-5. **No check value.** Section 5.1 gives values for the length and type of an absent check
-   value. But the copy of the standard that the project used has damaged values. Sections
-   2.2.3.1.40-.42 and the matching sections for the other files say that the length is
-   0x0000. They say to leave out the type and the value. The library does that.
+5. **No check value.** Section 5.1 gives values for the length and type of a check
+   value that is not there. But the copy of the standard that the project used has damaged values. Sections
+   2.2.3.1.40-.42 and the equivalent sections for the other files say that the length is
+   0x0000. They say that the type and the value are not there. The library does that.
 6. **FILES.LUM's own check value** (3.2.3.2.27-.29). The standard says it is a check value of
-   the file. It does not say what the value covers. The library takes the file up to the check value
+   the file. It does not say what the value covers. The library uses the file until the check value
    fields, as the Load Check Value does.
 7. **File names** (2.2.2). In this copy, the list of characters that are not permitted
    is `"~", "/", ":", "\", "I", "O", "Q"` and a blank. The characters I, O and Q cannot
@@ -175,8 +175,8 @@ worth a check against a load from a different tool.
 
 ## What reading is lenient about
 
-For some things the standard says "should". It expects a loader to cope with a departure from these things.
-The decoders do not refuse any of these:
+For some things the standard says "should". It says that a loader must accept a difference from these things.
+The decoders do not refuse these:
 
 - spare Part Flags bits that are not 0
 - the value of the NUL that pads an odd-length text
@@ -190,14 +190,14 @@ The decoders do not refuse any of these:
 - **A tool that aircraft programmes use.** The library reads media sets that [another
   implementation](#checked-against-another-implementation) wrote, and that implementation reads the library's. It agrees
   on selections 1, 2, 3, 4, 5, 6, 10 and 11 of the [unclear places](#places-the-standard-is-unclear). It is one author's
-  reading, not an established tool's.
+  reading, not that of a known tool.
 - **The random reference files of Appendix L** (T05 to T09) and the Ethernet frame (T10). The publisher posts them, and
   they are not in the standard, so no test covers their CRCs. The tests cover the CRCs of the files that the appendix
-  describes exactly (T01-T04, T11-T13). The tests cover each CRC width for which the appendix gives a result.
+  describes fully (T01-T04, T11-T13). The tests cover each CRC width for which the appendix gives a result.
 - **Manufacturer's codes.** The library checks them for form, not against Attachment 1.
 - **The layout of a tree on a disk** is this project's own. It has one directory for each member, `member_001` to
   `member_255`, with the pathnames of section 3.2.3.2.18 below it. The standard describes media (3.4), not a
-  directory of members. A tool that expects its media in a different form must have a copy of the members in that
+  directory of members. A tool that must have its media in a different form must have a copy of the members in that
   form.
 - **Linux and macOS by hand.** The tests run on the two in CI ([CI](ci.md)). The project has also run the tests on Linux
   in a container ([testing](testing.md)). Nobody has tried macOS by hand ([building](building.md)).

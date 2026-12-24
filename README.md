@@ -14,7 +14,7 @@ standards and builds it with CMake.
 
 ARINC 665 tells you how to package loadable software. It defines the header file, the data files, the support files, their
 check values and the media set that holds them. ARINC 615A tells you how a data loader moves a load to and from a target
-over a network. The two standards are not in the repository ([docs/specs](docs/specs/README.md)). The code cites them by
+through a network. The two standards are not in the repository ([docs/specs](docs/specs/README.md)). The code cites them by
 section.
 
 The documentation is at <https://iainchesworthlabs.com/adl/>. It includes a [user's guide](docs/user-guide/index.md). The same
@@ -68,7 +68,7 @@ The development package of a release has these libraries. [How to use the librar
 | `adl::arinc665` | Reads, writes and checks the loads, batch files, media sets and check values of ARINC 665-3 ([coverage](docs/arinc665-coverage.md)) |
 | `adl::arinc615a` | The data loader's side of ARINC 615A-3: the [codec](docs/arinc615a-codec.md) and the [engine](docs/arinc615a-engine.md). The engine has no socket, thread or clock ([coverage](docs/arinc615a-coverage.md)) |
 | `adl::arinc615a_target` | The target's side of ARINC 615A-3, for your equipment ([the target](docs/arinc615a-target.md)) |
-| `adl::arinc615a_runner` | Runs either engine over the sockets and the clock of the platform layer |
+| `adl::arinc615a_runner` | Runs either engine through the sockets and the clock of the platform layer |
 | `adl::media_tree` | Reads and writes a media set as a folder tree |
 | `adl::loader_core` | What the data loader does without its window |
 | `adl::platform` | The interfaces to the operating system ([Platform abstraction](docs/platform-abstraction.md)) |
@@ -146,7 +146,7 @@ CodeQL and the sanitizers of Clang ([Static analysis](docs/static-analysis.md)).
 
 ## Contributing
 
-The project does not accept pull requests from external sources for now. You can open an issue to report a
+The project does not accept pull requests from external sources at this time. You can open an issue to report a
 problem. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [security policy](SECURITY.md).
 
 ## Licence

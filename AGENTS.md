@@ -1,6 +1,6 @@
 # Instructions for coding agents
 
-This file applies to any automated contributor. Read it, and [CONTRIBUTING.md](CONTRIBUTING.md), before
+This file applies to all automated contributors. Read it, and [CONTRIBUTING.md](CONTRIBUTING.md), before
 changing the repository.
 
 ## Working rules
@@ -48,7 +48,7 @@ changing the repository.
 | A CMake option or preset | [docs/building.md](docs/building.md) |
 | Test labels | [docs/testing.md](docs/testing.md) |
 | A workflow in `.github/workflows` | [docs/ci.md](docs/ci.md). Pin each `uses:` to a full SHA with a version comment |
-| Which paths need a build | `.github/ci/plan.json` |
+| Which paths make a build necessary | `.github/ci/plan.json` |
 | A benchmark | `perf-budget.json` through `tools/ci/perf_compare.py --update` ([docs/performance.md](docs/performance.md)) |
 | A platform | `libs/platform/<name>/platform.cmake` and [docs/platform-abstraction.md](docs/platform-abstraction.md) |
 | A message the code shows (a `tr()` in C++) or an exit code | The guide: [docs/user-guide/messages.md](docs/user-guide/messages.md) or the page that describes it, and [docs/user-guide/command-line.md](docs/user-guide/command-line.md). `python3 tools/ci/check_messages.py` fails until it is there |
@@ -57,6 +57,6 @@ changing the repository.
 | A page's address, or if a page is published (`mkdocs.yml`, `exclude_docs`, a file name in `docs/`) | `tools/docs/site_layout.json`: the old address must keep leading somewhere ([docs/ci.md](docs/ci.md#the-site-layout)) |
 | A front page of the site (a page with `template: marketing.html`) | Nothing else. The page has no script, no inline style and no `mailto:`, and it uses relative links ([docs/ci.md](docs/ci.md#the-rules-for-the-pages)). Say only what the code, a test or a golden file shows |
 | A colour of the site | `docs/theme.css` only, then `python3 tools/ci/check_site_kit.py` |
-| The company kit copy in `tools/docs/site-kit/` | Do not edit it. Copy the newer kit over it and name its version in the pull request |
+| The company kit copy in `tools/docs/site-kit/` | Do not edit it. Copy the newer kit on top of it and name its version in the pull request |
 | The site's address | Do not: it is fixed at `https://iainchesworthlabs.com/adl/`. Ask |
 | A new source file | The SPDX line, copied from an existing file |

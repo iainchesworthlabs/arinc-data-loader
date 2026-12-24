@@ -8,7 +8,7 @@ which check values to use). The generator enforces the others.
 ![The generator, empty](../images/gen-empty.png)
 
 The edition chip is at the right of the status bar. It says which edition this is and opens the [Licence
-window](licence.md). A licence notice can show under the header. These two do not change what the generator does.
+window](licence.md). A licence notice can show below the header. These two do not change what the generator does.
 
 The window has a rail on the left with three numbered blocks to fill in. The table of files is on the
 right, and an action bar is at the bottom. The button at the bottom right is always the primary
@@ -29,7 +29,7 @@ fields show what is incorrect with them.
 | **Members** | The number of members (disks) in the set, 1 to 255. 1 member is right for a small load. If there are more, the generator puts the data files on all the members (see [How the files are placed](#how-the-files-are-placed)) |
 | **Each listed file** | The check value that `FILES.LUM` keeps for each file that it lists: none, 8-bit CRC, 16-bit CRC, 32-bit CRC, MD5 or SHA-1 |
 | **FILES.LUM itself** | The check value for the `FILES.LUM` list file itself. The selections are the same |
-| **Choose folder...** (under OUTPUT) | The folder in which the generator writes the set. The folder must be there. The set goes into a new folder in it, and the media set part number is the name of the new folder |
+| **Choose folder...** (below OUTPUT) | The folder in which the generator writes the set. The folder must be there. The set goes into a new folder in it, and the media set part number is the name of the new folder |
 
 The demonstration uses **32-bit CRC** for each listed file and **16-bit CRC** for `FILES.LUM`.
 
@@ -41,7 +41,7 @@ The demonstration uses **32-bit CRC** for each listed file and **16-bit CRC** fo
 | **Header file** | The header file's name. The window makes it from the load part number (the first three characters plus `.LUH`, so `ACM47.LUH`) until you type a name of your own |
 | **Load type** | *None*, or one of *Operational software* (OPS), *Navigation database* (NDB), *Aeronautical database* (ADB) or *Test software* (TST). The generator writes the selection with its code into the header file |
 | **Load check value** | The check value the header file contains for the full load: none, 8-bit CRC, 16-bit CRC, 32-bit CRC, MD5 or SHA-1 |
-| **Target hardware IDs** | The types of equipment that the load is for. Type an identifier and press **Add**. **Remove** takes an identifier away. The rules are [below](#target-hardware-ids) |
+| **Target hardware IDs** | The types of equipment that the load is for. Type an identifier and press **Add**. **Remove** removes an identifier. The rules are [below](#target-hardware-ids) |
 
 ## 03 Batch
 
@@ -50,7 +50,7 @@ hardware ID that you listed. The batch file must have its own part number (for e
 `ACM4C-0100-0200`). The batch file's name is the first three characters of that part number and
 `.LUB`. The window shows the name ("Written as ACM.LUB").
 
-If you do not need a batch, leave the box unticked. The loader reads and counts batch files, but does
+If a batch is not necessary, do not tick the box. The loader reads and counts batch files, but does
 not use them (see [Limits](files-and-limits.md#limits)).
 
 ## The files
@@ -59,7 +59,7 @@ not use them (see [Limits](files-and-limits.md#limits)).
 Each file becomes a row of the table, in the order that you added the files.
 
 **Move up** and **Move down** move the row that you clicked. **Clear** empties the table. **Remove** on a
-row takes that file out. The table has these columns:
+row removes that file. The table has these columns:
 
 | Column | Meaning |
 | --- | --- |
@@ -68,9 +68,9 @@ row takes that file out. The table has these columns:
 | **Check value** | The check value that the *header file* records for this file |
 | **Size** | The file's size (read-only) |
 
-A row with a problem shows the reason under it. **Generate media set** marks what is missing until each
-row is right. The generator refuses the same name two times (in any capitals), because it cannot tell
-apart two files with one name in one place.
+A row with a problem shows the reason below it. **Generate media set** marks what is missing until each
+row is right. The generator refuses the same name two times (also with different capitals), because it cannot find
+the difference between two files with one name in one place.
 
 ![A name used twice is refused](../images/gen-file-error.png)
 
@@ -228,14 +228,14 @@ than the standard's rule. When the generator writes the tree, it refuses a name 
 
 - holds one of `* ? " < > |`
 - ends in a dot or a space
-- is a device name (`CON`, `PRN`, `AUX`, `NUL`, `COM1` to `COM9`, `LPT1` to `LPT9`, in any case, with or
+- is a device name (`CON`, `PRN`, `AUX`, `NUL`, `COM1` to `COM9`, `LPT1` to `LPT9`, in capitals or small letters, with or
   without an extension)
 
 The form checks each name against the two rules, as you type. It checks the names in the table, the header file
 name and the batch file name. The generator makes the batch file name from the first three characters of the
 batch part number. For this reason, you cannot use a manufacturer's code such as `NUL` for a batch.
 
-The form marks a name that breaks the second rule like any other name, under its field. The message is *This name will not work on every system: avoid * ? " < > |, a dot or a space at the end, and device names such as CON or NUL.* The generator cannot generate the set until you change the name. If a name breaks the two rules, the message is the standard's message. The second message comes into view after you correct that problem.
+The form marks a name that breaks the second rule as it marks other incorrect names, below its field. The message is *This name will not work on every system: avoid * ? " < > |, a dot or a space at the end, and device names such as CON or NUL.* The generator cannot generate the set until you change the name. If a name breaks the two rules, the message is the standard's message. The second message comes into view after you correct that problem.
 
 If the manufacturer's code of the load part number is a device name, the form marks the header file name in the same way. For example, `CON4A-1234-5678` gives `CON.LUH`. Type a different header file name, for example `CO1.LUH`.
 
@@ -259,7 +259,7 @@ directories deep.
   command `adl_make_set` makes a set with some loads from a description file, with no window ([Command line and exit
   codes](command-line.md#adl_make_set)).
 - It reads each file fully into memory, so the computer's memory limits the size of the files.
-- It does not change the files that you give it, and it does not write over anything.
+- It does not change the files that you give it, and it does not overwrite files.
 
 ## The About box
 

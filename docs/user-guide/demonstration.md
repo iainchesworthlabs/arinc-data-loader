@@ -1,7 +1,7 @@
 # The demonstration
 
 This page shows the full job with the 3 programs on **one computer**. It goes from files on disk to a completed upload
-and the two types of download. It takes about 10 minutes and does not use hardware. Each window in the pictures is the
+and the two types of download. Its time is about 10 minutes, and no hardware is necessary. Each window in the pictures is the
 real program. [Installing](installing.md) has the commands to build the programs. Before you start, build the programs
 and put them in one folder.
 
@@ -39,7 +39,7 @@ Start **ARINC Media Set Generator**. Fill in the form with these values:
 | Members | `1` |
 | Each listed file | `32-bit CRC` |
 | FILES.LUM itself | `16-bit CRC` |
-| Select folder... (under OUTPUT) | your `output` folder |
+| Select folder... (below OUTPUT) | your `output` folder |
 | Load part number | `ACM47-1234-5678` (the check characters `47` are correct for this number) |
 | Header file | Keep `ACM47.LUH` |
 | Load type | `Operational software (OPS, ID 0x0001)` |
@@ -80,7 +80,7 @@ In the pictures of the mock target in this guide, **Think time** is 500 and **St
 1000 and 4. You get the defaults if you do not change the settings.
 
 To stop the firewall from asking, tick **This computer only (127.0.0.1)** in the *Ports* block before you press
-**Start**. This demonstration does not leave the computer. See
+**Start**. This demonstration stays on the computer. See
 [Installing](installing.md#what-the-firewall-asks).
 
 ## 4. Start the loader and set it up
@@ -105,8 +105,8 @@ different port.
 
 ## 5. Find the target
 
-Press **Find**. On a single computer, the broadcast does not reach the mock target, and the loader reports "0 targets
-answered". This is the expected result here. On a network with a real target on a different computer, the loader lists
+Press **Find**. On a single computer, the mock target does not receive the broadcast, and the loader reports "0 targets
+answered". This is the correct result here. On a network with a real target on a different computer, the loader lists
 the target (see [Find a target](find-a-target.md)).
 
 ![FIND on one computer finds nothing](../images/app-find-results.png)
@@ -149,7 +149,7 @@ When the operation ends, the header says **COMPLETE** and each load shows 100%.
 
 ![The upload has completed](../images/app-upload-complete.png)
 
-Press **Hide** to hide the dock. Then you can see the **receipt** under the payload. The receipt gives the outcome and
+Press **Hide** to hide the dock. Then you can see the **receipt** below the payload. The receipt gives the outcome and
 the number of files that the target read. A last line gives the time when the operation ended, the target and the set
 that the upload was for.
 
@@ -196,7 +196,7 @@ the upload, and the loader shows the dialog.
 ![The loader reports the refusal](../images/app-error-refused.png)
 
 The receipt says **FAILED** and gives the outcome "denied by the target". The log has the answer of the target.
-[The mock target page](mock-target.md#05-fault-injection) lists each fault and the expected result.
+[The mock target page](mock-target.md#05-fault-injection) lists each fault and its correct result.
 
 ## What you did
 

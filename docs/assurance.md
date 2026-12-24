@@ -23,14 +23,14 @@ description: How ARINC Data Loader is verified, what evidence is kept with the c
 
 <section class="icl-section"><div class="icl-wrap">
 <div class="adl-intro">
-<h2>Checked more than one way</h2>
+<h2>Checked with more than one procedure</h2>
 <p>The tests have levels of evidence. Each level answers a question that the level before it cannot answer.</p>
 </div>
 <ul class="icl-points">
-<li><h3>Against the standards</h3><p>Unit tests check each piece against the standard's own numbers and examples. They also check each piece against the MD5 and SHA-1 test vectors, round trips, and each truncation and bit change of a good file. The tests run under the sanitizers.</p></li>
+<li><h3>Against the standards</h3><p>Unit tests check each piece against the standard's own numbers and examples. They also check each piece against the MD5 and SHA-1 test vectors, round trips, and each truncation and bit change of a good file. The tests run with the sanitizers.</p></li>
 <li><h3>Against a second implementation</h3><p>Tests compare the ARINC 665 files and the ARINC 615A packets and protocol files byte for byte with the output of scripts. The scripts are separate from the library and share no code with it. The test target's TFTP is a second implementation too.</p></li>
-<li><h3>Against a simulated target</h3><p>Full operations run on a fake platform. The clock of the platform moves only when a test tells it to move. Operations run over a network that loses, repeats and reorders datagrams from fixed seeds. They run against a target that waits, aborts and goes silent.</p></li>
-<li><h3>Over real sockets</h3><p>Full operations run over the host's UDP sockets against the Mock Target's engine. Tests drive the three programs through the full demonstration.</p></li>
+<li><h3>Against a simulated target</h3><p>Full operations run on a fake platform. The clock of the platform moves only when a test tells it to move. Operations run through a network that loses, repeats and reorders datagrams from fixed seeds. They run against a target that waits, aborts and goes silent.</p></li>
+<li><h3>Through real sockets</h3><p>Full operations run through the host's UDP sockets against the Mock Target's engine. Tests drive the three programs through the full demonstration.</p></li>
 <li><h3>On RTOS simulators</h3><p>The platform conformance suite and the engine tests run on FreeRTOS and Zephyr simulators. They also run on QEMU with the Zephyr SDK's own toolchain. On the simulators, the data loader also loads an example target for each system.</p></li>
 <li><h3>By breaking the code</h3><p>We broke the ARINC 665 library, the codec and the engine on purpose, one change at a time. We added a test for each break that no test found at first.</p></li>
 </ul>
@@ -66,7 +66,7 @@ description: How ARINC Data Loader is verified, what evidence is kept with the c
 <div>
 <h2>Built and released under control</h2>
 <ul class="adl-ticks">
-<li>Before a change merges, CI builds and tests it on Windows, Linux and macOS, without warnings. On Linux and Windows, the tests also run under sanitizers.</li>
+<li>Before a change merges, CI builds and tests it on Windows, Linux and macOS, without warnings. On Linux and Windows, the tests also run with sanitizers.</li>
 <li>clang-tidy, MSVC Code Analysis and CodeQL run each night.</li>
 <li>The project pins the Python tools of the build and the actions of CI by hash.</li>
 <li>The project signs each release file, lists it in <code>SHA512SUMS</code> and gives it a build attestation. Each release has a software bill of materials in SPDX and CycloneDX.</li>
@@ -85,13 +85,13 @@ description: How ARINC Data Loader is verified, what evidence is kept with the c
 </div>
 <div>
 <h2>Safety of use</h2>
-<p>Use any loading tool with your own checks. If your programme did not assess the tool for the purpose, do not rely on the tool alone for two tasks. First, do not rely on it to find an error in software or data that you will load into equipment in service. Second, do not rely on it to leave that software or data unchanged. <a href="../guide/safety-of-use/">Safety of use</a> has the full statement.</p>
+<p>Use each loading tool with your own checks. If your programme did not do an assessment of the tool for the purpose, do not rely on the tool alone for two tasks. First, do not rely on it to find an error in software or data that you will load into equipment in service. Second, do not rely on it to keep that software or data the same. <a href="../guide/safety-of-use/">Safety of use</a> has the full statement.</p>
 </div>
 </div>
 </div></section>
 
 <section class="icl-section icl-cta"><div class="icl-wrap">
-<h2>Assessing the tools for a programme?</h2>
+<h2>An assessment of the tools for a programme?</h2>
 <p class="icl-lead">Tell us the software level, the tools you use and how you use them.</p>
 <div class="icl-actions"><a class="icl-button" href="../support/#talk-to-us">Talk to us</a><a href="../qualification-kit/">The qualification kit</a></div>
 </div></section>

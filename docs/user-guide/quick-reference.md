@@ -27,7 +27,7 @@ All ports use UDP over IPv4.
 | Selected by the system | The loader, one for each transfer | The files of one transfer |
 | 40000 and up | The mock target, for each transfer | Its replies |
 
-On Linux, ports below 1024 need more privilege ([Troubleshooting](troubleshooting.md#a-port-is-in-use-or-not-allowed)). For the firewall, see [What the firewall asks](installing.md#what-the-firewall-asks).
+On Linux, more privilege is necessary for ports below 1024 ([Troubleshooting](troubleshooting.md#a-port-is-in-use-or-not-allowed)). For the firewall, see [What the firewall asks](installing.md#what-the-firewall-asks).
 
 ## Time-outs
 

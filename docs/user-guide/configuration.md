@@ -4,7 +4,7 @@ The programs keep some settings between runs. This page lists each setting: its 
 
 ## Where the settings are kept
 
-Each program keeps its settings under the organisation name `iainchesworthlabs` and its own name:
+Each program keeps its settings with the organisation name `iainchesworthlabs` and its own name:
 
 | Program | Name |
 | --- | --- |
@@ -16,7 +16,7 @@ The place is the system's per-user settings store:
 
 - **Windows:** the registry key `HKEY_CURRENT_USER\Software\iainchesworthlabs\` and the program's name.
 - **Linux and macOS:** the place that Qt uses for the system. No one checked this.
-- **A folder that you choose:** if the environment variable `ADL_SETTINGS_DIR` names a folder when a program starts, all three programs use that folder. They read and write an ini file below the folder, and nothing in the usual place. Set the variable before the program starts. The programs make the folder if it is not there.
+- **A folder that you select:** if the environment variable `ADL_SETTINGS_DIR` names a folder when a program starts, all three programs use that folder. They read and write an ini file below the folder, and nothing in the usual place. Set the variable before the program starts. The programs make the folder if it is not there.
 
 The programs write each change at the same time.
 

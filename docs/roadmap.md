@@ -26,16 +26,16 @@ back from a directory tree. It maps the standard's backslash pathnames to native
 
 `adl_write_payloads` (`apps/write_payloads`) writes the sample media sets of `adl::samples` to a
 directory. The sets are the golden scenario and the ARINC 615 and Boeing 777 layouts of Appendix F.
-They exist for trials with other loaders and for the 615A work to load.
+They are for trials with other loaders and for the 615A work to load.
 
 `adl_make_set` (`apps/make_set`) makes a media set from a description file. It also says what a media set
 holds ([the command line](user-guide/command-line.md)).
 
-These items remain:
+These items are not done:
 
 - **Check it against a tool in service.** The library reads the media sets of [one other implementation](status.md#checked-against-another-implementation),
   and that implementation reads ours. A tool that aircraft programmes use has not been tried.
-- The Appendix L reference files that are not described exactly (T05 to T10).
+- The Appendix L reference files that do not have a full description (T05 to T10).
 
 ## 3. ARINC 615A
 
@@ -67,7 +67,7 @@ in three pull requests, all done:
       the Sorcerer's Apprentice fix and the time-out and retry of Attachment 4. It has the Information, Upload
       and Download operations with status files. It has the 13 second time-out, the exception timer, the abort
       paths and a protocol version check. It has FIND as a client.
-    - `adl::arinc615a_runner` over `adl::platform`.
+    - `adl::arinc615a_runner` on `adl::platform`.
     - An end-to-end test against a simulated target on the fake platform. The test does a full load of a media
       set built with `build_media_set` and a download back. It uses loss, duplication, reordering, WAIT, ABORT
       and silence, with fixed seeds.
@@ -95,9 +95,9 @@ Stage 1 continues to have the ports for QNX, INTEGRITY and VxWorks (section 6).
 
 ## 4. The application
 
-The Qt 6.12 application in `apps/app` (Qt Quick) is a thin layer over the libraries. Qt does not come from
+The Qt 6.12 application in `apps/app` (Qt Quick) is a thin layer on the libraries. Qt does not come from
 vcpkg. It is the prebuilt kit that `cmake/FindQt6.cmake` finds through `QT_ROOT_DIR`. The platform fragments
-declare where each system keeps Qt. They also declare the two hooks that the application needs
+declare where each system keeps Qt. They also declare the two hooks that the application uses
 (`adl_platform_configure_app`, `adl_platform_deploy_qt_runtime`).
 
 On the three desktop legs, CI installs the kit with a pinned install script. The script checks each archive
@@ -107,13 +107,13 @@ application in slices. [The application](app.md) says what each slice does.
 1. **The skeleton and the engine bridge (done).** The engine runs on a thread of its own. It has a queued signal
    route to the window and an atomic abort. The project tested it headless against the simulated target.
 
-    The window reads a media set from a directory (shown, not yet used). It runs FIND and takes a target from
-    the list or by hand. It runs an Information operation with an abort button. It shows the target's status
+    The window reads a media set from a directory (shown, not used at that time). It runs FIND and gets a target from
+    the list or from what you type. It runs an Information operation with an abort button. It shows the target's status
     files and notices in an activity log, and it shows the target's list of hardware and parts.
 
     The tests load the window offscreen.
 2. **Upload (done).** The operator ticks the loads of the media set in the window, and the application loads
-   them to the target. The slice has a `FileSource` over the media set's directory tree. The `FileSource` makes
+   them to the target. The slice has a `FileSource` on the media set's directory tree. The `FileSource` makes
    an index from `FILES.LUM`. It tells files apart by the CRC in the request. It reads the files through the
    platform's file system.
 
@@ -122,10 +122,10 @@ application in slices. [The application](app.md) says what each slice does.
     failed makes the operation a failure.
 
     The project tested the slice through `LoaderModel` and the window against the simulated target.
-3. **The operator's whole job (done).** This slice is the window around the two operations. It has:
+3. **The full job of the operator (done).** This slice is the window around the two operations. It has:
 
     - preferences that persist:
-        - the last media set restored at start-up
+        - the last media set opened again at start-up
         - a default target
         - the loader's control port
         - if FIND runs before an operation with no selected target
@@ -143,7 +143,7 @@ application in slices. [The application](app.md) says what each slice does.
    files from disk and describes the load and the media set. Then the operator generates the directory tree that the
    loader opens. The project built it with `adl::arinc665` and `adl::media_tree`. It verifies the result by reading
    it back. The tests read the result through the loader's own summary ([the generator](media-gen.md)).
-5. **The mock target (done).** `apps/mock_target` is a third Qt application. It is a 615A target over real sockets.
+5. **The mock target (done).** `apps/mock_target` is a third Qt application. It is a 615A target through real sockets.
    With it, a person can demonstrate the dialogues from end to end without an embedded box. The dialogues are FIND,
    Information, Upload, the two Download modes and aborts. In an Upload, the mock target checks the checksums and
    stores the files to disk.
@@ -158,7 +158,7 @@ application in slices. [The application](app.md) says what each slice does.
     - The Download operation in the two modes: media defined, and operator defined through the engine's
       deferred selection. "Choose none" cancels the operation as the standard says. The window writes the
       files to a fresh `DNLD_DATA_<THW_ID_POS>_<number>` directory ([the application](app.md)).
-    - An integration test that runs the loader's runner over real sockets against the mock target's engine on
+    - An integration test that runs the loader's runner through real sockets against the mock target's engine on
       127.0.0.1. The test does Information, Upload byte for byte, the two Download modes and an abort. The
       test is `loopback.integration` ([the mock target](mock-target.md)).
     - A dark-scheme and keyboard pass of the loader (shortcuts, initial focus, the focus ring), with automated
@@ -170,15 +170,15 @@ application in slices. [The application](app.md) says what each slice does.
    must the loader. The layer has these parts:
 
     - one design-token file (`Theme.qml`)
-    - a small component library over it, in `libs/ui/qml` (for example `AppButton`, `SegmentedControl` and
+    - a small component library on it, in `libs/ui/qml` (for example `AppButton`, `SegmentedControl` and
       `FocusRing`)
     - a first-run screen that sets the essentials one time
     - the address and `<THW_ID_POS>` of the last operation, which the loader remembers across sessions
-    - the language machinery, with `qt_add_translations` over an English catalogue
+    - the language machinery, with `qt_add_translations` on an English catalogue
     - a `LanguageManager` that persists the selection, follows the system locale, sets the layout direction
       and retranslates the window while the loader runs
 
-    The QML is a static module library. The application and the window's test the two link it, so the test
+    The QML is a static module library. The application and the window's test link it, so the test
     runs what ships ([the application](app.md)).
 
 The application continues to have these items:
@@ -191,7 +191,7 @@ The application continues to have these items:
     translation in each language.
 
     The seven translations are machine drafts. No speaker read them ([translations](translations.md)).
-- FIND over real sockets in the loopback test. The standard fixes FIND to port 1001 on the two ends. Two
+- FIND through real sockets in the loopback test. The standard fixes FIND to port 1001 on the two ends. Two
   sockets that share a port on one machine are not reliable on each platform. Because of this, the loopback
   test covers the operations and names the target by hand. A FIND case can join the test if the reuse
   behaviour proves portable.
@@ -203,10 +203,10 @@ and `-DADL_ENABLE_TRACY=ON` are the switch. The zones are in the libraries, the
 application's engine and window, and its frame loop. The frame loop has frame marks, the frame interval
 and the render thread's time as plots.
 
-The trace work itself remains. The work is an
-I/O-bound upload of a many-gigabyte media set, the target's transfer timing over a
-real network, and the GPU zones. The GPU zones need the graphics API's own
-instrumentation. [Profiling](profiling.md) says what the project instruments and how to take a trace
+The trace work itself is not done. The work is an
+I/O-bound upload of a many-gigabyte media set, the target's transfer timing through a
+real network, and the GPU zones. The graphics API's own
+instrumentation is necessary for the GPU zones. [Profiling](profiling.md) says what the project instruments and how to record a trace
 with the CLI tools and without the GUI profiler. Nothing that ships opens
 Tracy's listener.
 
@@ -226,17 +226,17 @@ The state of each is:
 - code for INTEGRITY that was not compiled
 - **FreeRTOS and Zephyr (lwIP and littlefs for FreeRTOS, and Zephyr's own stack and `fs_*` for Zephyr),
   built and tested on simulators in CI**
-- a selector that takes `-DADL_TARGET_PLATFORM`
+- a selector that accepts `-DADL_TARGET_PLATFORM`
 
 CI also builds the example targets in `examples/zephyr` and `examples/freertos`. `adl_load` loads each one on
 its simulator.
 
-The aim of the structure is to make each of them a new platform and not a new codebase.
+The purpose of the structure is to make each of them a new platform and not a new codebase.
 
-FreeRTOS and Zephyr still need a board. These are the steps:
+Tests on a board are not done for FreeRTOS and Zephyr. These are the steps:
 
 - Run the suite on a board.
-- Settle the priority plan against the threads of the network stack.
+- Do a check of the priority plan with the threads of the network stack, and make it final.
 - Put the loader and a target on a real link (FIND's broadcast, fragmentation of a 65 KB block).
 - Run on real flash.
 - For FreeRTOS, build the libraries with a cross toolchain (the Zephyr job builds them with the cross
@@ -247,27 +247,27 @@ FreeRTOS and Zephyr still need a board. These are the steps:
 The remaining part of the work is:
 
 - An implementation of each platform interface in `libs/platform/vxworks`, with a toolchain file for the
-  cross compiler. The fragment and the branch in `cmake/Platform.cmake` already exist. First, find out which
-  APIs the 178C profile allows (sockets, a file system, `pthread`, dynamic allocation after start-up). Settle
-  the priority plan. The two points are open.
-- The libraries built to what that target allows.
+  cross compiler. The fragment and the branch in `cmake/Platform.cmake` are there. First, find out which
+  APIs the 178C profile permits (sockets, a file system, `pthread`, dynamic allocation after start-up). Make
+  the priority plan final. The two points are open.
+- The libraries built to the rules of that target.
 
     That probably means no exceptions, no RTTI and no heap after start-up. Each of these is a
-    constraint that `adl::arinc665` does not meet at this time. The model types hold
+    constraint that `adl::arinc665` does not obey at this time. The model types hold
     `std::string` and `std::vector`. The library uses `std::expected` and `std::variant`,
-    which need a standard library that has them.
+    so the standard library must have them.
 
     The library returns errors as values, calculates its CRC tables at compile time, has no
     static initialisation and no `iostream`. These are steps in that direction.
 
     The project wrote the platform layer and the 615A engine for no exceptions, no RTTI, caller-supplied
-    buffers and a sans-I/O core. The 615A codec meets all four. It does no I/O, allocates nothing, throws
+    buffers and a sans-I/O core. The 615A codec obeys all four. It does no I/O, allocates nothing, throws
     nothing and does not use RTTI. The Zephyr job for a Cortex-M3 builds it with exceptions and RTTI off. No
     job builds it this way with a desktop compiler.
 - A CI job that builds the library for the target with those constraints on. The job makes sure that the
   constraints hold.
 
-This page does not decide what the certification of the target needs from the code.
+This page does not decide what the code must have for the certification of the target.
 
 ## 7. Around the edges (done)
 
@@ -285,7 +285,7 @@ trusted Authenticode signature, a Developer ID signature, and icons for Windows 
 
 ## 8. Commands and editions (done)
 
-The release 1.0.0-alpha.1 is a pre-release, published on 2026-12-09. It added four commands that do not use window:
+The release 1.0.0-alpha.1 is a pre-release, published on 2026-12-09. It added four commands that have no window:
 
 - `adl_load` runs one operation on one target ([the command](load-command.md)).
 - `adl_mock` is the mock target.
