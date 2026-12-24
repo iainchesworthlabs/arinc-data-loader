@@ -47,7 +47,7 @@ description: Download the ARINC Data Loader programs for Windows, Linux and macO
 </div>
 <div>
 <h2>The source</h2>
-<p>The source of the free programs and libraries is on GitHub, under the GPL. Each edition uses it. Build the source with CMake and a C++23 compiler. The FreeRTOS and Zephyr ports use build projects of their own. The command <code>adl_target</code> and the example targets are in the source only.</p>
+<p>The source of the Community edition is on GitHub, under the GPL. Each edition uses it. Build the source with CMake and a C++23 compiler. The FreeRTOS and Zephyr ports use build projects of their own. The command <code>adl_target</code> and the example targets are in the source only.</p>
 <pre class="adl-code"><code>git clone https://github.com/iainchesworthlabs/arinc-data-loader
 cd arinc-data-loader
 cmake --preset linux-gcc-release
@@ -98,13 +98,13 @@ gh attestation verify FILE --repo iainchesworthlabs/arinc-data-loader</code></pr
 <div class="adl-two">
 <div>
 <h2>The Pro and Enterprise tools</h2>
-<p>The Pro and Enterprise tools are programs of their own. They are not in the public release. They come in one package for each system, as a <code>.zip</code> for Windows or a <code>.tar.gz</code> for Linux, after a quote or a trial. The package has the tools, a bill of materials, the notices, the terms and the Pro guide. It does not have the licence. The licence is a separate file.</p>
-<p>The tools drive the free <code>adl_load</code>, <code>adl_mock</code> and <code>adl_make_set</code>. The package includes these programs and <code>adl_licence</code>, with their licence and their source. The note that comes with the package names the release that they come from.</p>
-<p>Community, Pro and Enterprise use the same free programs. A licence file adds nothing to them.</p>
+<p>The Pro and Enterprise tools are programs of their own. They are not in the Community release. They come in one package for each system, as a <code>.zip</code> for Windows or a <code>.tar.gz</code> for Linux, after a quote or a trial. The package has the tools, a bill of materials, the notices, the terms and the Pro guide. It does not have the licence. The licence is a separate file.</p>
+<p>The tools drive the Community programs <code>adl_load</code>, <code>adl_mock</code> and <code>adl_make_set</code>. The package includes these programs and <code>adl_licence</code>, with their licence and their source. The note that comes with the package names the release that they come from.</p>
+<p>The 3 editions use the same Community programs. A licence file adds nothing to them.</p>
 </div>
 <div>
 <h2>Check the package</h2>
-<p>The note that comes with a package gives the commands for your system. They are the same steps as for a public release:</p>
+<p>The note that comes with a package gives the commands for your system. They are the same steps as for a Community release:</p>
 <ol class="adl-steps">
 <li><h3>The signature</h3><p>Check the signature of the checksum file with the public key. Compare the key's fingerprint, character by character, with the one in your quote and the one on this site. Do not get it from the package. <a href="../guide/verifying-releases/">Verifying a release</a> shows how.</p></li>
 <li><h3>The checksum</h3><p>Check the checksum of the package against that file.</p></li>
