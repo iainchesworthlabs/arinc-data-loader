@@ -904,7 +904,7 @@ The words before the colon are the same in each release, so that a script can re
 | `Revocation lists:` | How many signed lists of withdrawn licences were read and accepted, and how many were refused. Printed when there is one |
 | `Note:` | A line that tells you about something about what was found |
 
-`show` prints a `Note:` line in three cases. The first is when there are licence files and this build has no key in its list to check them with. A release has ADL's four keys, so it does not print this note. The second is when a folder holds more than 64 files. The program does not read the others. The third is when the program fails to read a folder.
+`show` prints a `Note:` line in three cases. The first is when there are licence files and this build has no key in its list to check them with. A release has ADL's six keys, so it does not print this note. The second is when a folder holds more than 64 files. The program does not read the others. The third is when the program fails to read a folder.
 
 ### `adl_licence import <file>`
 

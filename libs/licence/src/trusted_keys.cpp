@@ -13,6 +13,10 @@
 // pair can be answered with a release that marks it `revoked_from`, at once and without a new key having to
 // reach every program first.
 //
+// The shop has a key and a standby of its own, `adl-shop-2026-a` and `adl-shop-2026-b`. They sign licences and not
+// revocation lists, so a fault in the shop cannot withdraw a licence, and a release can withdraw them without a change
+// to the owner's keys. The private halves are in AWS KMS and cannot be exported.
+//
 // There is no key of the purpose `companion` here, and there will be none: the keys that sign companions are not
 // compiled in one by one. They are in a signed list (`companion-keys.json` and `companion-keys.sig`,
 // libs/licence/include/adl/licence/companion_keys.hpp) that a window finds beside a companion or in the user's data
@@ -34,7 +38,7 @@ std::span<const TrustedKey> builtin_keys()
     // They are written out so that no field of a key is left to a default.
     constexpr TimePoint always = TimePoint::min();
     constexpr TimePoint never = TimePoint::max();
-    static const std::array<TrustedKey, 4> keys{{
+    static const std::array<TrustedKey, 6> keys{{
         // lic-2026-a: licence. Made on 2026-11-21 with adl_licence_owner keygen; the private half is the owner's alone.
         TrustedKey{"lic-2026-a",
                    "licence",
@@ -66,6 +70,22 @@ std::span<const TrustedKey> builtin_keys()
                    "revocations",
                    {0x07, 0x97, 0x72, 0x4f, 0xfe, 0xa1, 0xa5, 0x23, 0xd6, 0x4a, 0xb4, 0xc5, 0x0f, 0xe1, 0x00, 0x7b,
                     0x77, 0x2e, 0xf2, 0x9f, 0x6b, 0xa6, 0x51, 0x0d, 0x34, 0x50, 0x66, 0x81, 0xe2, 0x8d, 0x17, 0x37},
+                   always,
+                   never,
+                   std::nullopt},
+        // adl-shop-2026-a: licence, for the shop only. Made on 2026-12-24 in AWS KMS.
+        TrustedKey{"adl-shop-2026-a",
+                   "licence",
+                   {0xa7, 0x51, 0xb6, 0x40, 0x89, 0xa9, 0x0b, 0x5f, 0xd6, 0x4e, 0x43, 0x49, 0x2a, 0x31, 0x70, 0xe8,
+                    0xd0, 0xfa, 0xd0, 0xc4, 0x91, 0xd1, 0xae, 0x7e, 0x86, 0xfd, 0xdb, 0xdc, 0xd6, 0x64, 0x00, 0x04},
+                   always,
+                   never,
+                   std::nullopt},
+        // adl-shop-2026-b: licence, for the shop only. Made on 2026-12-24 in AWS KMS.
+        TrustedKey{"adl-shop-2026-b",
+                   "licence",
+                   {0x94, 0xbb, 0xe9, 0x57, 0x54, 0x3a, 0xc6, 0xb6, 0x80, 0x14, 0x4e, 0xff, 0x42, 0xe6, 0x31, 0x04,
+                    0x36, 0xce, 0xc3, 0xe5, 0xfe, 0x30, 0xa1, 0xf3, 0x29, 0x25, 0xd1, 0x23, 0x2b, 0xe5, 0x2a, 0xc4},
                    always,
                    never,
                    std::nullopt},

@@ -225,8 +225,8 @@ off, so this changes only what the window says. The licence file stays valid.
 
 ## A licence the program cannot check
 
-The program checks a licence against the public keys that it contains. These are the four keys of ARINC Data
-Loader: two that sign licences and two that sign lists of withdrawn licences. This version cannot check a licence
+The program checks a licence against the public keys that it contains. These are the six keys of ARINC Data
+Loader: four that sign licences and two that sign lists of withdrawn licences. This version cannot check a licence
 that a different key made. It cannot tell such a licence from a licence for a newer version, which a key from a
 newer release signed. So it shows this sentence:
 
