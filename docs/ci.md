@@ -42,7 +42,7 @@ committed work only.
 | `static-analysis.yml` | The nightly clang-tidy, MSVC Code Analysis, Clang ASan/UBSan and optional SonarQube runs | yes |
 | `scorecard.yml` | OpenSSF Scorecard score, from the default branch | no - skipped |
 | `dependabot-auto-merge.yml` | Queues Dependabot's minor and patch updates of the Actions and the CI tooling when the checks pass | yes |
-| `strip-pr-footer.yml` | Removes the footer that Claude Code on the web adds to the end of a pull request description ([Commit and pull request text](#commit-and-pull-request-text)) | yes |
+| `strip-footers.yml` | Removes the footer that Claude Code on the web adds to a pull request description, an issue, a comment or a review ([Commit and pull request text](#commit-and-pull-request-text)) | yes |
 | Dependabot (`.github/dependabot.yml`) | Actions pins, the pinned CI tooling, the ClusterFuzzLite base image, the vcpkg baseline | yes |
 
 Each workflow declares `permissions: {}` at the top and gives each job only the permissions that it names. Each
@@ -818,8 +818,9 @@ contain *no attribution of all types*:
   squash merge uses it as the commit message. A `Word: value` line is permitted in all other places. To end a body
   with such a line, put a sentence after it. If you run the job again, it does not read an edited body again. If you
   close and reopen the pull request, it does.
-- `strip-pr-footer.yml` removes the footer that Claude Code on the web adds each time it writes a description. It
-  removes only that footer, at the end of the text. It does not change commit messages or comments. GitHub starts no
+- `strip-footers.yml` removes the footer that Claude Code on the web adds each time it writes a description, an issue, a
+  comment or a review. It calls the shared workflow of icl-common-infra, which removes only lines that are attribution
+  and deletes a comment that holds nothing else. It does not change commit messages. GitHub starts no
   workflow for its edit. Thus a Policy job that failed on the footer stays failed until the next push, or until you mark
   a draft as ready for review.
 - `tools/hooks/commit-msg` applies the attribution rule to the message being committed, with
