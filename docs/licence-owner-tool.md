@@ -109,7 +109,7 @@ A companion's `companion.sig` has `Companion` (the id), `Version`, `Issued` and 
 the envelope, which names the manifest by the hash of its bytes. `inspect` does not read the manifest. [`sign-manifest`](#sign-manifest)
 does, and `verify` is for licences.
 
-The tool checks against three types of key. The first is the list of this build, which has the four public keys of ADL,
+The tool checks against three types of key. The first is the list of this build, which has the six public keys of ADL,
 in `libs/licence/src/trusted_keys.cpp` (and, for a list of signing keys, its root keys, `root-a` and `root-b`). The
 second is the test key, with `--test`. The third is each public key file that you give with `--trust`.
 
@@ -396,6 +396,10 @@ use it.
 
 The owner did this on 2026-11-21, and `builtin_keys()` holds the four public keys. The steps stay here for a new set of
 keys.
+
+`builtin_keys()` also holds two keys for the shop, `adl-shop-2026-a` and its standby `adl-shop-2026-b`. They sign licences
+only. This tool did not make them: they are in AWS KMS, in the region `ap-southeast-2`, with the same names as aliases.
+KMS does not give out a private key. Do not delete these keys after a release contains their public halves.
 
 Do this one time for a set of keys, as the owner, on the offline computer that will keep them. The licence key signs
 licence files, and the revocation key signs revocation lists ([a key signs one purpose only](#keygen)). Each has a
