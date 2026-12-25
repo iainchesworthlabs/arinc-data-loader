@@ -106,7 +106,7 @@ The site has three types of page.
   kit), Resources and Pricing. The menus of the app bar are one list in `tools/docs/theme/partials/links.html`. Each
   menu opens as a native `<details>`, so it works with no script. Below 64rem, the menus become one Menu. The
   editions, prices and the kit on these pages are the owner's to decide: each open point is an `OWNER DECISION`
-  comment.
+  comment. The build takes these comments out, so they are in the Markdown and not in the source of the published page.
 - **The guide** (`/adl/guide/`, the files of `docs/user-guide/` and some pages adjacent to them) and **the pages for
   programmers** (`/adl/developers/`). They are Material pages, with Material's colours set from the palette
   (`docs/assets/guide.css`). The menu holds these two groups only.
