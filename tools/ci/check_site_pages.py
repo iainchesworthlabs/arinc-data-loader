@@ -10,6 +10,7 @@ Without --site it builds the site with `mkdocs build --strict` into a temporary 
 Every page:
 - has a <title>, exactly one <h1> (the first heading of the main content), headings that do not skip a level, and a canonical address;
 - has an alternative text on every picture;
+- has no note for the owner (OWNER DECISION) in its source (tools/docs/mkdocs_hooks.py takes them out);
 - links to a file that exists, with an anchor that exists in it. Links that start with "/" are the company shell's
   (/, /support/, /assets/v1/...) and are not followed, but none of the page's own may start with /adl/ (the pages must work under a preview
   address, so the pages of this site use relative links). The links inside the company header and footer (the kit's, which link to /adl/
@@ -146,6 +147,8 @@ def check_site(site: Path, root: Path) -> list[str]:
             continue
         front = not page.material
         where = rel
+        if "OWNER DECISION" in path.read_text(encoding="utf-8"):
+            problems.append(f"{where}: has a note for the owner (OWNER DECISION) in its source")
         if not page.title.strip():
             problems.append(f"{where}: no <title>")
         if page.h1 != 1:

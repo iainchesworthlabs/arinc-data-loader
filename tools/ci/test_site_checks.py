@@ -323,6 +323,10 @@ class Pages(unittest.TestCase):
         (self.site / "privacy" / "index.html").unlink()
         self.assertIn("privacy/index.html: is not in the built site", self.problems())
 
+    def test_a_note_for_the_owner_is_found(self) -> None:
+        self.put("press/index.html", front("press").replace("</main>", "<!-- OWNER DECISION: a price. --></main>"))
+        self.assertIn("press/index.html: has a note for the owner", self.problems())
+
     def test_a_script_a_style_and_an_outside_load_on_a_front_page_are_found(self) -> None:
         self.put("faq/index.html", front("faq", head='<script src="x.js"></script><style>a{}</style><link rel="stylesheet" href="https://example.com/x.css">'))
         text = self.problems()

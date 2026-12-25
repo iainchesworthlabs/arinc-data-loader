@@ -10,7 +10,8 @@ so MkDocs' own validation (mkdocs.yml, `validation`) reports it and the strict b
 A Markdown file of docs/ that the site does not publish (`exclude_docs` in mkdocs.yml: the pages for the people who work on
 the project) is treated the same way, so a published page can link to it and the link goes to the file on GitHub.
 
-Fenced code is not touched. The hook also adds the loader's icon to the site (`on_files`).
+Fenced code is not touched. The hook also adds the loader's icon to the site (`on_files`), and takes the notes for the owner
+(`<!-- OWNER DECISION: ... -->`) out of the pages: they are for the people who edit the Markdown.
 """
 
 import os
@@ -27,6 +28,7 @@ BRANCH = "develop"
 _LINK = re.compile(r"(\]\()([^)\s#]*)(#[^)\s]*)?(\))")
 _SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 _FENCE = re.compile(r"^\s*(```|~~~)")
+_OWNER_NOTE = re.compile(r"<!--\s*OWNER DECISION.*?-->", re.DOTALL)
 
 
 def _rewrite(line, page_dir, docs_dir, repo_root, repo_url, page_uris):
@@ -80,7 +82,7 @@ def on_page_markdown(markdown, page, config, files):
 
     out = []
     fenced = False
-    for line in markdown.split("\n"):
+    for line in _OWNER_NOTE.sub("", markdown).split("\n"):
         if _FENCE.match(line):
             fenced = not fenced
             out.append(line)
