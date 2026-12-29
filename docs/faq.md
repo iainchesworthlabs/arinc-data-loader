@@ -59,6 +59,9 @@ Short answers. Each one links to the page that has more. The guide has [a longer
 **What does each edition include?**
 : The Community edition is free and has the programs, the libraries and the source. Pro has support, and tools to load many targets unattended and to keep the record. Enterprise has a site licence, the qualification kit, a conformance kit, a platform pack and platform work. See [Pricing](pricing.md).
 
+**How much does Pro cost?**
+: Pro costs $499 USD per seat, per year. One seat is two computers. Any number of people in your organisation can use them, one person at a time on each computer. The price of Enterprise is on request. See [Pricing](pricing.md).
+
 **What is the licence?**
 : The programs and libraries are under the GNU General Public License, version 3 or later, in each edition. The paid tools of Pro and Enterprise are separate programs, with licence terms of their own. See [Licensing](editions.md).
 

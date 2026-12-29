@@ -34,7 +34,7 @@ Report it privately, not as a public issue. On the repository's Security tab, se
 
 ## Talk to us
 
-For Pro and Enterprise, you can request a quote or a trial. You can also request the qualification kit, the conformance kit, the platform pack or a port to your platform. Tell us what you load, onto what, how many seats and which versions you use.
+For Pro and Enterprise, you can request a quote or a trial. You can also request the qualification kit, the conformance kit, the platform pack or a port to your platform. Tell us what you load, onto what, how many seats and which versions you use. [Pricing](pricing.md) gives the price of Pro and says what a seat is.
 
 The form goes to one person and to no one else. We do not publish anything that you write. There is no automatic reply, but we answer by email, from our own address. Put nothing confidential in the form. Do not paste a load, a media set or a capture from a real aircraft or a customer's equipment. <a href="/privacy/#contact-form">What the form keeps, and for how long</a>.
 
@@ -83,7 +83,7 @@ The form goes to one person and to no one else. We do not publish anything that 
 
 ## Licences for Pro and Enterprise
 
-A licence is one file with the ending `.adllic`. It names the features that it gives, the computers it is for (empty means any), the number of seats and the dates. To get one, tell us the computer names, how many seats, which tools and for how long. We write the licence, sign it with our key, and send you the file.
+A licence is one file with the ending `.adllic`. It names the features that it gives, the computers it is for (empty means any), the number of seats and the dates. To get one, tell us the edition, and how many seats or which site. One Pro seat is two computers. Give us computer names only if you want the licence to name them. We write the licence, sign it with our key, and send you the file.
 
 Import the file with `adl_licence import <file>`. Check it with `adl_licence show`. The tools use the best licence in the folder, so an old licence can stay. [The command line page](user-guide/command-line.md#adl_licence) has the commands.
 
@@ -92,7 +92,7 @@ If a Pro or Enterprise tool stops with exit code 5, the licence is the reason. T
 | In brackets | What it means, and what to do |
 | --- | --- |
 | the licence does not include the feature | The licence does not name this tool. Ask us to add the feature |
-| the licence has ended | The term is completed. Ask us to renew it |
+| the licence has ended | The term and the grace period are completed. Ask us to renew it |
 | the licence does not name this computer | The licence is for other computers. Tell us the name of this one |
 | the licence needs a newer version | A newer version made the file, or this version does not know the key that signed it. Use a newer version of the tool. Check that the file came from us |
 
