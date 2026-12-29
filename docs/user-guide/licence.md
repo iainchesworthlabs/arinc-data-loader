@@ -75,8 +75,8 @@ A licence that is **not valid** says why:
 | It is for a different product | This licence is for another product. Ask for an ARINC Data Loader licence. |
 
 The window shows dates in the language and the time zone of the computer. The **Seats** row says **Site licence**
-for a licence that has no seat count. If not, it says the number: *n* seats. The terms of the licence say what a
-seat is, and the programs count nothing.
+for a licence that has no seat count. If not, it says the number: *n* seats. For Pro, one seat
+is two computers ([Pricing](../pricing.md)). The programs count nothing.
 
 ### What this edition includes
 
