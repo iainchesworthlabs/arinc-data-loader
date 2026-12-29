@@ -5,7 +5,7 @@ title_tag: "Licensing: ARINC Data Loader"
 description: The Community edition of ARINC Data Loader is free software under the GNU General Public License, version 3 or later. What that gives you, what the paid editions add, and the licences of the parts it carries.
 layout: prose
 ---
-<!-- OWNER DECISION: the paid editions' terms (seats, support, supported versions, updates, warranty and liability) are not decided.
+<!-- OWNER DECISION: the paid editions' terms (support, supported versions, updates, warranty and liability) are not decided.
      docs/plan/editions.md and docs/plan/licensing.md hold the open questions. We built the Pro tools, the conformance kit, the qualification kit
      generator and the platform pack. We have delivered nothing yet. Section 10 of docs/design/qualkit.md of the private repository holds
      the open decisions about the qualification kit. They are: who writes and reviews the items, who holds the signing key, and whether
@@ -26,7 +26,7 @@ The Community edition of ARINC Data Loader is the programs, the libraries and th
 | Edition | What it adds |
 | --- | --- |
 | Community | The programs, the libraries and the source, under the licence. Help from other users on GitHub. Fixes go into the latest release. There is no guaranteed response time. |
-| Pro | For a test lab. It includes the Pro tools: rig automation, load records, a target lab and a media set pipeline. Your order states the support that you get and the versions that we support. If it does not state them, we answer questions when we can, with no promised response time. We correct faults in the latest release only. A licence is for each seat, for 1 year unless your order tells you differently. |
+| Pro | For a test lab. It includes the Pro tools: rig automation, load records, a target lab and a media set pipeline. Your order states the support that you get and the versions that we support. If it does not state them, we answer questions when we can, with no promised response time. We correct faults in the latest release only. A licence is for each seat, for 1 year unless your order tells you differently. The price is $499 USD per seat, per year. A seat is two computers. |
 | Enterprise | For an organisation. It includes everything in Pro for a full site. It also includes the [qualification kit](qualification-kit.md) for each supported version and the [conformance kit](conformance-kit.md). It has a platform pack for each of your platforms (a tool that checks a port and runs the platform suite on your toolchain). It has platform and target-side work by agreement. It includes the target examples for QNX and VxWorks, and the right to ship equipment built from them. Your order sets out the terms. The licence is a site licence, on agreed terms. |
 
 The licence file of a paid edition is a record of what you bought. The Community programs work in the same way with or without a licence file. They do not lock or hide anything. The Pro tools are programs of their own, in a Pro package. Each Pro tool checks the licence itself. A licence file names the features that it gives, so a licence can include one Enterprise tool and not another.
