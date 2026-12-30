@@ -45,6 +45,15 @@ namespace comp = adl::companion;
     return QDir::toNativeSeparators(text);
 }
 
+// The window's own program file. A program that is found on the PATH as a link, as the commands in /usr/bin of an
+// installed package are, gets the folder of the link from Qt. What was installed with it is beside the file.
+[[nodiscard]] QFileInfo own_program()
+{
+    const std::filesystem::path file = adl::platform::executable_path();
+    return QFileInfo(file.empty() ? QCoreApplication::applicationFilePath()
+                                  : text_of(adl::platform::to_platform_path(file)));
+}
+
 [[nodiscard]] std::size_t index_of(comp::Role role) noexcept
 {
     return static_cast<std::size_t>(role);
@@ -68,7 +77,8 @@ CompanionEnvironment CompanionModel::system_environment()
 {
     CompanionEnvironment env;
     env.host_factory = system_host_factory();
-    const QString program = QCoreApplication::applicationDirPath();
+    const QFileInfo own = own_program();
+    const QString program = own.absolutePath();
     env.program_folder = platform_path_of(program);
     if (const auto settings = adl::licence_platform::environment_variable("ADL_SETTINGS_DIR"))
     {
@@ -84,7 +94,6 @@ CompanionEnvironment CompanionModel::system_environment()
     env.root_keys = adl::licence::signed_file::product_root_keys();
     env.system = std::string(adl::companion::build_system);
     // `adl_load` in the window's own folder, when it is there.
-    const QFileInfo own(QCoreApplication::applicationFilePath());
     const QString suffix = own.suffix().isEmpty() ? QString{} : QStringLiteral(".") + own.suffix();
     const QString loader = QDir(program).filePath(QStringLiteral("adl_load") + suffix);
     if (QFileInfo::exists(loader))

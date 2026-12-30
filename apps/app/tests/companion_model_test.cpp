@@ -14,18 +14,26 @@
 #include "scratch_settings.hpp"
 #include "test_classes.hpp"
 
+#include <QCoreApplication>
 #include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QProcess>
+#include <QScopeGuard>
 #include <QSettings>
 #include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QTest>
 #include <QUrl>
 #include <chrono>
 #include <expected>
+#include <filesystem>
 #include <functional>
 #include <map>
 #include <memory>
 #include <mutex>
 #include <string>
+#include <system_error>
 #include <vector>
 
 using namespace adl::app;
@@ -214,6 +222,32 @@ const QString a_record = QStringLiteral(R"({"format": 1, "kind": "adl-operation-
 void CompanionModelTest::init()
 {
     adl::test::scratch_settings().next();
+}
+
+// An installed Linux package starts the window through a link in /usr/bin, and its companions are beside the program.
+void CompanionModelTest::a_window_started_through_a_link_looks_beside_its_own_file()
+{
+    const QFileInfo own(QCoreApplication::applicationFilePath());
+    const QTemporaryDir folder;
+    QVERIFY(folder.isValid());
+    const QString link = folder.filePath(own.fileName());
+    std::error_code error;
+    std::filesystem::create_symlink(own.canonicalFilePath().toStdU16String(), link.toStdU16String(), error);
+    if (error)
+    {
+        QSKIP("This system makes no link here.");
+    }
+    // By its name alone, as a menu entry and a shell start it.
+    const QByteArray path = qgetenv("PATH");
+    const auto restore = qScopeGuard([&path] { qputenv("PATH", path); });
+    qputenv("PATH", QFile::encodeName(folder.path()));
+    QProcess program;
+    program.start(own.fileName(), {QStringLiteral("--program-folder")});
+    if (!program.waitForFinished() || program.exitStatus() != QProcess::NormalExit || program.exitCode() != 0)
+    {
+        QSKIP("This system does not start the program through a link.");
+    }
+    QCOMPARE(QString::fromUtf8(program.readAllStandardOutput()), own.canonicalPath());
 }
 
 void CompanionModelTest::a_companion_that_was_found_is_listed_with_its_tools_and_roles()

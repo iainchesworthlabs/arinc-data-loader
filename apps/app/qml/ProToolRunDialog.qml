@@ -91,7 +91,10 @@ AppDialog {
                 anchors.fill: parent
                 anchors.margins: 1
                 clip: true
-                ScrollBar.vertical: AppScrollBar { inScrollView: true }
+                // Room for the bar, which lies over the text.
+                rightPadding: mirrored ? 0 : linesBar.implicitWidth
+                leftPadding: mirrored ? linesBar.implicitWidth : 0
+                ScrollBar.vertical: AppScrollBar { id: linesBar; inScrollView: true }
 
                 TextArea {
                     objectName: "proToolLines"

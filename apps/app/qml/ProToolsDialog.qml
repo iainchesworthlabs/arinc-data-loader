@@ -46,7 +46,11 @@ AppDialog {
         Layout.fillHeight: true
         clip: true
         contentWidth: availableWidth
-        ScrollBar.vertical: AppScrollBar { inScrollView: true }
+        // Room for the bar, which lies over the content. It is kept also when there is no bar, so that the
+        // text does not wrap again when the bar comes.
+        rightPadding: mirrored ? 0 : toolsBar.implicitWidth + Theme.space2
+        leftPadding: mirrored ? toolsBar.implicitWidth + Theme.space2 : 0
+        ScrollBar.vertical: AppScrollBar { id: toolsBar; inScrollView: true }
 
         ColumnLayout {
             width: scroll.availableWidth
