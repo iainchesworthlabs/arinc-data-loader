@@ -55,7 +55,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up vcpkg
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
 
       - name: Install CMake 4 + Ninja
         uses: lukka/get-cmake@a1a8216777d3cbbf5602c73b9ddd3e98257ecdc4 # v4.5.1
@@ -104,7 +104,7 @@ jobs:
       - name: Save the vcpkg caches
         if: ${{ always() }}
         continue-on-error: true
-        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
+        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
 
   # MSVC Code Analysis (/analyze) over the libraries, the tests and the three
   # Qt applications. The applications are included here, unlike clang-tidy:
@@ -122,7 +122,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up vcpkg
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
 
       - name: Install CMake 4 + Ninja
         uses: lukka/get-cmake@a1a8216777d3cbbf5602c73b9ddd3e98257ecdc4 # v4.5.1
@@ -165,7 +165,7 @@ jobs:
       - name: Save the vcpkg caches
         if: ${{ always() }}
         continue-on-error: true
-        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
+        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
 
   # The sanitizer leg the per-commit CI does not have: Clang's ASan and UBSan
   # over the libraries and tests. The Linux and macOS legs use GCC and
@@ -184,7 +184,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up vcpkg
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
 
       - name: Install CMake 4 + Ninja
         uses: lukka/get-cmake@a1a8216777d3cbbf5602c73b9ddd3e98257ecdc4 # v4.5.1
@@ -219,7 +219,7 @@ jobs:
       - name: Save the vcpkg caches
         if: ${{ always() }}
         continue-on-error: true
-        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
+        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
 
   # Optional: SonarQube (or SonarQube Cloud). It is off until an administrator
   # sets the repository variable SONAR_HOST_URL (https://sonarcloud.io for the
@@ -242,7 +242,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up vcpkg
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
 
       - name: Install CMake 4 + Ninja
         uses: lukka/get-cmake@a1a8216777d3cbbf5602c73b9ddd3e98257ecdc4 # v4.5.1
@@ -265,4 +265,4 @@ jobs:
       - name: Save the vcpkg caches
         if: ${{ always() }}
         continue-on-error: true
-        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
+        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50

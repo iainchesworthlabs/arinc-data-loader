@@ -25,4 +25,4 @@ jobs:
     permissions:
       issues: write # edit an issue
       pull-requests: write # edit a pull request body, a review or a comment
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/strip-footers.yml@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/strip-footers.yml@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
