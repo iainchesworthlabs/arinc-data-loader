@@ -230,7 +230,10 @@ class Committed(unittest.TestCase):
 
     def test_the_rules_sort_the_files_of_a_release_that_has_all_of_them(self) -> None:
         names = (
+            "arinc-data-loader-1.0.0-windows-x86_64-testsigned.exe",
             "arinc-data-loader-1.0.0-windows-x86_64-testsigned.zip",
+            "arinc-data-loader_1.0.0-1_amd64.deb",
+            "arinc-data-loader-1.0.0-1.x86_64.rpm",
             "arinc-data-loader-1.0.0-macos-arm64.dmg",
             "arinc-data-loader-1.0.0-linux-x86_64.tar.gz",
             "arinc-data-loader-dev-1.0.0-windows-x86_64.zip",

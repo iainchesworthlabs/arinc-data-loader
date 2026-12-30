@@ -390,6 +390,17 @@ pwsh ../../tools/release/Test-Package.ps1 -Package packages/arinc-data-loader-1.
 `-DADL_RELEASE_VERSION=1.0.0-rc.1` names the packages for a pre-release. To use the development package, call `find_package(adl 1.0 REQUIRED)` with its
 directory on `CMAKE_PREFIX_PATH`.
 
+The installers must be asked for by name, because each needs a tool that a build does not need:
+
+```sh
+cpack -G "DEB;RPM" -B packages    # Linux. The .rpm must have rpmbuild
+cpack -G NSIS -B packages         # Windows. It must have NSIS 3
+```
+
+`tools/release/test_linux_packages.sh packages` installs, runs and removes the two Linux packages in containers.
+`tools/release/Test-Installer.ps1` does the same with the Windows installer, on the computer that it runs on. Use it on
+a test machine only.
+
 The macOS presets set `CMAKE_OSX_DEPLOYMENT_TARGET` to 14.4, the oldest macOS that Qt 6.12 supports. A build for an
 older macOS fails Qt's own check. For this reason, the presets set it on purpose and do not let the SDK set it. A
 Debug build installs libraries that have the sanitizers compiled in. Only a program that you build with the

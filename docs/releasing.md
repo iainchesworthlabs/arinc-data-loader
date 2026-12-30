@@ -16,6 +16,7 @@ until the maintainer reads the draft and presses the button.
 | `arinc-data-loader-<v>-windows-x86_64[-unsigned|-testsigned].zip` | A portable folder: `adl_app.exe`, `adl_media_gen.exe`, `adl_mock_target.exe`, `adl_mock.exe`, `adl_write_payloads.exe`, `adl_make_set.exe`, `adl_load.exe`, `adl_licence.exe`, the Qt DLLs, plugins and QML modules Qt's `windeployqt` places adjacent to them, `README.txt`, `LICENSE.txt`, `NOTICES.txt` |
 | `arinc-data-loader-<v>-linux-x86_64.tar.gz` | `bin/` (the eight programs), `lib/` and `plugins/` and `qml/` (the Qt files), `share/applications/*.desktop`, `share/icons/hicolor/scalable/apps/*.svg`, `share/doc/arinc-data-loader/{LICENSE,NOTICES}.txt` |
 | `arinc-data-loader-<v>-macos-arm64.dmg` | The three application bundles (with Qt frameworks and QML modules, signed ad hoc, each with `LICENSE.txt` and `NOTICES.txt` in `Contents/Resources`), `tools/adl_mock`, `tools/adl_write_payloads`, `tools/adl_make_set`, `tools/adl_load` and `tools/adl_licence`, an `Applications` link to drag them onto, `README.txt`, `LICENSE.txt`, `NOTICES.txt` |
+| `arinc-data-loader-<v>-windows-x86_64[-unsigned|-testsigned].exe`, `arinc-data-loader_<v>-1_amd64.deb`, `arinc-data-loader-<v>-1.x86_64.rpm` | The same programs as an installer ([below](#the-installers)) |
 | `arinc-data-loader-dev-<v>-<system>-<arch>.zip` / `.tar.gz` | The development package: headers, static libraries and the `adl` CMake package (below), `LICENSE.txt`, `NOTICES.txt` |
 | `arinc-data-loader-<v>.spdx.json`, `.cdx.json` | The software bill of materials (SPDX 2.3, CycloneDX 1.6) |
 | `<leg>-qt<module>-6.12.0.spdx.json`, `.cdx.json` | The Qt kit's own SBOM documents for the modules the packages hold. The SPDX document refers to them |
@@ -55,13 +56,27 @@ implementation is there to check the engine against, and is not an interface), a
 the applications (`apps/app`, `libs/ui`, ...) is written for those programs and for Qt. The API is
 not stable at this time: the package's version file accepts the same minor version only (`SameMinorVersion`).
 
+### The installers
+
+They hold the runtime component, the same files as the runtime archive, and have the same shape as the installers of
+Virtual Serial Studio. [Installing](user-guide/installing.md#installers) says what they do for a user.
+
+| Installer | Made by | Tested by |
+| --- | --- | --- |
+| Windows, `.exe` | CPack's NSIS generator, with `packaging/windows/`. NSIS is the `nsis` pin of `.github/toolchain-versions.json` | `tools/release/Test-Installer.ps1`: install, refuse while a program runs, upgrade and uninstall on the runner |
+| Linux, `.deb` and `.rpm` | CPack, with `packaging/linux/system-packages.cmake` | `tools/release/test_linux_packages.sh`: install, run and remove in containers of Ubuntu 24.04, Ubuntu 26.04, Debian 13 and Fedora |
+
+- The Linux packages contain the Qt of the release, in `/opt/arinc-data-loader`. A correction of Qt comes to the user with
+  a new release of this project, and not with the distribution.
+- The list of system libraries that they need is written out. If Qt changes, the container test shows a library that is missing from
+  the list.
+- `Uninstall.exe` is not signed. NSIS makes it on the user's computer. The installer and the programs in it are signed.
+- macOS has the disk image and no installer.
+
 ### What is not shipped, and why
 
-- **No Windows installer, no `.deb`, no AppImage.** An installer that is not signed with a certificate
-  the system trusts earns the same warning as the zip it wraps. A distribution package that contains
-  its own Qt belongs to someone who keeps it patched for that distribution. An AppImage must have a
-  build tool fetched at packaging time that this repository has no pin for. The tar.gz contains
-  `.desktop` files and icons for anyone who wants to wrap it.
+- **No AppImage.** It must have a build tool fetched at packaging time that this repository has no pin for. The
+  tar.gz contains `.desktop` files and icons for anyone who wants to wrap it.
 - **No trusted Authenticode signature, no Developer ID signature, no notarisation.** Certificates that the project does not have are necessary for them. The PGP signature and the attestation are what is
   offered. [Windows signing](#windows-signing) says what `SIGN_WINDOWS` does meanwhile.
 - **Only the architectures CI builds:** Windows x86-64, Linux x86-64, macOS arm64. The macOS programs
@@ -189,12 +204,12 @@ not `SHA512SUMS`.
 ### Windows signing
 
 The repository variable `SIGN_WINDOWS` is `false` (the default), `test` or `production`. The Release
-workflow signs the four programs in place before CPack packs them:
+workflow signs the programs in place before CPack packs them, and then the installer:
 
-- `false`: nothing is signed. The Windows runtime package is named `...-windows-x86_64-unsigned.zip`. A run that Dependabot started always
+- `false`: nothing is signed. The Windows runtime package is named `...-windows-x86_64-unsigned.zip`, and the installer `...-unsigned.exe`. A run that Dependabot started always
   uses this, because Dependabot has no access to the signing secrets.
 - `test`: signed with the organisation's test certificate (`WIN_TESTSIGN_PFX_BASE64` and
-  `WIN_TESTSIGN_PFX_PASSWORD`). The package is `...-testsigned.zip`. Windows trusts it only on a machine
+  `WIN_TESTSIGN_PFX_PASSWORD`). The package is `...-testsigned.zip`, and the installer `...-testsigned.exe`. Windows trusts it only on a machine
   that has installed the test CA ([the test-signing page of `icl-common-infra`](https://github.com/iainchesworthlabs/icl-common-infra/blob/develop/docs/test-signing.md)).
   This project keeps `test` for final releases too, until there is a production certificate.
 - `production`: not set up. The run fails until a signing service is selected.
@@ -228,6 +243,8 @@ workflow signs the four programs in place before CPack packs them:
 | *has no release notes* | Assemble the changelog in a pull request (step 1) and tag the merge commit |
 | A `Release` leg is red where the Debug legs are green | An optimised-build-only problem (a warning like `-Wnull-dereference`, a test that uses the debug runtime). Fix it on `develop` |
 | *Test the packages* fails | The program that did not stay up, and its messages. Usually a Qt file the deploy step did not copy |
+| *Install NSIS* fails | The version of the `nsis` pin is not on Chocolatey any more. Change the pin |
+| *CPack's NSIS template of CMake ... does not hold this text* | CMake changed the template that `packaging/windows/nsis-template.cmake` edits. Update the text in that file |
 | *do not cover the archives* / *SHA-256 ... is not the pinned* | `install_qt.py`: Qt re-published an archive, or the version changed. Re-lock deliberately ([CI](ci.md)) |
 | *missing organisation secrets* | The organisation secrets are not available to this repository |
 | *verification failed* on an attestation | It is possible that you cannot read a new attestation immediately (the shared job retries four times) |

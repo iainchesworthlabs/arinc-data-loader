@@ -63,7 +63,7 @@ description: The Data Loader checks an ARINC 665 media set, finds ARINC 615A tar
 <tr><th scope="row">Operations</th><td><p>FIND, Information, Upload, and Download media defined and operator defined, each with an abort.</p></td></tr>
 <tr><th scope="row">Without a window</th><td><p>The command <code>adl_load</code> runs the same operations from a script or a CI job. It is in the same package. <a href="../../developers/load-command/">The command adl_load</a>.</p></td></tr>
 <tr><th scope="row">Network</th><td><p>UDP over IPv4. Requests go to port 59 of the target. FIND uses port 1001.</p></td></tr>
-<tr><th scope="row">Systems</th><td><p>Windows (x86-64), Linux (x86-64), macOS 14.4 or later (Apple silicon). Each system has a portable package. There is no installer.</p></td></tr>
+<tr><th scope="row">Systems</th><td><p>Windows (x86-64), Linux (x86-64), macOS 14.4 or later (Apple silicon). Each system has a portable package. From 1.0.0-rc.2, Windows also has an installer, and Linux has a <code>.deb</code> and an <code>.rpm</code>.</p></td></tr>
 <tr><th scope="row">Languages</th><td><p>English, French, Spanish, German, Yiddish, Hebrew, Simplified Chinese and Japanese. Hebrew and Yiddish mirror the full window.</p></td></tr>
 <tr><th scope="row">Use</th><td><p>Light and dark themes. The loader uses the theme of the system. You can use the loader without a mouse. The loader shows a status with a symbol and a word, and also with colour.</p></td></tr>
 <tr><th scope="row">Built on</th><td><p>The <a href="../library/">ADL Library</a>. The loader uses the same ARINC 615A engine and ARINC 665 code that you can build into your own tools.</p></td></tr>

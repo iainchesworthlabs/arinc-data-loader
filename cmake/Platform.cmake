@@ -110,6 +110,17 @@
 #                                    the Qt files they need) and the development component (the
 #                                    libraries, their headers and the CMake package).
 #
+# ... and, where the platform also has an installer (a setup program, a .deb), all of:
+#   ADL_PLATFORM_PACKAGE_INSTALLER_GENERATORS
+#                                    CPack generators that make it. A plain `cpack` does not run them:
+#                                    they need tools a developer may not have, and are asked for by
+#                                    name (`cpack -G NSIS`).
+#   ADL_PLATFORM_PACKAGE_INSTALLER_COMPONENTS
+#                                    The install components it holds.
+#   ADL_PLATFORM_PACKAGE_INSTALLER_PREFIX
+#                                    The directory in the package that they are installed to ("/": the
+#                                    person who installs chooses the folder).
+#
 # Build inputs (a relative path is relative to libs/platform, ADL_PLATFORM_ROOT; an
 # absolute path is used as it is, which is how a platform outside the repository names
 # its own files):
@@ -138,8 +149,8 @@
 #                                 deploy script), the licence files inside a bundle, a desktop
 #                                 entry and icon. It installs into the "runtime" component.
 #   adl_platform_configure_packaging()
-#                                 Sets, in the parent scope, the CPack variables only this platform
-#                                 has (a disk image's format, ...). May be empty.
+#                                 Sets, in the caller's scope, the CPack variables only this platform
+#                                 has (a disk image's format, ...). A macro or a function; may be empty.
 # ---------------------------------------------------------------------------
 include_guard(GLOBAL)
 

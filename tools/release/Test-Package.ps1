@@ -8,14 +8,17 @@
 # module exits at once, which is what this catches (the build's own smoke tests run against the kit).
 #
 #   Test-Package.ps1 -Package <arinc-data-loader-VERSION-SYSTEM-ARCH.zip|.tar.gz|.dmg> [-Work <dir>]
+#   Test-Package.ps1 -Installed <folder that the installer made> [-Work <dir>]
 #
 # The programs run offscreen with Qt's software renderer, so no display or GPU is needed. Exit: 0 = the
 # package is good, 1 = it is not (each finding is printed), 2 = bad invocation.
 
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)]
+    [Parameter(Mandatory, ParameterSetName = 'Package')]
     [string]$Package,
+    [Parameter(Mandatory, ParameterSetName = 'Installed')]
+    [string]$Installed,
     [string]$Work = (Join-Path ([System.IO.Path]::GetTempPath()) ("adl-package-test-" + [guid]::NewGuid().ToString('N'))),
     [int]$Seconds = 4,
     [int]$Settle = 0
@@ -23,7 +26,13 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-if (-not (Test-Path -LiteralPath $Package -PathType Leaf)) {
+if ($Installed) {
+    $Package = $Installed
+    if (-not (Test-Path -LiteralPath $Installed -PathType Container)) {
+        [Console]::Error.WriteLine("no such folder: $Installed")
+        exit 2
+    }
+} elseif (-not (Test-Path -LiteralPath $Package -PathType Leaf)) {
     [Console]::Error.WriteLine("no such package: $Package")
     exit 2
 }
@@ -39,8 +48,9 @@ function Add-Ok([string]$Text) { Write-Host "  ok    $Text" }
 $mounted = $null
 try {
     $root = Join-Path $Work 'unpacked'
-    New-Item -ItemType Directory -Path $root | Out-Null
+    if ($Installed) { $root = $Package } else { New-Item -ItemType Directory -Path $root | Out-Null }
     switch -Regex ($Package) {
+        { $Installed } { break }
         '\.zip$' { Expand-Archive -LiteralPath $Package -DestinationPath $root }
         '\.tar\.gz$' { tar -xzf $Package -C $root; if ($LASTEXITCODE -ne 0) { throw "tar failed" } }
         '\.dmg$' {
@@ -60,10 +70,10 @@ try {
 
 # The package may have one top directory (an archive of a folder) or none.
 $entries = @(Get-ChildItem -LiteralPath $root -Force)
-if ($entries.Count -eq 1 -and $entries[0].PSIsContainer -and $entries[0].Name -notmatch '\.app$') {
+if (-not $Installed -and $entries.Count -eq 1 -and $entries[0].PSIsContainer -and $entries[0].Name -notmatch '\.app$') {
     $root = $entries[0].FullName
 }
-Write-Host "unpacked $(Split-Path $Package -Leaf) into $root"
+Write-Host $(if ($Installed) { "checking $root" } else { "unpacked $(Split-Path $Package -Leaf) into $root" })
 
 # --- the licence files -------------------------------------------------------------
 $licenceDirs = @($root, (Join-Path $root 'share/doc/arinc-data-loader'))

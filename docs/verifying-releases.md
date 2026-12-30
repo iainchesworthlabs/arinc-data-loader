@@ -102,10 +102,10 @@ tools/release/verify_release.sh ./downloaded-release docs/signing-key.asc
 ## What the packages are, and what they are not
 
 - **The packages are not code-signed by a certificate that operating systems trust.** The
-  Windows programs have an Authenticode signature from the organisation's test certificate. The name of the package includes
+  Windows programs and the Windows installer have an Authenticode signature from the organisation's test certificate. The name of the package includes
   `-testsigned`. The name of a build without signing includes `-unsigned`. On macOS, there is no Developer ID signature and no notarisation. The PGP signature above is the
   project's own. The system will show a warning the first time:
-  - *Windows* (SmartScreen): the message is "Windows protected your PC". Verify the zip first. Then select
+  - *Windows* (SmartScreen): the message is "Windows protected your PC". Verify the file first. Then select
     **More info** and then **Run anyway**. Windows trusts the test signature only on a machine that has the
     test CA installed
     ([how](https://github.com/iainchesworthlabs/icl-common-infra/blob/develop/docs/test-signing.md)).
@@ -114,7 +114,8 @@ tools/release/verify_release.sh ./downloaded-release docs/signing-key.asc
     Then open the application with a right click and **Open**, or approve it in *System Settings, Privacy
     & Security*. A file that you download with a browser has a quarantine flag. The command
     `xattr -dr com.apple.quarantine adl_app.app` removes the flag from a copy that you verified.
-  - *Linux*: the system shows no prompt. The tar.gz unpacks into a directory of its own.
+  - *Linux*: the system shows no prompt. The tar.gz unpacks into a directory of its own. The `.deb` and the `.rpm` have no signature in the
+    package. `SHA512SUMS` and the `.asc` file are the check.
 - **Qt is in the packages as separate shared libraries**, under the LGPL. The
   [notices](../notices/README.md) in `NOTICES.txt` say this. `NOTICES.txt` is in each package, and in each
   program in About, Licences. You can replace the libraries with a different build of the same Qt

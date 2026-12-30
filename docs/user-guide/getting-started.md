@@ -7,7 +7,7 @@ With this page, you do a first load on one computer, with no hardware. Each step
 - A computer that runs Windows (x86-64), Linux (x86-64) or macOS 14.4 or newer (Apple silicon).
 - Some files to load. You can use all types of file, because the programs do not
   look in the files.
-- Nothing else. There is no installer. The packages contain the Qt files that the programs use.
+- Nothing else. The packages contain the Qt files that the programs use.
 
 !!! note
     This is a preliminary release. The project did not check the programs against real equipment. Read [Safety of use](safety-of-use.md) before you rely on the programs for important work.
@@ -16,9 +16,9 @@ With this page, you do a first load on one computer, with no hardware. Each step
 
 1. **Get a package.** Download the package for your system from the [releases page on GitHub](https://github.com/iainchesworthlabs/arinc-data-loader/releases). [Installing and starting](installing.md#getting-the-programs) lists the package names.
 2. **Check it** (optional). Do this if your system tells you about the file. [Verifying a release](../verifying-releases.md) says how to check the checksum, the signature and the build attestation. If a check fails, do not run the file.
-3. **Unpack it and start a program.**
-   - On Windows, unpack the zip. Then double-click `adl_app.exe`.
-   - On Linux, unpack the archive. Then run `bin/adl_app`.
+3. **Install or unpack it, and start a program.**
+   - On Windows, run the installer. Then open **ARINC Data Loader** from the Start menu. Or unpack the zip and double-click `adl_app.exe`.
+   - On Linux, install the `.deb` or the `.rpm`. Then run `adl_app`. Or unpack the archive and run `bin/adl_app`.
    - On a Mac, open the disk image. Then drag the applications to `Applications`.
 
    The system can warn you the first time, because the packages are not signed for the store of an operating system.
