@@ -193,6 +193,17 @@ jobs:
           CMAKE_PRESET: ${{ matrix.preset }}
         run: ctest --preset "$CMAKE_PRESET"
 
+      - name: Install NSIS
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $version = (Get-Content -Raw .github/toolchain-versions.json | ConvertFrom-Json).nsis
+          choco install nsis --version $version --yes --no-progress --limit-output
+          if ($LASTEXITCODE -ne 0) { throw "choco install nsis $version failed ($LASTEXITCODE)." }
+          # The package 3.13.0 is the release that makensis calls v3.13.
+          $reported = (& (Join-Path ${env:ProgramFiles(x86)} 'NSIS/makensis.exe') /VERSION).Trim()
+          if ($reported -ne ('v' + ($version -replace '\.0$', ''))) { throw "makensis is $reported, but the pin is $version." }
+
       - name: List the Windows programs
         id: programs
         if: runner.os == 'Windows'
@@ -201,14 +212,20 @@ jobs:
           CMAKE_PRESET: ${{ matrix.preset }}
         run: |
           $programs = 'adl_app', 'adl_media_gen', 'adl_mock_target', 'adl_mock', 'adl_write_payloads', 'adl_make_set', 'adl_load', 'adl_licence'
-          $files = ($programs | ForEach-Object { (Resolve-Path "build/$env:CMAKE_PRESET/bin/$_.exe").Path }) -join "`n"
-          "files<<EOF`n$files`nEOF" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          $files = @($programs | ForEach-Object { (Resolve-Path "build/$env:CMAKE_PRESET/bin/$_.exe").Path })
+          # A copy of the DLLs of NSIS, which the installer and the uninstaller run (packaging/windows/installer-signing.cmake).
+          $parts = (New-Item -ItemType Directory -Path nsis-parts).FullName
+          foreach ($kind in 'x86-unicode', 'x86-ansi') {
+              Copy-Item -Recurse (Join-Path ${env:ProgramFiles(x86)} "NSIS/Plugins/$kind") $parts
+          }
+          $files += (Get-ChildItem $parts -Recurse -Filter *.dll).FullName
+          "files<<EOF`n$($files -join "`n")`nEOF" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
       # The programs are signed where they are built; CPack copies them from there. SIGN_WINDOWS is
       # false (nothing signed), test (the organisation's test certificate) or production (not set up).
       # A run that Dependabot started has no access to the signing secrets, so it signs nothing.
       # The runtime package then carries -unsigned or -testsigned in its name.
-      - name: Sign the Windows programs
+      - name: Sign the Windows programs and the DLLs of NSIS
         id: sign
         if: runner.os == 'Windows'
         uses: iainchesworthlabs/icl-common-infra/actions/sign-windows@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
@@ -252,16 +269,28 @@ jobs:
 
       # The installers hold the runtime component as it was tested above: the setup program for Windows
       # (packaging/windows/installer.cmake), and the .deb and the .rpm (packaging/linux/system-packages.cmake).
-      - name: Install NSIS
-        if: runner.os == 'Windows'
-        shell: pwsh
+      # NSIS makes the uninstaller while it makes the installer. So that it is signed too, the first run of cpack only
+      # writes it out, and the second run packs the signed one (packaging/windows/installer-signing.cmake).
+      - name: Make the uninstaller to sign
+        if: runner.os == 'Windows' && steps.sign.outputs.suffix != '-unsigned'
+        shell: bash
+        env:
+          CMAKE_PRESET: ${{ matrix.preset }}
         run: |
-          $version = (Get-Content -Raw .github/toolchain-versions.json | ConvertFrom-Json).nsis
-          choco install nsis --version $version --yes --no-progress --limit-output
-          if ($LASTEXITCODE -ne 0) { throw "choco install nsis $version failed ($LASTEXITCODE)." }
-          # The package 3.13.0 is the release that makensis calls v3.13.
-          $reported = (& (Join-Path ${env:ProgramFiles(x86)} 'NSIS/makensis.exe') /VERSION).Trim()
-          if ($reported -ne ('v' + ($version -replace '\.0$', ''))) { throw "makensis is $reported, but the pin is $version." }
+          parts="$(cygpath -m "$PWD/nsis-parts")"
+          cd "build/$CMAKE_PRESET"
+          cpack -G NSIS -B packages-first -D "ADL_NSIS_PLUGINS=$parts" -D "ADL_UNINSTALLER_OUT=$parts/Uninstall.exe"
+          rm -r packages-first
+
+      - name: Sign the uninstaller
+        if: runner.os == 'Windows' && steps.sign.outputs.suffix != '-unsigned'
+        uses: iainchesworthlabs/icl-common-infra/actions/sign-windows@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
+        with:
+          mode: ${{ vars.SIGN_WINDOWS }}
+          files: nsis-parts/Uninstall.exe
+          rename: "false"
+          pfx-base64: ${{ secrets.WIN_TESTSIGN_PFX_BASE64 }}
+          pfx-password: ${{ secrets.WIN_TESTSIGN_PFX_PASSWORD }}
 
       - name: Build the Windows installer
         id: installer
@@ -272,8 +301,13 @@ jobs:
           RELEASE_VERSION: ${{ needs.version.outputs.version }}
           SUFFIX: ${{ steps.sign.outputs.suffix }}
         run: |
+          signed=()
+          if [ "$SUFFIX" != "-unsigned" ]; then
+            parts="$(cygpath -m "$PWD/nsis-parts")"
+            signed=(-D "ADL_NSIS_PLUGINS=$parts" -D "ADL_UNINSTALLER_SIGNED=$parts/Uninstall.exe")
+          fi
           name="arinc-data-loader-$RELEASE_VERSION-windows-x86_64$SUFFIX"
-          (cd "build/$CMAKE_PRESET" && cpack -G NSIS -B packages -D "CPACK_PACKAGE_FILE_NAME=$name")
+          (cd "build/$CMAKE_PRESET" && cpack -G NSIS -B packages -D "CPACK_PACKAGE_FILE_NAME=$name" "${signed[@]}")
           mv "build/$CMAKE_PRESET/packages/$name.exe" dist/
           echo "path=dist/$name.exe" >> "$GITHUB_OUTPUT"
 
@@ -286,6 +320,13 @@ jobs:
           rename: "false"
           pfx-base64: ${{ secrets.WIN_TESTSIGN_PFX_BASE64 }}
           pfx-password: ${{ secrets.WIN_TESTSIGN_PFX_PASSWORD }}
+
+      - name: Check that everything in the Windows installer is signed
+        if: runner.os == 'Windows' && steps.sign.outputs.suffix != '-unsigned'
+        shell: pwsh
+        env:
+          INSTALLER: ${{ steps.installer.outputs.path }}
+        run: ./tools/release/Test-InstallerSignatures.ps1 -Installer $env:INSTALLER
 
       - name: Install, upgrade and remove the Windows installer
         if: runner.os == 'Windows'
