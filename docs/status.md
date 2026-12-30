@@ -121,8 +121,8 @@ The columns are the levels above. The table uses these entries.
 
 | Desktop | CI, before a change merges | Release workflow |
 | --- | --- | --- |
-| Windows | `Windows (MSVC, Release)` and `Windows (MSVC, ASan)` on `windows-2025-vs2026`. The two build without warnings (`/W4 /WX`) and run all of ctest | `Windows (MSVC, Release)`: builds `windows-msvc-release` and runs ctest (each tier) on the optimised build. Then it packages the build, unpacks the package and starts the programs with no Qt in the environment |
-| Linux | `Linux (GCC, Release)`, `Linux (GCC, Debug)`, `Linux (Clang, ASan and UBSan)` and `Linux (Clang, TSan)` on `ubuntu-26.04`. All build without warnings and run ctest. The ThreadSanitizer job does not include the tests that run Qt threads. `Coverage (Linux, GCC)` also enforces the coverage minimum | `Linux (GCC, Release)`: as above for `linux-gcc-release` |
+| Windows | `Windows (MSVC, Release)` and `Windows (MSVC, ASan)` on `windows-2025-vs2026`. The two build without warnings (`/W4 /WX`) and run all of ctest | `Windows (MSVC, Release)`: builds `windows-msvc-release` and runs ctest (each tier) on the optimised build. Then it packages the build, unpacks the package and starts the programs with no Qt in the environment. It also makes the installer, and installs, upgrades and removes it |
+| Linux | `Linux (GCC, Release)`, `Linux (GCC, Debug)`, `Linux (Clang, ASan and UBSan)` and `Linux (Clang, TSan)` on `ubuntu-26.04`. All build without warnings and run ctest. The ThreadSanitizer job does not include the tests that run Qt threads. `Coverage (Linux, GCC)` also enforces the coverage minimum | `Linux (GCC, Release)`: as above for `linux-gcc-release`. It also makes the `.deb` and the `.rpm`, and installs, runs and removes them in containers of Ubuntu 24.04, Ubuntu 26.04, Debian 13 and Fedora |
 | macOS | `macOS (AppleClang, Release)` on `macos-26` (Apple silicon). It builds without warnings and runs all of ctest | `macOS (AppleClang, Release)`: as above for `macos-clang-release` |
 
 A pull request that is ready for review runs only some of these jobs. The merge queue runs all of them. The release workflow also builds a program against the development package and writes the software bill of materials. On a version tag it signs and attests the files. The three simulator jobs (`Zephyr (native_sim)`, `FreeRTOS (POSIX simulator)` and `Zephyr (QEMU, SDK toolchain)`) are not required checks. The sources are [CI](ci.md#the-jobs-in-ciyml) and [Releasing](releasing.md).
@@ -217,8 +217,8 @@ The sources for this group are [Where files go, and limits](user-guide/files-and
 ### Packages and profiling
 
 - The project does not ship these items ([Releasing](releasing.md#what-is-not-shipped-and-why)):
-  - A Windows installer, a `.deb` and an AppImage.
-  - An Authenticode signature and a Developer ID signature.
+  - An AppImage.
+  - An Authenticode signature that Windows trusts and a Developer ID signature.
   - Notarisation.
   - Icons for Windows and macOS.
   - Builds for architectures other than Windows x86-64, Linux x86-64 and macOS arm64.
