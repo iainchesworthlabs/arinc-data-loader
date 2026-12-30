@@ -27,6 +27,8 @@ set(CPACK_NSIS_COMPRESSOR "/SOLID lzma")
 
 adl_write_nsis_template("${CMAKE_BINARY_DIR}/nsis-template")
 list(APPEND CPACK_MODULE_PATH "${CMAKE_BINARY_DIR}/nsis-template")
+# Read when cpack runs (cmake/AdlCPackOptions.cmake.in): the signed uninstaller and helper DLLs of a release.
+set(CPACK_ADL_INSTALLER_OPTIONS "${CMAKE_CURRENT_LIST_DIR}/installer-signing.cmake")
 
 file(TO_NATIVE_PATH "${CMAKE_CURRENT_LIST_DIR}/installer.nsh" _adl_installer_nsh)
 set(CPACK_NSIS_DEFINES

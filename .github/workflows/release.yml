@@ -95,7 +95,7 @@ jobs:
 
       - name: Check the release has notes
         if: github.ref_type == 'tag'
-        uses: iainchesworthlabs/icl-common-infra/actions/release-notes@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
+        uses: iainchesworthlabs/icl-common-infra/actions/release-notes@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
         with:
           version: ${{ steps.info.outputs.version }}
           prerelease: ${{ steps.info.outputs.prerelease }}
@@ -141,7 +141,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up vcpkg
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
 
       - name: Install CMake 4 + Ninja
         uses: lukka/get-cmake@a1a8216777d3cbbf5602c73b9ddd3e98257ecdc4 # v4.5.1
@@ -193,6 +193,17 @@ jobs:
           CMAKE_PRESET: ${{ matrix.preset }}
         run: ctest --preset "$CMAKE_PRESET"
 
+      - name: Install NSIS
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $version = (Get-Content -Raw .github/toolchain-versions.json | ConvertFrom-Json).nsis
+          choco install nsis --version $version --yes --no-progress --limit-output
+          if ($LASTEXITCODE -ne 0) { throw "choco install nsis $version failed ($LASTEXITCODE)." }
+          # The package 3.13.0 is the release that makensis calls v3.13.
+          $reported = (& (Join-Path ${env:ProgramFiles(x86)} 'NSIS/makensis.exe') /VERSION).Trim()
+          if ($reported -ne ('v' + ($version -replace '\.0$', ''))) { throw "makensis is $reported, but the pin is $version." }
+
       - name: List the Windows programs
         id: programs
         if: runner.os == 'Windows'
@@ -201,17 +212,23 @@ jobs:
           CMAKE_PRESET: ${{ matrix.preset }}
         run: |
           $programs = 'adl_app', 'adl_media_gen', 'adl_mock_target', 'adl_mock', 'adl_write_payloads', 'adl_make_set', 'adl_load', 'adl_licence'
-          $files = ($programs | ForEach-Object { (Resolve-Path "build/$env:CMAKE_PRESET/bin/$_.exe").Path }) -join "`n"
-          "files<<EOF`n$files`nEOF" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          $files = @($programs | ForEach-Object { (Resolve-Path "build/$env:CMAKE_PRESET/bin/$_.exe").Path })
+          # A copy of the DLLs of NSIS, which the installer and the uninstaller run (packaging/windows/installer-signing.cmake).
+          $parts = (New-Item -ItemType Directory -Path nsis-parts).FullName
+          foreach ($kind in 'x86-unicode', 'x86-ansi') {
+              Copy-Item -Recurse (Join-Path ${env:ProgramFiles(x86)} "NSIS/Plugins/$kind") $parts
+          }
+          $files += (Get-ChildItem $parts -Recurse -Filter *.dll).FullName
+          "files<<EOF`n$($files -join "`n")`nEOF" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
       # The programs are signed where they are built; CPack copies them from there. SIGN_WINDOWS is
       # false (nothing signed), test (the organisation's test certificate) or production (not set up).
       # A run that Dependabot started has no access to the signing secrets, so it signs nothing.
       # The runtime package then carries -unsigned or -testsigned in its name.
-      - name: Sign the Windows programs
+      - name: Sign the Windows programs and the DLLs of NSIS
         id: sign
         if: runner.os == 'Windows'
-        uses: iainchesworthlabs/icl-common-infra/actions/sign-windows@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
+        uses: iainchesworthlabs/icl-common-infra/actions/sign-windows@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
         with:
           mode: ${{ github.actor == 'dependabot[bot]' && 'false' || vars.SIGN_WINDOWS || 'false' }}
           files: ${{ steps.programs.outputs.files }}
@@ -252,16 +269,28 @@ jobs:
 
       # The installers hold the runtime component as it was tested above: the setup program for Windows
       # (packaging/windows/installer.cmake), and the .deb and the .rpm (packaging/linux/system-packages.cmake).
-      - name: Install NSIS
-        if: runner.os == 'Windows'
-        shell: pwsh
+      # NSIS makes the uninstaller while it makes the installer. So that it is signed too, the first run of cpack only
+      # writes it out, and the second run packs the signed one (packaging/windows/installer-signing.cmake).
+      - name: Make the uninstaller to sign
+        if: runner.os == 'Windows' && steps.sign.outputs.suffix != '-unsigned'
+        shell: bash
+        env:
+          CMAKE_PRESET: ${{ matrix.preset }}
         run: |
-          $version = (Get-Content -Raw .github/toolchain-versions.json | ConvertFrom-Json).nsis
-          choco install nsis --version $version --yes --no-progress --limit-output
-          if ($LASTEXITCODE -ne 0) { throw "choco install nsis $version failed ($LASTEXITCODE)." }
-          # The package 3.13.0 is the release that makensis calls v3.13.
-          $reported = (& (Join-Path ${env:ProgramFiles(x86)} 'NSIS/makensis.exe') /VERSION).Trim()
-          if ($reported -ne ('v' + ($version -replace '\.0$', ''))) { throw "makensis is $reported, but the pin is $version." }
+          parts="$(cygpath -m "$PWD/nsis-parts")"
+          cd "build/$CMAKE_PRESET"
+          cpack -G NSIS -B packages-first -D "ADL_NSIS_PLUGINS=$parts" -D "ADL_UNINSTALLER_OUT=$parts/Uninstall.exe"
+          rm -r packages-first
+
+      - name: Sign the uninstaller
+        if: runner.os == 'Windows' && steps.sign.outputs.suffix != '-unsigned'
+        uses: iainchesworthlabs/icl-common-infra/actions/sign-windows@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
+        with:
+          mode: ${{ vars.SIGN_WINDOWS }}
+          files: nsis-parts/Uninstall.exe
+          rename: "false"
+          pfx-base64: ${{ secrets.WIN_TESTSIGN_PFX_BASE64 }}
+          pfx-password: ${{ secrets.WIN_TESTSIGN_PFX_PASSWORD }}
 
       - name: Build the Windows installer
         id: installer
@@ -272,20 +301,32 @@ jobs:
           RELEASE_VERSION: ${{ needs.version.outputs.version }}
           SUFFIX: ${{ steps.sign.outputs.suffix }}
         run: |
+          signed=()
+          if [ "$SUFFIX" != "-unsigned" ]; then
+            parts="$(cygpath -m "$PWD/nsis-parts")"
+            signed=(-D "ADL_NSIS_PLUGINS=$parts" -D "ADL_UNINSTALLER_SIGNED=$parts/Uninstall.exe")
+          fi
           name="arinc-data-loader-$RELEASE_VERSION-windows-x86_64$SUFFIX"
-          (cd "build/$CMAKE_PRESET" && cpack -G NSIS -B packages -D "CPACK_PACKAGE_FILE_NAME=$name")
+          (cd "build/$CMAKE_PRESET" && cpack -G NSIS -B packages -D "CPACK_PACKAGE_FILE_NAME=$name" "${signed[@]}")
           mv "build/$CMAKE_PRESET/packages/$name.exe" dist/
           echo "path=dist/$name.exe" >> "$GITHUB_OUTPUT"
 
       - name: Sign the Windows installer
         if: runner.os == 'Windows'
-        uses: iainchesworthlabs/icl-common-infra/actions/sign-windows@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
+        uses: iainchesworthlabs/icl-common-infra/actions/sign-windows@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
         with:
           mode: ${{ github.actor == 'dependabot[bot]' && 'false' || vars.SIGN_WINDOWS || 'false' }}
           files: ${{ steps.installer.outputs.path }}
           rename: "false"
           pfx-base64: ${{ secrets.WIN_TESTSIGN_PFX_BASE64 }}
           pfx-password: ${{ secrets.WIN_TESTSIGN_PFX_PASSWORD }}
+
+      - name: Check that everything in the Windows installer is signed
+        if: runner.os == 'Windows' && steps.sign.outputs.suffix != '-unsigned'
+        shell: pwsh
+        env:
+          INSTALLER: ${{ steps.installer.outputs.path }}
+        run: ./tools/release/Test-InstallerSignatures.ps1 -Installer $env:INSTALLER
 
       - name: Install, upgrade and remove the Windows installer
         if: runner.os == 'Windows'
@@ -343,7 +384,7 @@ jobs:
       - name: Save the vcpkg caches
         if: ${{ always() }}
         continue-on-error: true
-        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
+        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
 
   # The software bill of materials (SPDX and CycloneDX, checked against their schemas), and the
   # directory of files that is signed and published.
@@ -454,7 +495,7 @@ jobs:
       contents: write
       id-token: write
       attestations: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/release-publish.yml@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/release-publish.yml@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
     with:
       generate-sbom: false
       public-key: docs/signing-key.asc
@@ -477,7 +518,7 @@ jobs:
     needs: [version, publish]
     if: ${{ !cancelled() && github.ref_type == 'tag' && needs.version.outputs.prerelease == 'false' && needs.publish.result == 'success' }}
     permissions: {}
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/site-move.yml@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/site-move.yml@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
     secrets:
       RELEASE_BOT_APP_ID: ${{ secrets.RELEASE_BOT_APP_ID }}
       RELEASE_BOT_PRIVATE_KEY: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}

@@ -45,7 +45,7 @@ jobs:
       contents: read
       actions: read
       issues: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/codeql.yml@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/codeql.yml@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
     with:
       runner: '["ubuntu-26.04"]'
       languages: >-
