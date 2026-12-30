@@ -280,7 +280,7 @@ the branch `site` ([CI](ci.md#documentation-site)). A final release moves `site`
 releases, CI publishes each change of the site pages that merges into `develop`. CI enforces the coverage
 minimum (90% lines, 80% branches). It also enforces the UI and system suites. clang-tidy runs nightly with
 MSVC Code Analysis, CodeQL and Clang's sanitizers ([static-analysis.md](static-analysis.md)).
-[Releasing](releasing.md#what-is-not-shipped-and-why) lists what a release does not contain: an installer, a
+[Releasing](releasing.md#what-is-not-shipped-and-why) lists what a release does not contain: an AppImage, a
 trusted Authenticode signature, a Developer ID signature, and icons for Windows and macOS.
 
 ## 8. Commands and editions (done)

@@ -91,15 +91,17 @@ endfunction()
 
 # ---- packaging (cmake/AdlInstall.cmake, cmake/AdlPackage.cmake) ----------------------------------
 # Where the install tree puts things: the programs and the Qt files beside them in the top directory,
-# so the unpacked archive is a portable folder (no installer, nothing written outside it).
+# so the unpacked archive is a portable folder that writes nothing outside itself.
 set(ADL_PLATFORM_INSTALL_BINDIR ".")
 set(ADL_PLATFORM_INSTALL_DOCDIR ".")
 
-# What CPack makes: a zip of the runtime component and a zip of the development component. There is
-# no installer: one that is not signed with a certificate the system trusts only adds a warning to the
-# one the zip already earns, and the folder does not touch the registry.
+# What CPack makes: a zip of the runtime component and a zip of the development component, and an
+# installer of the runtime component for all users of the machine (packaging/windows/installer.cmake).
 set(ADL_PLATFORM_PACKAGE_RUNTIME_GENERATORS ZIP)
 set(ADL_PLATFORM_PACKAGE_DEVELOPMENT_GENERATORS ZIP)
+set(ADL_PLATFORM_PACKAGE_INSTALLER_GENERATORS NSIS)
+set(ADL_PLATFORM_PACKAGE_INSTALLER_COMPONENTS runtime)
+set(ADL_PLATFORM_PACKAGE_INSTALLER_PREFIX "/")
 
 # Qt's own deployment tool (windeployqt, driven by Qt's install-time deploy script) puts the Qt DLLs,
 # the platform and style plugins, the QML modules the program imports and the compiler runtime beside
@@ -109,6 +111,7 @@ function(adl_platform_install_app target qml_dir)
     install(SCRIPT "${deploy_script}" COMPONENT runtime)
 endfunction()
 
-# CPack settings only this platform has (none for a zip).
-function(adl_platform_configure_packaging)
-endfunction()
+# CPack settings only this platform has: the installer's.
+macro(adl_platform_configure_packaging)
+    include("${CMAKE_SOURCE_DIR}/packaging/windows/installer.cmake")
+endmacro()

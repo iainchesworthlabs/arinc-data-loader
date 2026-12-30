@@ -24,15 +24,15 @@ description: Download the ARINC Data Loader programs for Windows, Linux and macO
 
 <section class="icl-section"><div class="icl-wrap">
 <h2>The programs</h2>
-<p>Each package has the Data Loader, the Media Set Generator and the Mock Target. It also has 5 command-line programs: <code>adl_load</code>, <code>adl_mock</code>, <code>adl_make_set</code>, <code>adl_licence</code> and <code>adl_write_payloads</code>. The package has the Qt files that the programs use. It is not necessary to install anything first. Unpack the package. Start a program.</p>
+<p>Each package has the Data Loader, the Media Set Generator and the Mock Target. It also has 5 command-line programs: <code>adl_load</code>, <code>adl_mock</code>, <code>adl_make_set</code>, <code>adl_licence</code> and <code>adl_write_payloads</code>. The package has the Qt files that the programs use. From 1.0.0-rc.2, Windows and Linux also have installers with the same programs.</p>
 <div class="adl-table"><table>
 <thead><tr><th scope="col">System</th><th scope="col">To start</th></tr></thead>
 <tbody>
-<tr><th scope="row">Windows (x86-64)</th><td><p>Unpack the folder. Start <code>adl_app.exe</code>.</p></td></tr>
-<tr><th scope="row">Linux (x86-64)</th><td><p>Unpack the archive. Run <code>bin/adl_app</code>. The archive has launcher files and icons.</p></td></tr>
+<tr><th scope="row">Windows (x86-64)</th><td><p>Run the installer. Then open ARINC Data Loader from the Start menu. Or unpack the zip and start <code>adl_app.exe</code>.</p></td></tr>
+<tr><th scope="row">Linux (x86-64)</th><td><p>Install the <code>.deb</code> or the <code>.rpm</code>. Then run <code>adl_app</code>. Or unpack the archive and run <code>bin/adl_app</code>.</p></td></tr>
 <tr><th scope="row">macOS 14.4 or later (Apple silicon)</th><td><p>Open the disk image. Drag the applications to Applications.</p></td></tr>
 </tbody></table></div>
-<p>A test certificate signs the programs for Windows. For this reason, the name of that package ends in <code>-testsigned</code>.</p>
+<p>A test certificate signs the programs for Windows. For this reason, the names of the installer and the zip end in <code>-testsigned</code>.</p>
 <ul class="adl-links"><li><a href="../guide/installing/">Installing and starting</a></li><li><a href="../guide/demonstration/">The ten-minute demonstration</a></li></ul>
 </div></section>
 

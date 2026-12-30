@@ -2,17 +2,57 @@
 
 ## Getting the programs
 
-There is no installer. Each [release on GitHub](https://github.com/iainchesworthlabs/arinc-data-loader/releases)
-has a portable package. The package holds the programs and the Qt files that they use. You do not install anything
-first. These are the packages:
+Each [release on GitHub](https://github.com/iainchesworthlabs/arinc-data-loader/releases) has portable packages. From
+1.0.0-rc.2, it also has installers for Windows and Linux. All of them hold the same programs and the Qt files that the
+programs use. Select one:
+
+- **An installer** puts the programs on the computer for all its users, with menu entries. It must have an
+  administrator. [Installers](#installers) describes what it does.
+- **A portable package** is a folder that you unpack. It changes nothing else on the computer, and an administrator is not
+  necessary.
+
+### Installers
+
+| System | Installer | To install |
+| --- | --- | --- |
+| Windows (x86-64) | `arinc-data-loader-<version>-windows-x86_64-testsigned.exe` | Run it. Then open **ARINC Data Loader** from the Start menu |
+| Debian 13, Ubuntu 24.04 or newer (x86-64) | `arinc-data-loader_<version>-1_amd64.deb` | `sudo apt install ./arinc-data-loader_<version>-1_amd64.deb` |
+| Fedora and Red Hat (x86-64, glibc 2.38 or newer) | `arinc-data-loader-<version>-1.x86_64.rpm` | `sudo dnf install ./arinc-data-loader-<version>-1.x86_64.rpm` |
+
+The names of the Linux packages of a pre-release are slightly different: `arinc-data-loader_1.0.0.rc.2-1_amd64.deb` and
+`arinc-data-loader-1.0.0-0.rc.2.x86_64.rpm`. For macOS, use the disk image below.
+
+**The Windows installer:**
+
+- puts the programs in `C:\Program Files\ARINC Data Loader`, and adds Start menu entries and an entry in *Installed apps*
+- installs the Microsoft Visual C++ runtime that the programs use
+- can add the folder to the system PATH, so that you can run `adl_load` and the other command-line programs from any
+  terminal. The box is not ticked by default.
+
+To upgrade, run the installer of the new version. It removes the earlier version first and keeps the PATH entry. Your settings, licence
+and downloads stay. The installer does not close a program for you, because that could stop a load. If a
+program runs from the folder, the installer asks you to close it. To remove the programs, use *Installed apps*.
+
+For an unattended install, run the installer with `/S`. Add `/ADDTOPATH=1` for the PATH entry. `/D=<folder>` selects a
+different folder. It must be the last option, with no quotation marks. The exit code is 5 if a program runs from the folder, and then nothing
+changes. For an unattended uninstall, run `Uninstall.exe /S` from the folder.
+
+**The Linux packages** put the programs in `/opt/arinc-data-loader`, with links in `/usr/bin`, launcher entries and
+icons. They use their own Qt. The package manager installs the other libraries. To remove the programs, use
+`sudo apt remove arinc-data-loader` or `sudo dnf remove arinc-data-loader`. The packages come from the release page and not from a package
+repository, so the system does not update them.
+
+### Portable packages
 
 | System | Package | To start |
 | --- | --- | --- |
-| Windows (x86-64) | `arinc-data-loader-<version>-windows-x86_64-testsigned.zip` | Unpack the folder. Double-click `adl_app.exe` (or `adl_media_gen.exe`, `adl_mock_target.exe`) |
+| Windows (x86-64) | `arinc-data-loader-<version>-windows-x86_64-testsigned.zip` | Unpack the folder. Double-click `adl_app.exe` (or `adl_media_gen.exe`, `adl_mock_target.exe`). If Windows says that `MSVCP140.dll` or `VCRUNTIME140.dll` is missing, run `vc_redist.x64.exe` from the folder one time |
 | Linux (x86-64, glibc 2.38 or newer) | `arinc-data-loader-<version>-linux-x86_64.tar.gz` | Unpack the archive. Run `bin/adl_app`. The archive also has `.desktop` files and icons for a launcher |
 | macOS 14.4 or newer (Apple silicon) | `arinc-data-loader-<version>-macos-arm64.dmg` | Open the disk image. Drag the applications onto the `Applications` link. The command-line programs are in the `tools` folder of the image |
 
-**The Linux package must have glibc 2.38 and the C++ library of GCC 13, or newer versions of the two.** The package
+### What the packages must have
+
+**The Linux packages must have glibc 2.38 and the C++ library of GCC 13, or newer versions of the two.** The package
 has its own Qt, but it uses the C library and the C++ library of the system. Ubuntu 24.04, Debian 13, Fedora 39 and
 newer releases have them. Ubuntu 22.04 and Debian 12 do not: the programs exit immediately with a message such as
 ``version `GLIBC_2.38' not found``. The project checked this on Ubuntu 22.04 and Ubuntu 26.04. On an older system,

@@ -58,11 +58,11 @@ The project builds the three programs for Windows, Linux and macOS with Qt 6.12.
 
 The release workflow builds these packages:
 
-- A zip for Windows (x86-64).
-- A tar.gz for Linux (x86-64).
+- An installer and a zip for Windows (x86-64).
+- A `.deb`, an `.rpm` and a tar.gz for Linux (x86-64).
 - A disk image for macOS (Apple silicon, macOS 14.4 or newer).
 
-Each of these also has a development package. There is no installer, `.deb` or AppImage. The packages have no code signature for the operating system, so Windows and macOS warn you the first time. You can also build the programs from source. See [Operating systems and RTOS ports](../status.md#operating-systems-and-rtos-ports), [Releasing](../releasing.md#what-a-release-contains) and [Installing](installing.md).
+The installer, the `.deb` and the `.rpm` start with 1.0.0-rc.2. Each system also has a development package. There is no AppImage. The packages have no code signature that the operating system trusts, so Windows and macOS warn you the first time. You can also build the programs from source. See [Operating systems and RTOS ports](../status.md#operating-systems-and-rtos-ports), [Releasing](../releasing.md#what-a-release-contains) and [Installing](installing.md).
 
 ### How do I check a download?
 

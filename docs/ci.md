@@ -793,7 +793,7 @@ PyPI.
 | The Qt archives | The SHA-256 of each, in `.github/requirements/qt-archives.sha256` | By hand: `install_qt.py lock` |
 | Qt | the `qt` pin in `.github/toolchain-versions.json` (6.12.0), read by `ci.yml`, `release.yml` and `static-analysis.yml` | By hand, together with the Qt archive pins |
 | icl-common-infra (the workflows and actions `ci.yml` calls, and `cmake/icl/`) | One commit, with the tag in a trailing comment. `cmake/icl/SOURCE` records the same commit and `Plan` checks it | By hand: `python3 tools/ci/repin.py --infra ../icl-common-infra --version vX.Y.Z` moves the `uses:` lines and `cmake/icl` together. Dependabot ignores these pins (`ignore` in `dependabot.yml`), because it can change the workflows and not `cmake/icl`, and then the pull request fails `Plan` |
-| The compilers, CMake and the MSVC toolset | `gcc`, `llvm`, `cmake` and `msvc_toolset` in `.github/toolchain-versions.json` | By hand |
+| The compilers, CMake, the MSVC toolset and NSIS | `gcc`, `llvm`, `cmake`, `msvc_toolset` and `nsis` in `.github/toolchain-versions.json` | By hand |
 | vcpkg and the ports | `builtin-baseline` in `vcpkg.json` (a commit of the fork) | Dependabot (`vcpkg`, monthly), or by hand |
 | Runner images | The label (`ubuntu-24.04`, `ubuntu-26.04`, `windows-2025-vs2026`, `macos-26`) | By hand |
 

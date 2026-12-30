@@ -16,6 +16,9 @@
 #   arinc-data-loader-<version>-<system>-<arch>.<zip|tar.gz|dmg>       the runtime component
 #   arinc-data-loader-dev-<version>-<system>-<arch>.<zip|tar.gz>       the development component
 #
+# An installer (ADL_PLATFORM_PACKAGE_INSTALLER_GENERATORS) is made only when cpack is asked for it by name:
+# `cpack ... -G NSIS` on Windows, `cpack ... -G "DEB;RPM"` on Linux.
+#
 # <version> is ADL_RELEASE_VERSION: the project's version, or with -DADL_RELEASE_VERSION=0.2.0-rc.1 a
 # pre-release's (CPack's own version stays the numeric one).
 # ---------------------------------------------------------------------------

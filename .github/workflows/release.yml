@@ -1,7 +1,7 @@
 name: Release
 
-# Builds the Release configuration on the three desktops, runs every test tier against it, packages,
-# and writes the SBOM. For a version tag the shared publish workflow then writes SHA512SUMS, signs,
+# Builds the Release configuration on the three desktops, runs every test tier against it, makes the
+# packages and the installers, and writes the SBOM. For a version tag the shared publish workflow then writes SHA512SUMS, signs,
 # attests, runs tools/release/verify_release.sh over the result and drafts a GitHub release for the
 # maintainer to read and publish. The process and the one-time setup are in docs/releasing.md; how a
 # downloader checks the result is docs/verifying-releases.md.
@@ -250,6 +250,69 @@ jobs:
               if ($LASTEXITCODE -ne 0) { exit 1 }
           }
 
+      # The installers hold the runtime component as it was tested above: the setup program for Windows
+      # (packaging/windows/installer.cmake), and the .deb and the .rpm (packaging/linux/system-packages.cmake).
+      - name: Install NSIS
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $version = (Get-Content -Raw .github/toolchain-versions.json | ConvertFrom-Json).nsis
+          choco install nsis --version $version --yes --no-progress --limit-output
+          if ($LASTEXITCODE -ne 0) { throw "choco install nsis $version failed ($LASTEXITCODE)." }
+          # The package 3.13.0 is the release that makensis calls v3.13.
+          $reported = (& (Join-Path ${env:ProgramFiles(x86)} 'NSIS/makensis.exe') /VERSION).Trim()
+          if ($reported -ne ('v' + ($version -replace '\.0$', ''))) { throw "makensis is $reported, but the pin is $version." }
+
+      - name: Build the Windows installer
+        id: installer
+        if: runner.os == 'Windows'
+        shell: bash
+        env:
+          CMAKE_PRESET: ${{ matrix.preset }}
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+          SUFFIX: ${{ steps.sign.outputs.suffix }}
+        run: |
+          name="arinc-data-loader-$RELEASE_VERSION-windows-x86_64$SUFFIX"
+          (cd "build/$CMAKE_PRESET" && cpack -G NSIS -B packages -D "CPACK_PACKAGE_FILE_NAME=$name")
+          mv "build/$CMAKE_PRESET/packages/$name.exe" dist/
+          echo "path=dist/$name.exe" >> "$GITHUB_OUTPUT"
+
+      - name: Sign the Windows installer
+        if: runner.os == 'Windows'
+        uses: iainchesworthlabs/icl-common-infra/actions/sign-windows@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
+        with:
+          mode: ${{ github.actor == 'dependabot[bot]' && 'false' || vars.SIGN_WINDOWS || 'false' }}
+          files: ${{ steps.installer.outputs.path }}
+          rename: "false"
+          pfx-base64: ${{ secrets.WIN_TESTSIGN_PFX_BASE64 }}
+          pfx-password: ${{ secrets.WIN_TESTSIGN_PFX_PASSWORD }}
+
+      - name: Install, upgrade and remove the Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        timeout-minutes: 20
+        env:
+          INSTALLER: ${{ steps.installer.outputs.path }}
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+        run: ./tools/release/Test-Installer.ps1 -Installer $env:INSTALLER -Version $env:RELEASE_VERSION
+
+      - name: Build the .deb and the .rpm
+        if: runner.os == 'Linux'
+        env:
+          CMAKE_PRESET: ${{ matrix.preset }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends rpm cpio
+          (cd "build/$CMAKE_PRESET" && cpack -G "DEB;RPM" -B packages)
+          cp "build/$CMAKE_PRESET"/packages/*.deb "build/$CMAKE_PRESET"/packages/*.rpm dist/
+
+      - name: Install and remove the .deb and the .rpm in clean containers
+        if: runner.os == 'Linux'
+        timeout-minutes: 20
+        env:
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+        run: tools/release/test_linux_packages.sh dist "$RELEASE_VERSION"
+
       - name: Record what was built with
         shell: bash
         env:
@@ -375,6 +438,9 @@ jobs:
             release/arinc-data-loader-*.zip
             release/arinc-data-loader-*.tar.gz
             release/arinc-data-loader-*.dmg
+            release/arinc-data-loader-*.exe
+            release/arinc-data-loader_*.deb
+            release/arinc-data-loader-*.rpm
           sbom-path: release/arinc-data-loader-${{ needs.version.outputs.version }}.spdx.json
 
   # SHA512SUMS, the signatures, build provenance, tools/release/verify_release.sh and a draft GitHub

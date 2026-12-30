@@ -11,7 +11,8 @@ files the build left, never guessed:
   - the compiler, CMake and Ninja versions (from the build's own CMake files and the tools themselves);
   - the Qt version (from the kit's CMake package);
   - the vcpkg packages that were installed (from each port's vcpkg.spdx.json);
-  - the files each package archive holds (the zip, the tar.gz, or on macOS the mounted disk image).
+  - the files each package holds (the zip, the tar.gz, the mounted disk image, the .deb, the .rpm, and the
+    Windows installer, which 7-Zip reads).
 
 tools/release/make_sbom.py turns these, with the packages' hashes, into the release's SBOM. Standard
 library only.
@@ -88,6 +89,9 @@ def vcpkg_packages(build_dir):
     return packages
 
 
+PACKAGE_SUFFIXES = (".zip", ".tar.gz", ".dmg", ".deb", ".rpm", ".exe")
+
+
 def list_archive(path):
     name = path.name
     if name.endswith(".zip"):
@@ -105,6 +109,23 @@ def list_archive(path):
                 )
             finally:
                 subprocess.run(["hdiutil", "detach", mount, "-force"], check=False, capture_output=True)
+    if name.endswith(".deb"):
+        with subprocess.Popen(["dpkg-deb", "--fsys-tarfile", str(path)], stdout=subprocess.PIPE) as process:
+            with tarfile.open(fileobj=process.stdout, mode="r|") as archive:
+                files = sorted(m.name.removeprefix("./") for m in archive if not m.isdir())
+        if process.returncode != 0:
+            raise SystemExit(f"dpkg-deb could not read {name}")
+        return files
+    if name.endswith(".rpm"):
+        listing = run(["rpm", "-qp", "--qf", "[%{FILEMODES:perms} %{FILENAMES}\n]", str(path)])
+        entries = [line.split(" ", 1) for line in listing.splitlines()]
+        return sorted(file.lstrip("/") for mode, file in entries if not mode.startswith("d"))
+    if name.endswith(".exe"):
+        # An NSIS installer. $PLUGINSDIR is what the installer itself uses while it runs, and installs nowhere.
+        listing = run(["7z", "l", "-ba", "-slt", str(path)])
+        files = [line.removeprefix("Path = ").replace("\\", "/")
+                 for line in listing.splitlines() if line.startswith("Path = ")]
+        return sorted({file for file in files if not file.startswith("$PLUGINSDIR")})
     raise SystemExit(f"do not know how to list {name}")
 
 
@@ -132,7 +153,7 @@ def main():
 
     archives = {}
     for path in sorted(Path(args.packages).iterdir()):
-        if path.name.endswith((".zip", ".tar.gz", ".dmg")):
+        if path.name.endswith(PACKAGE_SUFFIXES):
             archives[path.name] = list_archive(path)
 
     info = {
