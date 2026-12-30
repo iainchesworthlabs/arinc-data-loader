@@ -54,7 +54,7 @@ jobs:
     name: Check what the push to site changed
     permissions:
       contents: read
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/site-guard.yml@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/site-guard.yml@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
 
   build:
     name: Build the site and the old-address pages
@@ -107,7 +107,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
     with:
       prefix: adl
       production-ref: refs/heads/site
@@ -145,7 +145,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
     with:
       prefix: adl
       preview: true
@@ -163,7 +163,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@53b5ca3c329e5fb2663693481277e5a497d6a319 # v0.1.43
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
     with:
       mode: remove-preview
       prefix: adl

@@ -530,7 +530,7 @@ This is the one command that uses the network. The site build, its checks and th
 ## The release acceptance
 
 `release-acceptance.yml` runs when the project publishes a release or a pre-release. You can also start it by hand for
-a tag (`gh workflow run release-acceptance.yml -f tag=v1.0.0-rc.1`). On a pull request that changes its checks, it
+a tag (`gh workflow run release-acceptance.yml -f tag=v1.0.0-rc.2`). On a pull request that changes its checks, it
 runs on the newest release. On each of the three systems it downloads the runtime package from the release, not from
 the build, so it checks what a user gets:
 

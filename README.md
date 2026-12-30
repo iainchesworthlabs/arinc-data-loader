@@ -23,7 +23,7 @@ pages are in [`docs/`](docs/README.md).
 
 ## Status
 
-Version 1.0.0-rc.1 is a preliminary release.
+Version 1.0.0-rc.2 is a preliminary release.
 
 - The libraries, the data loader and the other programs operate together on one computer. The tests use simulated targets and
   loopback sockets.
