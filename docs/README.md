@@ -14,7 +14,7 @@ for Windows, Linux and macOS, and the libraries that they use:
 
 ## Status
 
-Version 1.0.0-rc.1 is a preliminary release. The libraries and the programs operate together on one computer. They also operate with one other
+Version 1.0.0-rc.2 is a preliminary release. The libraries and the programs operate together on one computer. They also operate with one other
 implementation of the two standards. **The project did not check anything against real equipment.** [Status](status.md) tells you what the
 project checked and what it did not.
 

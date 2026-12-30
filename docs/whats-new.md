@@ -9,6 +9,15 @@ layout: prose
 
 This page lists what changed in each release, in short. The dates are the dates in the [changelog](../CHANGELOG.md). The changelog has the full list. The [releases page on GitHub](https://github.com/iainchesworthlabs/arinc-data-loader/releases) has the packages, their checksums and their signatures. [Downloads](downloads.md) says which package to select.
 
+## 1.0.0-rc.2 (31 December 2026)
+
+This is a preliminary release. The changelog lists it as 1.0.0.
+
+- **Installers for Windows and Linux.** Windows has a setup program. Debian and Ubuntu have a `.deb`, and Fedora has an `.rpm`. The zip and `.tar.gz` packages stay. See [Installing the programs](user-guide/installing.md).
+- **Failures that the loader did not report before.** A download in which no file has the correct check value now fails. An upload now fails if a file of the media set changes while the target reads it. The media set check now has a finding for a check value of a type that the loader does not know.
+- **The windows and the packages name the edition.** This is the Community edition.
+- **The keys of the shop.** The programs accept a licence that the ARINC Data Loader shop signs. The shop is not open yet.
+
 ## 1.0.0-rc.1 (17 December 2026)
 
 This is a preliminary release. The changelog lists it as 1.0.0.

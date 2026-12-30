@@ -70,7 +70,10 @@ Virtual Serial Studio. [Installing](user-guide/installing.md#installers) says wh
   a new release of this project, and not with the distribution.
 - The list of system libraries that they need is written out. If Qt changes, the container test shows a library that is missing from
   the list.
-- `Uninstall.exe` is not signed. NSIS makes it on the user's computer. The installer and the programs in it are signed.
+- NSIS makes `Uninstall.exe` while it makes the installer, and adds helper DLLs of its own. The workflow signs a copy of the
+  DLLs, and runs `cpack` two times: the first run writes out the uninstaller, and the second run packs the signed one
+  (`packaging/windows/installer-signing.cmake`). `tools/release/Test-InstallerSignatures.ps1` then unpacks the installer and stops the
+  release if a program or a library in it has no signature.
 - macOS has the disk image and no installer.
 
 ### What is not shipped, and why
@@ -204,7 +207,7 @@ not `SHA512SUMS`.
 ### Windows signing
 
 The repository variable `SIGN_WINDOWS` is `false` (the default), `test` or `production`. The Release
-workflow signs the programs in place before CPack packs them, and then the installer:
+workflow signs the programs and the DLLs of NSIS before CPack packs them, then the uninstaller, and then the installer:
 
 - `false`: nothing is signed. The Windows runtime package is named `...-windows-x86_64-unsigned.zip`, and the installer `...-unsigned.exe`. A run that Dependabot started always
   uses this, because Dependabot has no access to the signing secrets.
