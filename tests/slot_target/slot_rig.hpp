@@ -71,6 +71,7 @@ public:
     std::string_view fail_write;
     std::string_view fail_finish;
     bool fail_select = false;
+    std::function<void()> on_write = [] {};
 
     std::uint64_t capacity() const noexcept override
     {
@@ -88,6 +89,7 @@ public:
     adl::slot_target::SlotResult write(std::span<const std::byte> bytes) noexcept override
     {
         flash.insert(flash.end(), bytes.begin(), bytes.end());
+        on_write();
         return result(fail_write);
     }
     adl::slot_target::SlotResult finish() noexcept override
@@ -139,6 +141,7 @@ public:
     std::string installed = "OLD-PART";
     std::size_t start_bytes_seen = 0;
     bool network_works = true;
+    std::function<void()> on_network_off = [] {};
     int networks_on = 0;
     int network_starts = 0;
     std::vector<adl::slot_target::LoaderState> states;
@@ -177,6 +180,7 @@ public:
     void stop_network() noexcept override
     {
         --networks_on;
+        on_network_off();
     }
     void on_state(adl::slot_target::LoaderState state) noexcept override
     {

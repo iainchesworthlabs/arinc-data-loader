@@ -52,6 +52,7 @@ private:
     std::size_t filled_ = 0; // bytes of sector_
     std::size_t erased_ = 0; // the partition is erased up to here
     std::size_t first_used_ = 0;
+    bool first_in_flash_ = true; // the first sector may hold the start of an image
     std::array<std::byte, sector_bytes> sector_{};
     std::array<std::byte, sector_bytes> first_{}; // the image's first sector, until finish()
 };

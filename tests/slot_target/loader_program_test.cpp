@@ -122,7 +122,7 @@ TEST_CASE("arming the board while it waits stops the network", "[slot_target]")
     rig.after(30s, [&armed] { armed = true; });
     const auto took = rig.run();
     CHECK(took >= 30s);
-    CHECK(took < 31s);
+    CHECK(took < 30s + 50ms); // refusal_linger is for a load that runs
 }
 
 TEST_CASE("a switch that bounces is on until it has been off for a second", "[slot_target]")

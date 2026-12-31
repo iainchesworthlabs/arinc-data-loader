@@ -42,6 +42,7 @@ SlotResult OtaSlot::begin() noexcept
     filled_ = 0;
     erased_ = 0;
     first_used_ = 0;
+    first_in_flash_ = true;
     const esp_partition_t* const loader = esp_ota_get_running_partition();
     if (loader == nullptr || loader->address == partition_.address)
     {
@@ -67,6 +68,7 @@ SlotResult OtaSlot::begin() noexcept
         return refuse("could not erase the flash");
     }
     erased_ = count;
+    first_in_flash_ = false;
     return {};
 }
 
@@ -131,6 +133,7 @@ SlotResult OtaSlot::finish() noexcept
             return refuse("could not write the flash");
         }
     }
+    first_in_flash_ = true;
     if (first_used_ == 0 || esp_partition_write(&partition_, 0, first_.data(), first_used_) != ESP_OK)
     {
         return refuse("could not write the flash");
@@ -145,9 +148,13 @@ SlotResult OtaSlot::finish() noexcept
 
 void OtaSlot::discard() noexcept
 {
-    // An image with no first sector cannot start. If the erase fails, the boot data still selects the
-    // loader.
-    static_cast<void>(esp_partition_erase_range(&partition_, 0, sector_bytes));
+    // An image with no first sector cannot start, and a load that is broken off has not written it yet:
+    // the flash is then left alone. If the erase fails, the boot data still selects the loader.
+    if (first_in_flash_)
+    {
+        static_cast<void>(esp_partition_erase_range(&partition_, 0, sector_bytes));
+        first_in_flash_ = false;
+    }
 }
 
 SlotResult OtaSlot::select() noexcept

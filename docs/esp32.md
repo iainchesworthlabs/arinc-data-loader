@@ -88,8 +88,18 @@ application is not complete depends on it. The anti-rollback of ESP-IDF does not
    load starts in the time limit and the application is good, the board restarts into the application.
 4. If nothing selected the loader, it runs because the application could not start. It looks again, and restarts if the
    application is good. If not, it waits for a load with no time limit.
-5. If the board refuses during a load, the loader stops the load and the network. The boot data continues to select the
-   loader.
+5. If the board refuses during a load, the loader stops the load and writes no more of the image. The boot data continues
+   to select the loader. The network stays on for a maximum of `refusal_linger` (2 seconds) to tell the data loader why.
+   If no load is in progress, the network stops immediately.
+
+Set `refusal_linger` to zero on Wi-Fi if the radio must be off when the board is armed. The data loader then gets no
+reason, and it stops after its time-outs.
+
+An erase of 64 KB or the check of a complete image cannot be interrupted. If the board refuses during one of these, the
+loader sees it when that step ends. If a radio must go off sooner, turn it off from your own task or interrupt.
+
+A board with no arm switch returns no reason from `refusal()`. Set `refusal_clear_time` to zero to remove the wait of one
+second.
 
 After an operation fails, the loader waits for the next one.
 

@@ -26,8 +26,12 @@ struct SlotLoaderConfig
     // Stops after this long without an Upload operation. Zero: never.
     adl::arinc615a::Duration idle_limit = adl::arinc615a::Duration::zero();
     // Serves for this long after an installation, so that a last status file that was lost on the way
-    // can be sent again, and at most this long to tell the data loader why the board stopped a load.
+    // can be sent again. A refusal of the board ends it.
     adl::arinc615a::Duration linger = std::chrono::seconds(2);
+    // When the board refuses while a load runs, the load and its writes stop at once. The network is
+    // kept for this long at most to tell the data loader why. Zero: not at all, for a radio that has
+    // to be off when the board is armed. With no load running it does not apply.
+    adl::arinc615a::Duration refusal_linger = std::chrono::seconds(2);
     adl::platform::Ipv4Address local_address = adl::platform::Ipv4Address::any();
     std::uint16_t control_port = adl::arinc615a::tftp_control_port;
     std::uint16_t find_port = adl::arinc615a::find_port; // 0: FIND is not answered

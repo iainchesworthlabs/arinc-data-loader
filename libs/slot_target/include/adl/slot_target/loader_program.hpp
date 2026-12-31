@@ -32,6 +32,7 @@ enum class LoaderState : std::uint8_t
 class LoaderBoard : public Board
 {
 public:
+    // If this waits (for a radio to join, say), it must return false as soon as refusal() gives a reason.
     [[nodiscard]] virtual bool start_network() noexcept = 0;
     // Called for each start_network(), also for one that failed.
     virtual void stop_network() noexcept = 0;
@@ -44,7 +45,8 @@ struct LoaderProgramConfig
 {
     // idle_limit is how long the loader waits for a load when the image is sound. Zero: for ever.
     SlotLoaderConfig loader;
-    // A refusal counts at once. It has gone when the board has given none for this long.
+    // A refusal counts at once. It has gone when the board has given none for this long. Zero suits a
+    // board that never refuses.
     adl::arinc615a::Duration refusal_clear_time = std::chrono::seconds(1);
     // How long until the next look at the image, or the next try of the network, after a fault.
     adl::arinc615a::Duration retry_interval = std::chrono::seconds(1);

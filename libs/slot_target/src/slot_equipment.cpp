@@ -181,6 +181,11 @@ IoResult<void> SlotEquipment::write(SinkHandle file, std::span<const std::byte> 
     {
         return refuse("the image was refused");
     }
+    // Asked here too, so that nothing is written between a refusal and the next poll.
+    if (const auto reason = board_.refusal())
+    {
+        return refuse(*reason);
+    }
     if (data.size() > slot_.capacity() - received_)
     {
         return refuse("the image is larger than its place in flash", IoError::no_space);
@@ -217,6 +222,10 @@ IoResult<void> SlotEquipment::finish(SinkHandle file, const ReceivedFile& /*info
     if (file == header_file)
     {
         return {};
+    }
+    if (const auto reason = board_.refusal())
+    {
+        return refuse(*reason);
     }
     if (state_ == State::checking) // an image shorter than the start the board is shown
     {

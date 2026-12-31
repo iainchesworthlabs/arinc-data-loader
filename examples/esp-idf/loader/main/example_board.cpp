@@ -53,6 +53,11 @@ void change_storage(Change&& change) noexcept
 
 } // namespace
 
+std::optional<std::string_view> ExampleBoard::refusal() noexcept
+{
+    return std::nullopt; // this board has no arm switch
+}
+
 std::optional<std::string_view> ExampleBoard::refuse_image(std::span<const std::byte> start) noexcept
 {
     adl::slot_target::EspImageRules rules = adl::esp_idf::this_chip();

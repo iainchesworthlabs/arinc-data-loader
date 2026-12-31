@@ -10,6 +10,7 @@
 #include "utf8_path.hpp"
 
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 
 #include <atomic>
 #include <chrono>
@@ -105,4 +106,58 @@ TEST_CASE("a board's loader refuses a wrong image, keeps the old one, and then t
     CHECK_FALSE(slot.selects_loader);
     CHECK(board.installed == adl::samples::sample_load_part_number);
     CHECK(board.networks_on == 0);
+}
+
+TEST_CASE("arming the board in a load stops the load, and then the network", "[slot_target][system]")
+{
+    using Clock = std::chrono::steady_clock;
+    const TempDir directory;
+    const std::string set = write_set(directory, "set", make_esp_image(150'000));
+
+    MemoryBoard board;
+    std::atomic<bool> armed = false;
+    board.armed = [&armed] { return armed.load(); };
+    MemorySlot slot;
+    std::size_t written = 0;
+    Clock::time_point armed_at;
+    Clock::time_point off_at;
+    slot.on_write = [&]
+    {
+        if (slot.flash.size() >= 50'000 && !armed)
+        {
+            written = slot.flash.size();
+            armed_at = Clock::now();
+            armed = true;
+        }
+    };
+    board.on_network_off = [&]
+    {
+        off_at = Clock::now();
+        slot.is_sound = true; // ends the program, which would show a fault from here on
+    };
+    LoaderProgramConfig config;
+    config.loader.target = slot_config();
+    config.loader.local_address = adl::platform::Ipv4Address::loopback();
+    config.loader.control_port = 30989;
+    config.loader.find_port = 0;
+    config.refusal_clear_time = 20ms;
+    // Zero is for a radio: the data loader is then left with no answer.
+    const bool tell = GENERATE(true, false);
+    config.loader.refusal_linger = tell ? 10s : 0s;
+    auto host = adl::platform::make_host();
+    REQUIRE(host.has_value());
+    std::thread program([&] { run_loader_program(**host, board, slot, config); });
+    std::this_thread::sleep_for(300ms);
+
+    std::string output;
+    const int code = upload(set, output);
+    program.join();
+
+    INFO(output);
+    CHECK(code != 0);
+    CHECK((output.find("the board is armed") != std::string::npos) == tell);
+    CHECK(written >= 50'000);
+    CHECK(slot.flash.size() == written);
+    // With an answer from the data loader the time is not used up.
+    CHECK(off_at - armed_at < (tell ? 10s : 1s));
 }

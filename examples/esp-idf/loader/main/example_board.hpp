@@ -17,6 +17,7 @@ namespace example
 class ExampleBoard final : public adl::slot_target::LoaderBoard
 {
 public:
+    [[nodiscard]] std::optional<std::string_view> refusal() noexcept override;
     [[nodiscard]] std::optional<std::string_view> refuse_image(std::span<const std::byte> start) noexcept override;
     void on_erase() noexcept override;
     void on_installed(std::string_view part_number) noexcept override;

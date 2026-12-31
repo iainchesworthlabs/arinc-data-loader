@@ -195,6 +195,21 @@ TEST_CASE("a board that is armed takes no load, and still says what it holds", "
     CHECK(outcome->code == OutcomeCode::completed);
 }
 
+TEST_CASE("nothing is written once the board is armed", "[slot_target]")
+{
+    SlotRig rig;
+    bool armed = false;
+    rig.board.armed = [&armed] { return armed; };
+    rig.slot.on_write = [&] { armed = rig.slot.flash.size() >= 50'000; };
+
+    CHECK(rig.upload(image_load(make_esp_image(100'000))).code == OutcomeCode::aborted_by_target);
+
+    CHECK(rig.recorder.status_texts.back() == "the board is armed");
+    CHECK(rig.slot.flash.size() >= 50'000);
+    CHECK(rig.slot.flash.size() < 52'000); // the write that was under way, and no other
+    CHECK(rig.slot.calls == std::vector<std::string>{"begin", "discard"});
+}
+
 TEST_CASE("a load after one that was given up starts over", "[slot_target]")
 {
     const Bytes image = make_esp_image(60'000);

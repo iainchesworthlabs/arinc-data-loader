@@ -2,6 +2,7 @@
 #include "adl/slot_target/slot_loader.hpp"
 
 #include <array>
+#include <chrono>
 #include <memory>
 #include <new>
 #include <optional>
@@ -41,28 +42,32 @@ public:
             uploads_ = equipment_.uploads();
         }
         const Duration quiet = now - *quiet_since_;
-        if (equipment_.installed())
-        {
-            if (quiet >= config_.linger)
-            {
-                end_ = SlotLoaderEnd::installed;
-            }
-            return;
-        }
         if (!refused_at_)
         {
             if (const auto reason = board_.refusal())
             {
                 refused_at_ = now;
-                target.abort(now, *reason);
+                loading_ = busy && (equipment_.installed() || equipment_.uploads() != uploads_);
+                if (!equipment_.installed())
+                {
+                    target.abort(now, *reason);
+                }
             }
         }
         if (refused_at_)
         {
-            // The load has stopped. The data loader is told why, if it answers soon.
-            if (!target.busy() || now - *refused_at_ >= config_.linger)
+            // A load that ran has stopped, or is complete. The data loader is told so, if it answers soon.
+            if (!loading_ || !target.busy() || now - *refused_at_ >= config_.refusal_linger)
             {
-                end_ = SlotLoaderEnd::refused;
+                end_ = equipment_.installed() ? SlotLoaderEnd::installed : SlotLoaderEnd::refused;
+            }
+            return;
+        }
+        if (equipment_.installed())
+        {
+            if (quiet >= config_.linger)
+            {
+                end_ = SlotLoaderEnd::installed;
             }
             return;
         }
@@ -83,6 +88,7 @@ private:
     const SlotLoaderConfig& config_;
     std::optional<Instant> quiet_since_;
     std::optional<Instant> refused_at_;
+    bool loading_ = false; // when the board refused
     std::uint32_t uploads_ = 0;
     std::optional<SlotLoaderEnd> end_;
 };
@@ -155,6 +161,7 @@ std::expected<SlotLoaderEnd, SlotLoaderError> run_slot_loader(adl::platform::Hos
     options.controller = &controller;
     options.local_address = config.local_address;
     options.find_port = config.find_port;
+    options.poll_interval = std::chrono::milliseconds(20); // how soon a refusal is seen
     const auto served = serve(host, *target, options);
     equipment->close();
     if (!served)

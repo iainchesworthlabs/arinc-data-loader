@@ -21,12 +21,10 @@ public:
     virtual ~Board() = default;
 
     // Why the board takes no load now (an arm switch is on, a battery is low), or nothing. It is
-    // asked before each operation and again and again while one runs: a reason given then stops the
-    // operation.
-    [[nodiscard]] virtual std::optional<std::string_view> refusal() noexcept
-    {
-        return std::nullopt;
-    }
+    // asked before each operation, before each write, and again and again while an operation runs: a
+    // reason given then stops the operation. A board with no switch or other condition says so by
+    // always returning nothing; there is no default, so that a switch is not forgotten.
+    [[nodiscard]] virtual std::optional<std::string_view> refusal() noexcept = 0;
 
     // The header file of a load for this hardware has arrived. Nothing has been erased.
     [[nodiscard]] virtual std::optional<std::string_view>
