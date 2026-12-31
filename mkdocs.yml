@@ -196,6 +196,7 @@ nav:
           - The command adl_load: load-command.md
           - The ARINC 615A target: arinc615a-target.md
           - The command adl_target: target-command.md
+          - An ESP32 board as a target: esp32.md
           - Architecture: architecture.md
           - Platform abstraction: platform-abstraction.md
           - Platform isolation: platform-isolation.md

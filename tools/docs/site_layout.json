@@ -310,6 +310,11 @@
    "old": null,
    "src": "target-command.md",
    "new": "developers/target-command/"
+  },
+  {
+   "old": null,
+   "src": "esp32.md",
+   "new": "developers/esp32/"
   }
  ]
 }

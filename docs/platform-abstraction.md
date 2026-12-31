@@ -716,7 +716,7 @@ what the operating systems offer. This section says what the code does, what ran
 | How it is built | A CMake project on a host. It builds the kernel, lwIP and littlefs and links the platform layer to them (`tests/platform/freertos`). A product does the same with its own kernel port and configuration | A Zephyr module (`zephyr/module.yml`, `libs/platform/zephyr/Kconfig`) that an application turns on with `CONFIG_ADL_PLATFORM=y` |
 | Where it ran | The kernel's POSIX simulator port on Linux (GCC 15) | `native_sim/native/64` on Linux (GCC 15, the host's libstdc++), and `qemu_cortex_a9` in QEMU (the SDK's GCC 14.3, picolibc, libstdc++) |
 | Network in the run | lwIP's loopback interface: 127.0.0.1 | Zephyr's loopback interface: 127.0.0.1 |
-| Storage in the run | littlefs on a RAM block device | littlefs on the simulated flash |
+| Storage in the run | littlefs on a RAM block device (`ADL_FREERTOS_FILES=none` leaves the file system out) | littlefs on the simulated flash |
 | CI job | `FreeRTOS (POSIX simulator)` | `Zephyr (native_sim)`, and `Zephyr (QEMU, SDK toolchain)` for the Cortex-M3 and Cortex-A9 runs below |
 
 **What the project verified.** The two test programs build with the project's warning set

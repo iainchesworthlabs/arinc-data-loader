@@ -26,6 +26,8 @@
    adl::arinc665; the runner drives it too
    adl::target_reference (libs/target_reference): an example equipment for the target; adl_target (apps/target)
    and the Zephyr and FreeRTOS examples (examples/) are built on it
+   adl::slot_target (libs/slot_target): a target with one image in one flash slot; the ESP-IDF component
+   (esp-idf/adl) is built on it
    adl::media_tree (libs/media_tree): members <-> a directory tree, over adl::arinc665
    adl::loader_core (libs/loader_core): what the loader does without a window and without Qt (the media
    set on disk and its check, the folder a download is written into, the target's address, one operation
@@ -173,6 +175,9 @@
   operations. It is sans-I/O, like the loader's engine. It checks each load against its header file and its Load CRC
   as the bytes arrive. Your equipment is a class that derives from `TargetApplication`.
 - **`libs/target_reference`** is an example of that class. Its flash is a folder. It is not installed.
+- **`libs/slot_target`** is a target with one program image in one flash slot, for a microcontroller. The board's rules
+  and its flash are two interfaces. `esp-idf/adl` is the ESP-IDF component that uses it ([an ESP32 board as a
+  target](esp32.md)). It is not installed.
 - **`apps/target`** is `adl_target`, the example as a command ([the command](target-command.md)). It is not in the
   release packages.
 - **`libs/arinc615a_mini`** is a second, independent TFTP implementation. It has lock-step blocks, the time-out and
@@ -402,6 +407,7 @@ the allocation is and what the route is to remove it.
 | `libs/arinc615a_target` | `adl_arinc615a_target` | `adl::arinc615a_target` | `adl::arinc615a` | `adl/arinc615a/target.hpp` |
 | `libs/arinc615a_runner` | `adl_arinc615a_runner` | `adl::arinc615a_runner` | `adl::arinc615a` | `adl/arinc615a/runner.hpp`, `target_runner.hpp`, `directory_files.hpp` |
 | `libs/target_reference` | `adl_target_reference` | `adl::target_reference` | `adl::target_reference` | `adl/target_reference/*.hpp` |
+| `libs/slot_target` | `adl_slot_target` | `adl::slot_target` | `adl::slot_target` | `adl/slot_target/*.hpp` |
 | `libs/set_maker` | `adl_set_maker` | `adl::set_maker` | `adl::set_maker` | `adl/set_maker/*.hpp` |
 | `libs/loader_scenario` | `adl_loader_scenario` | `adl::loader_scenario` | `adl::loader_scenario` | `adl/loader_scenario/*.hpp` |
 | `libs/arinc615a_mini` | `adl_arinc615a_mini` | `adl::arinc615a_mini` | `adl::arinc615a_mini` | `adl/arinc615a_mini/*.hpp` |
