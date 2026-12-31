@@ -1,1 +1,0 @@
-**The window finds the Pro tools that a Linux package installed.** The `.deb` and the `.rpm` start the programs through links in `/usr/bin`, and the window looked for the Pro tools beside the link and not beside the program.
