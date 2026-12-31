@@ -62,6 +62,18 @@ function(adl_platform_configure_app target)
         MACOSX_BUNDLE_COPYRIGHT "Free software under the GNU General Public License, version 3 or later")
 endfunction()
 
+# The icon of a bundle. A command-line program has no place for one.
+function(adl_platform_identify_program target icon description)
+    get_target_property(_bundle ${target} MACOSX_BUNDLE)
+    if(NOT _bundle)
+        return()
+    endif()
+    set(_icon "${CMAKE_SOURCE_DIR}/packaging/macos/icons/${icon}.icns")
+    set_source_files_properties("${_icon}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    target_sources(${target} PRIVATE "${_icon}")
+    set_target_properties(${target} PROPERTIES MACOSX_BUNDLE_ICON_FILE "${icon}.icns")
+endfunction()
+
 # Nothing to deploy beside the program in the build tree: a bundle there runs against the Qt
 # installation it was built with (Qt's deploy support writes a qt.conf that points at it). What a
 # bundle needs to run on another Mac is added when it is installed (adl_platform_install_app below):

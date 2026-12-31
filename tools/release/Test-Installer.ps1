@@ -65,6 +65,10 @@ function Assert-Installed([string]$When) {
     if ($entry.DisplayName -ne 'ARINC Data Loader' -or $entry.DisplayVersion -ne $Version) {
         throw "Installed apps shows '$($entry.DisplayName)' '$($entry.DisplayVersion)' after the $When, not 'ARINC Data Loader' '$Version'."
     }
+    # "<file>" or "<file>,<index>". The file must be there, or Installed apps shows no icon.
+    if (-not $entry.DisplayIcon -or -not (Test-Path -LiteralPath ($entry.DisplayIcon.Trim('"') -replace ',\d+$', '') -PathType Leaf)) {
+        throw "Installed apps has no icon after the $When ('$($entry.DisplayIcon)')."
+    }
     if ((Get-PathEntries) -join ';' -ne (($pathBefore + $folder) -join ';')) { throw "The PATH after the $When is not the PATH before and the install folder." }
     if (Test-Path -LiteralPath (Join-Path $folder 'path-setup.log')) { throw "The $When left path-setup.log, which says the PATH could not be changed." }
     Write-Host "  ok    the programs, the Start menu, Installed apps and the PATH after the $When"

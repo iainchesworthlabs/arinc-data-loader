@@ -211,6 +211,11 @@ Function AdlUpgradeDone
   Pop $R0
 FunctionEnd
 
+; Windows keeps the icon of a program in a cache. Without this an upgrade can go on showing the earlier one.
+Function AdlRefreshIcons
+  ${RefreshShellIcons}
+FunctionEnd
+
 ; Cancelled or failed after the earlier version was uninstalled: its PATH entry goes too, and its
 ; uninstaller, which could not delete itself.
 Function AdlUndoUpgrade

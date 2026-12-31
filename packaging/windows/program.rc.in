@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The icon and the version information of a Windows program. adl_platform_identify_program() of
+// libs/platform/windows/platform.cmake fills it in.
+
+// Qt gives the window the icon with this name.
+IDI_ICON1 ICON "@ADL_RC_ICON@"
+
+1 VERSIONINFO
+FILEVERSION @ADL_RC_VERSION_NUMBERS@
+PRODUCTVERSION @ADL_RC_VERSION_NUMBERS@
+FILEOS 0x40004L
+FILETYPE 0x1L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "Iain Chesworth Labs"
+            VALUE "FileDescription", "@ADL_RC_DESCRIPTION@"
+            VALUE "FileVersion", "@ADL_RELEASE_VERSION@"
+            VALUE "InternalName", "@ADL_RC_PROGRAM@"
+            VALUE "LegalCopyright", "Free software under the GNU General Public License, version 3 or later"
+            VALUE "OriginalFilename", "@ADL_RC_PROGRAM@.exe"
+            VALUE "ProductName", "ARINC Data Loader"
+            VALUE "ProductVersion", "@ADL_RELEASE_VERSION@"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

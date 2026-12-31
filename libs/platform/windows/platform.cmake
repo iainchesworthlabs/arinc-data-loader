@@ -50,6 +50,23 @@ function(adl_platform_configure_app target)
     set_target_properties(${target} PROPERTIES WIN32_EXECUTABLE ON)
 endfunction()
 
+# The icon and the version information of the program's file: what Explorer, the Start menu, the taskbar
+# and Installed apps show. The resource compiler (RC) is part of the MSVC toolchain in CMake.
+function(adl_platform_identify_program target icon description)
+    get_target_property(_name ${target} OUTPUT_NAME)
+    if(NOT _name)
+        set(_name "${target}")
+    endif()
+    set(ADL_RC_ICON "${CMAKE_SOURCE_DIR}/packaging/windows/icons/${icon}.ico")
+    set(ADL_RC_PROGRAM "${_name}")
+    set(ADL_RC_DESCRIPTION "${description}")
+    string(REPLACE "." "," ADL_RC_VERSION_NUMBERS "${PROJECT_VERSION}.0")
+    set(_resource "${CMAKE_CURRENT_BINARY_DIR}/${target}.rc")
+    configure_file("${CMAKE_SOURCE_DIR}/packaging/windows/program.rc.in" "${_resource}" @ONLY)
+    set_source_files_properties("${_resource}" PROPERTIES OBJECT_DEPENDS "${ADL_RC_ICON}")
+    target_sources(${target} PRIVATE "${_resource}")
+endfunction()
+
 # Qt's DLLs are not next to the executable or on PATH by default, so it fails
 # to start (STATUS_DLL_NOT_FOUND) unless launched from a shell that already has
 # Qt's bin directory on PATH. windeployqt copies what the executable needs (Qt

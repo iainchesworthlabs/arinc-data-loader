@@ -142,7 +142,13 @@
 #                                 including the QML modules imported by the
 #                                 QML sources in <qml_dir> ("" if it has none).
 #
-# Hooks a desktop platform adds (a platform with ADL_PLATFORM_DESKTOP ON defines both):
+# Hooks a desktop platform adds (a platform with ADL_PLATFORM_DESKTOP ON defines all of them):
+#   adl_platform_identify_program(<target> <icon> <description>)
+#                                 Puts in the program what the system shows for its file: the icon (the
+#                                 name of a drawing in packaging/linux/icons, whose copies for each system
+#                                 tools/icons/make_icons.py makes) and, on Windows, the description and
+#                                 the version. For each program that ships, after
+#                                 adl_platform_configure_app().
 #   adl_platform_install_app(<target> <qml_dir>)
 #                                 What `cmake --install` does for <target> besides installing it:
 #                                 the Qt runtime it needs to start on a machine with no Qt (Qt's

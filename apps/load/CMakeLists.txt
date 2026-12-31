@@ -104,6 +104,7 @@ adl_deploy_sanitizer_runtime(adl_load)
 # A command-line program for scripts and other programs that load equipment: it ships with the programs, as
 # adl_write_payloads does.
 if(ADL_PLATFORM_DESKTOP)
+    adl_platform_identify_program(adl_load adl_app "ARINC Data Loader (command)")
     install(TARGETS adl_load
         RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT runtime)
 endif()

@@ -76,6 +76,13 @@ Virtual Serial Studio. [Installing](user-guide/installing.md#installers) says wh
   release if a program or a library in it has no signature.
 - macOS has the disk image and no installer.
 
+### The icons
+
+The drawings in `packaging/linux/icons` are the masters of the icons of the three windows. `tools/icons/make_icons.py`
+makes the files for Windows, for macOS and for a window that runs, and they are committed. After a change to a drawing, run it and
+commit what it writes. A command-line program has the icon of the window that does the same work.
+`tools/release/Test-Package.ps1` stops the release if a Windows program or a macOS bundle has no icon.
+
 ### What is not shipped, and why
 
 - **No AppImage.** It must have a build tool fetched at packaging time that this repository has no pin for. The
@@ -85,7 +92,6 @@ Virtual Serial Studio. [Installing](user-guide/installing.md#installers) says wh
 - **Only the architectures CI builds:** Windows x86-64, Linux x86-64, macOS arm64. The macOS programs
   run on macOS 14.4 or newer (`CMAKE_OSX_DEPLOYMENT_TARGET`, Qt 6.12's own minimum), and on Apple
   silicon only.
-- **No icons for Windows or macOS** at this time. The Linux icons are placeholders (a plain tile with a glyph).
 - Tracy profiling is not in a release: the client opens a network listener, and the presets do not set it.
 
 ## Versions and tags

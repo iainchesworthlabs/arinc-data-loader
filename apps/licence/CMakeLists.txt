@@ -27,5 +27,6 @@ target_link_libraries(adl_licence_program
 adl_deploy_sanitizer_runtime(adl_licence_program)
 
 # A command-line program for the person who has a licence file: it ships with the programs.
+adl_platform_identify_program(adl_licence_program adl_app "ARINC Data Loader licence (command)")
 install(TARGETS adl_licence_program
     RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT runtime)

@@ -381,3 +381,16 @@ function(adl_add_ui_support target)
     set_property(SOURCE "${CMAKE_SOURCE_DIR}/libs/ui/licence_model.cpp"
         TARGET_DIRECTORY ${target} APPEND PROPERTY COMPILE_DEFINITIONS QT_NO_KEYWORDS)
 endfunction()
+
+# Embeds the pictures of the icon of an application, libs/ui/icons/<target>_<size>.png, for
+# adl::ui::set_window_icon(). Call after adl_add_ui_support(). tools/icons/make_icons.py makes the files.
+function(adl_add_window_icon target)
+    file(GLOB pictures CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/libs/ui/icons/${target}_*.png")
+    qt_add_resources(${target} "${target}_adl_ui_icons"
+        PREFIX "/adl/icons"
+        BASE "${CMAKE_SOURCE_DIR}/libs/ui/icons"
+        FILES ${pictures})
+    target_sources(${target} PRIVATE
+        "${CMAKE_SOURCE_DIR}/libs/ui/include/adl/ui/window_icon.hpp"
+        "${CMAKE_SOURCE_DIR}/libs/ui/window_icon.cpp")
+endfunction()
