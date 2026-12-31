@@ -81,7 +81,7 @@ Virtual Serial Studio. [Installing](user-guide/installing.md#installers) says wh
 The drawings in `packaging/linux/icons` are the masters of the icons of the three windows. `tools/icons/make_icons.py`
 makes the files for Windows, for macOS and for a window that runs, and they are committed. After a change to a drawing, run it and
 commit what it writes. A command-line program has the icon of the window that does the same work.
-`tools/release/Test-Package.ps1` stops the release if a Windows program or a macOS bundle has no icon.
+`tools/release/Test-Package.ps1 -Icons` stops the release if a Windows program or a macOS bundle has no icon.
 
 ### What is not shipped, and why
 

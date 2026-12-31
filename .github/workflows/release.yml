@@ -263,7 +263,7 @@ jobs:
         shell: pwsh
         run: |
           foreach ($package in Get-ChildItem dist -File) {
-              ./tools/release/Test-Package.ps1 -Package $package.FullName -Settle 5
+              ./tools/release/Test-Package.ps1 -Package $package.FullName -Settle 5 -Icons
               if ($LASTEXITCODE -ne 0) { exit 1 }
           }
 

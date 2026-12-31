@@ -81,7 +81,7 @@ try {
 
     Invoke-Bounded $Installer @('/S', '/ADDTOPATH=1') 0 'install'
     Assert-Installed 'install'
-    & (Join-Path $PSScriptRoot 'Test-Package.ps1') -Installed $folder
+    & (Join-Path $PSScriptRoot 'Test-Package.ps1') -Installed $folder -Icons
     if ($LASTEXITCODE -ne 0) { throw 'The installed programs do not work.' }
 
     $env:QT_QPA_PLATFORM = 'offscreen'

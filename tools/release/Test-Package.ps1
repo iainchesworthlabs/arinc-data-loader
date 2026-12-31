@@ -10,6 +10,9 @@
 #   Test-Package.ps1 -Package <arinc-data-loader-VERSION-SYSTEM-ARCH.zip|.tar.gz|.dmg> [-Work <dir>]
 #   Test-Package.ps1 -Installed <folder that the installer made> [-Work <dir>]
 #
+# -Icons also checks that each Windows program and each macOS bundle has its icon. The release build gives it.
+# Release acceptance does not: it also checks releases from before 1.0.0-rc.3, whose programs have none.
+#
 # The programs run offscreen with Qt's software renderer, so no display or GPU is needed. Exit: 0 = the
 # package is good, 1 = it is not (each finding is printed), 2 = bad invocation.
 
@@ -21,7 +24,8 @@ param(
     [string]$Installed,
     [string]$Work = (Join-Path ([System.IO.Path]::GetTempPath()) ("adl-package-test-" + [guid]::NewGuid().ToString('N'))),
     [int]$Seconds = 4,
-    [int]$Settle = 0
+    [int]$Settle = 0,
+    [switch]$Icons
 )
 
 $ErrorActionPreference = 'Stop'
@@ -199,7 +203,7 @@ foreach ($program in 'adl_app', 'adl_media_gen', 'adl_mock_target') {
 }
 
 # --- Windows: each program has an icon and says what it is ------------------------------------
-if ($IsWindows) {
+if ($Icons -and $IsWindows) {
     # ExtractIconEx with index -1 gives the number of icons in the file. Windows shows its default for a file with none.
     Add-Type -Namespace AdlTest -Name Shell -MemberDefinition @'
 [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
@@ -315,8 +319,10 @@ if ($IsMacOS) {
         foreach ($file in 'LICENSE.txt', 'NOTICES.txt') {
             if (Test-Path -LiteralPath (Join-Path $bundle.FullName "Contents/Resources/$file")) { Add-Ok "$($bundle.Name) carries $file" } else { Add-Problem "$($bundle.Name) does not carry $file" }
         }
-        $icon = (& /usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' (Join-Path $bundle.FullName 'Contents/Info.plist') 2>$null)
-        if ($icon -and (Test-Path -LiteralPath (Join-Path $bundle.FullName "Contents/Resources/$icon") -PathType Leaf)) { Add-Ok "$($bundle.Name) has its icon ($icon)" } else { Add-Problem "$($bundle.Name) has no icon" }
+        if ($Icons) {
+            $icon = (& /usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' (Join-Path $bundle.FullName 'Contents/Info.plist') 2>$null)
+            if ($icon -and (Test-Path -LiteralPath (Join-Path $bundle.FullName "Contents/Resources/$icon") -PathType Leaf)) { Add-Ok "$($bundle.Name) has its icon ($icon)" } else { Add-Problem "$($bundle.Name) has no icon" }
+        }
         $minimum = (& /usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' (Join-Path $bundle.FullName 'Contents/Info.plist') 2>$null)
         Write-Host "        $($bundle.Name) LSMinimumSystemVersion: $minimum"
     }
