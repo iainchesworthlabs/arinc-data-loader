@@ -10,6 +10,9 @@
 #   Test-Package.ps1 -Package <arinc-data-loader-VERSION-SYSTEM-ARCH.zip|.tar.gz|.dmg> [-Work <dir>]
 #   Test-Package.ps1 -Installed <folder that the installer made> [-Work <dir>]
 #
+# -Icons also checks that each Windows program and each macOS bundle has its icon. The release build gives it.
+# Release acceptance does not: it also checks releases from before 1.0.0-rc.3, whose programs have none.
+#
 # The programs run offscreen with Qt's software renderer, so no display or GPU is needed. Exit: 0 = the
 # package is good, 1 = it is not (each finding is printed), 2 = bad invocation.
 
@@ -21,7 +24,8 @@ param(
     [string]$Installed,
     [string]$Work = (Join-Path ([System.IO.Path]::GetTempPath()) ("adl-package-test-" + [guid]::NewGuid().ToString('N'))),
     [int]$Seconds = 4,
-    [int]$Settle = 0
+    [int]$Settle = 0,
+    [switch]$Icons
 )
 
 $ErrorActionPreference = 'Stop'
@@ -198,6 +202,25 @@ foreach ($program in 'adl_app', 'adl_media_gen', 'adl_mock_target') {
     }
 }
 
+# --- Windows: each program has an icon and says what it is ------------------------------------
+if ($Icons -and $IsWindows) {
+    # ExtractIconEx with index -1 gives the number of icons in the file. Windows shows its default for a file with none.
+    Add-Type -Namespace AdlTest -Name Shell -MemberDefinition @'
+[DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+public static extern uint ExtractIconExW(string file, int index, IntPtr[] large, IntPtr[] small, uint count);
+'@
+    foreach ($program in 'adl_app', 'adl_media_gen', 'adl_mock_target', 'adl_mock', 'adl_write_payloads', 'adl_make_set', 'adl_load', 'adl_licence') {
+        $path = Find-Program $program
+        if (-not $path) { continue }   # reported where the program is started
+        $path = (Resolve-Path -LiteralPath $path).Path
+        $iconCount = [AdlTest.Shell]::ExtractIconExW($path, -1, $null, $null, 0)
+        $about = (Get-Item -LiteralPath $path).VersionInfo
+        if ($iconCount -eq 0) { Add-Problem "$program.exe has no icon" }
+        elseif (-not $about.FileDescription -or $about.ProductName -ne 'ARINC Data Loader' -or -not $about.ProductVersion) { Add-Problem "$program.exe has no description, product name or version" }
+        else { Add-Ok "$program.exe has an icon, and is '$($about.FileDescription)' $($about.ProductVersion)" }
+    }
+}
+
 # --- the command-line tool -------------------------------------------------------------------
 $tool = Find-Program 'adl_write_payloads'
 if (-not $tool) {
@@ -295,6 +318,10 @@ if ($IsMacOS) {
         if ($LASTEXITCODE -eq 0) { Add-Ok "$($bundle.Name) has a valid signature" } else { Add-Problem "$($bundle.Name) failed codesign --verify" }
         foreach ($file in 'LICENSE.txt', 'NOTICES.txt') {
             if (Test-Path -LiteralPath (Join-Path $bundle.FullName "Contents/Resources/$file")) { Add-Ok "$($bundle.Name) carries $file" } else { Add-Problem "$($bundle.Name) does not carry $file" }
+        }
+        if ($Icons) {
+            $icon = (& /usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' (Join-Path $bundle.FullName 'Contents/Info.plist') 2>$null)
+            if ($icon -and (Test-Path -LiteralPath (Join-Path $bundle.FullName "Contents/Resources/$icon") -PathType Leaf)) { Add-Ok "$($bundle.Name) has its icon ($icon)" } else { Add-Problem "$($bundle.Name) has no icon" }
         }
         $minimum = (& /usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' (Join-Path $bundle.FullName 'Contents/Info.plist') 2>$null)
         Write-Host "        $($bundle.Name) LSMinimumSystemVersion: $minimum"

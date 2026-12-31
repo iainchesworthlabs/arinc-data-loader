@@ -7,6 +7,7 @@
 #include "adl/ui/settings_location.hpp"
 #include "adl/ui/smoke_test.hpp"
 #include "adl/ui/version.hpp"
+#include "adl/ui/window_icon.hpp"
 #include "adl/ui/window_state.hpp"
 
 #include <QGuiApplication>
@@ -27,6 +28,7 @@ int main(int argc, char* argv[])
     adl::ui::redirect_settings_from_environment();
 
     adl::ui::register_fonts();
+    adl::ui::set_window_icon(QStringLiteral("adl_mock_target"));
 
     // One look on every desktop, drawn by Qt Quick itself (the style can still be overridden
     // with QT_QUICK_CONTROLS_STYLE).

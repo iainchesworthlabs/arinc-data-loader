@@ -8,6 +8,7 @@
 #include "adl/ui/settings_location.hpp"
 #include "adl/ui/smoke_test.hpp"
 #include "adl/ui/version.hpp"
+#include "adl/ui/window_icon.hpp"
 #include "adl/ui/window_state.hpp"
 #include "frame_profiler.hpp"
 
@@ -31,6 +32,7 @@ int main(int argc, char* argv[])
     adl::ui::redirect_settings_from_environment();
 
     adl::ui::register_fonts();
+    adl::ui::set_window_icon(QStringLiteral("adl_app"));
 
     adl::profiling::thread_name("gui");
     adl::profiling::app_info("ARINC Data Loader");

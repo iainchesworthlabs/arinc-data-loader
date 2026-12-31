@@ -53,6 +53,7 @@ endif()
 
 # A command-line program for rigs and CI jobs: it ships with the programs, as adl_write_payloads does.
 if(ADL_PLATFORM_DESKTOP)
+    adl_platform_identify_program(adl_mock adl_mock_target "ARINC Mock Target (command)")
     install(TARGETS adl_mock
         RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT runtime)
 endif()

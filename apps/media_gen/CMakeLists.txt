@@ -58,8 +58,10 @@ target_link_libraries(adl_media_gen
         adl::coverage)
 
 adl_add_ui_support(adl_media_gen)
+adl_add_window_icon(adl_media_gen)
 
 adl_platform_configure_app(adl_media_gen)
+adl_platform_identify_program(adl_media_gen adl_media_gen "ARINC Media Set Generator")
 adl_platform_deploy_qt_runtime(adl_media_gen "${CMAKE_CURRENT_SOURCE_DIR}/qml")
 adl_install_application(adl_media_gen "${CMAKE_CURRENT_SOURCE_DIR}/qml")
 adl_deploy_sanitizer_runtime(adl_media_gen)

@@ -19,6 +19,12 @@ set(CPACK_NSIS_PACKAGE_NAME "ARINC Data Loader")
 set(CPACK_NSIS_DISPLAY_NAME "ARINC Data Loader")
 set(CPACK_NSIS_INSTALL_ROOT "$PROGRAMFILES64")
 set(CPACK_NSIS_INSTALLED_ICON_NAME "adl_app.exe")
+# The icon of the setup program and of the uninstaller, and the picture on the first and the last page
+# (tools/icons/make_icons.py).
+file(TO_NATIVE_PATH "${CMAKE_CURRENT_LIST_DIR}/icons/adl_app.ico" CPACK_NSIS_MUI_ICON)
+set(CPACK_NSIS_MUI_UNIICON "${CPACK_NSIS_MUI_ICON}")
+file(TO_NATIVE_PATH "${CMAKE_CURRENT_LIST_DIR}/icons/installer.bmp" CPACK_NSIS_MUI_WELCOMEFINISHPAGE_BITMAP)
+set(CPACK_NSIS_MUI_UNWELCOMEFINISHPAGE_BITMAP "${CPACK_NSIS_MUI_WELCOMEFINISHPAGE_BITMAP}")
 set(CPACK_NSIS_URL_INFO_ABOUT "${PROJECT_HOMEPAGE_URL}")
 set(CPACK_NSIS_HELP_LINK "${PROJECT_HOMEPAGE_URL}")
 set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
@@ -44,7 +50,8 @@ set(CPACK_NSIS_EXTRA_PREINSTALL_COMMANDS
 set(CPACK_NSIS_EXTRA_INSTALL_COMMANDS
 "  Call AdlInstallRuntime
   Call AdlInstallPath
-  Call AdlUpgradeDone")
+  Call AdlUpgradeDone
+  Call AdlRefreshIcons")
 set(CPACK_NSIS_EXTRA_UNINSTALL_COMMANDS
 "  Push $INSTDIR
   Call un.AdlRequireClosed

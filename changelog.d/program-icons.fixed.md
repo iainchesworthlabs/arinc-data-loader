@@ -1,0 +1,1 @@
+**The programs have their icons.** On Windows and macOS each program, its window, its shortcut and the Windows installer now show the icon of ARINC Data Loader, and not the default one of the system. On Windows the properties of each program also give its description and its version. [Installing](../docs/user-guide/installing.md).
