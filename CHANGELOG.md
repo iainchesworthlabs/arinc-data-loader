@@ -21,7 +21,7 @@ hand. It also adds a target side of ARINC 615A for your equipment, a way to make
 something wrong on purpose, the record of an operation, the licence and edition, and the Pro tools in the loader's
 window. The development package gains the libraries `adl::arinc615a_target` and `adl::loader_core`.
 
-The pre-releases are `v1.0.0-alpha.1`, `v1.0.0-alpha.2`, `v1.0.0-rc.1` and `v1.0.0-rc.2`. They do not mean that the programs were checked against real equipment. See *Known limitations*. The target library, the example targets and the fixes under *Fixed* are in alpha.2 and not in alpha.1. The loader's window for the Pro tools, and what it needs to check them, are in rc.1 and not in alpha.2. The installers, and the new failures and findings for a check value and for a changed file, are in rc.2 and not in rc.1.
+The pre-releases are `v1.0.0-alpha.1`, `v1.0.0-alpha.2`, `v1.0.0-rc.1`, `v1.0.0-rc.2` and `v1.0.0-rc.3`. They do not mean that the programs were checked against real equipment. See *Known limitations*. The target library, the example targets and the fixes under *Fixed* are in alpha.2 and not in alpha.1. The loader's window for the Pro tools, and what it needs to check them, are in rc.1 and not in alpha.2. The installers, and the new failures and findings for a check value and for a changed file, are in rc.2 and not in rc.1. In rc.3, the window finds the Pro tools that a `.deb` or an `.rpm` installed, and its Pro tools list is not cut off by the scroll bar.
 
 ### Known limitations
 

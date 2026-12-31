@@ -9,6 +9,14 @@ layout: prose
 
 This page lists what changed in each release, in short. The dates are the dates in the [changelog](../CHANGELOG.md). The changelog has the full list. The [releases page on GitHub](https://github.com/iainchesworthlabs/arinc-data-loader/releases) has the packages, their checksums and their signatures. [Downloads](downloads.md) says which package to select.
 
+## 1.0.0-rc.3 (31 December 2026)
+
+This is a preliminary release. The changelog lists it as 1.0.0.
+
+- **The loader finds the Pro tools that a Linux package installed.** In 1.0.0-rc.2 it did not find them when you started it from the menu or by its name.
+- **The Pro tools list is not cut off.** The scroll bar was on top of the right edge of the text.
+- **The release notes are complete.** They now have the installers, the target library, the Pro tools in the loader and the corrections that were in the pre-releases.
+
 ## 1.0.0-rc.2 (31 December 2026)
 
 This is a preliminary release. The changelog lists it as 1.0.0.

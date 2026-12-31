@@ -46,7 +46,7 @@ before you publish the details. Use the advisory to agree on the date.
 | 1.0.x (the latest release) | Yes |
 | anything older | No |
 
-Only the latest release receives fixes. Version 1.0.0-rc.2 is a preliminary release.
+Only the latest release receives fixes. Version 1.0.0-rc.3 is a preliminary release.
 
 ## Signed releases
 

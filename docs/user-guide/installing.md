@@ -19,8 +19,8 @@ programs use. Select one:
 | Debian 13, Ubuntu 24.04 or newer (x86-64) | `arinc-data-loader_<version>-1_amd64.deb` | `sudo apt install ./arinc-data-loader_<version>-1_amd64.deb` |
 | Fedora and Red Hat (x86-64, glibc 2.38 or newer) | `arinc-data-loader-<version>-1.x86_64.rpm` | `sudo dnf install ./arinc-data-loader-<version>-1.x86_64.rpm` |
 
-The names of the Linux packages of a pre-release are slightly different: `arinc-data-loader_1.0.0.rc.2-1_amd64.deb` and
-`arinc-data-loader-1.0.0-0.rc.2.x86_64.rpm`. For macOS, use the disk image below.
+The names of the Linux packages of a pre-release are slightly different: `arinc-data-loader_1.0.0.rc.3-1_amd64.deb` and
+`arinc-data-loader-1.0.0-0.rc.3.x86_64.rpm`. For macOS, use the disk image below.
 
 **The Windows installer:**
 

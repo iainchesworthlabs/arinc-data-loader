@@ -297,4 +297,5 @@ purpose. It added the licence and the editions too. The paid tools of Pro and En
 repository ([Pricing](pricing.md)).
 
 Release 1.0.0-alpha.2 added the target library. Release 1.0.0-rc.1 (2026-12-17) added the Pro tools window of the
-loader ([Pro tools](user-guide/pro-tools.md)). Release 1.0.0-rc.2 added the installers.
+loader ([Pro tools](user-guide/pro-tools.md)). Release 1.0.0-rc.2 added the installers. Release 1.0.0-rc.3
+corrected them.
