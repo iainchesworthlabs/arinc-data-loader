@@ -239,6 +239,7 @@ class CompanionModelTest : public QObject
 
 private Q_SLOTS:
     void init();
+    void a_window_started_through_a_link_looks_beside_its_own_file();
     void a_companion_that_was_found_is_listed_with_its_tools_and_roles();
     void a_community_window_with_nothing_found_shows_and_points_to_nothing();
     void a_window_with_no_key_looks_for_nothing_and_says_nothing();
