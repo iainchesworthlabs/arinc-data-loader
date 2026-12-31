@@ -513,6 +513,7 @@ IoResult<void> Target::SlotIo::write(std::span<const std::byte> bytes) noexcept
     {
         if (const auto written = sink->write(sink_handle, bytes); !written)
         {
+            refusal = written.error().reason;
             return written;
         }
         verifier->update(bytes);

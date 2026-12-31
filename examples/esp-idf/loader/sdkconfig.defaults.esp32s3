@@ -1,0 +1,2 @@
+# Espressif's emulator has the OpenCores Ethernet controller. No ESP32-S3 has it.
+CONFIG_ETH_USE_OPENETH=y

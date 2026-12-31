@@ -133,3 +133,4 @@ The development package is for the three desktops. It does not build the experim
 Projects of their own build them. [Building](building.md#zephyr-and-freertos) says how.
 
 The folders `examples/zephyr` and `examples/freertos` each hold a complete ARINC 615A target that you can start from.
+For an ESP32, `examples/esp-idf` holds a loader and an application ([an ESP32 board as a target](esp32.md)).

@@ -27,13 +27,26 @@ set(ADL_PLATFORM_PROJECT "tests/platform/freertos (and docs/building.md for a pr
 set(ADL_PLATFORM_QT_SEARCH_ROOTS "")
 set(ADL_PLATFORM_QT_ARCH_DIRS "")
 
+# A product whose software is one image in flash has no file system: ADL_FREERTOS_FILES=none, set
+# before this file is included, leaves littlefs out, and every file call fails with `unsupported`.
+if(NOT DEFINED ADL_FREERTOS_FILES)
+    set(ADL_FREERTOS_FILES littlefs)
+endif()
+if(ADL_FREERTOS_FILES STREQUAL "littlefs")
+    set(_adl_freertos_files freertos/files_freertos.cpp)
+elseif(ADL_FREERTOS_FILES STREQUAL "none")
+    set(_adl_freertos_files freertos/no_files_freertos.cpp)
+else()
+    message(FATAL_ERROR "ADL_FREERTOS_FILES must be littlefs or none, not '${ADL_FREERTOS_FILES}'.")
+endif()
+
 set(ADL_PLATFORM_SOURCES
     freertos/paths_freertos.cpp
     detail/arguments_passthrough.cpp
     freertos/freertos_common.cpp
     freertos/clock_freertos.cpp
     freertos/memory_freertos.cpp
-    freertos/files_freertos.cpp
+    ${_adl_freertos_files}
     freertos/threads_freertos.cpp
     freertos/network_freertos.cpp
     freertos/ipc_freertos.cpp

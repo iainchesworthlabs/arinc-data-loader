@@ -385,6 +385,39 @@ adl_deploy_sanitizer_runtime(adl_target_tests)
 
 catch_discover_tests(adl_target_tests PROPERTIES LABELS "integration")
 
+# A target whose software is one image in one flash slot (libs/slot_target), and the loader program of
+# such a board, with a slot and a board in memory.
+add_executable(adl_slot_target_tests
+    slot_target/esp_image_test.cpp
+    slot_target/loader_program_test.cpp
+    slot_target/slot_equipment_test.cpp)
+
+target_include_directories(adl_slot_target_tests PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/slot_target"
+    "${CMAKE_CURRENT_SOURCE_DIR}/target"
+    "${CMAKE_CURRENT_SOURCE_DIR}/engine"
+    "${CMAKE_CURRENT_SOURCE_DIR}/support")
+
+target_link_libraries(adl_slot_target_tests
+    PRIVATE
+        adl_fake_platform
+        adl_sim_target
+        adl::slot_target
+        adl::arinc615a
+        adl::arinc615a_target
+        adl::arinc615a_runner
+        adl::arinc665
+        adl::platform
+        adl::samples
+        adl::warnings
+        adl::sanitizers
+        adl::coverage
+        Catch2::Catch2WithMain)
+
+adl_deploy_sanitizer_runtime(adl_slot_target_tests)
+
+catch_discover_tests(adl_slot_target_tests PROPERTIES LABELS "integration")
+
 # Faults on purpose in the loader's engine (libs/loader_scenario): the scenario player, the reader of its file,
 # and the engine run against the simulated target with the fault hook in place.
 if(TARGET adl::loader_scenario)

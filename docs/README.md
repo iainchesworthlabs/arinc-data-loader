@@ -111,6 +111,7 @@ These pages are HTML in Markdown files. The website shows them in their last for
 | [ARINC 615A coverage](arinc615a-coverage.md) | The loading protocol standard, section by section |
 | [The ARINC 615A target](arinc615a-target.md) | The equipment's side: the target engine, and how to put it in your equipment |
 | [The command adl_target](target-command.md) | A target with no window, that uses a folder as its flash |
+| [An ESP32 board as a target](esp32.md) | An ESP32 that receives its firmware from a data loader. Experimental |
 | [The application](app.md) | The loader, for developers: threads, models, what it does and does not check |
 | [The media set generator](media-gen.md) | The generator, for developers |
 | [The mock target](mock-target.md) | The mock target, for developers |

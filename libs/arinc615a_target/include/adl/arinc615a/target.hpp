@@ -371,6 +371,7 @@ private:
         SinkHandle sink_handle = 0;
         adl::arinc665::StreamingLoadVerifier* verifier = nullptr;
         std::uint64_t* received = nullptr; // load_sink: the load's byte count, for the ratio
+        std::string_view refusal;          // load_sink: the store's reason when a write failed
         FileSource* source = nullptr;
         SourceHandle source_handle = 0;
         std::uint64_t source_size = 0;
@@ -464,7 +465,7 @@ private:
         return {text_.data(), text_length_};
     }
     [[nodiscard]] std::string_view protocol_name(ProtocolFileKind kind) noexcept;
-    [[nodiscard]] bool store_header(std::string_view name, std::span<const std::byte> bytes) noexcept;
+    [[nodiscard]] IoResult<void> store_header(std::string_view name, std::span<const std::byte> bytes) noexcept;
     [[nodiscard]] std::uint8_t load_ratio() const noexcept;
     [[nodiscard]] std::uint8_t overall_ratio() const noexcept;
 

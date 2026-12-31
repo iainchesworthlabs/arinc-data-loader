@@ -19,6 +19,14 @@ namespace
     return option;
 }
 
+constexpr std::string_view cannot_store = "could not store a file of the load";
+
+// What the operator is told when the equipment's store refused: its own words if it gave any.
+[[nodiscard]] std::string_view reason_or(std::string_view reason, std::string_view otherwise) noexcept
+{
+    return reason.empty() ? otherwise : reason;
+}
+
 [[nodiscard]] std::uint8_t percent(std::uint64_t done, std::uint64_t total) noexcept
 {
     if (total == 0)
@@ -166,7 +174,7 @@ void Target::on_transfer_failed(Instant now, std::size_t index) noexcept
         load_failed(now, "could not read the header file");
         return;
     case Purpose::data_in:
-        load_failed(now, outcome == TransferOutcome::local_error ? "could not store a file of the load"
+        load_failed(now, outcome == TransferOutcome::local_error ? reason_or(slot.io.refusal, cannot_store)
                                                                  : "could not read a file of the load");
         return;
     case Purpose::data_out:
@@ -232,7 +240,7 @@ void Target::start_client(Instant now, std::size_t index) noexcept
         if (!opened)
         {
             release_slot(index);
-            load_failed(now, "could not store a file of the load");
+            load_failed(now, reason_or(opened.error().reason, cannot_store));
             return;
         }
         slot.io.mode = SlotIo::Mode::load_sink;
@@ -580,19 +588,19 @@ void Target::start_load(Instant now) noexcept
     pump(now, index);
 }
 
-bool Target::store_header(std::string_view name, std::span<const std::byte> bytes) noexcept
+IoResult<void> Target::store_header(std::string_view name, std::span<const std::byte> bytes) noexcept
 {
     const auto opened = services_.store->open(name, bytes.size());
     if (!opened)
     {
-        return false;
+        return std::unexpected(opened.error());
     }
-    if (!services_.store->write(*opened, bytes))
+    if (const auto written = services_.store->write(*opened, bytes); !written)
     {
         services_.store->discard(*opened);
-        return false;
+        return written;
     }
-    return services_.store->finish(*opened, ReceivedFile{bytes.size(), ChecksumVerdict::not_given}).has_value();
+    return services_.store->finish(*opened, ReceivedFile{bytes.size(), ChecksumVerdict::not_given});
 }
 
 void Target::on_header_received(Instant now, std::size_t length) noexcept
@@ -616,9 +624,9 @@ void Target::on_header_received(Instant now, std::size_t length) noexcept
         load_failed(now, *refused);
         return;
     }
-    if (!store_header(load.header_file_name, bytes))
+    if (const auto stored = store_header(load.header_file_name, bytes); !stored)
     {
-        load_failed(now, "could not store the header file");
+        load_failed(now, reason_or(stored.error().reason, "could not store the header file"));
         return;
     }
     read_next_file(now);
@@ -670,7 +678,7 @@ void Target::on_file_received(Instant now, std::size_t index) noexcept
     slot.io.sink = nullptr;
     if (!stored)
     {
-        load_failed(now, "could not store a file of the load");
+        load_failed(now, reason_or(stored.error().reason, cannot_store));
         return;
     }
     event(TargetEvent::file_received, slot.name_view());

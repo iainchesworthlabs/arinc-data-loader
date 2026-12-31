@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+menu "ADL loader example"
+
+    config LOADER_ADDRESS
+        string "IPv4 address of the board"
+        default "192.0.2.1"
+
+    config LOADER_NETMASK
+        string "Network mask"
+        default "255.255.255.0"
+
+    config LOADER_HARDWARE_ID
+        string "Target hardware ID in a load for this board"
+        default "ESPS3" if IDF_TARGET_ESP32S3
+        default "ESPP4" if IDF_TARGET_ESP32P4
+
+    config LOADER_POSITION
+        string "Position of the board"
+        default "1"
+
+    config LOADER_PROJECT_NAME
+        string "Project name an application image must have"
+        default "adl_example_application"
+
+    config LOADER_WAIT_SECONDS
+        int "Seconds to wait for a load before the application starts again"
+        default 600
+        help
+            Only when there is an application that can start. 0 waits for ever.
+
+    config LOADER_PHY_ADDRESS
+        int "Address of the Ethernet PHY, or -1 to look for it"
+        depends on IDF_TARGET_ESP32P4
+        default -1
+
+    config LOADER_PHY_RESET_GPIO
+        int "GPIO of the Ethernet PHY's reset, or -1"
+        depends on IDF_TARGET_ESP32P4
+        default 51
+
+endmenu

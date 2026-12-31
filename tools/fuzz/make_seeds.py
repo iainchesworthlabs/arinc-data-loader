@@ -772,6 +772,28 @@ def write_mock_scenarios() -> int:
     return len(SEEDS_MOCK_SCENARIO)
 
 
+def write_esp_images() -> int:
+    """The start of an ESP-IDF image (libs/slot_target): esp_image_header_t, the first segment's header,
+    esp_app_desc_t and the project's own description."""
+    def image(chip: int = 9, magic: int = 0xE9, description: int = 0xABCD5432, segment: int = 4096,
+              project: bytes = b"flight", custom: bytes = b"board-A") -> bytes:
+        header = struct.pack("<BBBBIB3sHBHH4sB", magic, 5, 2, 0x2F, 0x40375000, 0xEE, bytes(3), chip, 0, 0, 99,
+                             bytes(4), 1)
+        text = struct.pack("<II8s32s32s16s16s32s", description, 3, bytes(8), b"1.2.3", project, b"10:00:00",
+                           b"Jan  1 2027", b"v6.1")
+        return header + struct.pack("<II", 0x3C020020, segment) + text.ljust(256, b"\0") + custom
+
+    return write_text("slot_target", "esp_image", {
+        "esp32s3": image(),
+        "esp32p4": image(chip=18),
+        "full-name": image(project=b"n" * 32),
+        "short-segment": image(segment=260),
+        "no-description": image(description=0),
+        "not-an-image": image(magic=0x7F),
+        "cut-short": image()[:200],
+    })
+
+
 def main() -> int:
     total = write(ROOT / "tests/golden/golden_payloads.hpp", "arinc665", SEEDS_665)
     total += write(ROOT / "tests/golden/golden_615a.hpp", "arinc615a", SEEDS_615A)
@@ -790,6 +812,7 @@ def main() -> int:
     total += write_companion()
     total += write_companion_keys()
     total += write_companion_events()
+    total += write_esp_images()
     print(f"{total} seed file(s) written")
     return 0
 

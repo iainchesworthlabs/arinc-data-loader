@@ -525,6 +525,16 @@ interface. Its [README](https://github.com/iainchesworthlabs/arinc-data-loader/t
 says how to run it and what to change for a board. CI builds it and loads it with `adl_load`
 (`tools/ci/freertos_target.sh`).
 
+A product with no file system sets `ADL_FREERTOS_FILES` to `none` before it includes
+`libs/platform/freertos/platform.cmake`. Then littlefs is not necessary, and each call of the file system fails with
+`unsupported`. The default is `littlefs`.
+
+### ESP-IDF
+
+`esp-idf/adl` is an ESP-IDF component. It uses the FreeRTOS port with the kernel and lwIP of ESP-IDF, and no file system.
+[An ESP32 board as a target](esp32.md) says how to add it to a project. `tools/ci/esp32_target.sh` builds the example and
+loads an emulated ESP32-S3.
+
 ## The documentation site
 
 MkDocs builds the pages in `docs/` into a website. Install MkDocs from the hash-locked requirements and build with

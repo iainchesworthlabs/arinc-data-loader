@@ -140,3 +140,32 @@ if(ADL_PLATFORM_DESKTOP)
         RESOURCE_LOCK mock_target_transfer_ports
         LABELS "system")
 endif()
+
+# adl_load against the loader program of a board with one flash slot (libs/slot_target), over the same sockets.
+add_executable(adl_slot_loader_system_test
+    slot_loader_test.cpp)
+
+target_include_directories(adl_slot_loader_system_test PRIVATE
+    "${PROJECT_SOURCE_DIR}/tests/engine"
+    "${PROJECT_SOURCE_DIR}/tests/support")
+
+target_link_libraries(adl_slot_loader_system_test
+    PRIVATE
+        adl_sim_target
+        adl_load_cli
+        adl::slot_target
+        adl::arinc665
+        adl::media_tree
+        adl::platform
+        adl::samples
+        Catch2::Catch2WithMain
+        adl::warnings
+        adl::sanitizers
+        adl::coverage)
+
+adl_deploy_sanitizer_runtime(adl_slot_loader_system_test)
+
+add_test(NAME slot_loader.system COMMAND adl_slot_loader_system_test)
+set_tests_properties(slot_loader.system PROPERTIES
+    TIMEOUT 300
+    LABELS "system")
