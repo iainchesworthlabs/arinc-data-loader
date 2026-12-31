@@ -56,6 +56,9 @@ extern "C" void app_main()
 }
 ```
 
+`start_network()` must return true only when the network can receive. The driver of a network starts before its link is
+up, and a data loader sends its FIND request only one time.
+
 ## Flash layout
 
 The example uses this layout. The two programs can also change places: `OtaSlot` accepts the two arrangements.

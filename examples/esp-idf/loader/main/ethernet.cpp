@@ -11,6 +11,7 @@ namespace
 {
 
 esp_eth_handle_t driver = nullptr;
+esp_netif_t* network = nullptr;
 
 [[nodiscard]] bool make_interface() noexcept
 {
@@ -33,6 +34,7 @@ esp_eth_handle_t driver = nullptr;
         return false;
     }
     driver = made;
+    network = interface;
     return true;
 }
 
@@ -42,6 +44,11 @@ bool start_ethernet() noexcept
 {
     static const bool made = make_interface();
     return made && esp_eth_start(driver) == ESP_OK;
+}
+
+bool ethernet_is_up() noexcept
+{
+    return network != nullptr && esp_netif_is_netif_up(network);
 }
 
 void stop_ethernet() noexcept

@@ -32,7 +32,8 @@ enum class LoaderState : std::uint8_t
 class LoaderBoard : public Board
 {
 public:
-    // If this waits (for a radio to join, say), it must return false as soon as refusal() gives a reason.
+    // True when the network can receive: a data loader sends its FIND request only one time. If this
+    // waits (for a link, or for a radio to join), it must return false as soon as refusal() gives a reason.
     [[nodiscard]] virtual bool start_network() noexcept = 0;
     // Called for each start_network(), also for one that failed.
     virtual void stop_network() noexcept = 0;
