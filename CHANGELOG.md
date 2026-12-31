@@ -21,7 +21,7 @@ hand. It also adds a target side of ARINC 615A for your equipment, a way to make
 something wrong on purpose, the record of an operation, the licence and edition, and the Pro tools in the loader's
 window. The development package gains the libraries `adl::arinc615a_target` and `adl::loader_core`.
 
-The pre-releases are `v1.0.0-alpha.1`, `v1.0.0-alpha.2`, `v1.0.0-rc.1`, `v1.0.0-rc.2` and `v1.0.0-rc.3`. They do not mean that the programs were checked against real equipment. See *Known limitations*. The target library, the example targets and the fixes under *Fixed* are in alpha.2 and not in alpha.1. The loader's window for the Pro tools, and what it needs to check them, are in rc.1 and not in alpha.2. The installers, and the new failures and findings for a check value and for a changed file, are in rc.2 and not in rc.1. In rc.3, the window finds the Pro tools that a `.deb` or an `.rpm` installed, and its Pro tools list is not cut off by the scroll bar.
+The pre-releases are `v1.0.0-alpha.1`, `v1.0.0-alpha.2`, `v1.0.0-rc.1`, `v1.0.0-rc.2` and `v1.0.0-rc.3`. They do not mean that the programs were checked against real equipment. See *Known limitations*. The target library, the example targets and the fixes under *Fixed* are in alpha.2 and not in alpha.1. The loader's window for the Pro tools, and what it needs to check them, are in rc.1 and not in alpha.2. The installers, and the new failures and findings for a check value and for a changed file, are in rc.2 and not in rc.1. In rc.3, the window finds the Pro tools that a `.deb` or an `.rpm` installed, its Pro tools list is not cut off by the scroll bar, and the programs and the Windows installer have their icons.
 
 ### Known limitations
 
@@ -288,6 +288,10 @@ The pre-releases are `v1.0.0-alpha.1`, `v1.0.0-alpha.2`, `v1.0.0-rc.1`, `v1.0.0-
   system, for one). The code that reads a media set folder then threw an error that nothing caught, and the program ended.
   The folder is now refused, as it is for any other name that a media set cannot hold (a colon, a trailing dot), and the
   message names the file. See [Files the programs read and write](docs/file-reference.md).
+
+- **The programs have their icons.** On Windows and macOS each program, its window, its shortcut and the Windows
+  installer now show the icon of ARINC Data Loader, and not the default one of the system. On Windows the properties
+  of each program also give its description and its version. [Installing](docs/user-guide/installing.md).
 
 - **`adl_write_payloads` writes into a folder with any characters in its name on Windows.** A name with a character outside
   the system's code page reached the program with question marks in it, so the program failed or wrote into a folder with
