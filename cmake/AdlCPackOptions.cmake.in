@@ -34,6 +34,8 @@ elseif(CPACK_GENERATOR IN_LIST _adl_installer_generators)
     if(CPACK_GENERATOR STREQUAL "NSIS")
         # What Installed apps shows. The other two carry the pre-release in fields of their own.
         set(CPACK_PACKAGE_VERSION "@ADL_RELEASE_VERSION@")
+        # The line at the bottom of each page. NSIS puts its own name there if this is not set.
+        set(CPACK_NSIS_BRANDING_TEXT "${CPACK_NSIS_DISPLAY_NAME} ${CPACK_PACKAGE_VERSION}")
     endif()
     # What the platform wants to set when cpack runs, and not at the configure step.
     if(CPACK_ADL_INSTALLER_OPTIONS)

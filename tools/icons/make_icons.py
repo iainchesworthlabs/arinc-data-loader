@@ -10,6 +10,7 @@ writes what the other systems need, and the results are committed, so a build ne
 
     packaging/windows/icons/<program>.ico    the icon in the Windows programs and the installer
     packaging/windows/icons/installer.bmp    the picture on the first and the last page of the installer
+    packaging/windows/icons/header.bmp       the picture at the top of its other pages
     packaging/macos/icons/<program>.icns     the icon of the macOS bundles
     libs/ui/icons/<program>_<size>.png       the icon of a window that runs
 
@@ -41,6 +42,9 @@ SMALL_LIMIT = 32
 # Twice the 164 x 314 of the page, so that the picture is sharp on a display with a high density.
 INSTALLER_SIZE = (328, 628)
 INSTALLER_GLYPH = 232
+# Twice the 150 x 57 at the top of the other pages, which are white there.
+HEADER_SIZE = (300, 114)
+HEADER_GLYPH = 90
 
 
 def draw(program: str, size: int) -> Image.Image:
@@ -96,6 +100,14 @@ def write_installer_picture(program: str, path: Path) -> None:
     page.quantize(64, dither=Image.Dither.NONE).save(path, "BMP")
 
 
+def write_header_picture(program: str, path: Path) -> None:
+    glyph = draw(program, HEADER_GLYPH)
+    header = Image.new("RGB", HEADER_SIZE, "white")
+    margin = (HEADER_SIZE[1] - HEADER_GLYPH) // 2
+    header.paste(glyph, (margin, margin), glyph)
+    header.quantize(64, dither=Image.Dither.NONE).save(path, "BMP")
+
+
 def main() -> None:
     windows, mac, windowed = ROOT / "packaging/windows/icons", ROOT / "packaging/macos/icons", ROOT / "libs/ui/icons"
     for folder in (windows, mac, windowed):
@@ -106,6 +118,7 @@ def main() -> None:
         for size in WINDOW_SIZES:
             (windowed / f"{program}_{size}.png").write_bytes(png_bytes(draw(program, size)))
     write_installer_picture("adl_app", windows / "installer.bmp")
+    write_header_picture("adl_app", windows / "header.bmp")
 
 
 if __name__ == "__main__":
