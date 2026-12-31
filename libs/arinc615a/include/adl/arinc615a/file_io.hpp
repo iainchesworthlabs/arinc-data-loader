@@ -38,6 +38,10 @@ struct IoFailure
     IoError error = IoError::io_error;
     // For `not_available`: how long the target should wait before asking again (WAIT:x).
     std::uint16_t wait_seconds = 0;
+    // For a target's store: why, in words for the data loader's operator ("the image is for another
+    // chip"). Empty: the target says that the file could not be stored. The text is read after the
+    // call returns, so it must last until the operation ends; a string literal does.
+    std::string_view reason{};
 };
 
 template <typename T>

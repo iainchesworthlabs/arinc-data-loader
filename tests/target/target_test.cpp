@@ -192,6 +192,56 @@ TEST_CASE("the equipment can refuse a load once it has seen the header file", "[
     CHECK(rig.recorder.status_texts.back() == "not for this hardware");
 }
 
+TEST_CASE("the operator is told why the equipment's store refused a file", "[target]")
+{
+    const auto load = make_sample_load();
+    const std::string header = load.item.header_name;
+    const std::string data = load.load.data_files.at(1).name;
+    TargetRig rig;
+    rig.source = std::make_unique<MediaSource>(load.files);
+    std::string expected = "the image is for another chip";
+    rig.store.reason = expected;
+
+    SECTION("when it opens the header file")
+    {
+        rig.store.refuse_open = true;
+        rig.store.only = header;
+    }
+    SECTION("when it opens a data file")
+    {
+        rig.store.refuse_open = true;
+        rig.store.only = data;
+    }
+    SECTION("when it is given a data file's bytes")
+    {
+        rig.store.fail_write = true;
+        rig.store.only = data;
+    }
+    SECTION("when a data file is complete")
+    {
+        rig.store.fail_finish = true;
+        rig.store.only = data;
+    }
+    SECTION("and that a file could not be stored when it gives no reason")
+    {
+        rig.store.fail_write = true;
+        rig.store.only = data;
+        rig.store.reason = {};
+        expected = "could not store a file of the load";
+    }
+    REQUIRE(rig.start_target());
+    std::vector<LoadReference> references;
+
+    const auto outcome = rig.run(upload_of(load, references));
+
+    REQUIRE(outcome.has_value());
+    CHECK(outcome->code == OutcomeCode::aborted_by_target);
+    CHECK(rig.recorder.status_texts.back() == expected);
+    CHECK(rig.equipment.installed.empty());
+    CHECK(rig.equipment.abandoned.size() == 1);
+    CHECK(rig.store.open_files() == 0);
+}
+
 TEST_CASE("an installation that takes a while is reported while it runs", "[target]")
 {
     const auto load = make_sample_load();

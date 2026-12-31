@@ -25,7 +25,8 @@ struct Environment
     // this call and must have been built thread-safe (LFS_THREADSAFE, with the lock and
     // unlock of its configuration), because the runner, the application and the engine's
     // sinks use it from different tasks. Null leaves every file call failing with
-    // `unsupported`.
+    // `unsupported`. A product with no file system leaves littlefs out of its build as well
+    // (ADL_FREERTOS_FILES in platform.cmake).
     ::lfs* file_system = nullptr;
 
     // The priority of the network stack's task (lwIP's tcpip_thread). The threads the loader

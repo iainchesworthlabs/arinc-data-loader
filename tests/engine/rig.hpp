@@ -163,13 +163,16 @@ public:
     std::vector<ReceivedFile> received;
     bool fail_finish = false;
     bool refuse_open = false;
+    bool fail_write = false;
+    std::string only;        // the refusal or failure is for this file only; empty: for every file
+    std::string_view reason; // given with a refusal or a failure
     std::optional<std::uint64_t> last_expected_size;
 
     IoResult<SinkHandle> open(std::string_view name, std::optional<std::uint64_t> expected_size) noexcept override
     {
-        if (refuse_open)
+        if (refuse_open && concerns(name))
         {
-            return std::unexpected(IoFailure{IoError::no_space, 0});
+            return std::unexpected(IoFailure{IoError::no_space, 0, reason});
         }
         last_expected_size = expected_size;
         const SinkHandle handle = next_++;
@@ -179,6 +182,10 @@ public:
     }
     IoResult<void> write(SinkHandle file, std::span<const std::byte> data) noexcept override
     {
+        if (fail_write && concerns(open_.at(file).name))
+        {
+            return std::unexpected(IoFailure{IoError::io_error, 0, reason});
+        }
         open_.at(file).bytes.insert(open_.at(file).bytes.end(), data.begin(), data.end());
         return {};
     }
@@ -186,9 +193,9 @@ public:
     {
         Open entry = std::move(open_.at(file));
         open_.erase(file);
-        if (fail_finish)
+        if (fail_finish && concerns(entry.name))
         {
-            return std::unexpected(IoFailure{IoError::io_error, 0});
+            return std::unexpected(IoFailure{IoError::io_error, 0, reason});
         }
         files[entry.name] = std::move(entry.bytes);
         received.push_back(info);
@@ -205,6 +212,11 @@ public:
     }
 
 private:
+    [[nodiscard]] bool concerns(std::string_view name) const
+    {
+        return only.empty() || only == name;
+    }
+
     struct Open
     {
         std::string name;

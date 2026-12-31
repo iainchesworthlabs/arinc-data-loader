@@ -14,12 +14,15 @@ Release 1.0.0-alpha.2 and newer have the target. Release 1.0.0-alpha.1 does not.
 | `TargetApplication` | The same header | Your equipment. It says what it holds, accepts or refuses an operation, and installs a load |
 | `serve()` | `adl/arinc615a/target_runner.hpp`, in `adl::arinc615a_runner` | Runs a `Target` through the sockets and clock of [the platform layer](platform-abstraction.md) |
 | `ReferenceEquipment` | `libs/target_reference` | A `TargetApplication` that uses a folder as its flash. It is an example to start from |
+| `SlotEquipment` | `libs/slot_target` | A `TargetApplication` for a microcontroller with one program image in flash ([an ESP32 board as a target](esp32.md)) |
 
 The program [`adl_target`](target-command.md) and the examples for [Zephyr](https://github.com/iainchesworthlabs/arinc-data-loader/tree/develop/examples/zephyr) and [FreeRTOS](https://github.com/iainchesworthlabs/arinc-data-loader/tree/develop/examples/freertos) are `serve()` with `ReferenceEquipment`.
 
 ## What your equipment does
 
 Write a class that derives from `TargetApplication`. Give the `Target` that class, a `FileSink` for the files of an upload and a `FileSource` for the files of a download.
+
+When the `FileSink` refuses a file, its `IoFailure::reason` goes to the operator of the data loader. With no reason, the operator sees "could not store a file of the load".
 
 | Call | When | What you return |
 | --- | --- | --- |
@@ -76,6 +79,7 @@ The one allocation is reading a load's header file, which builds the ARINC 665 m
 | The fake platform | The target against this project's data loader. The tests cover each operation, refusals, aborts from the two ends and a long installation. They also cover a link that loses, repeats and reorders datagrams (`tests/target`) |
 | Loopback sockets | `adl_load` against `adl_target` on one computer (`tests/loopback/target_command_test.cpp`) |
 | Zephyr's `native_sim` and the FreeRTOS POSIX simulator | `adl_load` against each example across a virtual Ethernet interface: FIND, three uploads, Information and the two types of download. CI runs this |
+| An ESP32-S3 in Espressif's emulator | `adl_load` against [the ESP-IDF example](esp32.md): FIND, Information, uploads, wrong images and a power cut. CI runs this |
 | libFuzzer | All datagrams, in all orders, on all sockets of the target (`libs/arinc615a_target/fuzz`, [Fuzzing](fuzzing.md)) |
 | A different implementation, by hand | A data loader that this project did not write, against the target on Linux and on Zephyr's `native_sim` |
 

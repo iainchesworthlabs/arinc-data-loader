@@ -205,6 +205,9 @@ add_subdirectory(apps/load)
 # The reference equipment for the target engine, and adl_target, the target as a command
 # (docs/target-command.md).
 add_subdirectory(libs/target_reference)
+# A target whose software is one image in a flash slot: the loader of a microcontroller
+# (docs/esp32.md).
+add_subdirectory(libs/slot_target)
 if(ADL_PLATFORM_DESKTOP)
     add_subdirectory(apps/target)
 endif()

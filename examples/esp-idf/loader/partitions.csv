@@ -1,0 +1,8 @@
+# The application is the factory partition, so blank or damaged boot data starts it. The loader is
+# ota_0: the bootloader starts it when the boot data says so, and when the application cannot start.
+# Name,    Type, SubType, Offset,   Size
+nvs,       data, nvs,     0x9000,   0x6000
+phy_init,  data, phy,     0xf000,   0x1000
+app,       app,  factory, 0x10000,  0x200000
+otadata,   data, ota,     0x214000, 0x2000
+loader,    app,  ota_0,   0x220000, 0x1E0000

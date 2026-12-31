@@ -81,6 +81,7 @@ The development package of a release has these libraries. [How to use the librar
 | --- | --- |
 | Windows, Linux, macOS | Supported. CI builds and tests each change |
 | FreeRTOS, Zephyr | Experimental. CI runs the tests and an example target in simulators |
+| ESP32-S3, ESP32-P4 (ESP-IDF) | Experimental. CI builds [an example target](docs/esp32.md) and loads an emulated ESP32-S3 |
 | QNX | Port written. The Enterprise target example ran in a virtual machine |
 | VxWorks | The port is in the Enterprise target example. The example builds, and it did not run |
 | Green Hills INTEGRITY (5.0.8 and 178B) | Port written. The code was not compiled ([the review](docs/platform-ghs.md)) |
@@ -122,11 +123,13 @@ libs/*scenario*/        the scenario files of adl_load and adl_mock
 libs/set_maker/         makes a media set, for adl_media_gen and adl_make_set
 libs/mock_target_core/  the engine of the mock target, without Qt
 libs/target_reference/  an example equipment for the target
+libs/slot_target/       the loader of a microcontroller with one image in flash
 libs/samples/           the sample loads and media sets
 libs/platform/          all the code that is different between operating systems
 libs/ui/                the design system and the window frame of the three applications
 apps/                   the programs, one folder for each, with their tests
-examples/               the example targets for FreeRTOS and Zephyr
+esp-idf/                the ESP-IDF component for ESP32 boards
+examples/               the example targets for FreeRTOS, Zephyr and the ESP32
 tests/                  the unit, integration, system and UI tests
 cmake/                  the platform selector, the warnings, the sanitizers, the coverage, Tracy and Qt
 tools/                  repository checks, git hooks, release scripts, the site build

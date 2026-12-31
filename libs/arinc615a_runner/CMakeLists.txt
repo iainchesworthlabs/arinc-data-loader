@@ -7,6 +7,7 @@
 # system. Nothing else in the 615A libraries includes a platform header.
 
 add_library(adl_arinc615a_runner STATIC
+    src/clock.cpp
     src/directory_files.cpp
     src/runner.cpp
     src/target_runner.cpp)

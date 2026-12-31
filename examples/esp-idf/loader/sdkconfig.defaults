@@ -1,0 +1,14 @@
+# The flash layout.
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# The libraries give errors as values, and need no exceptions.
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# The target has a socket for each transfer, a control port and FIND.
+CONFIG_LWIP_MAX_SOCKETS=16
+CONFIG_LWIP_SO_RCVBUF=y
+
+# The loader runs in the main task.
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=16384

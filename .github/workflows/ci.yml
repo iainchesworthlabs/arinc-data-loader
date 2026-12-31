@@ -27,7 +27,7 @@ on:
       legs:
         description: >-
           Comma-separated legs to run, no spaces: clang-format, platform-isolation, windows, linux,
-          tsan, macos, coverage, docs, fuzz, perf, zephyr, freertos - or "all".
+          tsan, macos, coverage, docs, fuzz, perf, zephyr, freertos, esp32 - or "all".
         type: string
         default: all
 
@@ -121,8 +121,8 @@ jobs:
           esac
           for leg in ${LEGS//,/ }; do
             case "$leg" in
-              all|clang-format|platform-isolation|docs|fuzz|perf|windows|linux|tsan|macos|coverage|zephyr|freertos) ;;
-              *) echo "::error::unknown leg '$leg' (clang-format, platform-isolation, docs, fuzz, perf, windows, linux, tsan, macos, coverage, zephyr, freertos, all)"
+              all|clang-format|platform-isolation|docs|fuzz|perf|windows|linux|tsan|macos|coverage|zephyr|freertos|esp32) ;;
+              *) echo "::error::unknown leg '$leg' (clang-format, platform-isolation, docs, fuzz, perf, windows, linux, tsan, macos, coverage, zephyr, freertos, esp32, all)"
                  exit 1 ;;
             esac
           done
@@ -883,5 +883,63 @@ jobs:
           path: |
             freertos-target/run/capture.pcap
             freertos-target/run/target.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # The ESP-IDF component (esp-idf/adl) and its example (examples/esp-idf): the loader is built for
+  # the ESP32-S3 and the ESP32-P4 with ESP-IDF's own compilers, and an emulated ESP32-S3 is loaded by
+  # the data loader of this commit, with wrong images and a power cut too (tools/ci/esp32_target.sh,
+  # tools/ci/esp32_load_test.py). NOT a required check, for the reason the Zephyr job is not.
+  esp32:
+    name: ESP32 (ESP-IDF, QEMU)
+    needs: plan
+    if: ${{ needs.plan.outputs.build == 'true' && needs.plan.outputs.full == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) && (github.event_name != 'workflow_dispatch' || inputs.legs == 'all' || contains(format(',{0},', inputs.legs), ',esp32,')) }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up CMake
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
+
+      - name: Install what the emulator needs
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends libgcrypt20 libglib2.0-0t64 libpixman-1-0 libsdl2-2.0-0 libslirp0
+
+      # ESP-IDF, its compilers and its emulator, cached under a key made from the script that pins them.
+      - name: Restore ESP-IDF
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/esp-idf
+          key: esp-idf-${{ runner.os }}-${{ hashFiles('tools/ci/install_esp_idf.sh') }}
+
+      - name: Install ESP-IDF
+        run: bash tools/ci/install_esp_idf.sh "$RUNNER_TEMP/esp-idf"
+
+      # The loader's commands need no test library, so no vcpkg.
+      - name: Build the data loader's commands
+        run: |
+          cmake -S . -B loader -G Ninja -DCMAKE_BUILD_TYPE=Release -DADL_BUILD_TESTS=OFF -DADL_BUILD_APP=OFF
+          cmake --build loader --target adl_load adl_make_set
+
+      - name: Build the board's loader and load an emulated ESP32-S3
+        env:
+          ADL_TOOLS_DIR: ${{ github.workspace }}/loader/bin
+          ADL_BUILD_DIR: ${{ github.workspace }}/esp32
+        run: |
+          . "$RUNNER_TEMP/esp-idf/export-adl.sh"
+          bash tools/ci/esp32_target.sh
+
+      - name: Keep the board's console
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: esp32-target
+          path: esp32/run/console.log
           if-no-files-found: ignore
           retention-days: 14

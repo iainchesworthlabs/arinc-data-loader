@@ -581,8 +581,9 @@ time, on the merged tree, and not on each pull request.
 | `Zephyr (native_sim)` | ubuntu-26.04 | The platform layer for Zephyr builds with the warning set of the project. It uses Zephyr 4.4.2's kernel, its IPv4/UDP stack through its loopback interface, and littlefs on simulated flash, as a host process. It passes the platform conformance suite and the 615A engine tests (`tests/platform/zephyr`, through `tools/ci/zephyr_native_sim.sh`). Full tier. **Not in `CI Status`.** |
 | `FreeRTOS (POSIX simulator)` | ubuntu-26.04 | The platform layer for FreeRTOS builds. It uses the POSIX simulator port of FreeRTOS-Kernel V11.2.0, lwIP 2.2.1's UDP sockets through its loopback interface, and littlefs on a RAM block device. It passes the same two suites (`tests/platform/freertos`, through `tools/ci/freertos_posix_sim.sh`). Then the target example (`examples/freertos`) is built and the data loader of the same commit loads it across a TAP interface (`tools/ci/freertos_target.sh`). Full tier. **Not in `CI Status`.** |
 | `Zephyr (QEMU, SDK toolchain)` | ubuntu-26.04 | The platform layer and the 665/615A libraries build with the Zephyr SDK's own GCC 14 and picolibc, without exceptions, for a Cortex-M3. A smoke program (`tests/platform/zephyr_smoke`, through `tools/ci/zephyr_qemu_smoke.sh`) runs in QEMU. It uses the clock, memory, threads at each priority, a mutex, a queue and UDP through Zephyr's loopback interface. Then the full test program (Catch2, the platform conformance suite and the 615A engine tests: 231 test cases and 36 355 assertions) is built for the Cortex-A9 board `qemu_cortex_a9` with the same toolchain, with exceptions, and runs in the SDK's QEMU (`tools/ci/zephyr_qemu_suite.sh`). Full tier. **Not in `CI Status`.** |
+| `ESP32 (ESP-IDF, QEMU)` | ubuntu-26.04 | The ESP-IDF component (`esp-idf/adl`) and the example loader build with ESP-IDF v6.1's compilers for the ESP32-S3 and the ESP32-P4. The data loader of the same commit loads an ESP32-S3 in Espressif's emulator: a good image, images for a different chip and a different project, a damaged image and a power cut (`tools/ci/esp32_target.sh`). Full tier. **Not in `CI Status`.** |
 
-The plan is to add the three simulator jobs to `CI Status` when they are green for some time. They get their tools as
+The plan is to add the four simulator jobs to `CI Status` when they are green for some time. They get their tools as
 the other legs do, with the pins in [What CI pins](#what-ci-pins): CMake comes from the shared `setup-cmake`, and west
 from `.github/requirements/zephyr.txt`. Zephyr comes from `tests/platform/zephyr/west.yml`, a shallow `west update` of
 Zephyr and the three modules that the program uses.
@@ -702,7 +703,7 @@ gh workflow run ci.yml --ref <branch> -f legs=clang-format,linux
 ```
 
 `legs` is comma-separated with no spaces: `clang-format`, `platform-isolation`, `docs`, `fuzz`, `perf`, `windows`,
-`linux`, `tsan`, `macos`, `coverage`, `zephyr`, `freertos`, or `all` (the default). An unknown name fails the run
+`linux`, `tsan`, `macos`, `coverage`, `zephyr`, `freertos`, `esp32`, or `all` (the default). An unknown name fails the run
 rather than running nothing.
 
 A dispatched run reports its aggregator as `dispatch - CI Status`. This is not the name of the required check, on
@@ -788,6 +789,7 @@ PyPI.
 | Zephyr (and its modules littlefs, cmsis and cmsis_6) | `revision` in `tests/platform/zephyr/west.yml` (v4.4.2) | By hand |
 | The Zephyr SDK (the Arm toolchain and QEMU of the QEMU job) | File names and SHA-256 in `tools/ci/zephyr_sdk.sha256` (1.0.1, which is what Zephyr v4.4.2's `SDK_VERSION` names). `install_zephyr_sdk.sh` refuses a mismatch | By hand, with Zephyr |
 | FreeRTOS-Kernel, lwIP, littlefs, Catch2 (the simulator programs) | URL and SHA-256 in `tests/platform/freertos/components.cmake` (V11.2.0, 2.2.1, v2.11.3) and `CMakeLists.txt` adjacent to it (Catch2 v3.15.3) | By hand |
+| ESP-IDF, its compilers and Espressif's QEMU | One commit in `tools/ci/install_esp_idf.sh` (v6.1). ESP-IDF's installer checks each tool against the SHA-256 in that commit. Its Python packages come from PyPI, in the versions that Espressif's constraints file permits | By hand |
 | py7zr and its dependencies (unpack Qt) | `==` with each wheel's SHA-256 in `.github/requirements/qt.txt`, compiled from `qt.in`, installed with `--require-hashes --no-build` | Dependabot (`pip`), weekly |
 | MkDocs, Material and their dependencies (build the documentation site) | `==` with each wheel's SHA-256 in `.github/requirements/docs.txt`, compiled from `docs.in` with a one-week cooldown (`--exclude-newer`; a security fix is exempt, as it is for Dependabot: `certifi` is held at the release that fixes GHSA-6q48-6c7w-9gw2), installed with `--require-hashes --no-build` | Dependabot (`pip`), weekly |
 | The Qt archives | The SHA-256 of each, in `.github/requirements/qt-archives.sha256` | By hand: `install_qt.py lock` |
@@ -880,7 +882,7 @@ When a leg goes red, the usual causes, with the most possible one first:
 
 ## What CI does not do
 
-- **Run on a board.** The FreeRTOS and Zephyr ports run on simulators only. No job builds the QNX, VxWorks or
+- **Run on a board.** The FreeRTOS and Zephyr ports and the ESP32 example run on simulators only. No job builds the QNX, VxWorks or
   Green Hills INTEGRITY ports
   ([platform abstraction](platform-abstraction.md) says where each stands).
 - **Build the libraries without exceptions and RTTI with a desktop compiler.** The `Zephyr (QEMU, SDK toolchain)` job

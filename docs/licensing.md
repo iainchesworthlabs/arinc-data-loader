@@ -18,6 +18,7 @@ repository only. The paid tools of Pro and Enterprise are not in this repository
    and the project distributes none of them. The components are Zephyr (Apache-2.0) and its
    littlefs module (BSD-3-Clause), FreeRTOS-Kernel (MIT), lwIP (BSD-3-Clause) and littlefs (BSD-3-Clause).
    The project does not copy it into this repository.
+   The ESP32 example (`examples/esp-idf`) builds with ESP-IDF (Apache-2.0, with parts under other licences) in the same way.
 
    If a product links the platform layer to one of them, the product distributes that component. The component's own
    licence applies to it, adjacent to this project's GPL-3.0-or-later. The product also contains the notice of the

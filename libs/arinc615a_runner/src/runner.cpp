@@ -115,11 +115,6 @@ private:
 
 } // namespace
 
-Instant to_instant(adl::platform::Instant at) noexcept
-{
-    return Instant{at.since_origin};
-}
-
 std::expected<Outcome, RunError> Runner::run(DataLoader& loader, const Operation& operation,
                                              const RunOptions& options) noexcept
 {
