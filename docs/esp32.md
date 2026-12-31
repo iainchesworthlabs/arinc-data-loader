@@ -4,8 +4,9 @@
 programs in flash: a small loader, and your application. The loader receives a load with one data file, which is the
 image of the application. It checks the image, writes it to flash and restarts into it.
 
-The project built this for the ESP32-S3 and the ESP32-P4 with ESP-IDF v6.1. It ran on an ESP32-S3 in Espressif's
-emulator only. **No board has run it.** The interfaces on this page can change.
+The project built this for the ESP32-S3 and the ESP32-P4 with ESP-IDF v6.1. Its CI loads an ESP32-S3 in Espressif's
+emulator. A different project used the component in its own loader and loaded one ESP32-S3 board, one time (2026-12-31,
+[below](#a-network-on-usb)). This project has no board of its own in its tests. The interfaces on this page can change.
 
 | Part | Where | What it does |
 | --- | --- | --- |
@@ -139,12 +140,36 @@ Without secure boot, the bootloader does not check the signature. A person with 
 The loader does not refuse an older image unless you tell it to. Compare the version, or the secure version, in
 `Board::refuse_image()`.
 
+## A network on USB
+
+An ESP32-S3 can be a USB network adapter (CDC-NCM) of the computer that runs the data loader. The example does not have
+this. The project that loaded a board did it with its own `start_network()`, on Windows 11 with `adl_load` 1.0.0-rc.2. It
+reported these results:
+
+- `find` and `upload` were successful on the first try. The load was 221,808 bytes and took 4.6 seconds. Then the board
+  restarted by itself.
+- Windows 11 needed no driver.
+- Windows Defender Firewall needed an inbound rule for `adl_load.exe`: UDP, each local port, from the address of the
+  board. The ports of a transfer change, thus a rule for port 59 is not sufficient.
+  `tools/network-access/windows/adl_firewall.ps1` makes such a rule. Use `-RemoteAddress` for the board's address. Use
+  `-Profile Private,Public` if Windows calls the network "Public".
+
+If the board gives the computer its address with ESP-IDF's DHCP server, the server also offers the board as the gateway
+and as the DNS server. The computer can then send its other traffic and its name requests to the board. Remove the two:
+
+- **Gateway.** Set the gateway of the board's interface to 0.0.0.0. The server then offers none.
+- **DNS server.** ESP-IDF v6.1 has no setting for this: with no DNS server set, it offers its own address. Remove option 6
+  from the answer before your USB driver sends it.
+
+If the computer has more than one network adapter, give `adl_load` the computer's address on the USB network with
+`--local-address`.
+
 ## Not done, and not known
 
-- No ESP32 board has run the loader. The time of a load, the erase time of the flash, a power cut on real flash and a PHY
-  are not known.
-- The project has no loader for a network on USB or on Wi-Fi. The two are possible: `LoaderBoard::start_network()` is
-  yours. If you distribute firmware that has Espressif's Wi-Fi libraries, look at their licence with the GPL first. They
-  have no source code.
+- These have not been done on a board: a load of an ESP32-P4, a load through Ethernet or Wi-Fi, a cable that is pulled in
+  a load, a power cut in a load, and a board that refuses in a load.
+- The erase time of the flash and the time for the check of an image were not measured on a board.
+- The project has no loader for a network on USB or on Wi-Fi. `LoaderBoard::start_network()` is yours. If you distribute
+  firmware that has Espressif's Wi-Fi libraries, look at their licence with the GPL first. They have no source code.
 - Blocks are 1468 bytes at most, because lwIP in ESP-IDF does not join IP fragments by default.
 - One load has one image. The loader cannot replace itself or the bootloader. Use a cable for that.

@@ -1,6 +1,7 @@
 # ARINC 615A target on an ESP32
 
-An ESP32 board that receives its firmware from a data loader. *Experimental: it ran in an emulator, and on no board.*
+An ESP32 board that receives its firmware from a data loader. *Experimental: this example ran in an
+emulator, and on no board.*
 
 - `loader` is the program that receives a load. It is [the ESP-IDF component](../../docs/esp32.md) with an example board
   and a fixed IPv4 address.

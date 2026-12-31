@@ -9,7 +9,7 @@
 # ESP-IDF's compiler and flags.
 #
 # STATUS: experimental. Built for the ESP32-S3 and the ESP32-P4, and run on an emulated ESP32-S3
-# (tools/ci/esp32_target.sh). No board has run it.
+# (tools/ci/esp32_target.sh). What was done on a board: docs/esp32.md.
 
 idf_component_register(
     SRCS src/host.cpp src/ota_slot.cpp
