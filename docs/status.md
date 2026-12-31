@@ -220,7 +220,6 @@ The sources for this group are [Where files go, and limits](user-guide/files-and
   - An AppImage.
   - An Authenticode signature that Windows trusts and a Developer ID signature.
   - Notarisation.
-  - Icons for Windows and macOS.
   - Builds for architectures other than Windows x86-64, Linux x86-64 and macOS arm64.
 - The profiling work that is not done has three items ([Roadmap](roadmap.md#5-profiling)):
   - A trace of an I/O-bound upload of a media set of many gigabytes.
