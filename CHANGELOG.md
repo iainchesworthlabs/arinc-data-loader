@@ -21,7 +21,7 @@ hand. It also adds a target side of ARINC 615A for your equipment, a way to make
 something wrong on purpose, the record of an operation, the licence and edition, and the Pro tools in the loader's
 window. The development package gains the libraries `adl::arinc615a_target` and `adl::loader_core`.
 
-The pre-releases are `v1.0.0-alpha.1`, `v1.0.0-alpha.2`, `v1.0.0-rc.1`, `v1.0.0-rc.2` and `v1.0.0-rc.3`. They do not mean that the programs were checked against real equipment. See *Known limitations*. The target library, the example targets and the fixes under *Fixed* are in alpha.2 and not in alpha.1. The loader's window for the Pro tools, and what it needs to check them, are in rc.1 and not in alpha.2. The installers, and the new failures and findings for a check value and for a changed file, are in rc.2 and not in rc.1. In rc.3, the window finds the Pro tools that a `.deb` or an `.rpm` installed, its Pro tools list is not cut off by the scroll bar, and the programs and the Windows installer have their icons.
+The pre-releases are `v1.0.0-alpha.1`, `v1.0.0-alpha.2`, `v1.0.0-rc.1`, `v1.0.0-rc.2`, `v1.0.0-rc.3` and `v1.0.0-rc.4`. They do not mean that the programs were checked against real equipment. See *Known limitations*. The target library, the example targets and the fixes under *Fixed* are in alpha.2 and not in alpha.1. The loader's window for the Pro tools, and what it needs to check them, are in rc.1 and not in alpha.2. The installers, and the new failures and findings for a check value and for a changed file, are in rc.2 and not in rc.1. In rc.3, the window finds the Pro tools that a `.deb` or an `.rpm` installed, its Pro tools list is not cut off by the scroll bar, and the programs and the Windows installer have their icons. The ESP32 target, the reason of a target that did not store a file and the FreeRTOS port without a file system are in rc.4 and not in rc.3.
 
 ### Known limitations
 
@@ -173,6 +173,13 @@ The pre-releases are `v1.0.0-alpha.1`, `v1.0.0-alpha.2`, `v1.0.0-rc.1`, `v1.0.0-
 - **An example ARINC 615A target for FreeRTOS** (`examples/freertos`), with lwIP and littlefs. It runs on the kernel's
   POSIX simulator, where a data loader can find it, load it and download from it across a virtual network interface.
 
+- **An ESP32 board as a target (experimental).** A new ESP-IDF component, `esp-idf/adl`, lets an ESP32-S3
+  or ESP32-P4 board receive its firmware from a data loader. It checks the hardware ID, the chip and the
+  project of an image before it erases the installed one, and a power cut in a load leaves the loader in
+  charge. `examples/esp-idf` is an example that CI loads in Espressif's emulator. A
+  project that uses the component has loaded one ESP32-S3 board, through a USB network.
+  See [an ESP32 board as a target](docs/esp32.md).
+
 #### Libraries and building
 
 - **The development package has a new library, `adl::loader_core`.** It holds what the loader does besides showing a window,
@@ -213,6 +220,9 @@ The pre-releases are `v1.0.0-alpha.1`, `v1.0.0-alpha.2`, `v1.0.0-rc.1`, `v1.0.0-
   fixed list of arguments in a working folder of its own, reads its `--json` lines and its exit code, and asks it to
   stop when told to. The loader's window uses it. The design is in `docs/plan/companion-seam.md`.
 
+- **The FreeRTOS port builds without a file system.** `ADL_FREERTOS_FILES=none` leaves littlefs out for a
+  product that keeps no files. See [building](docs/building.md#freertos).
+
 ### Changed
 
 - **The pages for Pro and Enterprise say what is built.** The Pro tools, the conformance kit, the qualification kit
@@ -225,6 +235,10 @@ The pre-releases are `v1.0.0-alpha.1`, `v1.0.0-alpha.2`, `v1.0.0-rc.1`, `v1.0.0-
 
 - **The README in each package names the edition.** It says that the package is the Community edition, with the same
   name as the windows and `adl_licence` use ([Your licence and edition](docs/user-guide/licence.md)).
+
+- **A target can say why it did not store a file.** `IoFailure` has a new `reason`, and the data loader's
+  operator sees it in place of "could not store a file of the load". A store that gives no reason works as
+  before. See [the ARINC 615A target](docs/arinc615a-target.md).
 
 ### Fixed
 
@@ -291,7 +305,8 @@ The pre-releases are `v1.0.0-alpha.1`, `v1.0.0-alpha.2`, `v1.0.0-rc.1`, `v1.0.0-
 
 - **The programs have their icons.** On Windows and macOS each program, its window, its shortcut and the Windows
   installer now show the icon of ARINC Data Loader, and not the default one of the system. On Windows the properties
-  of each program also give its description and its version. [Installing](docs/user-guide/installing.md).
+  of each program also give its description and its version. Every page of the installer shows the icon and the name of
+  ARINC Data Loader, where some had the picture and the name of NSIS. [Installing](docs/user-guide/installing.md).
 
 - **`adl_write_payloads` writes into a folder with any characters in its name on Windows.** A name with a character outside
   the system's code page reached the program with question marks in it, so the program failed or wrote into a folder with

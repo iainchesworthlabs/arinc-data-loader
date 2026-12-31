@@ -9,6 +9,15 @@ layout: prose
 
 This page lists what changed in each release, in short. The dates are the dates in the [changelog](../CHANGELOG.md). The changelog has the full list. The [releases page on GitHub](https://github.com/iainchesworthlabs/arinc-data-loader/releases) has the packages, their checksums and their signatures. [Downloads](downloads.md) says which package to select.
 
+## 1.0.0-rc.4 (1 January 2027)
+
+This is a preliminary release. The changelog lists it as 1.0.0.
+
+- **An ESP32 board as a target (experimental).** An ESP32-S3 or ESP32-P4 board can receive its firmware from a data loader. This is a new component for ESP-IDF, in the source. See [An ESP32 board as a target](esp32.md).
+- **A target can give the reason why it did not store a file.** The operator of the loader sees that reason.
+- **The FreeRTOS port can be built without a file system.** This is for a product that keeps no files.
+- **All pages of the Windows setup program have our icon and name.** Some pages had the default picture and name of the installer tool.
+
 ## 1.0.0-rc.3 (31 December 2026)
 
 This is a preliminary release. The changelog lists it as 1.0.0.
