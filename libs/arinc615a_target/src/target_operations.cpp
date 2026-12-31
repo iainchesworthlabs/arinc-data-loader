@@ -19,8 +19,6 @@ namespace
     return option;
 }
 
-constexpr std::string_view cannot_store = "could not store a file of the load";
-
 // What the operator is told when the equipment's store refused: its own words if it gave any.
 [[nodiscard]] std::string_view reason_or(std::string_view reason, std::string_view otherwise) noexcept
 {
@@ -174,11 +172,11 @@ void Target::on_transfer_failed(Instant now, std::size_t index) noexcept
         load_failed(now, "could not read the header file");
         return;
     case Purpose::data_in:
-        // Two calls and not one with a conditional argument: in a Release build, MSVC 14.52 gave that
-        // argument the length of the reason and the address of slot.name.
+        // The reason is chosen in SlotIo::write() and passed on as it is. Chosen here, as an argument,
+        // it reached load_failed() as slot.name_view() in a Release build by MSVC 14.52.
         if (outcome == TransferOutcome::local_error)
         {
-            load_failed(now, reason_or(slot.io.refusal, cannot_store));
+            load_failed(now, slot.io.refusal);
             return;
         }
         load_failed(now, "could not read a file of the load");
