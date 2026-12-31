@@ -213,9 +213,9 @@ public static extern uint ExtractIconExW(string file, int index, IntPtr[] large,
         $path = Find-Program $program
         if (-not $path) { continue }   # reported where the program is started
         $path = (Resolve-Path -LiteralPath $path).Path
-        $icons = [AdlTest.Shell]::ExtractIconExW($path, -1, $null, $null, 0)
+        $iconCount = [AdlTest.Shell]::ExtractIconExW($path, -1, $null, $null, 0)
         $about = (Get-Item -LiteralPath $path).VersionInfo
-        if ($icons -eq 0) { Add-Problem "$program.exe has no icon" }
+        if ($iconCount -eq 0) { Add-Problem "$program.exe has no icon" }
         elseif (-not $about.FileDescription -or $about.ProductName -ne 'ARINC Data Loader' -or -not $about.ProductVersion) { Add-Problem "$program.exe has no description, product name or version" }
         else { Add-Ok "$program.exe has an icon, and is '$($about.FileDescription)' $($about.ProductVersion)" }
     }
