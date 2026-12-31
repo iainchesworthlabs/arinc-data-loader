@@ -4,6 +4,9 @@
 #include "adl/esp_idf/ota_slot.hpp"
 #include "ethernet.hpp"
 
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
+
 #include <nvs.h>
 #include <sdkconfig.h>
 
@@ -101,7 +104,23 @@ void ExampleBoard::on_event(adl::arinc615a::TargetEvent event, std::string_view 
 
 bool ExampleBoard::start_network() noexcept
 {
-    return start_ethernet();
+    // The link comes up some time after the start: a frame that arrives before that is lost, and FIND
+    // sends only one. With no cable this gives up, and the loader calls it again.
+    constexpr TickType_t look_again = pdMS_TO_TICKS(10);
+    constexpr TickType_t limit = pdMS_TO_TICKS(5000);
+    if (!start_ethernet())
+    {
+        return false;
+    }
+    for (TickType_t waited = 0; !ethernet_is_up(); waited += look_again)
+    {
+        if (waited >= limit || refusal())
+        {
+            return false;
+        }
+        vTaskDelay(look_again);
+    }
+    return true;
 }
 
 void ExampleBoard::stop_network() noexcept

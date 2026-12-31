@@ -13,6 +13,7 @@ namespace example
 // A fixed address (menuconfig, "ADL loader example") on that driver. The driver is made the first
 // time and kept.
 [[nodiscard]] bool start_ethernet() noexcept;
+[[nodiscard]] bool ethernet_is_up() noexcept;
 void stop_ethernet() noexcept;
 
 } // namespace example
