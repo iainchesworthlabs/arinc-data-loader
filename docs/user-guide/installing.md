@@ -15,7 +15,7 @@ programs use. Select one:
 
 | System | Installer | To install |
 | --- | --- | --- |
-| Windows (x86-64) | `arinc-data-loader-<version>-windows-x86_64-testsigned.exe` | Run it. Then open **ARINC Data Loader** from the Start menu |
+| Windows (x86-64) | `arinc-data-loader-<version>-windows-x86_64-setup-testsigned.exe` | Run it. Then open **ARINC Data Loader** from the Start menu |
 | Debian 13, Ubuntu 24.04 or newer (x86-64) | `arinc-data-loader_<version>-1_amd64.deb` | `sudo apt install ./arinc-data-loader_<version>-1_amd64.deb` |
 | Fedora and Red Hat (x86-64, glibc 2.38 or newer) | `arinc-data-loader-<version>-1.x86_64.rpm` | `sudo dnf install ./arinc-data-loader-<version>-1.x86_64.rpm` |
 

@@ -16,10 +16,10 @@ until the maintainer reads the draft and presses the button.
 | `arinc-data-loader-<v>-windows-x86_64[-unsigned|-testsigned].zip` | A portable folder: `adl_app.exe`, `adl_media_gen.exe`, `adl_mock_target.exe`, `adl_mock.exe`, `adl_write_payloads.exe`, `adl_make_set.exe`, `adl_load.exe`, `adl_licence.exe`, the Qt DLLs, plugins and QML modules Qt's `windeployqt` places adjacent to them, `README.txt`, `LICENSE.txt`, `NOTICES.txt` |
 | `arinc-data-loader-<v>-linux-x86_64.tar.gz` | `bin/` (the eight programs), `lib/` and `plugins/` and `qml/` (the Qt files), `share/applications/*.desktop`, `share/icons/hicolor/scalable/apps/*.svg`, `share/doc/arinc-data-loader/{LICENSE,NOTICES}.txt` |
 | `arinc-data-loader-<v>-macos-arm64.dmg` | The three application bundles (with Qt frameworks and QML modules, signed ad hoc, each with `LICENSE.txt` and `NOTICES.txt` in `Contents/Resources`), `tools/adl_mock`, `tools/adl_write_payloads`, `tools/adl_make_set`, `tools/adl_load` and `tools/adl_licence`, an `Applications` link to drag them onto, `README.txt`, `LICENSE.txt`, `NOTICES.txt` |
-| `arinc-data-loader-<v>-windows-x86_64[-unsigned|-testsigned].exe`, `arinc-data-loader_<v>-1_amd64.deb`, `arinc-data-loader-<v>-1.x86_64.rpm` | The same programs as an installer ([below](#the-installers)) |
+| `arinc-data-loader-<v>-windows-x86_64-setup[-unsigned|-testsigned].exe`, `arinc-data-loader_<v>-1_amd64.deb`, `arinc-data-loader-<v>-1.x86_64.rpm` | The same programs as an installer ([below](#the-installers)) |
 | `arinc-data-loader-dev-<v>-<system>-<arch>.zip` / `.tar.gz` | The development package: headers, static libraries and the `adl` CMake package (below), `LICENSE.txt`, `NOTICES.txt` |
 | `arinc-data-loader-<v>.spdx.json`, `.cdx.json` | The software bill of materials (SPDX 2.3, CycloneDX 1.6) |
-| `<leg>-qt<module>-6.12.0.spdx.json`, `.cdx.json` | The Qt kit's own SBOM documents for the modules the packages hold. The SPDX document refers to them |
+| `arinc-data-loader-<v>-<leg>-qt<module>-6.12.0.spdx.json`, `.cdx.json` | The Qt kit's own SBOM documents for the modules the packages hold. The SPDX document refers to them |
 | `arinc-data-loader-release-key.pgp` | The public release key (the same as `docs/signing-key.asc`) |
 | `SHA512SUMS`, and `<file>.asc` for each file | The checksums, and the detached PGP signatures |
 
@@ -218,7 +218,7 @@ workflow signs the programs and the DLLs of NSIS before CPack packs them, then t
 - `false`: nothing is signed. The Windows runtime package is named `...-windows-x86_64-unsigned.zip`, and the installer `...-unsigned.exe`. A run that Dependabot started always
   uses this, because Dependabot has no access to the signing secrets.
 - `test`: signed with the organisation's test certificate (`WIN_TESTSIGN_PFX_BASE64` and
-  `WIN_TESTSIGN_PFX_PASSWORD`). The package is `...-testsigned.zip`, and the installer `...-testsigned.exe`. Windows trusts it only on a machine
+  `WIN_TESTSIGN_PFX_PASSWORD`). The package is `...-testsigned.zip`, and the installer `...-setup-testsigned.exe`. Windows trusts it only on a machine
   that has installed the test CA ([the test-signing page of `icl-common-infra`](https://github.com/iainchesworthlabs/icl-common-infra/blob/develop/docs/test-signing.md)).
   This project keeps `test` for final releases too, until there is a production certificate.
 - `production`: not set up. The run fails until a signing service is selected.
