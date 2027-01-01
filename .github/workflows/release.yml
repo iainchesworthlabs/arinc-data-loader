@@ -306,7 +306,7 @@ jobs:
             parts="$(cygpath -m "$PWD/nsis-parts")"
             signed=(-D "ADL_NSIS_PLUGINS=$parts" -D "ADL_UNINSTALLER_SIGNED=$parts/Uninstall.exe")
           fi
-          name="arinc-data-loader-$RELEASE_VERSION-windows-x86_64$SUFFIX"
+          name="arinc-data-loader-$RELEASE_VERSION-windows-x86_64-setup$SUFFIX"
           (cd "build/$CMAKE_PRESET" && cpack -G NSIS -B packages -D "CPACK_PACKAGE_FILE_NAME=$name" "${signed[@]}")
           mv "build/$CMAKE_PRESET/packages/$name.exe" dist/
           echo "path=dist/$name.exe" >> "$GITHUB_OUTPUT"

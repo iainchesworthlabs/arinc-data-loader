@@ -12,8 +12,8 @@
   {"match": "^arinc-data-loader-dev-.*-linux-x86_64\\.tar\\.gz$", "platform": "Development package of the library", "label": "Linux, x86-64"},
   {"match": "^SHA512SUMS$", "platform": "Checksums, key and contents", "label": "SHA-512 checksums of every file"},
   {"match": "^arinc-data-loader-release-key\\.pgp$", "platform": "Checksums, key and contents", "label": "The public release key"},
+  {"match": "^(arinc-data-loader-\\d.*-)?(linux|macos|windows)-qt.*\\.(spdx|cdx)\\.json$", "skip": true},
   {"match": "^arinc-data-loader-\\d.*\\.spdx\\.json$", "platform": "Checksums, key and contents", "label": "Software bill of materials, SPDX"},
-  {"match": "^arinc-data-loader-\\d.*\\.cdx\\.json$", "platform": "Checksums, key and contents", "label": "Software bill of materials, CycloneDX"},
-  {"match": "^(linux|macos|windows)-qt.*\\.(spdx|cdx)\\.json$", "skip": true}
+  {"match": "^arinc-data-loader-\\d.*\\.cdx\\.json$", "platform": "Checksums, key and contents", "label": "Software bill of materials, CycloneDX"}
  ]
 }
