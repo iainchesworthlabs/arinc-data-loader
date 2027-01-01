@@ -5,7 +5,7 @@
 # Checks that every program and library in the Windows installer has an Authenticode signature: ours, Qt's,
 # Microsoft's, the uninstaller, and the DLLs of NSIS. It unpacks the installer with 7-Zip and does not run it.
 #
-#   Test-InstallerSignatures.ps1 -Installer <arinc-data-loader-VERSION-windows-x86_64-testsigned.exe>
+#   Test-InstallerSignatures.ps1 -Installer <arinc-data-loader-VERSION-windows-x86_64-setup-testsigned.exe>
 #
 # The test certificate has a root that a computer does not trust, so the check is that the signature is there and
 # that the file is the one that was signed, not that Windows trusts it.

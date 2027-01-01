@@ -230,7 +230,7 @@ class Committed(unittest.TestCase):
 
     def test_the_rules_sort_the_files_of_a_release_that_has_all_of_them(self) -> None:
         names = (
-            "arinc-data-loader-1.0.0-windows-x86_64-testsigned.exe",
+            "arinc-data-loader-1.0.0-windows-x86_64-setup-testsigned.exe",
             "arinc-data-loader-1.0.0-windows-x86_64-testsigned.zip",
             "arinc-data-loader_1.0.0-1_amd64.deb",
             "arinc-data-loader-1.0.0-1.x86_64.rpm",
@@ -244,7 +244,9 @@ class Committed(unittest.TestCase):
             "arinc-data-loader-1.0.0.spdx.json",
             "arinc-data-loader-1.0.0.cdx.json",
         )
-        skipped = ("linux-qtbase-6.12.0.spdx.json", "windows-qtsvg-6.12.0.cdx.json")
+        skipped = ("arinc-data-loader-1.0.0-linux-qtbase-6.12.0.spdx.json",
+                   "arinc-data-loader-1.0.0-windows-qtsvg-6.12.0.cdx.json",
+                   "windows-qtbase-6.12.0.cdx.json")  # the name up to 1.0.0-rc.4
         assets = [asset(name) for name in names + skipped]
         assets += [asset(name + ".asc") for name in names + skipped]
         page = hook.render_downloads(load(assets), hook.load_rules(REPO / hook.RELEASE_DIR / hook.RULES_NAME))

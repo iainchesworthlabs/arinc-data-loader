@@ -313,18 +313,19 @@ def main():
             external_refs[ref] = {
                 "externalDocumentId": ref, "spdxDocument": content["documentNamespace"],
                 "checksum": {"algorithm": "SHA1", "checksumValue": sha1(document)}}
+            published = f"arinc-data-loader-{version}-{document.name}"
             described = content.get("documentDescribes") or [
                 r["relatedSpdxElement"] for r in content.get("relationships", [])
                 if r["spdxElementId"] == "SPDXRef-DOCUMENT" and r["relationshipType"] == "DESCRIBES"]
             for target in described:
                 add_relationship(qt_id, "CONTAINS", f"{ref}:{target}",
-                                 f"{module} for {archive['leg']}: {document.name}")
-            seen_modules[document.name] = ref
+                                 f"{module} for {archive['leg']}: {published}")
+            seen_modules[published] = ref
             # Published beside this document, so the reference can be followed.
-            shutil.copyfile(document, out / document.name)
+            shutil.copyfile(document, out / published)
             sibling = document.with_name(document.name.replace(".spdx.json", ".cdx.json"))
             if sibling.is_file():
-                shutil.copyfile(sibling, out / sibling.name)
+                shutil.copyfile(sibling, out / f"arinc-data-loader-{version}-{sibling.name}")
 
     # The packages, and what each holds.
     archive_ids = {}

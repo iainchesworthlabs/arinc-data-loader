@@ -6,7 +6,7 @@
 # step. It changes the machine it runs on (Program Files, the system PATH, the Start menu), so it is for the
 # release workflow's runner or a test machine, as an administrator.
 #
-#   Test-Installer.ps1 -Installer <arinc-data-loader-VERSION-windows-x86_64-....exe> -Version <VERSION>
+#   Test-Installer.ps1 -Installer <arinc-data-loader-VERSION-windows-x86_64-setup-....exe> -Version <VERSION>
 #
 # What must hold:
 #   install      /S /ADDTOPATH=1 puts the programs, the Start menu entries, the Installed apps entry and one PATH entry
