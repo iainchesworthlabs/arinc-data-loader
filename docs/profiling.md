@@ -1,6 +1,6 @@
 # Profiling
 
-Tracy 0.13.1, as an opt-in build. A usual build links nothing and opens no listener. One switch
+Tracy 0.15.1, as an opt-in build. A usual build links nothing and opens no listener. One switch
 selects the client. The same switch decides if the instrumentation is in the build or becomes
 nothing. The instrumentation is in the libraries, the engine of the application and the frame loop
 of the window.
@@ -13,7 +13,7 @@ cmake --build --preset windows-msvc-release
 That adds vcpkg's `profiling` manifest feature. It has the Tracy **client** (`Tracy::TracyClient`, a
 shared library). For the host, it also has Tracy's command-line tools (`tracy-capture`,
 `tracy-csvexport`, …), so that you can record and dump a trace without the GUI profiler. The version
-is vcpkg's pinned port, 0.13.1. The GUI profiler used to read a trace must be the same release.
+is vcpkg's pinned port, 0.15.1. The GUI profiler used to read a trace must be the same release.
 
 **Do not ship it.** The client opens a TCP listener and answers UDP discovery broadcasts, which a
 loader on an aircraft network must not do. Release presets do not set `ADL_ENABLE_TRACY`.
@@ -78,7 +78,7 @@ Not instrumented, and why:
 
 ### With the GUI profiler
 
-Build with the switch, run the program, and start the Tracy profiler (0.13.1): it finds the client
+Build with the switch, run the program, and start the Tracy profiler (0.15.1): it finds the client
 by broadcast, or by address. The application is instrumented on demand (`TRACY_ON_DEMAND`), so it
 does nothing until the profiler connects.
 
