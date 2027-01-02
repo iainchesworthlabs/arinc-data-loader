@@ -9,7 +9,7 @@ layout: prose
 
 This page lists what changed in each release, in short. The dates are the dates in the [changelog](../CHANGELOG.md). The changelog has the full list. The [releases page on GitHub](https://github.com/iainchesworthlabs/arinc-data-loader/releases) has the packages, their checksums and their signatures. [Downloads](downloads.md) says which package to select.
 
-## 1.0.0-rc.4 (1 January 2027)
+## 1.0.0-rc.4 (31 December 2026)
 
 This is a preliminary release. The changelog lists it as 1.0.0.
 

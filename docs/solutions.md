@@ -22,7 +22,7 @@ description: How makers of loader hardware, suppliers of loadable software, test
 <li>It holds no socket, thread or clock. It fits a desktop program, a portable loader on an RTOS, or a network stack of your own.</li>
 <li>The runner drives a full operation over UDP when you want it to.</li>
 <li>The ARINC 665 code checks each media set before your product sends it.</li>
-<li>Do you make the equipment that is loaded? The library has the target side too, with example targets for Zephyr and FreeRTOS. <a href="../products/library/#the-target-side">The target side</a>.</li>
+<li>Do you make the equipment that is loaded? The library has the target side too, with example targets for Zephyr, FreeRTOS and ESP32 boards. <a href="../products/library/#the-target-side">The target side</a>.</li>
 <li>Enterprise adds a platform pack, which checks a port and runs the platform suite on your toolchain. It also adds platform and target-side work on your system, by agreement.</li>
 </ul>
 <ul class="adl-uses"><li><a href="../products/library/">ADL Library</a></li><li><a href="../platforms/">Platforms</a></li><li><a href="../products/mock-target/">Mock Target</a></li></ul>

@@ -80,7 +80,7 @@ for (const auto&amp; finding : set-&gt;findings)
 <li><h3>You write the equipment part</h3><p>Write one class. It says what the equipment holds, accepts or refuses an operation, and installs a load. The engine runs the protocol.</p></li>
 <li><h3>Loads are checked first</h3><p>The engine checks the header file, each file and the Load CRC before it asks you to install a load.</p></li>
 <li><h3>Small</h3><p>The engine works in a workspace that you give it, about 80 KB with the defaults. It has no socket, thread, clock or file system.</p></li>
-<li><h3>Examples to start from</h3><p>The source has the command <code>adl_target</code>, a target on a desktop, and example targets for Zephyr and FreeRTOS. In continuous integration, <code>adl_load</code> loads the two examples on simulators.</p></li>
+<li><h3>Examples to start from</h3><p>The source has the command <code>adl_target</code>, a target on a desktop, and example targets for Zephyr, FreeRTOS and <a href="../../developers/esp32/">ESP32 boards</a>. In continuous integration, <code>adl_load</code> loads these three examples on simulators.</p></li>
 </ul>
 <ul class="adl-links"><li><a href="../../developers/arinc615a-target/">The ARINC 615A target</a></li><li><a href="../../developers/target-command/">The command adl_target</a></li></ul>
 </div></section>
