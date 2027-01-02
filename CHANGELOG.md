@@ -484,7 +484,7 @@ first time; see [Verifying a release](docs/verifying-releases.md) for the checks
   names the platform of a cross build. The top-level project refuses an unbuilt platform unless
   `ADL_ACCEPT_UNBUILT_PLATFORM` is set, and refuses Zephyr and FreeRTOS, whose images are built by
   projects of their own, and says where.
-- **Tracy 0.13.1 profiling** ([docs/profiling.md](docs/profiling.md)), as an opt-in build
+- **Tracy 0.15.1 profiling** ([docs/profiling.md](docs/profiling.md)), as an opt-in build
   (`-DADL_ENABLE_TRACY=ON`). It is not in any release.
 
 **Packages and releases** ([docs/releasing.md](docs/releasing.md))
