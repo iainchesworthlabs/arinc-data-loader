@@ -8,7 +8,7 @@
 
 using adl::arinc665::CheckValueType;
 
-TEST_CASE("the check value types have the values Table 5.1 gives them", "[check-value]")
+TEST_CASE("the check value types have the values Table 5.1 gives them", "[check-value][ADL-TOR-004]")
 {
     CHECK(static_cast<std::uint16_t>(CheckValueType::none) == 0);
     CHECK(static_cast<std::uint16_t>(CheckValueType::crc8) == 1);
@@ -18,7 +18,7 @@ TEST_CASE("the check value types have the values Table 5.1 gives them", "[check-
     CHECK(static_cast<std::uint16_t>(CheckValueType::sha1) == 5);
 }
 
-TEST_CASE("the check value lengths are the ones in Table 5.1", "[check-value]")
+TEST_CASE("the check value lengths are the ones in Table 5.1", "[check-value][ADL-TOR-004]")
 {
     CHECK(adl::arinc665::check_value_length(CheckValueType::none) == 0);
     CHECK(adl::arinc665::check_value_length(CheckValueType::crc8) == 2);

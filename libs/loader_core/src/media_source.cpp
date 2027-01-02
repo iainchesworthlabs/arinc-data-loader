@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <map>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 namespace adl::loader_core
@@ -238,6 +239,7 @@ MediaTreeSource::open(std::string_view name, const std::optional<adl::arinc615a:
         }
     }
     *slot = std::move(*file);
+    open_entry_[static_cast<std::size_t>(slot - open_.begin())] = entry;
     return adl::arinc615a::SourceFile{static_cast<adl::arinc615a::SourceHandle>(slot - open_.begin()), *size};
 }
 
@@ -258,9 +260,28 @@ adl::arinc615a::IoResult<std::size_t> MediaTreeSource::read(adl::arinc615a::Sour
 
 void MediaTreeSource::close(adl::arinc615a::SourceHandle file) noexcept
 {
-    if (file < open_.size())
+    if (file >= open_.size())
     {
-        open_[file].reset();
+        return;
+    }
+    open_[file].reset();
+    const MediaSetIndex::Entry* entry = std::exchange(open_entry_[file], nullptr);
+    if (entry == nullptr || !entry->fingerprint || changed_)
+    {
+        return;
+    }
+    // The file was compared with the set when it was opened, and the target has read it since. Look again,
+    // at the path and not at the handle that was open: a file that was replaced (not written to) would
+    // still read as it was through the handle.
+    bool unchanged = false;
+    if (const auto again = files_.open_read(entry->path))
+    {
+        const auto now = fingerprint_of(**again);
+        unchanged = now && *now == *entry->fingerprint;
+    }
+    if (!unchanged)
+    {
+        changed_ = entry->describe();
     }
 }
 

@@ -277,7 +277,7 @@ TEST_CASE("an Information record is written as its golden file", "[loader_core][
     CHECK(record_to_json(information_record()) == golden("information.json"));
 }
 
-TEST_CASE("an upload record is written as its golden file", "[loader_core][record_json]")
+TEST_CASE("an upload record is written as its golden file", "[loader_core][record_json][ADL-TOR-094]")
 {
     CHECK(record_to_json(upload_record()) == golden("upload.json"));
 }
@@ -364,7 +364,7 @@ TEST_CASE("a licence number is escaped like any other text", "[loader_core][reco
 
 // ---- The keys ------------------------------------------------------------------------------------
 
-TEST_CASE("every record has every key, in the same order", "[loader_core][record_json]")
+TEST_CASE("every record has every key, in the same order", "[loader_core][record_json][ADL-TOR-094]")
 {
     const std::vector<std::string> every_key = key_paths(record_to_json(full_record()));
     // The top level of every record, whatever it holds, is the same members in the same order.
@@ -391,7 +391,8 @@ TEST_CASE("every record has every key, in the same order", "[loader_core][record
     }
 }
 
-TEST_CASE("the keys the writer writes are the keys of the page that documents them", "[loader_core][record_json]")
+TEST_CASE("the keys the writer writes are the keys of the page that documents them",
+          "[loader_core][record_json][ADL-TOR-094]")
 {
     const std::vector<std::string> written = key_paths(record_to_json(full_record()));
     const std::vector<std::string> documented = keys_of_page();

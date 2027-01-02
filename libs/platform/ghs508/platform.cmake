@@ -28,6 +28,7 @@ set(ADL_PLATFORM_SOURCES
     posix/files_posix.cpp
     posix/threads_posix.cpp
     posix/network_posix.cpp
+    posix/process_unsupported.cpp
     posix/host_posix.cpp
     detail/ring_queue.cpp)
 

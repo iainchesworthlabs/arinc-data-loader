@@ -24,7 +24,7 @@ bool mentions(const Findings& findings, std::string_view clause)
 
 } // namespace
 
-TEST_CASE("a batch file has the layout of Table 2.3.1-1", "[batch]")
+TEST_CASE("a batch file has the layout of Table 2.3.1-1", "[batch][ADL-TOR-015]")
 {
     const auto bytes = encode_batch_file(adl::test::sample_batch());
     REQUIRE(bytes.has_value());
@@ -37,7 +37,7 @@ TEST_CASE("a batch file has the layout of Table 2.3.1-1", "[batch]")
     CHECK(get_u16(*bytes, 8) == 15);                // Batch File PN Length
 }
 
-TEST_CASE("a batch file reads back as written", "[batch]")
+TEST_CASE("a batch file reads back as written", "[batch][ADL-TOR-015]")
 {
     const auto batch = adl::test::sample_batch();
 

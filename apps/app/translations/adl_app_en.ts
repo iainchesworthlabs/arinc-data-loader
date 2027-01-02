@@ -4,7 +4,7 @@
 <context>
     <name>DownloadPanel</name>
     <message numerus="yes">
-        <location filename="../qml/DownloadPanel.qml" line="+157"/>
+        <location filename="../qml/DownloadPanel.qml" line="+158"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n file</numerusform>
@@ -24,7 +24,7 @@
 <context>
     <name>JobListener</name>
     <message numerus="yes">
-        <location filename="../core/src/engine_worker.cpp" line="+293"/>
+        <location filename="../core/src/engine_worker.cpp" line="+308"/>
         <source>The target listed %n file(s) it can download.</source>
         <translation>
             <numerusform>The target listed %n file it can download.</numerusform>
@@ -35,7 +35,7 @@
 <context>
     <name>Main</name>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="+721"/>
+        <location filename="../qml/Main.qml" line="+901"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>%n member</numerusform>
@@ -51,7 +51,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-673"/>
+        <location line="-800"/>
         <source>Ready: %n load(s) to %1</source>
         <translation>
             <numerusform>Ready: %n load to %1</numerusform>
@@ -59,7 +59,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+822"/>
+        <location line="+949"/>
         <source>%n WARNING(S)</source>
         <translation>
             <numerusform>%n WARNING</numerusform>
@@ -70,7 +70,7 @@
 <context>
     <name>MediaSetPropertiesDialog</name>
     <message numerus="yes">
-        <location filename="../qml/MediaSetPropertiesDialog.qml" line="+72"/>
+        <location filename="../qml/MediaSetPropertiesDialog.qml" line="+73"/>
         <source>%n load(s)</source>
         <translation>
             <numerusform>%n load</numerusform>
@@ -97,7 +97,7 @@
 <context>
     <name>UploadPanel</name>
     <message numerus="yes">
-        <location filename="../qml/UploadPanel.qml" line="+174"/>
+        <location filename="../qml/UploadPanel.qml" line="+175"/>
         <source>Upload %n load(s) to %1</source>
         <translation>
             <numerusform>Upload %n load to %1</numerusform>
@@ -140,9 +140,44 @@
     </message>
 </context>
 <context>
+    <name>adl::app::CompanionModel</name>
+    <message numerus="yes">
+        <location filename="../core/src/companion_model.cpp" line="+213"/>
+        <source>Only the first %n folder(s) were looked at.</source>
+        <translation>
+            <numerusform>Only the first %n folder was looked at.</numerusform>
+            <numerusform>Only the first %n folders were looked at.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+575"/>
+        <source>Kept %n record(s) in the archive.</source>
+        <translation>
+            <numerusform>Kept %n record in the archive.</numerusform>
+            <numerusform>Kept %n records in the archive.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
+        <source>%n of them were already there.</source>
+        <translation>
+            <numerusform>%n of them was already there.</numerusform>
+            <numerusform>%n of them were already there.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+13"/>
+        <source>%n finding(s) against the baseline.</source>
+        <translation>
+            <numerusform>%n finding against the baseline.</numerusform>
+            <numerusform>%n findings against the baseline.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>adl::app::EngineWorker</name>
     <message numerus="yes">
-        <location filename="../core/src/engine_worker.cpp" line="+158"/>
+        <location filename="../core/src/engine_worker.cpp" line="+236"/>
         <source>%n target(s) answered</source>
         <translation>
             <numerusform>%n target answered</numerusform>
@@ -150,7 +185,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+89"/>
+        <location line="+86"/>
         <source>Uploading %n load(s) to %1 (%2)...</source>
         <translation>
             <numerusform>Uploading %n load to %1 (%2)...</numerusform>
@@ -158,7 +193,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+42"/>
+        <location line="+31"/>
         <source>Downloading %n file(s) from %1 (%2)...</source>
         <translation>
             <numerusform>Downloading %n file from %1 (%2)...</numerusform>
@@ -166,7 +201,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+158"/>
+        <location line="+188"/>
         <source>completed, %n file(s) failed</source>
         <translation>
             <numerusform>completed, %n file failed</numerusform>
@@ -174,7 +209,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+2"/>
+        <location line="+1"/>
         <source>completed, %n load(s) failed</source>
         <translation>
             <numerusform>completed, %n load failed</numerusform>
@@ -182,7 +217,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+8"/>
+        <location line="+10"/>
         <source>completed, %n file(s) missing</source>
         <translation>
             <numerusform>completed, %n file missing</numerusform>
@@ -198,7 +233,15 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+46"/>
+        <location line="+17"/>
+        <source>completed, %n file(s) with a wrong checksum</source>
+        <translation>
+            <numerusform>completed, %n file with a wrong checksum</numerusform>
+            <numerusform>completed, %n files with a wrong checksum</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+52"/>
         <source>Read media set %1: %n load(s).</source>
         <translation>
             <numerusform>Read media set %1: %n load.</numerusform>
@@ -206,7 +249,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+46"/>
+        <location line="+48"/>
         <source>%n load(s)</source>
         <translation>
             <numerusform>%n load</numerusform>
@@ -214,7 +257,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+2"/>
+        <location line="+1"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n file</numerusform>
@@ -225,7 +268,7 @@
 <context>
     <name>adl::app::LoadModel</name>
     <message numerus="yes">
-        <location filename="../core/src/models.cpp" line="+231"/>
+        <location filename="../core/src/models.cpp" line="+260"/>
         <source>%n data file(s)</source>
         <translation>
             <numerusform>%n data file</numerusform>
@@ -233,7 +276,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+2"/>
+        <location line="+1"/>
         <source>%n support file(s)</source>
         <translation>
             <numerusform>%n support file</numerusform>
@@ -244,8 +287,8 @@
 <context>
     <name>adl::app::LoaderModel</name>
     <message numerus="yes">
-        <location filename="../core/src/loader_model.cpp" line="+69"/>
-        <location line="+148"/>
+        <location filename="../core/src/loader_model.cpp" line="+79"/>
+        <location line="+171"/>
         <source>%n load(s)</source>
         <translation>
             <numerusform>%n load</numerusform>
@@ -253,7 +296,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-146"/>
+        <location line="-170"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n file</numerusform>
@@ -261,7 +304,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+7"/>
+        <location line="+6"/>
         <source>; %n warning(s) against the standard&apos;s recommendations</source>
         <translation>
             <numerusform>; %n warning against the standard&apos;s recommendations</numerusform>
@@ -269,7 +312,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+137"/>
+        <location line="+163"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>%n member</numerusform>

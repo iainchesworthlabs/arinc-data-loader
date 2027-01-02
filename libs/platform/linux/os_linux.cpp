@@ -4,6 +4,7 @@
 
 #include "posix/posix_os.hpp"
 
+#include <fcntl.h>
 #include <pthread.h>
 #include <sched.h>
 #include <time.h>
@@ -109,6 +110,11 @@ void name_current_thread(const char* name) noexcept
 int flush_to_storage(int fd) noexcept
 {
     return ::fsync(fd) == 0 ? 0 : errno;
+}
+
+int make_pipe(int (&ends)[2]) noexcept
+{
+    return ::pipe2(ends, O_CLOEXEC) == 0 ? 0 : errno;
 }
 
 } // namespace adl::platform::posix_os

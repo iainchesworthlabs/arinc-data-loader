@@ -71,6 +71,9 @@ public:
         Bytes content;                                          // client_write: the file to send
         std::size_t block_size = 0;                             // 0: ask for none
         std::optional<adl::arinc615a::ChecksumOption> checksum; // sent with a write
+        // A write that names a checksum algorithm by a number the loader does not know ("checksum_<n>" with a
+        // value of the right look), for a test of what the loader does with it. Not sent when `checksum` is.
+        std::optional<std::uint32_t> unknown_checksum_algorithm;
     };
 
     MiniTransfer(MiniHost& host, std::uint16_t port, Role role) : host_(host), port_(port), role_(role) {}

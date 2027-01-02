@@ -39,6 +39,7 @@ set(ADL_PLATFORM_CONTRACT_HOOKS
 
 # What a desktop platform adds to the hooks: how its applications are installed and packaged.
 set(ADL_PLATFORM_DESKTOP_CONTRACT_HOOKS
+    adl_platform_identify_program
     adl_platform_install_app
     adl_platform_configure_packaging)
 

@@ -6,7 +6,7 @@
 # FreeRTOS task over lwIP's UDP sockets and littlefs. The CI job freertos-posix-sim runs exactly
 # this; so can you, on any Linux with cmake, ninja and a C++23 compiler. FreeRTOS, lwIP,
 # littlefs and Catch2 are fetched at the versions and hashes tests/platform/freertos/
-# CMakeLists.txt pins.
+# components.cmake and CMakeLists.txt pin.
 #
 #   tools/ci/freertos_posix_sim.sh
 #

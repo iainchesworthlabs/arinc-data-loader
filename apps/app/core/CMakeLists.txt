@@ -8,6 +8,7 @@ set(CMAKE_AUTOMOC ON)
 
 add_library(adl_app_core STATIC
     include/adl/app/address.hpp
+    include/adl/app/companion_model.hpp
     include/adl/app/download_directory.hpp
     include/adl/app/engine_worker.hpp
     include/adl/app/events.hpp
@@ -20,6 +21,9 @@ add_library(adl_app_core STATIC
     include/adl/app/text.hpp
     include/adl/app/wording.hpp
     src/address.cpp
+    src/companion_model.cpp
+    src/companion_worker.cpp
+    src/companion_worker.hpp
     src/download_directory.cpp
     src/engine_worker.cpp
     src/events.cpp
@@ -44,6 +48,8 @@ target_link_libraries(adl_app_core
         adl::arinc615a
         adl::arinc615a_runner
         adl::arinc665
+        adl::companion
+        adl::licence
         adl::loader_core
         adl::platform
     PRIVATE

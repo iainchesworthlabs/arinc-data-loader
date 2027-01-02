@@ -8,6 +8,7 @@
 // The platform's graphics are not used: the test's environment asks for the offscreen platform and
 // the software renderer.
 
+#include "adl/app/companion_model.hpp"
 #include "adl/app/loader_model.hpp"
 #include "adl/app/models.hpp"
 #include "adl/app/wording.hpp"
@@ -155,6 +156,9 @@ int main(int argc, char* argv[])
     // No licence is installed and no file is read: the window is the Community edition.
     adl::ui::LicenceModel licence_model{adl::ui::LicenceEnvironment{}};
     engine->rootContext()->setContextProperty(QStringLiteral("licence"), &licence_model);
+    // No Pro tool is looked for (the environment has no key and no host): the window shows nothing about them.
+    adl::app::CompanionModel companions{adl::app::CompanionEnvironment{}};
+    engine->rootContext()->setContextProperty(QStringLiteral("companions"), &companions);
     adl::ui::set_about_properties(*engine->rootContext(), QStringLiteral("ARINC Data Loader"));
 
     int complaints = 0;

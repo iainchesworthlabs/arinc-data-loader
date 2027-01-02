@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "adl/platform/host.hpp"
+#include "adl/platform/unsupported_processes.hpp"
 #include "detail/nothrow.hpp"
 #include "zephyr/zephyr_os.hpp"
 
@@ -62,6 +63,11 @@ public:
     {
         return *ipc_;
     }
+    // A system whose programs are linked into its image has none to start (unsupported_processes.hpp).
+    Processes& processes() noexcept override
+    {
+        return processes_;
+    }
 
 private:
     // Declared in the order they depend on each other, so that they are destroyed
@@ -73,6 +79,7 @@ private:
     std::unique_ptr<Threading> threads_;
     std::unique_ptr<Network> network_;
     std::unique_ptr<Ipc> ipc_;
+    UnsupportedProcesses processes_;
 };
 
 } // namespace

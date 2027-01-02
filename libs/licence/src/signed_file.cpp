@@ -271,4 +271,9 @@ std::vector<TrustedKey> product_trust_list()
     return without_test_keys(builtin_keys());
 }
 
+std::vector<TrustedKey> product_root_keys()
+{
+    return without_test_keys(builtin_root_keys());
+}
+
 } // namespace adl::licence::signed_file

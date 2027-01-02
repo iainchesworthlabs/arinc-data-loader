@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
-// A Host made of the fakes: a fake clock, network, files, memory, threads and
-// queues, all driven by one FakeWorld. The engine, handed this Host, runs a whole
+// A Host made of the fakes: a fake clock, network, files, memory, threads,
+// queues and programs, all driven by one FakeWorld. The engine, handed this Host, runs a whole
 // transfer with no socket and no real second.
 //
 // Two ways to have one:
@@ -15,6 +15,7 @@
 #include "adl/platform/host.hpp"
 #include "adl/platform/ring_ipc.hpp"
 #include "fake_network.hpp"
+#include "fake_processes.hpp"
 #include "fake_storage.hpp"
 #include "fake_threading.hpp"
 #include "fake_world.hpp"
@@ -57,6 +58,10 @@ public:
     {
         return ipc_;
     }
+    platform::Processes& processes() noexcept override
+    {
+        return processes_;
+    }
 
     // The concrete fakes, for the knobs a test turns.
     [[nodiscard]] FakeClock& fake_clock() noexcept
@@ -79,6 +84,10 @@ public:
     {
         return network_;
     }
+    [[nodiscard]] FakeProcesses& fake_processes() noexcept
+    {
+        return processes_;
+    }
 
 private:
     FakeClock clock_;
@@ -87,6 +96,7 @@ private:
     FakeThreading threads_;
     FakeNetworkNode network_;
     platform::RingIpc ipc_;
+    FakeProcesses processes_;
 };
 
 class FakeSystem

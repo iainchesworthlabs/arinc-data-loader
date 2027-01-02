@@ -59,6 +59,12 @@ void name_current_thread(const char* name) noexcept;
 // errno value.
 [[nodiscard]] int flush_to_storage(int fd) noexcept;
 
+// Makes a pipe whose two ends are close-on-exec from the start, so that a program started on another
+// thread at the same moment cannot inherit them: pipe2(O_CLOEXEC) where the system has it, pipe and
+// fcntl where it has not. `ends[0]` is for reading, `ends[1]` for writing. Returns 0 or an errno value.
+// Only the systems that start programs need it (posix/process_posix.cpp).
+[[nodiscard]] int make_pipe(int (&ends)[2]) noexcept;
+
 // ---- shared -----------------------------------------------------------------
 
 // The signed-in user's home directory: $HOME when it holds an absolute path, otherwise what the
@@ -86,5 +92,8 @@ namespace adl::platform::posix
 [[nodiscard]] std::unique_ptr<FileSystem> make_files() noexcept;
 [[nodiscard]] std::unique_ptr<Threading> make_threading(Clock& clock) noexcept;
 [[nodiscard]] std::unique_ptr<Network> make_network(Clock& clock) noexcept;
+// Starts programs with fork and exec (posix/process_posix.cpp), or says `unsupported` where the system cannot
+// (posix/process_unsupported.cpp); the platform's fragment names one of the two.
+[[nodiscard]] std::unique_ptr<Processes> make_processes(Clock& clock) noexcept;
 
 } // namespace adl::platform::posix

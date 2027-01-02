@@ -20,6 +20,9 @@ AppDialog {
     // The Support dialog is the window's: the dialog asks, the window opens it.
     signal supportRequested()
 
+    // Buttons that a program adds beside Support (the loader adds the list of Pro tools). The dialog knows of none.
+    property alias extraActions: extraActionsRow.data
+
     objectName: "licenceDialog"
     heading: qsTr("Licence")
     primaryText: qsTr("Close")
@@ -337,6 +340,12 @@ AppDialog {
                     text: qsTr("Support")
                     onClicked: dialog.supportRequested()
                     Accessible.description: qsTr("Open the support window")
+                }
+
+                RowLayout {
+                    id: extraActionsRow
+
+                    spacing: Theme.space2
                 }
 
                 Item {

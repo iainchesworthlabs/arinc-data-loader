@@ -133,6 +133,23 @@ std::expected<std::vector<adl::loader_core::LoadChoice>, std::string> choose_loa
     return choices;
 }
 
+// The files whose check value did not match, as a sentence that goes after another. Nothing when every file
+// matched or had no check value. The files were kept: the standard has the transfer go on.
+std::string mismatch_sentence(const Job& job)
+{
+    const std::vector<std::string>& files = job.checksum_mismatch_files();
+    if (files.empty())
+    {
+        return {};
+    }
+    std::string text = " The checksum of " + count_s(files.size(), "file") + " did not match";
+    for (std::size_t i = 0; i < files.size(); ++i)
+    {
+        text += (i == 0 ? ": " : ", ") + files[i];
+    }
+    return text + ". The files were kept.";
+}
+
 // The sentence for a person that tells how an operation that ran ended.
 std::string detail_of(Reason reason, const OperationResult& result, const Job& job, const Options& options)
 {
@@ -189,7 +206,7 @@ std::string detail_of(Reason reason, const OperationResult& result, const Job& j
             {
                 text += (i == 0 ? " " : ", ") + job.unlisted()[i];
             }
-            return text + '.';
+            return text + '.' + mismatch_sentence(job);
         }
         text = "Received " + std::to_string(outcome.files_received) + " of " +
                count_s(outcome.files_requested, "requested file") + '.';
@@ -197,8 +214,10 @@ std::string detail_of(Reason reason, const OperationResult& result, const Job& j
         {
             text += " The target failed " + count_s(outcome.items_failed, "file") + '.';
         }
-        return text;
+        return text + mismatch_sentence(job);
     }
+    case Reason::checksum_mismatch:
+        return "Received " + count_s(outcome.files_received, "file") + '.' + mismatch_sentence(job);
     case Reason::protocol_error:
         return outcome.code == OutcomeCode::unsupported_protocol_version
                    ? "The target's protocol version is not supported."
@@ -256,6 +275,8 @@ std::string phrase_of(Reason reason, const OperationResult& result, const Job& j
         return outcome.code == OutcomeCode::completed
                    ? "completed, " + count_s(outcome.files_requested - outcome.files_received, "file") + " missing"
                    : std::string{to_string(outcome.code)};
+    case Reason::checksum_mismatch:
+        return "completed, " + count_s(job.checksum_mismatch_files().size(), "file") + " with a wrong checksum";
     case Reason::media_set_changed:
         return "the media set changed after it was checked";
     case Reason::local_error:
@@ -501,7 +522,8 @@ int OperationCommand::end(const OperationResult& result)
     // rest, is a failure for them.
     if (options_.command == Command::download && options_.choice == FileChoice::picked &&
         (!job_.unlisted().empty() || job_.chose_nothing()) &&
-        (reason == Reason::completed || (reason == Reason::aborted && job_.chose_nothing())))
+        (reason == Reason::completed || reason == Reason::checksum_mismatch ||
+         (reason == Reason::aborted && job_.chose_nothing())))
     {
         reason = Reason::missing_files;
     }

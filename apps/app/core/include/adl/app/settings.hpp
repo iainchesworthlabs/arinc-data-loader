@@ -69,6 +69,19 @@ public:
     [[nodiscard]] int logCapacity() const;
     void setLogCapacity(int capacity);
 
+    // The Pro tools (the companion seam, role keep_record): the archive folder that records are kept in, the file
+    // of the key that signs the copies (empty keeps them unsigned), the text for `--signed-by` (empty for none), and
+    // whether the record of every operation is kept when it ends (off unless the person turns it on). None is
+    // a licence, and none is a secret: the key file is a path, never its content.
+    [[nodiscard]] QString proArchiveFolder() const;
+    void setProArchiveFolder(const QString& folder);
+    [[nodiscard]] QString proKeyFile() const;
+    void setProKeyFile(const QString& file);
+    [[nodiscard]] QString proSignedBy() const;
+    void setProSignedBy(const QString& text);
+    [[nodiscard]] bool proKeepAfterOperation() const;
+    void setProKeepAfterOperation(bool enabled);
+
 private:
     [[nodiscard]] QString text(const QString& key, const QString& fallback) const;
     [[nodiscard]] bool flag(const QString& key, bool fallback) const;

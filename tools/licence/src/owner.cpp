@@ -47,6 +47,30 @@ int run(std::span<const std::string> arguments, const Console& console)
         {
             return revocations_command(rest, console);
         }
+        if (command == "sign-manifest")
+        {
+            return sign_manifest_command(rest, console);
+        }
+        if (command == "sign-keylist")
+        {
+            return sign_keylist_command(rest, console);
+        }
+        if (command == "check-keylist")
+        {
+            return check_keylist_command(rest, console);
+        }
+        if (command == "new-keylist")
+        {
+            return new_keylist_command(rest, console);
+        }
+        if (command == "add-key")
+        {
+            return add_key_command(rest, console);
+        }
+        if (command == "revoke-key")
+        {
+            return revoke_key_command(rest, console);
+        }
         if (command == "keygen")
         {
             return keygen_command(rest, console);

@@ -22,6 +22,9 @@ CMakeUserPresets.json
 /tests/data/captures/
 *.luh
 *.lum
+# The one exception: small media sets that another implementation of ARINC 665 wrote from made-up
+# data, so that the tests read bytes that none of this project's code made (PROVENANCE.txt there).
+!/tests/fixtures/other_tool_sets/**
 
 # Visual Studio and other IDE state
 .vs/

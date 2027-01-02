@@ -40,7 +40,7 @@ static_assert(crc_of<Crc32>(test_file) == 0xB6B5EE95U);
 
 } // namespace
 
-TEST_CASE("the CRCs match the check values in ARINC 665-3 section 4.3", "[crc]")
+TEST_CASE("the CRCs match the check values in ARINC 665-3 section 4.3", "[crc][ADL-TOR-001]")
 {
     CHECK(crc_of<Crc8>(test_file) == 0x00);
     CHECK(crc_of<Crc16>(test_file) == 0x3FBD);
@@ -50,7 +50,7 @@ TEST_CASE("the CRCs match the check values in ARINC 665-3 section 4.3", "[crc]")
 // Appendix L lists the CRC of each reference file. These are the ones whose
 // content the table describes exactly (the others are random values, posted
 // separately by the publisher).
-TEST_CASE("the CRCs match the Appendix L reference files", "[crc]")
+TEST_CASE("the CRCs match the Appendix L reference files", "[crc][ADL-TOR-001]")
 {
     const auto t01 = std::vector<std::byte>{};       // empty
     const auto t02 = repeated(std::byte{0xFF}, 128); // all 0xFF
@@ -87,7 +87,7 @@ TEST_CASE("the CRCs match the Appendix L reference files", "[crc]")
     }
 }
 
-TEST_CASE("the CRCs match the published results for the standard test string", "[crc]")
+TEST_CASE("the CRCs match the published results for the standard test string", "[crc][ADL-TOR-001]")
 {
     // "123456789" is the conventional test input. CRC-8 with generator 0x01 is
     // the exclusive-or of the bytes. The 16-bit CRC is CRC-16/IBM-3740 and the
@@ -105,7 +105,7 @@ TEST_CASE("a CRC of no data is the initial value with the final exclusive-or app
     CHECK(Crc32{}.value() == 0x00000000U);
 }
 
-TEST_CASE("feeding data in pieces gives the same CRC as feeding it whole", "[crc]")
+TEST_CASE("feeding data in pieces gives the same CRC as feeding it whole", "[crc][ADL-TOR-002]")
 {
     const std::span<const std::byte> whole{test_file};
 

@@ -113,8 +113,13 @@ public:
                                                std::span<std::byte> out) noexcept override;
     void close(adl::arinc615a::SourceHandle file) noexcept override;
 
+    // As the transfer of a file ends the file is compared with the set again, by its fingerprint, from
+    // the disk. The bytes that went to the target cannot be taken back, so this does not stop anything:
+    // it makes changed_file() name the file, and so the operation does not end as a success.
+    //
     // The description of the file that open() refused because it was not what the set was
-    // when it was checked (the first one, if several); empty if there was none.
+    // when it was checked, or that was no longer so when its transfer ended (the first one, if
+    // several); empty if there was none.
     [[nodiscard]] const std::optional<std::string>& changed_file() const noexcept
     {
         return changed_;
@@ -124,6 +129,7 @@ private:
     adl::platform::FileSystem& files_;
     const MediaSetIndex& index_;
     std::array<adl::platform::Owned<adl::platform::ReadFile>, max_open> open_;
+    std::array<const MediaSetIndex::Entry*, max_open> open_entry_{}; // the entry of each file that is open
     std::optional<std::string> changed_;
 };
 

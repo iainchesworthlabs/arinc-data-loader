@@ -110,6 +110,17 @@
 #                                    the Qt files they need) and the development component (the
 #                                    libraries, their headers and the CMake package).
 #
+# ... and, where the platform also has an installer (a setup program, a .deb), all of:
+#   ADL_PLATFORM_PACKAGE_INSTALLER_GENERATORS
+#                                    CPack generators that make it. A plain `cpack` does not run them:
+#                                    they need tools a developer may not have, and are asked for by
+#                                    name (`cpack -G NSIS`).
+#   ADL_PLATFORM_PACKAGE_INSTALLER_COMPONENTS
+#                                    The install components it holds.
+#   ADL_PLATFORM_PACKAGE_INSTALLER_PREFIX
+#                                    The directory in the package that they are installed to ("/": the
+#                                    person who installs chooses the folder).
+#
 # Build inputs (a relative path is relative to libs/platform, ADL_PLATFORM_ROOT; an
 # absolute path is used as it is, which is how a platform outside the repository names
 # its own files):
@@ -131,15 +142,21 @@
 #                                 including the QML modules imported by the
 #                                 QML sources in <qml_dir> ("" if it has none).
 #
-# Hooks a desktop platform adds (a platform with ADL_PLATFORM_DESKTOP ON defines both):
+# Hooks a desktop platform adds (a platform with ADL_PLATFORM_DESKTOP ON defines all of them):
+#   adl_platform_identify_program(<target> <icon> <description>)
+#                                 Puts in the program what the system shows for its file: the icon (the
+#                                 name of a drawing in packaging/linux/icons, whose copies for each system
+#                                 tools/icons/make_icons.py makes) and, on Windows, the description and
+#                                 the version. For each program that ships, after
+#                                 adl_platform_configure_app().
 #   adl_platform_install_app(<target> <qml_dir>)
 #                                 What `cmake --install` does for <target> besides installing it:
 #                                 the Qt runtime it needs to start on a machine with no Qt (Qt's
 #                                 deploy script), the licence files inside a bundle, a desktop
 #                                 entry and icon. It installs into the "runtime" component.
 #   adl_platform_configure_packaging()
-#                                 Sets, in the parent scope, the CPack variables only this platform
-#                                 has (a disk image's format, ...). May be empty.
+#                                 Sets, in the caller's scope, the CPack variables only this platform
+#                                 has (a disk image's format, ...). A macro or a function; may be empty.
 # ---------------------------------------------------------------------------
 include_guard(GLOBAL)
 

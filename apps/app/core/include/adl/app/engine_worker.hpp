@@ -15,12 +15,17 @@
 #include "adl/loader_core/gate.hpp"
 #include "adl/loader_core/media_source.hpp"
 #include "adl/loader_core/operation_plan.hpp"
+#include "adl/loader_core/record.hpp"
+#include "adl/loader_core/recorder.hpp"
+#include "adl/loader_core/run.hpp"
 
 #include <QList>
 #include <QObject>
 #include <QString>
 #include <QStringList>
 #include <memory>
+#include <mutex>
+#include <optional>
 #include <string>
 
 namespace adl::app
@@ -62,6 +67,11 @@ public:
     {
         controls_.post_selection(std::move(names));
     }
+
+    // Thread safe. What the record of an operation says of the program and of the licence it ran under: the version
+    // of the program, and the licence in force (nothing when the program reads none). Called before a job is queued.
+    void set_record_context(const std::string& program_version,
+                            const std::optional<adl::loader_core::RecordedLicence>& licence);
 
 public Q_SLOTS:
     // FIND: broadcasts (or, for a non-empty dotted address, asks that one host) and collects the
@@ -111,6 +121,11 @@ Q_SIGNALS:
     void download_list(QList<adl::app::DownloadFileRow> files);
     // Every job ends with exactly one of these, whatever happened.
     void finished(adl::app::OperationSummary summary);
+    // An operation (Information, Upload or Download) has ended, and this is its record: the file's text
+    // (adl/loader_core/record_json.hpp, UTF-8 with no byte order mark), the operation as a word (`information`,
+    // `upload`, `download_media` or `download_operator`) and its THW_ID_POS. It comes just before `finished`. An
+    // operation that did not start (a wrong address, no media set) makes no record.
+    void record_ready(QString text, QString operation, QString thw_id_pos);
 
 private:
     // Ends the job with `text` as the outcome, and `hint` (when known) as what the operator can
@@ -119,6 +134,10 @@ private:
     void fail(const Message& text, const Message& hint = {}, const QString& download_directory = {});
     // What is said of a choice that makes no operation (adl::loader_core::OperationPlan).
     static Message plan_problem(const adl::loader_core::PlanError& error);
+    // Finishes the recorder's record with how the operation ended and the program and licence it ran under, and
+    // hands its text on (`record_ready`).
+    void emit_record(adl::loader_core::OperationRecorder& recorder, adl::arinc615a::OperationKind kind,
+                     const std::string& thw_id_pos, const adl::loader_core::OperationResult& result, bool is_upload);
     // Runs `operation` against the target (adl::loader_core::run_operation) and reports how it ended; the
     // part the Information, Upload and Download operations share. `listener`, `upload_source` and `sink`
     // live for the call; `download_path` (when set) is the directory made for a download's files (platform
@@ -136,7 +155,12 @@ private:
     HostFactory host_factory_;
     // The files of the media set that was read last; used on this worker's thread only.
     std::shared_ptr<const adl::loader_core::MediaSetIndex> index_;
+    // The media set that was read last, as a record names it: this worker's thread only.
+    std::optional<adl::loader_core::RecordedMediaSet> recorded_media_set_;
     OperationGate controls_;
+    std::mutex record_mutex_;
+    std::string record_program_version_;
+    std::optional<adl::loader_core::RecordedLicence> record_licence_;
 };
 
 } // namespace adl::app

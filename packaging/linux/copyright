@@ -1,0 +1,25 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: ARINC Data Loader
+Source: https://github.com/iainchesworthlabs/arinc-data-loader
+Comment: SPDX-License-Identifier: GPL-3.0-or-later
+ The package holds the Qt 6 libraries, plug-ins and QML modules that the
+ programs use, in /opt/arinc-data-loader. Qt is used under the GNU LGPL
+ version 3. The third-party components, with their licence texts and the
+ offer of their source, are in /usr/share/doc/arinc-data-loader/NOTICES.txt.
+
+Files: *
+Copyright: 2026 Iain Chesworth Labs contributors
+License: GPL-3+
+
+License: GPL-3+
+ This program is free software: you can redistribute it and/or modify it under
+ the terms of the GNU General Public License as published by the Free Software
+ Foundation, either version 3 of the License, or (at your option) any later
+ version.
+ .
+ This program is distributed in the hope that it will be useful, but WITHOUT
+ ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+ .
+ The full text is in /usr/share/doc/arinc-data-loader/LICENSE.txt and, on a
+ Debian system, in /usr/share/common-licenses/GPL-3.

@@ -49,7 +49,9 @@ constexpr std::string_view temporary_suffix = ".part";
 
 bool is_safe_file_name(std::string_view name) noexcept
 {
-    return name.size() <= 254 && !name.ends_with(temporary_suffix) && adl::arinc665::is_portable_file_name(name);
+    const bool temporary = name.size() >= temporary_suffix.size() &&
+                           name.substr(name.size() - temporary_suffix.size()) == temporary_suffix;
+    return name.size() <= 254 && !temporary && adl::arinc665::is_portable_file_name(name);
 }
 
 // ---- DirectoryFileSource --------------------------------------------------------------------

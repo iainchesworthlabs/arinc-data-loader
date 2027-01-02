@@ -10,13 +10,15 @@
 // The services are separate interfaces rather than one, because most code
 // needs one of them: the codec needs none, the protocol core needs none (it is
 // driven by time and bytes handed to it), the runner needs the clock and the
-// network, the file source needs files.
+// network, the file source needs files, and a window that runs a companion
+// program needs processes.
 
 #include "adl/platform/error.hpp"
 #include "adl/platform/files.hpp"
 #include "adl/platform/ipc.hpp"
 #include "adl/platform/memory.hpp"
 #include "adl/platform/network.hpp"
+#include "adl/platform/process.hpp"
 #include "adl/platform/threads.hpp"
 #include "adl/platform/time.hpp"
 
@@ -47,6 +49,8 @@ public:
     [[nodiscard]] virtual Threading& threads() noexcept = 0;
     [[nodiscard]] virtual Network& network() noexcept = 0;
     [[nodiscard]] virtual Ipc& ipc() noexcept = 0;
+    // Starting other programs. `unsupported` on a platform with no processes (unsupported_processes.hpp).
+    [[nodiscard]] virtual Processes& processes() noexcept = 0;
 };
 
 // The Host of the platform this program was built for. Defined once per

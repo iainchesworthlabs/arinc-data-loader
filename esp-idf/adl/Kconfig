@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+menu "ARINC Data Loader"
+
+    config ADL_WARNINGS_AS_ERRORS
+        bool "Stop the build on a compiler warning in the ADL libraries"
+        default n
+        help
+            For the tests of ADL itself. The libraries that include ESP-IDF's
+            headers never stop on a warning.
+
+endmenu

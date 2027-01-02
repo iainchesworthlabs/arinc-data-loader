@@ -318,7 +318,7 @@ TEST_CASE("description: a source is a relative path written with a slash", "[des
             too_long + R"("}]}]})") == "loads[0].files[0].source: expected a string of 1 to 1024 bytes.");
 }
 
-TEST_CASE("description: the rules of the window are the rules of the description", "[description]")
+TEST_CASE("description: the rules of the window are the rules of the description", "[description][ADL-TOR-047]")
 {
     // Each of these is marked in the window's form, and is refused here with the place in the file.
     CHECK(first_refusal(small(R"(,"part_number":"x")")).starts_with("The text is not JSON")); // given twice

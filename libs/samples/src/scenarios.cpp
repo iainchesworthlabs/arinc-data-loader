@@ -6,6 +6,7 @@
 #include <array>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace adl::samples
 {
@@ -170,11 +171,32 @@ Result<MediaSetSpec> combined_media_set_spec()
     return single_load_set("ACM-ALL-SET", spec, PlacedLoad{});
 }
 
+namespace
+{
+
+// The two-member sample as it is written for other tools. The golden batch of the tests also
+// names a load that is not on the set, which another tool's reader refuses.
+Result<MediaSetSpec> two_member_for_other_tools()
+{
+    auto spec = sample_media_set_spec();
+    if (spec)
+    {
+        for (BatchTarget& target : spec->batches.front().batch.targets)
+        {
+            std::erase_if(target.loads, [](const BatchLoad& load)
+                          { return load.load_part_number != PartNumber{sample_load_part_number}; });
+        }
+    }
+    return spec;
+}
+
+} // namespace
+
 std::span<const Scenario> scenarios()
 {
     static constexpr std::array<Scenario, 4> all{{
         {"two-member", "two members, a load across both, a batch and a stray file; CRC-32 and SHA-1 check values",
-         &sample_media_set_spec},
+         &two_member_for_other_tools},
         {"arinc615", "an ARINC 615 part with a directory for each disk (Appendix F-1)", &arinc615_media_set_spec},
         {"boeing777", "a Boeing 777 load with DISK.DIR and NON_LOAD.CRC (Appendix F-2)", &boeing777_media_set_spec},
         {"arinc615-boeing777", "a load both kinds of loader can use (Appendix F-3)", &combined_media_set_spec},

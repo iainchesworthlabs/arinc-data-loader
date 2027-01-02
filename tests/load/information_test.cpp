@@ -154,7 +154,7 @@ TEST_CASE("a target that ends the operation is a failure", "[load][integration][
     CHECK(finished.at("status_code").as_number() == 0x1003);
 }
 
-TEST_CASE("a target that does not answer is no_answer, exit code 4", "[load][integration][information]")
+TEST_CASE("a target that does not answer is no_answer, exit code 4", "[load][integration][information][ADL-TOR-093]")
 {
     SimPlan plan;
     plan.init_silent = true;
@@ -195,7 +195,7 @@ TEST_CASE("what the target sends that cannot be understood is a protocol error",
     }
 }
 
-TEST_CASE("a port that cannot be opened is a local error, exit code 5", "[load][integration][information]")
+TEST_CASE("a port that cannot be opened is a local error, exit code 5", "[load][integration][information][ADL-TOR-093]")
 {
     SECTION("the control port is taken")
     {

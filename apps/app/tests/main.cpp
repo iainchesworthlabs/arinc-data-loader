@@ -1,16 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // QtTest has one main per executable; this one runs every test class and fails if any does.
 
+#include "adl/app/companion_model.hpp"
 #include "scratch_settings.hpp"
 #include "test_classes.hpp"
 
 #include <QCoreApplication>
 #include <QTest>
 #include <QTranslator>
+#include <iostream>
 
 int main(int argc, char* argv[])
 {
     QCoreApplication application(argc, argv);
+    // CompanionModelTest starts this program through a link and reads which folder it takes for its own.
+    if (QCoreApplication::arguments().value(1) == QLatin1String("--program-folder"))
+    {
+        std::cout << adl::app::CompanionModel::system_environment().program_folder << std::flush;
+        return 0;
+    }
     // The application reads QSettings without arguments (its name and organisation), which on the
     // desktop is the real registry or configuration file. Tests have to be hermetic, so the
     // default format and place are moved into a scratch directory, and each test that stores
@@ -52,6 +60,10 @@ int main(int argc, char* argv[])
     }
     {
         EngineWorkerTest test;
+        failed += QTest::qExec(&test, argc, argv);
+    }
+    {
+        CompanionModelTest test;
         failed += QTest::qExec(&test, argc, argv);
     }
     {

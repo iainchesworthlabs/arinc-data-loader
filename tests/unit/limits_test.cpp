@@ -31,7 +31,7 @@ HeaderFile small_header()
 
 } // namespace
 
-TEST_CASE("a text field can be 65535 characters and not one more", "[limits]")
+TEST_CASE("a text field can be 65535 characters and not one more", "[limits][ADL-TOR-014]")
 {
     auto header = small_header();
 
@@ -46,7 +46,7 @@ TEST_CASE("a text field can be 65535 characters and not one more", "[limits]")
     CHECK(encode_header_file(header).error() == Error::field_too_large);
 }
 
-TEST_CASE("a count can be 65535 and not one more", "[limits]")
+TEST_CASE("a count can be 65535 and not one more", "[limits][ADL-TOR-014]")
 {
     auto header = small_header();
 

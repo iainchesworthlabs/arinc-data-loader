@@ -273,7 +273,7 @@ TEST_CASE("a request that cannot be made is refused when the operation starts", 
         }
         for (const std::string& name : names)
         {
-            files.push_back(FileRequest{name, {}});
+            files.push_back(FileRequest{name});
         }
         LoaderConfig config;
         config.max_protocol_file_bytes = 64 * 1024;
@@ -284,7 +284,7 @@ TEST_CASE("a request that cannot be made is refused when the operation starts", 
     }
     SECTION("a list too large for a protocol file")
     {
-        std::vector<FileRequest> files(300, FileRequest{"A_FAIRLY_LONG_NAME_FOR_A_FILE.BIN", {}});
+        std::vector<FileRequest> files(300, FileRequest{"A_FAIRLY_LONG_NAME_FOR_A_FILE.BIN"});
         LoaderConfig config;
         config.max_protocol_file_bytes = 1024;
         Harness harness(config);
@@ -294,7 +294,8 @@ TEST_CASE("a request that cannot be made is refused when the operation starts", 
     }
 }
 
-TEST_CASE("the request is repeated after two seconds and the transfer retried once", "[engine][loader][timeout]")
+TEST_CASE("the request is repeated after two seconds and the transfer retried once",
+          "[engine][loader][timeout][ADL-TOR-077]")
 {
     Harness harness;
     REQUIRE(harness.start());
@@ -496,7 +497,8 @@ TEST_CASE("when every transfer is in use the target is told error 3", "[engine][
     CHECK(harness.source.open_files() == 1);
 }
 
-TEST_CASE("the time-out of thirteen seconds runs from the end of the initialization file", "[engine][loader][timeout]")
+TEST_CASE("the time-out of thirteen seconds runs from the end of the initialization file",
+          "[engine][loader][timeout][ADL-TOR-077]")
 {
     Harness harness;
     harness.now = Instant{seconds(100)};
@@ -573,7 +575,7 @@ Bytes big_configuration_list()
 
 } // namespace
 
-TEST_CASE("a status file that says completed waits for a list still coming", "[engine][loader][status]")
+TEST_CASE("a status file that says completed waits for a list still coming", "[engine][loader][status][ADL-TOR-078]")
 {
     Harness harness;
     harness.accept();
@@ -689,7 +691,7 @@ TEST_CASE("a protocol version the loader does not know is aborted at the first s
     harness.drain();
     CHECK_FALSE(harness.loader->done());
     CHECK(harness.recorder.initialization.empty());
-    harness.advance(seconds(2) + milliseconds(1));
+    harness.advance(tftp_dally + milliseconds(1));
     harness.drain(); // (the initialization file's transfer has finished lingering)
     harness.to_control(write_request("HNPFMS_L.LCS"));
     const auto sent = harness.drain();
@@ -714,7 +716,7 @@ TEST_CASE("a status file that is not a valid structure is a fatal error", "[engi
     CHECK(harness.loader->outcome().code == OutcomeCode::protocol_error);
 }
 
-TEST_CASE("status files out of order are not shown twice", "[engine][loader][status]")
+TEST_CASE("status files out of order are not shown twice", "[engine][loader][status][ADL-TOR-079]")
 {
     Harness harness;
     harness.accept();
@@ -743,7 +745,7 @@ TEST_CASE("status files out of order are not shown twice", "[engine][loader][sta
     CHECK(harness.recorder.count(Notice::status_counter_gap) == 1);
 }
 
-TEST_CASE("the counter wraps from 65535 to 0", "[engine][loader][status]")
+TEST_CASE("the counter wraps from 65535 to 0", "[engine][loader][status][ADL-TOR-079]")
 {
     Harness harness;
     harness.accept();
@@ -778,4 +780,23 @@ TEST_CASE("every datagram the loader sends is a packet the codec decodes", "[eng
     harness.to_control(write_request("X"), Endpoint{target_tid.address, 4301});
     harness.advance(seconds(20));
     CHECK(harness.log.size() > 3);
+}
+
+// The receiver of a file stays a while after its last acknowledgement, in case that was lost and
+// the sender repeats the block. The sender repeats it when its own time-out ends, so the
+// receiver has to stay longer than that.
+TEST_CASE("a target that repeats its last block when its time-out ends is still answered", "[engine][loader][timeout]")
+{
+    Harness harness;
+    harness.accept(); // the loader acknowledges the initialization file, and the target never hears it
+    harness.drain();
+    // The target waits its time-out, sends the block again, and that takes a moment to arrive.
+    harness.advance(tftp_timeout + milliseconds(200));
+    harness.drain();
+    harness.to_slot(0, TftpData{1, init_file()});
+    const auto sent = harness.drain();
+    REQUIRE(sent.size() == 1);
+    const auto packet = Harness::decoded(sent[0]);
+    REQUIRE(packet);
+    CHECK(std::holds_alternative<TftpAck>(*packet));
 }

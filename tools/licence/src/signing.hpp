@@ -32,6 +32,17 @@ public:
     // The error is one sentence from messages.hpp.
     [[nodiscard]] std::expected<void, std::string> load(const Options& options);
 
+    // Loads the key that signs a companion manifest: the throwaway key test-companion for --test, otherwise
+    // --key-id, --key-file and --public-key. The public key file says what the key is for, and a key that is not
+    // for the purpose `companion`, or whose public half is not the key file's, is refused before the private key is
+    // read.
+    [[nodiscard]] std::expected<void, std::string> load_companion(const Options& options);
+
+    // The same for the key that signs a list of companion signing keys (the purpose `companion-root`): the throwaway
+    // key test-companion-root for --test, otherwise --key-id, --key-file and --public-key, and a key whose purpose is
+    // not `companion-root` is refused before the private key is read.
+    [[nodiscard]] std::expected<void, std::string> load_root(const Options& options);
+
     [[nodiscard]] const std::string& id() const noexcept
     {
         return id_;
@@ -49,6 +60,12 @@ public:
     void set(std::string id, const adl::licence::signing::Seed& seed);
 
 private:
+    // What `load_companion` and `load_root` share: the key for `purpose`, which is the throwaway one for --test.
+    [[nodiscard]] std::expected<void, std::string> load_for(const Options& options, std::string_view purpose,
+                                                            std::string_view test_id,
+                                                            const adl::licence::signing::Seed& test_seed,
+                                                            std::string_view refusal);
+
     std::string id_;
     adl::licence::signing::Seed seed_{};
     bool test_ = false;

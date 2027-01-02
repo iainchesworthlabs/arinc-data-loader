@@ -569,7 +569,8 @@ void add_member(std::string& line, std::string_view key, const std::string& valu
         add_member(members, "copies", std::to_string(fault.copies));
         break;
     case Action::delay:
-        if (fault.min_milliseconds < fault.max_milliseconds)
+        // "ms" is 1 or more, so a delay of 0 (a range of 0 to 0, which the reader takes) is written as a range.
+        if (fault.min_milliseconds < fault.max_milliseconds || fault.milliseconds < 1)
         {
             add_member(members, "min_ms", std::to_string(fault.min_milliseconds));
             add_member(members, "max_ms", std::to_string(fault.max_milliseconds));

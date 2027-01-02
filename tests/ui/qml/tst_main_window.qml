@@ -162,8 +162,16 @@ TestCase {
 
         const delegate = find("targetDelegate")
         verify(delegate.visible)
-        mouseClick(delegate)
-        tryCompare(appModel, "selectedTargetIndex", 0)
+        // A click can arrive before the row has taken its final place (it did on a macOS runner twice), so click again until
+        // the row is selected.
+        tryVerify(function()
+        {
+            if (appModel.selectedTargetIndex !== 0)
+            {
+                mouseClick(delegate)
+            }
+            return appModel.selectedTargetIndex === 0
+        }, 10000)
         compare(appModel.targetAddress, "10.0.0.2")
         compare(appModel.thwIdPos, "HNPFMS_L")
         verify(find("targetPropertiesButton").enabled)

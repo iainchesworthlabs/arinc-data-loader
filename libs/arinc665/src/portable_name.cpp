@@ -26,7 +26,8 @@ bool is_device_name(std::string_view name) noexcept
     {
         return true;
     }
-    return stem.size() == 4 && (stem.starts_with("com") || stem.starts_with("lpt")) && stem[3] >= '1' && stem[3] <= '9';
+    return stem.size() == 4 && (stem.substr(0, 3) == "com" || stem.substr(0, 3) == "lpt") && stem[3] >= '1' &&
+           stem[3] <= '9';
 }
 
 bool is_portable_file_name(std::string_view name) noexcept

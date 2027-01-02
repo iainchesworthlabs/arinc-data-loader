@@ -104,4 +104,25 @@ int flush_to_storage(int fd) noexcept
     return ::fsync(fd) == 0 ? 0 : errno;
 }
 
+int make_pipe(int (&ends)[2]) noexcept
+{
+    // No pipe2: another thread that forks between the two calls gives the child the ends. Serialising the
+    // callers of this function (the platform's process code does) leaves only programs started elsewhere.
+    if (::pipe(ends) != 0)
+    {
+        return errno;
+    }
+    for (const int end : ends)
+    {
+        if (::fcntl(end, F_SETFD, FD_CLOEXEC) != 0)
+        {
+            const int error = errno;
+            ::close(ends[0]);
+            ::close(ends[1]);
+            return error;
+        }
+    }
+    return 0;
+}
+
 } // namespace adl::platform::posix_os

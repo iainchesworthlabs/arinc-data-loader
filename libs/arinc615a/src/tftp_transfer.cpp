@@ -159,6 +159,13 @@ Result<void> TftpTransfer::start_read(Instant now, const Endpoint& server, std::
             return std::unexpected(added.error());
         }
     }
+    if (options.checksum)
+    {
+        if (auto added = builder.add_checksum(*options.checksum); !added)
+        {
+            return std::unexpected(added.error());
+        }
+    }
     const auto size = encode_request(TftpRequest{TftpRequest::Kind::read, file_name, builder.list()}, tx_);
     if (!size)
     {
@@ -201,6 +208,13 @@ Result<void> TftpTransfer::start_write(Instant now, const Endpoint& server, std:
     if (options.port)
     {
         if (auto added = builder.add_port(*options.port); !added)
+        {
+            return std::unexpected(added.error());
+        }
+    }
+    if (options.checksum)
+    {
+        if (auto added = builder.add_checksum(*options.checksum); !added)
         {
             return std::unexpected(added.error());
         }
@@ -254,6 +268,11 @@ void TftpTransfer::accept_write(Instant now, const Endpoint& client, const TftpR
             refused = refused || !oack.add_checksum(*options->checksum);
         }
     }
+    else if (options->unsupported_checksum)
+    {
+        // Not acknowledged, as an option that is not known is not (RFC 2347). The file is received all the same.
+        verifier_.begin_unsupported(*options->unsupported_checksum);
+    }
     if (refused)
     {
         fail_with_error(TransferOutcome::option_refused, TftpErrorCode::option_refused, "options do not fit");
@@ -306,6 +325,10 @@ void TftpTransfer::accept_read(Instant now, const Endpoint& client, const TftpRe
     {
         timeout_ = whole_seconds(*options->timeout);
         refused = refused || !oack.add_timeout(*options->timeout);
+    }
+    if (options->port && settings_.acknowledge_port)
+    {
+        refused = refused || !oack.add_port(*options->port);
     }
     // The checksum of a read request is how the target picks one of two files of a name; the
     // source was handed it when it opened the file. It is acknowledged when it is the 16-bit
@@ -448,6 +471,7 @@ void TftpTransfer::on_data(Instant now, const TftpData& data) noexcept
         result_.outcome = TransferOutcome::succeeded;
         result_.bytes = offset_;
         result_.checksum = verifier_.finish();
+        result_.unsupported_checksum = verifier_.unsupported_algorithm();
         queue_ack(block_);
         state_ = State::lingering;
         deadline_ = now + settings_.dally;

@@ -161,9 +161,9 @@ struct OperationRecord
 
     // How it ended, for a program to read. `result` is "completed" or "failed" and `reason` one of the words of
     // the commands' contract ("completed", "target_refused", "target_aborted", "load_failed", "missing_files",
-    // "protocol_error", "aborted", "media_set_unreadable", "media_set_changed", "no_answer", "local_error");
-    // `detail` is one English sentence for a person. They are set by whoever ran the operation. The recorder
-    // fills `status_code` with the last operation status the target reported, which that program may replace.
+    // "checksum_mismatch", "protocol_error", "aborted", "media_set_unreadable", "media_set_changed", "no_answer",
+    // "local_error"); `detail` is one English sentence for a person. They are set by whoever ran the operation. The
+    // recorder fills `status_code` with the last operation status the target reported, which that program may replace.
     std::string result;
     std::string reason;
     std::optional<adl::arinc615a::StatusCode> status_code;

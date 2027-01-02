@@ -119,7 +119,7 @@ TEST_CASE("the CRC of the whole of a LOADS.LUM is zero", "[media-files]")
     CHECK(crc_of<Crc16>(bytes) == 0);
 }
 
-TEST_CASE("a list is refused for a media sequence number the set cannot have", "[media-files]")
+TEST_CASE("a list is refused for a media sequence number the set cannot have", "[media-files][ADL-TOR-024]")
 {
     for (const auto& [x, y] : {std::pair<int, int>{0, 1}, {0, 0}, {3, 2}, {255, 254}})
     {
@@ -443,6 +443,19 @@ TEST_CASE("the list files are checked against the recommendations", "[media-file
         CHECK(mentions(findings, "3.2.3.2.13"));
         CHECK(mentions(findings, "3.2.3.2.18"));
         CHECK(mentions(findings, "3.2.3.2.19"));
+    }
+    SECTION("a check value of a type the library cannot calculate, in an entry and on FILES.LUM itself")
+    {
+        auto files = sample_files();
+        files.files[0].check_value = CheckValue{static_cast<CheckValueType>(77), {std::byte{1}, std::byte{2}}};
+        files.check_value = CheckValue{static_cast<CheckValueType>(5 + 1), {std::byte{3}, std::byte{4}}};
+        const auto findings = check_files_list(files);
+        const std::string tail = ", which this program cannot calculate, so it is not checked";
+        REQUIRE(findings.size() == 2);
+        CHECK(findings[0].clause == "5.1");
+        CHECK(findings[0].message ==
+              "the check value of the file " + files.files[0].file_name + " in FILES.LUM is of type 77" + tail);
+        CHECK(findings[1].message == "the check value of FILES.LUM is of type 6" + tail);
     }
     SECTION("a batch with a bad name and member")
     {

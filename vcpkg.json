@@ -5,7 +5,7 @@
   "description": "An ARINC 615A and 665 data loader, written from the standards.",
   "homepage": "https://github.com/iainchesworthlabs/arinc-data-loader",
   "license": "GPL-3.0-or-later",
-  "builtin-baseline": "9eec002df1cd109f8f104cd966a763daf9751489",
+  "builtin-baseline": "42b4d1e6837c17c1208345c539dc3589fa184084",
   "dependencies": [],
   "default-features": [],
   "features": {

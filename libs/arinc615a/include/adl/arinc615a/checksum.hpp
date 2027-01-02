@@ -53,6 +53,21 @@ public:
     // calculated (finish() then says so).
     void begin(const std::optional<ChecksumOption>& option) noexcept;
 
+    // The peer named an algorithm (by its number, `algorithm`) that this library does not know, so
+    // there is nothing to check by: finish() says unsupported, and unsupported_algorithm() the number.
+    void begin_unsupported(std::uint32_t algorithm) noexcept
+    {
+        checker_.reset();
+        state_ = ChecksumVerdict::unsupported;
+        algorithm_ = algorithm;
+    }
+
+    // The number of the algorithm that finish() said was unsupported; 0 for any other verdict.
+    [[nodiscard]] std::uint32_t unsupported_algorithm() const noexcept
+    {
+        return state_ == ChecksumVerdict::unsupported ? algorithm_ : 0;
+    }
+
     void update(std::span<const std::byte> data) noexcept
     {
         if (checker_)
@@ -70,6 +85,7 @@ private:
     std::optional<adl::arinc665::IntegrityChecker> checker_;
     ChecksumOption expected_{};
     ChecksumVerdict state_ = ChecksumVerdict::not_given;
+    std::uint32_t algorithm_ = 0;
 };
 
 } // namespace adl::arinc615a

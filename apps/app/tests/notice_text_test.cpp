@@ -34,12 +34,11 @@ void NoticeTextTest::leaves_the_rest_as_they_are()
     QCOMPARE(notice_text(Notice::checksum_mismatch, "A.BIN", 0), QStringLiteral("checksum did not match: A.BIN"));
     QCOMPARE(notice_text(Notice::status_duplicate, {}, 0), QStringLiteral("status file repeated"));
     QCOMPARE(notice_text(Notice::request_refused, "X", 0), QStringLiteral("request refused: X"));
-    // The three that no other check named: a status file out of order, a checksum algorithm the
-    // loader cannot calculate (the number is the algorithm's, and is not shown), and the options
-    // the target refused.
+    // The two that no other check named: a status file out of order, and the options the target refused.
     QCOMPARE(notice_text(Notice::status_stale, {}, 7), QStringLiteral("status file out of order"));
+    // A checksum algorithm the loader cannot calculate names the algorithm's number.
     QCOMPARE(notice_text(Notice::checksum_unsupported, "A.BIN", 9),
-             QStringLiteral("checksum algorithm not supported: A.BIN"));
+             QStringLiteral("checksum algorithm not supported: A.BIN (algorithm 9)"));
     QCOMPARE(notice_text(Notice::option_fallback, {}, 0), QStringLiteral("options refused, asked again without them"));
 }
 

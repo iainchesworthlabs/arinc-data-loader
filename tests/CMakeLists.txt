@@ -31,9 +31,11 @@ add_executable(adl_unit_tests
     unit/media_set_test.cpp
     unit/media_tree_test.cpp
     unit/naming_test.cpp
+    unit/other_tool_test.cpp
     unit/portable_name_test.cpp
     unit/part_number_test.cpp
     unit/paths_test.cpp
+    unit/process_rules_test.cpp
     unit/protocol_files_test.cpp
     unit/public_api_test.cpp
     unit/robustness_test.cpp
@@ -54,6 +56,10 @@ target_compile_definitions(adl_unit_tests PRIVATE
     ADL_APP_TRANSLATIONS_DIR="${PROJECT_SOURCE_DIR}/apps/app/translations"
     ADL_MEDIA_GEN_TRANSLATIONS_DIR="${PROJECT_SOURCE_DIR}/apps/media_gen/translations"
     ADL_MOCK_TARGET_TRANSLATIONS_DIR="${PROJECT_SOURCE_DIR}/apps/mock_target/translations")
+
+# Media sets another tool wrote, read by tests/unit/other_tool_test.cpp.
+target_compile_definitions(adl_unit_tests PRIVATE
+    ADL_OTHER_TOOL_SETS="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/other_tool_sets")
 
 target_link_libraries(adl_unit_tests
     PRIVATE
@@ -99,6 +105,7 @@ endif()
 add_library(adl_fake_platform STATIC
     fake/fake_host.cpp
     fake/fake_network.cpp
+    fake/fake_processes.cpp
     fake/fake_storage.cpp
     fake/fake_threading.cpp
     fake/fake_world.cpp)
@@ -115,6 +122,12 @@ target_link_libraries(adl_fake_platform
 # file system and on the real one: its own programs of tests, in tests/licence_platform.
 if(TARGET adl::licence_platform)
     add_subdirectory(licence_platform)
+endif()
+
+# The check of a companion's folder (a desktop build only; libs/companion, with the manifest reader of
+# libs/licence): its own programs of tests, in tests/companion.
+if(TARGET adl::companion)
+    add_subdirectory(companion)
 endif()
 
 # The commands of adl_licence (a desktop build only; libs/licence_cli, apps/licence): their tests in process,
@@ -343,6 +356,68 @@ adl_deploy_sanitizer_runtime(adl_engine_tests)
 
 catch_discover_tests(adl_engine_tests PROPERTIES LABELS "integration")
 
+# The target's engine (libs/arinc615a_target) against the data loader's engine, both on the fake
+# platform.
+add_executable(adl_target_tests
+    target/target_test.cpp)
+
+target_include_directories(adl_target_tests PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/target"
+    "${CMAKE_CURRENT_SOURCE_DIR}/engine"
+    "${CMAKE_CURRENT_SOURCE_DIR}/support")
+
+target_link_libraries(adl_target_tests
+    PRIVATE
+        adl_fake_platform
+        adl_sim_target
+        adl::arinc615a
+        adl::arinc615a_target
+        adl::arinc615a_runner
+        adl::arinc665
+        adl::platform
+        adl::samples
+        adl::warnings
+        adl::sanitizers
+        adl::coverage
+        Catch2::Catch2WithMain)
+
+adl_deploy_sanitizer_runtime(adl_target_tests)
+
+catch_discover_tests(adl_target_tests PROPERTIES LABELS "integration")
+
+# A target whose software is one image in one flash slot (libs/slot_target), and the loader program of
+# such a board, with a slot and a board in memory.
+add_executable(adl_slot_target_tests
+    slot_target/esp_image_test.cpp
+    slot_target/loader_program_test.cpp
+    slot_target/slot_equipment_test.cpp)
+
+target_include_directories(adl_slot_target_tests PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/slot_target"
+    "${CMAKE_CURRENT_SOURCE_DIR}/target"
+    "${CMAKE_CURRENT_SOURCE_DIR}/engine"
+    "${CMAKE_CURRENT_SOURCE_DIR}/support")
+
+target_link_libraries(adl_slot_target_tests
+    PRIVATE
+        adl_fake_platform
+        adl_sim_target
+        adl::slot_target
+        adl::arinc615a
+        adl::arinc615a_target
+        adl::arinc615a_runner
+        adl::arinc665
+        adl::platform
+        adl::samples
+        adl::warnings
+        adl::sanitizers
+        adl::coverage
+        Catch2::Catch2WithMain)
+
+adl_deploy_sanitizer_runtime(adl_slot_target_tests)
+
+catch_discover_tests(adl_slot_target_tests PROPERTIES LABELS "integration")
+
 # Faults on purpose in the loader's engine (libs/loader_scenario): the scenario player, the reader of its file,
 # and the engine run against the simulated target with the fault hook in place.
 if(TARGET adl::loader_scenario)
@@ -388,8 +463,10 @@ add_executable(adl_platform_tests
     conformance/clock_memory_test.cpp
     conformance/files_test.cpp
     conformance/network_test.cpp
+    conformance/process_test.cpp
     conformance/threads_ipc_test.cpp
     unit/fake_platform_test.cpp
+    unit/fake_process_test.cpp
     unit/memory_test.cpp
     unit/platform_types_test.cpp)
 
@@ -397,9 +474,16 @@ target_include_directories(adl_platform_tests PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/support"
     "${CMAKE_CURRENT_SOURCE_DIR}/conformance")
 
+# The program that the process tests start (tests/process_child), which is built first and found by its path.
+add_subdirectory(process_child)
+add_dependencies(adl_platform_tests adl_process_child)
+target_compile_definitions(adl_platform_tests PRIVATE
+    "ADL_PROCESS_CHILD_PROGRAM=\"$<TARGET_FILE:adl_process_child>\"")
+
 target_link_libraries(adl_platform_tests
     PRIVATE
         adl_fake_platform
+        adl::licence_platform
         adl::platform
         adl::warnings
         adl::sanitizers
@@ -410,7 +494,12 @@ adl_deploy_sanitizer_runtime(adl_platform_tests)
 
 # The contract checks run against the real host as well as the fake, so the program is both a
 # unit suite (the fake and the portable types) and an integration suite (the real host).
-catch_discover_tests(adl_platform_tests PROPERTIES LABELS "unit;integration")
+# ADL_PROCESS_TEST_VALUE is a variable that the process tests ask the child to read back (the environment is the
+# caller's own).
+catch_discover_tests(adl_platform_tests
+    PROPERTIES
+        LABELS "unit;integration"
+        ENVIRONMENT "ADL_PROCESS_TEST_VALUE=a value with spaces and a = sign")
 
 # Every platform fragment satisfies the platform contract, on whichever host
 # this runs (a build only includes the one fragment for its own platform).
@@ -507,6 +596,20 @@ if(Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tools/ci/test_site_checks.py")
     set_tests_properties(ci.site_checks PROPERTIES LABELS "system")
 
+    # The release data of the Downloads page (tools/docs/site_release_hook.py and refresh_release.py): the list of files, the
+    # markers, the refusal of an address that is not this repository's release, and the committed data and rules. No MkDocs
+    # and no network.
+    add_test(NAME ci.site_release
+        COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tools/ci/test_site_release.py")
+    set_tests_properties(ci.site_release PROPERTIES LABELS "system")
+
+    # The wiring of publishing the site between releases (tools/docs/site_paths.json, .github/workflows/publish-site.yml,
+    # docs.yml and release.yml, docs/ci.md): the workflow's paths held to the list of site paths, the guard waited for
+    # and the shared workflows of icl-common-infra called. What they do is tested there. No git and no network.
+    add_test(NAME ci.publish_site
+        COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tools/ci/test_publish_site.py")
+    set_tests_properties(ci.publish_site PROPERTIES LABELS "system")
+
     # Every message of the programs' code that says something to the person using them, and every exit code, is
     # described in the user's guide (tools/ci/check_messages.py, docs/ci.md), and the check itself is held to what it
     # promises. No network, no MkDocs.
@@ -535,6 +638,15 @@ if(Python3_Interpreter_FOUND)
     add_test(NAME ci.check_traceability
         COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tools/ci/test_check_traceability.py")
     set_tests_properties(ci.check_traceability PROPERTIES LABELS "system")
+
+    # The requirement tags of the test cases match the requirements table (tools/ci/check_tor_tags.py).
+    add_test(NAME docs.tor_tags
+        COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tools/ci/check_tor_tags.py"
+            --root "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(docs.tor_tags PROPERTIES LABELS "system")
+    add_test(NAME ci.check_tor_tags
+        COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tools/ci/test_check_tor_tags.py")
+    set_tests_properties(ci.check_tor_tags PROPERTIES LABELS "system")
 endif()
 
 # The program that writes the sample media sets: it runs on a directory of its

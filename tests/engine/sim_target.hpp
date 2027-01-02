@@ -64,7 +64,8 @@ enum class ChecksumMode
 {
     none,
     correct,
-    wrong
+    wrong,
+    unknown_algorithm // the option names an algorithm number the loader does not know (unknown_checksum_algorithm)
 };
 
 struct SimPlan
@@ -94,8 +95,9 @@ struct SimPlan
     std::size_t request_block_size = 512; // asked for when it writes a file
     std::size_t serve_block_size_cap = 1024;
     ChecksumMode checksum = ChecksumMode::correct;
-    bool fast_information = false;        // an Information with no status files
-    adl::arinc615a::Duration work_time{}; // how long it keeps at it after the last file
+    std::uint32_t unknown_checksum_algorithm = 77; // for ChecksumMode::unknown_algorithm
+    bool fast_information = false;                 // an Information with no status files
+    adl::arinc615a::Duration work_time{};          // how long it keeps at it after the last file
     bool wait_for_list_before_files = true;
 
     // ---- the status files ----

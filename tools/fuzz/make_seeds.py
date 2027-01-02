@@ -192,12 +192,25 @@ COMMAND_LINES = {
 }
 
 
+# The same target also reads its input as the arguments of a program, UTF-8 cut at the 0x1F bytes, made into the
+# command line that CreateProcess is given and split again: spaces, quotes, backslashes before a quote and at the end,
+# empty arguments, and text outside the Western code pages.
+ARGUMENT_LISTS = {
+    "arguments_plain": ["a", "b c", "d"],
+    "arguments_quotes": ['say "hi"', '"', '\\"', '\\\\"x\\\\'],
+    "arguments_empty": ["", "", "x", ""],
+    "arguments_unicode": ["caf\u00e9 \u65e5\u672c\u8a9e", "\U0001F600"],
+}
+
+
 def write_command_lines() -> int:
     out = ROOT / "libs" / "platform" / "fuzz" / "corpus" / "command_line"
     out.mkdir(parents=True, exist_ok=True)
     for name, line in COMMAND_LINES.items():
         (out / f"{name}.bin").write_bytes(line.encode("utf-16-le", "surrogatepass"))
-    return len(COMMAND_LINES)
+    for name, arguments in ARGUMENT_LISTS.items():
+        (out / f"{name}.bin").write_bytes("\x1f".join(arguments).encode("utf-8"))
+    return len(COMMAND_LINES) + len(ARGUMENT_LISTS)
 
 
 def constants(path: Path) -> dict[str, bytes]:
@@ -335,6 +348,129 @@ def write_licence_cli() -> int:
     for name, data in seeds.items():
         (out / (name + ".bin")).write_bytes(data)
     return len(seeds)
+
+
+# The manifest of a companion and the file that signs it (libs/licence/fuzz, target companion). The golden manifests,
+# envelopes and payloads are the seeds that pass, and the rest are a manifest for a newer window and the manifests that are
+# refused, each for one reason, and a few paths. The files that the golden manifests list are not seeds.
+SEEDS_COMPANION_TEXT = {
+    "refused_newer_format": '{"manifest_version":2,"id":"adl-pro","tools":[],"files":[]}',
+    "refused_newer_seam": '{"manifest_version":1,"id":"x","name":"n","version":"1","system":"linux-x64","seam":2,"tools":[],"files":[]}',
+    "refused_critical_name": '{"manifest_version":1,"id":"x","name":"n","version":"1","system":"linux-x64","seam":1,"critical":["sandbox"],"tools":[],"files":[]}',
+    "refused_dot_dot": '{"manifest_version":1,"id":"x","name":"n","version":"1","system":"linux-x64","seam":1,"tools":[],"files":[{"path":"../x","size":0,"sha512":"' + "0" * 128 + '"}]}',
+    "refused_drive_letter": '{"manifest_version":1,"id":"x","name":"n","version":"1","system":"linux-x64","seam":1,"tools":[],"files":[{"path":"C:/x","size":0,"sha512":"' + "0" * 128 + '"}]}',
+    "refused_case_twice": '{"manifest_version":1,"id":"x","name":"n","version":"1","system":"linux-x64","seam":1,"tools":[],"files":[{"path":"a","size":0,"sha512":"' + "0" * 128 + '"},{"path":"A","size":0,"sha512":"' + "0" * 128 + '"}]}',
+    "refused_tool_not_listed": '{"manifest_version":1,"id":"x","name":"n","version":"1","system":"linux-x64","seam":1,"tools":[{"name":"t","file":"b","feature":"f","roles":[]}],"files":[]}',
+    "refused_repeated_key": '{"manifest_version":1,"manifest_version":1,"id":"x"}',
+    "refused_comment": '{ // no\n "manifest_version":1}',
+    "refused_too_deep": '{"manifest_version":1,"x":[[[[[[[[1]]]]]]]]}',
+    "path_plain": "bin/adl_rig",
+    "path_stream": "bin/adl_rig:stream",
+    "path_device": "bin/NUL.txt",
+    "empty": "",
+}
+
+
+def write_companion() -> int:
+    golden = constants(ROOT / "tests" / "golden" / "golden_companion.hpp")
+    out = ROOT / "libs" / "licence" / "fuzz" / "corpus" / "companion"
+    out.mkdir(parents=True, exist_ok=True)
+    count = 0
+    for name, data in golden.items():
+        if re.fullmatch(r"companion_\w+_(manifest|signature|payload)", name.removesuffix("_hex")):
+            (out / (name.removesuffix("_hex") + ".bin")).write_bytes(data)
+            count += 1
+    for name, text in SEEDS_COMPANION_TEXT.items():
+        (out / (name + ".bin")).write_bytes(text.encode("utf-8"))
+        count += 1
+    return count
+
+
+# The list of the keys that sign companions and the file that signs it (libs/licence/fuzz, target companion_keys). The
+# golden lists, envelopes and payloads are the seeds that pass, and the rest are lists that are refused, each for one
+# reason, a list for a newer window, and two files of the highest serial seen.
+_KEY = "PUAXw-hDiVqStwqnTRt-vJyYLM8uxJaMwM1V8Sr0Zgw"
+_HEAD = '{"format":1,"serial":2,"issued_at":"2026-12-17T10:00:00Z","critical":[],"keys":['
+SEEDS_COMPANION_KEYS_TEXT = {
+    "list_one_key": _HEAD + '{"id":"companion-2026-a","purpose":"companion","public_key":"' + _KEY + '"}]}',
+    "list_all_fields": _HEAD + '{"id":"companion-2026-a","purpose":"companion","public_key":"' + _KEY
+    + '","not_before":"2026-12-01T00:00:00Z","not_after":"2027-06-30T23:59:59Z","revoked_from":"2027-03-01T00:00:00Z","note":"n"}]}',
+    "list_test_key": _HEAD + '{"id":"test-companion","purpose":"companion","public_key":"' + _KEY + '"}]}',
+    "list_empty": _HEAD + "]}",
+    "refused_newer_format": '{"format":2,"serial":1,"keys":[]}',
+    "refused_critical_name": '{"format":1,"serial":1,"issued_at":"2026-12-17T10:00:00Z","critical":["expiry"],"keys":[]}',
+    "refused_root_purpose": _HEAD + '{"id":"root-a","purpose":"companion-root","public_key":"' + _KEY + '"}]}',
+    "refused_licence_purpose": _HEAD + '{"id":"lic-2026-a","purpose":"licence","public_key":"' + _KEY + '"}]}',
+    "refused_serial_zero": '{"format":1,"serial":0,"issued_at":"2026-12-17T10:00:00Z","keys":[]}',
+    "refused_short_key": _HEAD + '{"id":"a","purpose":"companion","public_key":"PUAXw"}]}',
+    "refused_hex_key": _HEAD + '{"id":"a","purpose":"companion","public_key":"' + "3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c" + '"}]}',
+    "refused_same_id_twice": _HEAD + '{"id":"a","purpose":"companion","public_key":"' + _KEY + '"},{"id":"a","purpose":"companion","public_key":"' + _KEY + '"}]}',
+    "refused_ends_before_begins": _HEAD + '{"id":"a","purpose":"companion","public_key":"' + _KEY + '","not_before":"2027-01-01T00:00:00Z","not_after":"2026-01-01T00:00:00Z"}]}',
+    "refused_repeated_key": '{"format":1,"format":1}',
+    "refused_comment": '{ // no\n "format":1}',
+    "refused_too_deep": '{"format":1,"x":[[[[[[[[1]]]]]]]]}',
+    "seen_serial": '{"format": 1, "highest_serial": 12}\n',
+    "seen_zero": '{"format": 1, "highest_serial": 0}\n',
+    "empty": "",
+}
+
+
+def write_companion_keys() -> int:
+    golden = constants(ROOT / "tests" / "golden" / "golden_companion_keys.hpp")
+    out = ROOT / "libs" / "licence" / "fuzz" / "corpus" / "companion_keys"
+    out.mkdir(parents=True, exist_ok=True)
+    count = 0
+    for name, data in golden.items():
+        if re.fullmatch(r"keys_\w+_(list|signature|payload)", name.removesuffix("_hex")):
+            (out / (name.removesuffix("_hex") + ".bin")).write_bytes(data)
+            count += 1
+    for name, text in SEEDS_COMPANION_KEYS_TEXT.items():
+        (out / (name + ".bin")).write_bytes(text.encode("utf-8"))
+        count += 1
+    return count
+
+
+# What a companion writes with --json (libs/companion/fuzz, target events): the lines of a whole run of each role, and the
+# ways in which a program breaks its contract. The first byte of an input says how the harness gives the bytes to the
+# line reader and what the exit code is; it is written here as a byte, then the text.
+_KEEP_STARTED = '{"event":"started","t":"2026-12-17T10:00:00.000Z","program":"adl_records","version":"0.1.0","events":1,"command":"keep","archive":"/a","signed":false,"records":1,"from_run":null}'
+_KEEP_KEPT = '{"event":"record_kept","t":"2026-12-17T10:00:00.100Z","file":"/r/1.json","path":"/a/x/1.json","relative":"x/1.json","already_kept":false,"signed":false}'
+_KEEP_FINISHED = '{"event":"finished","t":"2026-12-17T10:00:00.200Z","result":"completed","reason":"completed","detail":null,"exit_code":0,"kept":1,"already_kept":0,"not_records":null,"archive":"/a"}'
+_RIG_STEP = '{"event":"step_ended","t":"2026-12-17T10:00:01.000Z","target_id":"t1","step":1,"try":1,"result":"completed","reason":"completed","detail":null,"exit_code":0,"status_code":0,"retry":false,"record":null,"duration_ms":120}'
+_AUDIT_TARGET = '{"event":"target_ended","t":"2026-12-17T10:00:01.000Z","target_id":"t1","result":"findings","findings":2,"reason":null,"detail":null,"record":null}'
+SEEDS_COMPANION_EVENTS = {
+    "keep_run": "\x03" + "\n".join([_KEEP_STARTED, _KEEP_KEPT, _KEEP_FINISHED]) + "\n",
+    "keep_run_crlf_pieces": "\x01" + "\r\n".join([_KEEP_STARTED, _KEEP_KEPT, _KEEP_FINISHED]) + "\r\n",
+    "audit_run": "\x00" + "\n".join([_KEEP_STARTED.replace("keep", "audit"), _AUDIT_TARGET, _KEEP_FINISHED.replace('"exit_code":0', '"exit_code":1')]) + "\n",
+    "plan_run": "\x05" + "\n".join([_KEEP_STARTED.replace("adl_records", "adl_rig"), _RIG_STEP, _KEEP_FINISHED]) + "\n",
+    "no_events_exit_5": "\x05",
+    "no_finished": "\x00" + _KEEP_STARTED + "\n",
+    "finished_first": "\x00" + _KEEP_FINISHED + "\n",
+    "started_twice": "\x00" + "\n".join([_KEEP_STARTED, _KEEP_STARTED, _KEEP_FINISHED]) + "\n",
+    "event_after_finished": "\x00" + "\n".join([_KEEP_STARTED, _KEEP_FINISHED, _KEEP_KEPT]) + "\n",
+    "unknown_events_number": "\x00" + _KEEP_STARTED.replace('"events":1', '"events":2') + "\n" + _KEEP_FINISHED + "\n",
+    "exit_code_text": "\x00" + _KEEP_STARTED + "\n" + _KEEP_FINISHED.replace('"exit_code":0', '"exit_code":"0"') + "\n",
+    "event_not_first": '\x00{"t":"x","event":"started","events":1}\n',
+    "event_not_a_word": '\x00{"event":"Started Now","events":1}\n{"event":3}\n{"event":null}\n',
+    "not_an_object": '\x00[1,2,3]\n"text"\n42\nnull\n',
+    "plain_text": "\x00kept: /a/x/1.json\nalready kept: /a/x/2.json\n",
+    "repeated_key": '\x00{"event":"started","event":"finished"}\n',
+    "too_deep": '\x00{"event":"started","x":[[[[[[[[1]]]]]]]]}\n',
+    "fraction_number": '\x00{"event":"started","events":1.5}\n',
+    "overlong_line": "\x00" + '{"event":"started","events":1,"x":"' + "a" * 700 + '"}\n' + _KEEP_FINISHED + "\n",
+    "line_at_limit": "\x00" + "a" * 512 + "\n" + "b" * 513 + "\n" + "c" * 511 + "\r\n",
+    "no_final_newline": "\x07" + _KEEP_STARTED + "\n" + _KEEP_FINISHED,
+    "signalled": "\x80" + _KEEP_STARTED + "\n",
+    "empty": "",
+}
+
+
+def write_companion_events() -> int:
+    out = ROOT / "libs" / "companion" / "fuzz" / "corpus" / "events"
+    out.mkdir(parents=True, exist_ok=True)
+    for name, text in SEEDS_COMPANION_EVENTS.items():
+        (out / (name + ".bin")).write_bytes(text.encode("latin-1"))
+    return len(SEEDS_COMPANION_EVENTS)
 
 
 # The description file of adl_make_set (libs/set_maker/fuzz, target description): a good one, the smallest one, and a
@@ -636,6 +772,28 @@ def write_mock_scenarios() -> int:
     return len(SEEDS_MOCK_SCENARIO)
 
 
+def write_esp_images() -> int:
+    """The start of an ESP-IDF image (libs/slot_target): esp_image_header_t, the first segment's header,
+    esp_app_desc_t and the project's own description."""
+    def image(chip: int = 9, magic: int = 0xE9, description: int = 0xABCD5432, segment: int = 4096,
+              project: bytes = b"flight", custom: bytes = b"board-A") -> bytes:
+        header = struct.pack("<BBBBIB3sHBHH4sB", magic, 5, 2, 0x2F, 0x40375000, 0xEE, bytes(3), chip, 0, 0, 99,
+                             bytes(4), 1)
+        text = struct.pack("<II8s32s32s16s16s32s", description, 3, bytes(8), b"1.2.3", project, b"10:00:00",
+                           b"Jan  1 2027", b"v6.1")
+        return header + struct.pack("<II", 0x3C020020, segment) + text.ljust(256, b"\0") + custom
+
+    return write_text("slot_target", "esp_image", {
+        "esp32s3": image(),
+        "esp32p4": image(chip=18),
+        "full-name": image(project=b"n" * 32),
+        "short-segment": image(segment=260),
+        "no-description": image(description=0),
+        "not-an-image": image(magic=0x7F),
+        "cut-short": image()[:200],
+    })
+
+
 def main() -> int:
     total = write(ROOT / "tests/golden/golden_payloads.hpp", "arinc665", SEEDS_665)
     total += write(ROOT / "tests/golden/golden_615a.hpp", "arinc615a", SEEDS_615A)
@@ -651,6 +809,10 @@ def main() -> int:
     total += write_text("load", "load_options", {n: nul.join(a) for n, a in SEEDS_LOAD.items()}, root="apps")
     total += write_text("load", "serve_request", SEEDS_SERVE, root="apps")
     total += write_licence_cli()
+    total += write_companion()
+    total += write_companion_keys()
+    total += write_companion_events()
+    total += write_esp_images()
     print(f"{total} seed file(s) written")
     return 0
 

@@ -59,7 +59,8 @@ MONOCYPHER_URL = "https://monocypher.org/"
 LIBRARIES = [
     ("adl_arinc665", "The ARINC 665 media set, load and check-value library"),
     ("adl_arinc615a", "The ARINC 615A codec and data loader state machines"),
-    ("adl_arinc615a_runner", "The runner that drives the 615A engine over adl::platform sockets"),
+    ("adl_arinc615a_runner", "The runner that drives the 615A engines over adl::platform sockets"),
+    ("adl_arinc615a_target", "The target's side of ARINC 615A: the equipment that is loaded"),
     ("adl_loader_core", "The loader without a window: checks a media set, runs an ARINC 615A operation"),
     ("adl_media_tree", "A media set as a directory tree on disk"),
     ("adl_platform", "The platform interfaces and this host's implementation of them"),
@@ -270,9 +271,12 @@ def main():
     # one carries it).
     add_relationship(library_ids["adl_arinc615a"], "DEPENDS_ON", library_ids["adl_arinc665"])
     add_relationship(library_ids["adl_media_tree"], "DEPENDS_ON", library_ids["adl_arinc665"])
+    add_relationship(library_ids["adl_arinc615a_target"], "DEPENDS_ON", library_ids["adl_arinc615a"])
+    add_relationship(library_ids["adl_arinc615a_target"], "DEPENDS_ON", library_ids["adl_arinc665"])
     for dependency in ("adl_arinc665", "adl_arinc615a", "adl_arinc615a_runner", "adl_media_tree", "adl_platform"):
         add_relationship(library_ids["adl_loader_core"], "DEPENDS_ON", library_ids[dependency])
     add_relationship(library_ids["adl_arinc615a_runner"], "DEPENDS_ON", library_ids["adl_arinc615a"])
+    add_relationship(library_ids["adl_arinc615a_runner"], "DEPENDS_ON", library_ids["adl_arinc615a_target"])
     add_relationship(library_ids["adl_arinc615a_runner"], "DEPENDS_ON", library_ids["adl_platform"])
     for library in ("adl_arinc665", "adl_media_tree"):
         add_relationship(program_ids["adl_write_payloads"], "STATIC_LINK", library_ids[library])
@@ -280,7 +284,14 @@ def main():
         add_relationship(program_ids["adl_mock"], "STATIC_LINK", library_ids[library])
     for library in ("adl_arinc665", "adl_media_tree", "adl_loader_core", "adl_platform"):
         add_relationship(program_ids["adl_make_set"], "STATIC_LINK", library_ids[library])
-    for library in ("adl_arinc665", "adl_arinc615a", "adl_arinc615a_runner", "adl_media_tree", "adl_platform"):
+    for library in (
+        "adl_arinc665",
+        "adl_arinc615a",
+        "adl_arinc615a_target",
+        "adl_arinc615a_runner",
+        "adl_media_tree",
+        "adl_platform",
+    ):
         add_relationship(program_ids["adl_load"], "STATIC_LINK", library_ids[library])
     add_relationship(program_ids["adl_licence"], "STATIC_LINK", library_ids["adl_platform"])
 
@@ -302,18 +313,19 @@ def main():
             external_refs[ref] = {
                 "externalDocumentId": ref, "spdxDocument": content["documentNamespace"],
                 "checksum": {"algorithm": "SHA1", "checksumValue": sha1(document)}}
+            published = f"arinc-data-loader-{version}-{document.name}"
             described = content.get("documentDescribes") or [
                 r["relatedSpdxElement"] for r in content.get("relationships", [])
                 if r["spdxElementId"] == "SPDXRef-DOCUMENT" and r["relationshipType"] == "DESCRIBES"]
             for target in described:
                 add_relationship(qt_id, "CONTAINS", f"{ref}:{target}",
-                                 f"{module} for {archive['leg']}: {document.name}")
-            seen_modules[document.name] = ref
+                                 f"{module} for {archive['leg']}: {published}")
+            seen_modules[published] = ref
             # Published beside this document, so the reference can be followed.
-            shutil.copyfile(document, out / document.name)
+            shutil.copyfile(document, out / published)
             sibling = document.with_name(document.name.replace(".spdx.json", ".cdx.json"))
             if sibling.is_file():
-                shutil.copyfile(sibling, out / sibling.name)
+                shutil.copyfile(sibling, out / f"arinc-data-loader-{version}-{sibling.name}")
 
     # The packages, and what each holds.
     archive_ids = {}
@@ -449,7 +461,8 @@ def main():
     depends("adl_licence", "adl_platform")
     depends("adl_arinc615a", "adl_arinc665")
     depends("adl_media_tree", "adl_arinc665")
-    depends("adl_arinc615a_runner", "adl_arinc615a", "adl_platform")
+    depends("adl_arinc615a_target", "adl_arinc615a", "adl_arinc665")
+    depends("adl_arinc615a_runner", "adl_arinc615a", "adl_arinc615a_target", "adl_platform")
     depends("adl_loader_core", "adl_arinc665", "adl_arinc615a", "adl_arinc615a_runner", "adl_media_tree",
             "adl_platform")
     depends("adl_write_payloads", "adl_arinc665", "adl_media_tree")

@@ -35,6 +35,9 @@ set(ADL_APP_QML_FILES
     qml/PreferencesDialog.qml
     qml/MediaSetPropertiesDialog.qml
     qml/TargetPropertiesDialog.qml
+    qml/ProToolsDialog.qml
+    qml/ProToolRunDialog.qml
+    qml/ProToolAuditDialog.qml
     ${ADL_UI_QML_FILES})
 
 adl_prepare_ui_qml()
@@ -91,6 +94,7 @@ target_link_libraries(adl_app
         adl::coverage)
 
 adl_add_ui_support(adl_app)
+adl_add_window_icon(adl_app)
 
 # The QML compiler writes a C++ loader into this target, and in an optimised build GCC reports a
 # possible null dereference inside Qt's own QHash in it (a header we cannot change, in a file we do
@@ -103,6 +107,7 @@ target_compile_options(adl_app_generated_code INTERFACE
 target_link_libraries(adl_app PRIVATE adl_app_generated_code)
 
 adl_platform_configure_app(adl_app)
+adl_platform_identify_program(adl_app adl_app "ARINC Data Loader")
 adl_platform_deploy_qt_runtime(adl_app "${CMAKE_CURRENT_SOURCE_DIR}/qml")
 adl_install_application(adl_app "${CMAKE_CURRENT_SOURCE_DIR}/qml")
 adl_deploy_sanitizer_runtime(adl_app)

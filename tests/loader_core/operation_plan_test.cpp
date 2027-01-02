@@ -39,7 +39,7 @@ std::vector<std::string> file_names_of(const adl::arinc615a::DownloadRequest& re
 
 } // namespace
 
-TEST_CASE("an upload names the loads in the order they were chosen", "[loader_core][operation_plan]")
+TEST_CASE("an upload names the loads in the order they were chosen", "[loader_core][operation_plan][ADL-TOR-072]")
 {
     const std::vector<LoadChoice> choices{{"A.LUH", "PART-A"}, {"B.LUH", "PART-B"}, {"C.LUH", "PART-C"}};
     auto plan = OperationPlan::upload(choices);
@@ -57,7 +57,7 @@ TEST_CASE("an upload names the loads in the order they were chosen", "[loader_co
     CHECK(header_files_of(after->loads) == expected);
 }
 
-TEST_CASE("an upload of no load is refused", "[loader_core][operation_plan]")
+TEST_CASE("an upload of no load is refused", "[loader_core][operation_plan][ADL-TOR-072]")
 {
     const auto plan = OperationPlan::upload({});
     REQUIRE_FALSE(plan.has_value());

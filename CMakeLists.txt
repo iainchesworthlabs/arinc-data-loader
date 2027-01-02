@@ -122,7 +122,10 @@ add_subdirectory(libs/arinc615a)
 # standard and not against itself. Platform-free: it uses only the codec.
 add_subdirectory(libs/arinc615a_mini)
 
-# The 615A runner: opens the sockets the engine asks for and drives its state machines over
+# The target's side of 615A: the equipment that is loaded. Platform-free, like the engine.
+add_subdirectory(libs/arinc615a_target)
+
+# The 615A runner: opens the sockets the engines ask for and drives their state machines over
 # adl::platform. The only 615A code that calls the platform.
 add_subdirectory(libs/arinc615a_runner)
 
@@ -151,6 +154,9 @@ if(ADL_PLATFORM_DESKTOP)
     add_subdirectory(libs/loader_scenario)
     # The same library over the platform layer: the store's file interface and the folders. GPL only.
     add_subdirectory(libs/licence_platform)
+    # The check of a companion's folder (docs/plan/companion-seam.md): the manifest and its signature by
+    # adl::licence, the files through the platform's file system. GPL only.
+    add_subdirectory(libs/companion)
     # The commands of adl_licence (show, import, remove, verify), over the store and the platform layer. GPL only.
     add_subdirectory(libs/licence_cli)
     # The owner's licence tool: built with the other tools, never installed (tools/licence/CMakeLists.txt).
@@ -195,6 +201,16 @@ endif()
 # adl_load: one ARINC 615A operation on one target, with no window and no Qt, for programs and scripts
 # (docs/load-command.md). A thin main over the static library adl_load_cli.
 add_subdirectory(apps/load)
+
+# The reference equipment for the target engine, and adl_target, the target as a command
+# (docs/target-command.md).
+add_subdirectory(libs/target_reference)
+# A target whose software is one image in a flash slot: the loader of a microcontroller
+# (docs/esp32.md).
+add_subdirectory(libs/slot_target)
+if(ADL_PLATFORM_DESKTOP)
+    add_subdirectory(apps/target)
+endif()
 
 # adl_licence: shows, imports, removes and checks the licence on this computer, from a command line.
 if(ADL_PLATFORM_DESKTOP)

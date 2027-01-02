@@ -11,6 +11,8 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
+#include <fstream>
+#include <functional>
 #include <new>
 #include <stdexcept>
 #include <string>
@@ -86,7 +88,7 @@ public:
 
 } // namespace
 
-TEST_CASE("make_set: one load on one member is a set that the loader's own check accepts", "[make]")
+TEST_CASE("make_set: one load on one member is a set that the loader's own check accepts", "[make][ADL-TOR-040]")
 {
     adl::test::TempDir sources;
     adl::test::TempDir out;
@@ -136,7 +138,7 @@ TEST_CASE("make_set: one load on one member is a set that the loader's own check
                                                    "write", "written", "verified"});
 }
 
-TEST_CASE("make_set: the data files of several members are dealt out as the window does", "[make]")
+TEST_CASE("make_set: the data files of several members are dealt out as the window does", "[make][ADL-TOR-046]")
 {
     adl::test::TempDir sources;
     adl::test::TempDir out;
@@ -197,7 +199,7 @@ TEST_CASE("make_set: two loads and a batch", "[make]")
     CHECK(tree.contains("member_001/ACM4C01000200/APP.LUP"));
 }
 
-TEST_CASE("make_set: every check value type is recorded and verifies", "[make]")
+TEST_CASE("make_set: every check value type is recorded and verifies", "[make][ADL-TOR-045]")
 {
     for (const CheckValueType type : {CheckValueType::none, CheckValueType::crc8, CheckValueType::crc16,
                                       CheckValueType::crc32, CheckValueType::md5, CheckValueType::sha1})
@@ -221,7 +223,7 @@ TEST_CASE("make_set: every check value type is recorded and verifies", "[make]")
     }
 }
 
-TEST_CASE("make_set: the same plan gives the same bytes every time", "[make]")
+TEST_CASE("make_set: the same plan gives the same bytes every time", "[make][ADL-TOR-044]")
 {
     adl::test::TempDir sources;
     adl::test::TempDir out;
@@ -235,7 +237,7 @@ TEST_CASE("make_set: the same plan gives the same bytes every time", "[make]")
     CHECK(tree_bytes(out.path() / "first") == tree_bytes(out.path() / "deeper" / "second"));
 }
 
-TEST_CASE("make_set: a stop at any place leaves nothing", "[make]")
+TEST_CASE("make_set: a stop at any place leaves nothing", "[make][ADL-TOR-041]")
 {
     for (const std::string place : {"read", "load", "write", "written", "verified"})
     {
@@ -293,7 +295,7 @@ TEST_CASE("make_set: a file that cannot be allocated, and any other failure of m
     CHECK(names_in(out.path()).empty());
 }
 
-TEST_CASE("make_set: a source that cannot be read ends the job before anything is written", "[make]")
+TEST_CASE("make_set: a source that cannot be read ends the job before anything is written", "[make][ADL-TOR-041]")
 {
     adl::test::TempDir sources;
     adl::test::TempDir out;
@@ -313,7 +315,7 @@ TEST_CASE("make_set: a source that cannot be read ends the job before anything i
     CHECK(made.error().kind == FailureKind::source_unreadable);
 }
 
-TEST_CASE("make_set: a place that is taken is refused before the files are read", "[make]")
+TEST_CASE("make_set: a place that is taken is refused before the files are read", "[make][ADL-TOR-042]")
 {
     adl::test::TempDir sources;
     adl::test::TempDir out;
@@ -355,7 +357,7 @@ TEST_CASE("make_set: an empty folder is taken over, and a folder that does not e
     CHECK(names_in(out.path() / "a" / "b") == std::vector<std::string>{"c"});
 }
 
-TEST_CASE("make_set: the first free name is taken, and nothing is overwritten", "[make]")
+TEST_CASE("make_set: the first free name is taken, and nothing is overwritten", "[make][ADL-TOR-042]")
 {
     adl::test::TempDir sources;
     adl::test::TempDir out;
@@ -405,4 +407,173 @@ TEST_CASE("make_set: a folder that cannot be made says where", "[make]")
     REQUIRE_FALSE(made.has_value());
     CHECK(made.error().kind == FailureKind::not_written_below);
     CHECK(made.error().path == blocker);
+}
+
+namespace
+{
+
+// Changes what was written between the write and the read-back, as a disk that does not keep what it was given
+// would. `tamper` is given the folder the set was written to, beside the place it is to go to.
+class TamperingHooks final : public Hooks
+{
+public:
+    fs::path writing;
+    std::function<void(const fs::path&)> tamper;
+    int checked_calls = 0;
+
+    void written(std::size_t, std::size_t, std::uint64_t) override
+    {
+        tamper(writing);
+    }
+    void checked(const adl::loader_core::MediaSetReport&) override
+    {
+        ++checked_calls;
+    }
+};
+
+// The first file called `name` below `root`.
+fs::path find_file(const fs::path& root, std::string_view name)
+{
+    for (const auto& entry : fs::recursive_directory_iterator(root))
+    {
+        if (entry.is_regular_file() && entry.path().filename() == name)
+        {
+            return entry.path();
+        }
+    }
+    return {};
+}
+
+// Changes one byte of a file in place.
+void flip_a_byte(const fs::path& file)
+{
+    std::fstream stream(file, std::ios::in | std::ios::out | std::ios::binary);
+    REQUIRE(stream.is_open());
+    char byte = 0;
+    stream.get(byte);
+    stream.seekp(0);
+    stream.put(static_cast<char>(byte ^ 0x01));
+}
+
+// Empties `folder` and puts a copy of what is in `other` there.
+void replace_with(const fs::path& folder, const fs::path& other)
+{
+    for (const auto& entry : fs::directory_iterator(folder))
+    {
+        fs::remove_all(entry.path());
+    }
+    fs::copy(other, folder, fs::copy_options::recursive);
+}
+
+} // namespace
+
+TEST_CASE("make_set: a written set that cannot be read back is not moved into place", "[make]")
+{
+    adl::test::TempDir sources;
+    adl::test::TempDir out;
+    const SetPlan plan = one_load_plan(sources.path());
+    TamperingHooks hooks;
+    hooks.writing = out.path() / "set.writing";
+    // Something that no set has, in the folder of the set: the reader of the tree refuses it.
+    hooks.tamper = [](const fs::path& writing) { write_file(writing, "stray.txt", "not part of a set"); };
+
+    const auto made = make_set(plan, Destination::exact(out.path() / "set"), hooks);
+    REQUIRE_FALSE(made.has_value());
+    CHECK(made.error().kind == FailureKind::read_back_failed);
+    CHECK_FALSE(made.error().detail.empty());
+    CHECK(made.error().at.filename() == "stray.txt");
+    // What was written is removed and said to be, and the place was never made.
+    CHECK(made.error().discard.attempted);
+    CHECK(made.error().discard.removed);
+    CHECK(hooks.checked_calls == 0);
+    CHECK(names_in(out.path()).empty());
+}
+
+TEST_CASE("make_set: a written set that does not verify is not moved into place", "[make]")
+{
+    adl::test::TempDir sources;
+    adl::test::TempDir out;
+    const SetPlan plan = one_load_plan(sources.path());
+    TamperingHooks hooks;
+    hooks.writing = out.path() / "set.writing";
+    // One byte of a data file changes on its way to the disk: the tree reads, and the set does not verify.
+    hooks.tamper = [](const fs::path& writing)
+    {
+        const fs::path file = find_file(writing, "APP.LUP");
+        REQUIRE_FALSE(file.empty());
+        flip_a_byte(file);
+    };
+
+    const auto made = make_set(plan, Destination::exact(out.path() / "set"), hooks);
+    REQUIRE_FALSE(made.has_value());
+    CHECK(made.error().kind == FailureKind::not_verified);
+    CHECK_FALSE(made.error().detail.empty());
+    CHECK(made.error().discard.attempted);
+    CHECK(made.error().discard.removed);
+    CHECK(hooks.checked_calls == 0);
+    CHECK(names_in(out.path()).empty());
+}
+
+TEST_CASE("make_set: a set that verifies and is not the one the plan describes is not moved into place", "[make]")
+{
+    adl::test::TempDir sources;
+    adl::test::TempDir other_sources;
+    adl::test::TempDir other_out;
+    adl::test::TempDir out;
+    const SetPlan plan = one_load_plan(sources.path());
+
+    // Another whole and valid set, made the same way, to be found in the place of the one that was written.
+    SetPlan other = one_load_plan(other_sources.path());
+    std::string expected;
+    SECTION("another media set part number")
+    {
+        other.part_number = "ACM-SET-0002";
+        expected = "its part number is ACM-SET-0002";
+    }
+    SECTION("a load with a file fewer")
+    {
+        other.loads[0].files.pop_back();
+        expected = "load ACM47-1234-5678 is not as planned";
+    }
+    SECTION("a set with a batch the plan does not have")
+    {
+        other.batch = PlannedBatch{};
+        other.batch->part_number = "ACM-BAT-0001";
+        other.batch->file_name = "BATCH.LUB";
+        other.batch->targets.push_back(PlannedBatchTarget{"ACME", {"ACM47-1234-5678"}});
+        expected = "it has 1 batch";
+    }
+    INFO(expected);
+    RecordingHooks quiet;
+    const auto elsewhere = make_set(other, Destination::exact(other_out.path() / "other"), quiet);
+    REQUIRE(elsewhere.has_value());
+
+    TamperingHooks hooks;
+    hooks.writing = out.path() / "set.writing";
+    hooks.tamper = [&](const fs::path& writing) { replace_with(writing, other_out.path() / "other"); };
+
+    const auto made = make_set(plan, Destination::exact(out.path() / "set"), hooks);
+    REQUIRE_FALSE(made.has_value());
+    CHECK(made.error().kind == FailureKind::not_the_set_described);
+    CHECK(made.error().detail == expected);
+    CHECK(made.error().discard.attempted);
+    CHECK(made.error().discard.removed);
+    CHECK(hooks.checked_calls == 0);
+    CHECK(names_in(out.path()).empty());
+}
+
+TEST_CASE("make_set: a set whose name the program chooses is not left behind either", "[make]")
+{
+    // The same failure with a destination that picks the name: nothing, not even a numbered name, is left.
+    adl::test::TempDir sources;
+    adl::test::TempDir out;
+    const SetPlan plan = one_load_plan(sources.path());
+    TamperingHooks hooks;
+    hooks.writing = out.path() / (plan.part_number + ".writing");
+    hooks.tamper = [](const fs::path& writing) { write_file(writing, "stray.txt", "not part of a set"); };
+
+    const auto made = make_set(plan, Destination::first_free(out.path(), plan.part_number), hooks);
+    REQUIRE_FALSE(made.has_value());
+    CHECK(made.error().kind == FailureKind::read_back_failed);
+    CHECK(names_in(out.path()).empty());
 }

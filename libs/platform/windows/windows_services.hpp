@@ -34,6 +34,8 @@ namespace adl::platform::windows
 [[nodiscard]] std::unique_ptr<MemoryProvider> make_memory() noexcept;
 [[nodiscard]] std::unique_ptr<FileSystem> make_files() noexcept;
 [[nodiscard]] std::unique_ptr<Threading> make_threading(Clock& clock) noexcept;
+// Starts programs in a process group of their own inside a job (windows/process_windows.cpp).
+[[nodiscard]] std::unique_ptr<Processes> make_processes(Clock& clock) noexcept;
 
 // Starts Winsock for as long as the returned object lives (WSAStartup is
 // reference-counted, so any number of Hosts may be made); an error if it will

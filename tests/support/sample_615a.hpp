@@ -130,8 +130,8 @@ inline UploadStatus upload_status_start()
 inline DownloadRequest download_request()
 {
     static constexpr std::array dead_beef = {std::byte{0xDE}, std::byte{0xAD}, std::byte{0xBE}, std::byte{0xEF}};
-    static constexpr std::array files = {FileRequest{"LOG1.BIN", dead_beef}, FileRequest{"LOG2.BIN", {}}};
-    return {files};
+    static constexpr std::array files = {FileRequest{"LOG1.BIN"}, FileRequest{"LOG2.BIN"}};
+    return {files, dead_beef};
 }
 
 inline DownloadStatus download_status()

@@ -4,6 +4,7 @@
 #include "adl/arinc615a/limits.hpp"
 
 #include <algorithm>
+#include <string>
 #include <variant>
 
 namespace adl::arinc615a_mini
@@ -89,6 +90,10 @@ void MiniTransfer::start_client(const Endpoint& server, Request request)
     { // on a read it names the file, on a write it checks it
         checksum_asked_ = true;
         static_cast<void>(options.add_checksum(*request.checksum));
+    }
+    else if (request.unknown_checksum_algorithm)
+    {
+        static_cast<void>(options.add("checksum_" + std::to_string(*request.unknown_checksum_algorithm), "1234"));
     }
     transmit(mini_encode(TftpRequest{role_ == Role::client_write ? TftpRequest::Kind::write : TftpRequest::Kind::read,
                                      name_, options.list()}));

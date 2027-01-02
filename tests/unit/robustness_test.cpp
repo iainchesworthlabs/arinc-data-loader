@@ -51,7 +51,7 @@ std::vector<Subject> subjects()
 
 } // namespace
 
-TEST_CASE("every decoder refuses every truncation of a good file", "[robustness]")
+TEST_CASE("every decoder refuses every truncation of a good file", "[robustness][ADL-TOR-063]")
 {
     for (const Subject& subject : subjects())
     {
@@ -65,7 +65,7 @@ TEST_CASE("every decoder refuses every truncation of a good file", "[robustness]
     }
 }
 
-TEST_CASE("every decoder survives every single-bit change of a good file", "[robustness]")
+TEST_CASE("every decoder survives every single-bit change of a good file", "[robustness][ADL-TOR-063]")
 {
     for (const Subject& subject : subjects())
     {
@@ -89,7 +89,7 @@ TEST_CASE("every decoder survives every single-bit change of a good file", "[rob
     }
 }
 
-TEST_CASE("every decoder survives damage the CRC does not catch", "[robustness]")
+TEST_CASE("every decoder survives damage the CRC does not catch", "[robustness][ADL-TOR-063]")
 {
     // The same, with the CRC put right afterwards, so the decoder has to rely on its own
     // checks of lengths and pointers. The outcome does not matter; reaching the end does.
@@ -125,7 +125,7 @@ TEST_CASE("every decoder survives damage the CRC does not catch", "[robustness]"
     CHECK(refused > 0);
 }
 
-TEST_CASE("every decoder survives random bytes", "[robustness]")
+TEST_CASE("every decoder survives random bytes", "[robustness][ADL-TOR-063]")
 {
     std::mt19937 random{12345};
     for (const Subject& subject : subjects())
@@ -175,7 +175,7 @@ TEST_CASE("every decoder survives random bytes behind a plausible start", "[robu
     SUCCEED();
 }
 
-TEST_CASE("reading a media set survives damaged members", "[robustness]")
+TEST_CASE("reading a media set survives damaged members", "[robustness][ADL-TOR-063]")
 {
     const auto good = build_media_set(adl::test::sample_media_set_spec()).value();
     std::mt19937 random{777};

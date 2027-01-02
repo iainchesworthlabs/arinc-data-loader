@@ -1,11 +1,15 @@
 # Read by CPack for every generator it runs (CPACK_PROJECT_CONFIG_FILE), with CPACK_GENERATOR set to
 # that generator. Written by cmake/AdlPackage.cmake from the platform's lists of generators.
 #
-# An archive generator (ZIP, TGZ) makes one archive for each component it is asked for; any other
-# generator (a disk image) makes one package, of the runtime component.
+# An archive generator (ZIP, TGZ) makes one archive for each component it is asked for. An installer
+# (NSIS, DEB, RPM) is one package of the components the platform names for it.
+# Any other generator (a disk image) makes one package, of the runtime component.
 
 set(_adl_runtime_generators "@ADL_PLATFORM_PACKAGE_RUNTIME_GENERATORS@")
 set(_adl_development_generators "@ADL_PLATFORM_PACKAGE_DEVELOPMENT_GENERATORS@")
+
+set(_adl_installer_generators "@ADL_PLATFORM_PACKAGE_INSTALLER_GENERATORS@")
+set(_adl_installer_components "@ADL_PLATFORM_PACKAGE_INSTALLER_COMPONENTS@")
 
 set(_adl_components "")
 if(CPACK_GENERATOR IN_LIST _adl_runtime_generators)
@@ -20,6 +24,23 @@ if(CPACK_GENERATOR MATCHES "^(ZIP|TGZ)$")
     # An archive unpacks into a directory of its own name, not into the directory it is unpacked in.
     set(CPACK_COMPONENT_INCLUDE_TOPLEVEL_DIRECTORY ON)
     set(CPACK_COMPONENTS_ALL ${_adl_components})
+elseif(CPACK_GENERATOR IN_LIST _adl_installer_generators)
+    set(CPACK_MONOLITHIC_INSTALL ON)
+    set(CPACK_PACKAGING_INSTALL_PREFIX "@ADL_PLATFORM_PACKAGE_INSTALLER_PREFIX@")
+    set(CPACK_INSTALL_CMAKE_PROJECTS "")
+    foreach(_adl_component IN LISTS _adl_installer_components)
+        list(APPEND CPACK_INSTALL_CMAKE_PROJECTS "@CMAKE_BINARY_DIR@" "@PROJECT_NAME@" "${_adl_component}" "/")
+    endforeach()
+    if(CPACK_GENERATOR STREQUAL "NSIS")
+        # What Installed apps shows. The other two carry the pre-release in fields of their own.
+        set(CPACK_PACKAGE_VERSION "@ADL_RELEASE_VERSION@")
+        # The line at the bottom of each page. NSIS puts its own name there if this is not set.
+        set(CPACK_NSIS_BRANDING_TEXT "${CPACK_NSIS_DISPLAY_NAME} ${CPACK_PACKAGE_VERSION}")
+    endif()
+    # What the platform wants to set when cpack runs, and not at the configure step.
+    if(CPACK_ADL_INSTALLER_OPTIONS)
+        include("${CPACK_ADL_INSTALLER_OPTIONS}")
+    endif()
 else()
     set(CPACK_INSTALL_CMAKE_PROJECTS "@CMAKE_BINARY_DIR@;@PROJECT_NAME@;runtime;/")
 endif()

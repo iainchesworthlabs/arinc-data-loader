@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "serial": 12,
+  "issued_at": "2027-01-05T08:30:00Z",
+  "critical": [],
+  "keys": [
+    {
+      "id": "test-companion",
+      "purpose": "companion",
+      "public_key": "PUAXw-hDiVqStwqnTRt-vJyYLM8uxJaMwM1V8Sr0Zgw",
+      "not_before": "2026-12-01T00:00:00Z",
+      "not_after": "2027-06-30T23:59:59Z",
+      "note": "Signs the Pro package until the middle of 2027. é"
+    },
+    {
+      "id": "companion-2027-a",
+      "purpose": "companion",
+      "public_key": "OY6eqDkL3EjY-t-_RxKsVOQIVq0HxFxfpum_Vs0o93s",
+      "not_before": "2027-01-01T00:00:00Z",
+      "note": "The key that takes over."
+    },
+    {
+      "id": "companion-2026-old",
+      "purpose": "companion",
+      "public_key": "EIyM_LkftUNuT_QmBVUmlysPVV0jEUJ2OPKCF7fpYw0",
+      "revoked_from": "2026-12-20T00:00:00Z"
+    }
+  ]
+}

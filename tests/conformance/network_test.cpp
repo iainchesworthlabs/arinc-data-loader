@@ -49,7 +49,7 @@ namespace
 
 } // namespace
 
-TEST_CASE("a datagram arrives whole with the address it came from", "[platform][conformance][network]")
+TEST_CASE("a datagram arrives whole with the address it came from", "[platform][conformance][network][ADL-TOR-123]")
 {
     const auto kind = GENERATE(HostKind::fake, HostKind::real);
     CAPTURE(kind);
@@ -266,7 +266,7 @@ TEST_CASE("waiting on several sockets reports which have something", "[platform]
     }
 }
 
-TEST_CASE("a datagram larger than the buffer is cut and says so", "[platform][conformance][network]")
+TEST_CASE("a datagram larger than the buffer is cut and says so", "[platform][conformance][network][ADL-TOR-123]")
 {
     const auto kind = GENERATE(HostKind::fake, HostKind::real);
     CAPTURE(kind);
@@ -421,7 +421,7 @@ struct EchoServer
 } // namespace
 
 TEST_CASE("a thousand datagrams make the round trip over real loopback UDP",
-          "[platform][conformance][network][integration][real]")
+          "[platform][conformance][network][integration][real][ADL-TOR-123]")
 {
     HostUnderTest under(HostKind::real);
     Network& network = under.host().network();

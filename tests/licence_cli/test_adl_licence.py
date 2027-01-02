@@ -5,7 +5,7 @@
     python3 -X utf8 -I tests/licence_cli/test_adl_licence.py --program <adl_licence> \
         --test-program <adl_licence_test_program> --data tests/licence/data --scratch <folder>
 
-The program that ships trusts the four public keys of ADL and no test key, and the private halves are the owner's
+The program that ships trusts the six public keys of ADL and no test key, and the private halves are the owner's
 alone, so what it can be shown is its usage, its words, an empty computer and the refusal of every test licence
 (the test key is one it does not know, which it reads as a licence for a newer version); that is the first half.
 The second half runs adl_licence_test_program, the same commands with the throwaway test key of RFC 8032 and a clock and a computer
@@ -106,7 +106,7 @@ class Scratch(unittest.TestCase):
 
 
 class Shipped(Scratch):
-    """The program as it ships: ADL's four public keys and no test key, so a test licence is not accepted."""
+    """The program as it ships: ADL's six public keys and no test key, so a test licence is not accepted."""
 
     def test_help_and_version(self) -> None:
         helped = run(PROGRAM, self.settings, "--help")

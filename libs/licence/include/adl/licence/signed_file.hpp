@@ -41,7 +41,8 @@ using TimePoint = std::chrono::sys_seconds;
 struct TrustedKey
 {
     std::string key_id;
-    std::string purpose; // "licence" or "revocations"
+    std::string purpose; // "licence", "revocations", "companion" (a signing key, which a key list names) or
+                         // "companion-root" (a key that signs the list of signing keys)
     PublicKey key{};
     // The window of signing times (`issued_at`) the key may sign for.
     TimePoint not_before = TimePoint::min();
@@ -87,14 +88,22 @@ struct Envelope
 // Whether `key` may have signed a file at `issued_at`.
 [[nodiscard]] Result<void> check_key_window(const TrustedKey& key, TimePoint issued_at);
 
-// The keys built into this program, without any test key: the public keys of ARINC Data Loader's licences
-// and of its lists of withdrawn licences (trusted_keys.cpp). A file signed with another key, a test key
-// included, is refused as made for a newer version. A build whose list is empty accepts no file at all, and
+// The keys built into this program, without any test key: the public keys of ARINC Data Loader's licences,
+// of its lists of withdrawn licences and of its companion manifests (trusted_keys.cpp). A file signed with another key,
+// a test key included, is refused as made for a newer version. A build whose list is empty accepts no file at all, and
 // its programs are the Community edition.
 [[nodiscard]] std::vector<TrustedKey> product_trust_list();
 
 // The keys compiled in (trusted_keys.cpp). Use `product_trust_list` instead; this is exposed for its test.
 [[nodiscard]] std::span<const TrustedKey> builtin_keys();
+
+// The trust anchor of the companion seam: the public keys of the purpose `companion-root`, compiled in
+// (trusted_keys.cpp). A root key signs the list of the keys that sign companions (companion_keys.hpp) and nothing
+// else, and no key of the purpose `companion` is compiled in. Use `product_root_keys`; this is exposed for its test.
+[[nodiscard]] std::span<const TrustedKey> builtin_root_keys();
+
+// `builtin_root_keys` without any test key. It holds `root-a` and `root-b`.
+[[nodiscard]] std::vector<TrustedKey> product_root_keys();
 
 // `keys` without the test keys.
 [[nodiscard]] std::vector<TrustedKey> without_test_keys(std::span<const TrustedKey> keys);

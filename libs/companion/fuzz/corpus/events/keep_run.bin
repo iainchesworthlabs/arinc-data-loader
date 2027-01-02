@@ -1,0 +1,3 @@
+{"event":"started","t":"2026-12-17T10:00:00.000Z","program":"adl_records","version":"0.1.0","events":1,"command":"keep","archive":"/a","signed":false,"records":1,"from_run":null}
+{"event":"record_kept","t":"2026-12-17T10:00:00.100Z","file":"/r/1.json","path":"/a/x/1.json","relative":"x/1.json","already_kept":false,"signed":false}
+{"event":"finished","t":"2026-12-17T10:00:00.200Z","result":"completed","reason":"completed","detail":null,"exit_code":0,"kept":1,"already_kept":0,"not_records":null,"archive":"/a"}

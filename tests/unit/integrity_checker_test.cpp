@@ -23,7 +23,7 @@ constexpr auto text = "123456789";
 
 // Section 5.1: a check value is stored big-endian in whole 16-bit words, and a
 // value of an odd number of bytes is preceded by a zero byte.
-TEST_CASE("each check value type is stored in the form section 5.1 gives", "[integrity]")
+TEST_CASE("each check value type is stored in the form section 5.1 gives", "[integrity][ADL-TOR-004]")
 {
     const auto data = bytes_of(text);
 
@@ -60,7 +60,7 @@ TEST_CASE("each check value type is stored in the form section 5.1 gives", "[int
     }
 }
 
-TEST_CASE("the stored length of each check value is the one in Table 5.1", "[integrity]")
+TEST_CASE("the stored length of each check value is the one in Table 5.1", "[integrity][ADL-TOR-004]")
 {
     for (const auto type : {CheckValueType::crc8, CheckValueType::crc16, CheckValueType::crc32, CheckValueType::md5,
                             CheckValueType::sha1})
@@ -80,7 +80,7 @@ TEST_CASE("a checker reports its type and its Table 5.1 title", "[integrity]")
     CHECK(checker->title() == "16-bit CRC");
 }
 
-TEST_CASE("feeding a checker in pieces gives the same value as feeding it whole", "[integrity]")
+TEST_CASE("feeding a checker in pieces gives the same value as feeding it whole", "[integrity][ADL-TOR-002]")
 {
     const auto data = bytes_of("the quick brown fox jumps over the lazy dog");
     const std::span<const std::byte> all{data};

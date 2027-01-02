@@ -58,6 +58,7 @@ endif()
 
 # A command-line program for builds and rigs: it ships with the programs, as adl_write_payloads does.
 if(ADL_PLATFORM_DESKTOP)
+    adl_platform_identify_program(adl_make_set adl_media_gen "ARINC Media Set Generator (command)")
     install(TARGETS adl_make_set
         RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT runtime)
 endif()

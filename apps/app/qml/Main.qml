@@ -12,6 +12,10 @@ ApplicationWindow {
     // The LoaderModel (apps/app/core), handed over by main.cpp.
     required property var app
 
+    // The Pro tools: the CompanionModel, a context property of the loader (the other programs have none). The dialogs
+    // below take it under this name, so that a property called `companions` does not bind to itself.
+    readonly property var proTools: companions
+
     // The tests render the window in the dark scheme (ADL_DARK=1); the screenshot runs do the
     // same. The application otherwise follows the desktop's colour scheme.
     property bool renderDark: false
@@ -26,6 +30,43 @@ ApplicationWindow {
         target: window.app
         property: "licenceStamp"
         value: licence.stamp
+    }
+
+    // A plan that a Pro tool runs holds the loader's port (the standard's 59), so no operation of the window starts
+    // while it does. The window says why where it says what it is ready for.
+    Binding {
+        target: window.app
+        property: "externalBusy"
+        value: companions.holdsLoaderPort
+    }
+
+    // The list of Pro tools is reached from the Licence window when a Pro tool was found, or when the licence in force
+    // is a paid edition (the list then says that none was found). A Community window with no Pro tools shows nothing.
+    Binding {
+        target: companions
+        property: "licenceOffersPro"
+        value: licence.edition !== "community"
+    }
+
+    // The record of every operation, when the person turned that on. The model asks nothing.
+    Connections {
+        target: window.app
+
+        function onRecordReady() {
+            companions.keepRecordAfterOperation(window.app.recordText);
+        }
+    }
+
+    Connections {
+        target: companions
+
+        function onCallStarted() {
+            proToolRunDialog.open();
+        }
+
+        function onLogNote(text, severity) {
+            window.app.addNote(text, severity);
+        }
     }
 
     // Closing during a job asks first, then waits for the target to confirm the abort.
@@ -50,10 +91,13 @@ ApplicationWindow {
     readonly property bool modalOpen: preferencesDialog.opened || aboutDialog.opened || licencesDialog.opened || licenceDialog.opened || supportDialog.opened
                                       || mediaSetPropertiesDialog.opened
                                       || targetPropertiesDialog.opened || errorDialog.opened
-                                      || closeDialog.opened
+                                      || closeDialog.opened || proToolsDialog.opened || proToolRunDialog.opened
+                                      || proToolAuditDialog.opened || proToolCloseDialog.opened
     readonly property string readinessText: {
         if (window.app.busy)
             return window.app.activity;
+        if (companions.holdsLoaderPort)
+            return qsTr("A Pro tool is running a plan, so operations wait until it ends.");
         if (window.mode === 0) {
             if (window.app.canUpload)
                 return qsTr("Ready: %n load(s) to %1", "", window.app.selectedLoadCount)
@@ -107,6 +151,10 @@ ApplicationWindow {
         if (window.app.busy && !window.closeAfterStop) {
             close.accepted = false;
             closeDialog.open();
+        } else if (companions.busy && !window.closeAfterStop) {
+            // A Pro tool that runs is never left running without a word.
+            close.accepted = false;
+            proToolCloseDialog.open();
         }
     }
 
@@ -304,6 +352,89 @@ ApplicationWindow {
             licenceDialog.close();
             supportDialog.open();
         }
+
+        extraActions: [
+            AppButton {
+                objectName: "licenceProTools"
+                visible: companions.listVisible
+                text: qsTr("Pro tools")
+                onClicked: {
+                    licenceDialog.close();
+                    proToolsDialog.open();
+                }
+                Accessible.description: qsTr("Show the Pro tools found on this computer")
+            }
+        ]
+    }
+
+    ProToolsDialog {
+        id: proToolsDialog
+
+        companions: window.proTools
+    }
+
+    ProToolRunDialog {
+        id: proToolRunDialog
+
+        companions: window.proTools
+        onLicenceRequested: licenceDialog.open()
+    }
+
+    ProToolAuditDialog {
+        id: proToolAuditDialog
+
+        app: window.app
+        companions: window.proTools
+    }
+
+    // The archive folder is chosen once, when it is first needed.
+    FolderDialog {
+        id: proArchiveDialog
+
+        title: qsTr("Choose the archive folder")
+        onAccepted: {
+            companions.archiveFolder = selectedFolder;
+            companions.keepRecord(window.app.recordText);
+        }
+    }
+
+    FileDialog {
+        id: planDialog
+
+        title: qsTr("Choose a load plan")
+        nameFilters: [qsTr("Load plans (*.adlplan)"), qsTr("All files (*)")]
+        onAccepted: companions.runPlan(selectedFile)
+    }
+
+    AppDialog {
+        id: proToolCloseDialog
+
+        objectName: "proToolCloseDialog"
+        heading: qsTr("A Pro tool is running")
+        primaryText: qsTr("Stop and close")
+        secondaryText: qsTr("Keep working")
+        initialFocus: "secondary"
+        enterAccepts: false
+
+        content: ColumnLayout {
+            Layout.fillWidth: true
+
+            Text {
+                Layout.fillWidth: true
+                text: qsTr("Closing now stops it: the tool is asked to stop, and the window ends it if it does not.")
+                color: Theme.textMuted
+                font.pixelSize: Theme.fontBody
+                wrapMode: Text.WordWrap
+            }
+        }
+
+        onPrimaryClicked: {
+            window.proTools.stop();
+            window.closeAfterStop = true;
+            close();
+            window.close();
+        }
+        onSecondaryClicked: close()
     }
 
     SupportDialog {
@@ -1035,6 +1166,24 @@ ApplicationWindow {
                     Item {
                         Layout.fillWidth: true
                     }
+
+                    // A load plan that a Pro tool runs. Here only when a tool that was found and checked fills the
+                    // role, and never greyed for a licence: a tool with no licence says so itself.
+                    Text {
+                        visible: window.proTools.canRunPlan && window.app.busy
+                        text: qsTr("A plan cannot run while an operation is running.")
+                        color: Theme.textMuted
+                        font.pixelSize: Theme.fontSmall
+                    }
+
+                    AppButton {
+                        objectName: "runPlanButton"
+                        visible: window.proTools.canRunPlan
+                        enabled: !window.app.busy && !window.proTools.busy
+                        text: qsTr("Run a plan...")
+                        onClicked: planDialog.open()
+                        Accessible.description: qsTr("Check a load plan with a Pro tool and run it")
+                    }
                 }
 
                 Rectangle {
@@ -1076,6 +1225,15 @@ ApplicationWindow {
                                         ? Math.max(150, Math.min(260, Math.round(window.height * 0.26)))
                                         : 44
                 app: window.app
+                companions: window.proTools
+
+                onKeepRecordRequested: {
+                    if (window.proTools.archiveFolder.length === 0)
+                        proArchiveDialog.open();
+                    else
+                        window.proTools.keepRecord(window.app.recordText);
+                }
+                onCompareRecordRequested: proToolAuditDialog.open()
 
                 // A short window starts with the dock folded away; the operator opens it with Show.
                 Component.onCompleted: expanded = window.height >= 700

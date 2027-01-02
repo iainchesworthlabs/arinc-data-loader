@@ -463,7 +463,7 @@ void DataLoader::on_data_received(Instant now, Slot& slot) noexcept
     }
     else if (result.checksum == ChecksumVerdict::unsupported)
     {
-        notice(Notice::checksum_unsupported, slot.name_view(), 0);
+        notice(Notice::checksum_unsupported, slot.name_view(), result.unsupported_checksum);
     }
     if (services_.listener != nullptr)
     {

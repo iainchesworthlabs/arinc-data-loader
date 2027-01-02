@@ -208,7 +208,8 @@ TEST_CASE("command: --version and --help", "[command]")
     CHECK(result.err.empty());
 }
 
-TEST_CASE("command: make writes a set that the loader's own check accepts, and says so in events", "[command]")
+TEST_CASE("command: make writes a set that the loader's own check accepts, and says so in events",
+          "[command][ADL-TOR-048]")
 {
     Rig rig;
     const fs::path output = rig.work.path() / "out" / "ACM-SET-0001";
@@ -294,7 +295,7 @@ TEST_CASE("command: make without --json says one line and the findings", "[comma
     }
 }
 
-TEST_CASE("command: the same description makes the same bytes, wherever it is made from", "[command]")
+TEST_CASE("command: the same description makes the same bytes, wherever it is made from", "[command][ADL-TOR-044]")
 {
     Rig rig;
     const fs::path first = rig.work.path() / "first";
@@ -322,7 +323,7 @@ TEST_CASE("command: the same description makes the same bytes, wherever it is ma
 }
 
 TEST_CASE("command: a description that cannot be used is exit 3, with the sentences, and nothing is written",
-          "[command]")
+          "[command][ADL-TOR-048]")
 {
     Rig rig;
     const fs::path output = rig.work.path() / "out";
@@ -387,7 +388,7 @@ TEST_CASE("command: a source that cannot be read is exit 3 and leaves nothing", 
     CHECK(names_in(rig.work.path() / "out").empty());
 }
 
-TEST_CASE("command: an output folder that is taken is exit 4 and is not touched", "[command]")
+TEST_CASE("command: an output folder that is taken is exit 4 and is not touched", "[command][ADL-TOR-048]")
 {
     Rig rig;
     const fs::path output = write_file(rig.work.path() / "out", "mine.txt", "mine").parent_path();
@@ -409,7 +410,7 @@ TEST_CASE("command: an output folder that is taken is exit 4 and is not touched"
     CHECK(std::ranges::count(names(taken), "log") == 1);
 }
 
-TEST_CASE("command: a folder that cannot be made is exit 5", "[command]")
+TEST_CASE("command: a folder that cannot be made is exit 5", "[command][ADL-TOR-048]")
 {
     Rig rig;
     const fs::path blocker = write_file(rig.work.path(), "blocker", "a file where a folder is wanted");
@@ -433,7 +434,8 @@ TEST_CASE("command: standard output that cannot be written is exit 5", "[command
     CHECK(run_command(views, broken, err) == exit_local);
 }
 
-TEST_CASE("command: wrong usage is exit 2, with the sentence and the usage on the error output", "[command]")
+TEST_CASE("command: wrong usage is exit 2, with the sentence and the usage on the error output",
+          "[command][ADL-TOR-048]")
 {
     for (const std::vector<std::string>& arguments :
          std::vector<std::vector<std::string>>{{},
@@ -454,7 +456,7 @@ TEST_CASE("command: wrong usage is exit 2, with the sentence and the usage on th
     CHECK(run({"make", "x.json"}).err.starts_with("adl_make_set: make needs --output\n"));
 }
 
-TEST_CASE("command: verify says what the loader's own check found", "[command]")
+TEST_CASE("command: verify says what the loader's own check found", "[command][ADL-TOR-049]")
 {
     Rig rig;
     const fs::path output = rig.work.path() / "out";
@@ -502,7 +504,7 @@ TEST_CASE("command: verify says what the loader's own check found", "[command]")
     CHECK(text(object_of(events_of(result.out).back()), "reason") == "folder_unreadable");
 }
 
-TEST_CASE("command: inspect writes one document that has the facts of the description", "[command]")
+TEST_CASE("command: inspect writes one document that has the facts of the description", "[command][ADL-TOR-049]")
 {
     Rig rig;
     const fs::path output = rig.work.path() / "out";
@@ -588,7 +590,7 @@ TEST_CASE("command: inspect writes one document that has the facts of the descri
     CHECK(get(top, "findings").as_array()->size() == 2); // the two data files that are not whole words
 }
 
-TEST_CASE("command: inspect of what is not a media set is a document that says so", "[command]")
+TEST_CASE("command: inspect of what is not a media set is a document that says so", "[command][ADL-TOR-049]")
 {
     Rig rig;
     const fs::path output = rig.work.path() / "out";
@@ -656,7 +658,7 @@ TEST_CASE("command: names of any language, in the description, the sources and t
 // The bytes of every file of the set that the guide's example makes from the files in tests/make_set/data/golden,
 // as SHA-1, so that the three desktops are compared with one fixed answer. They were written down when the program
 // first made this set, and are the answer to "did anything that is in a set change".
-TEST_CASE("command: the golden description makes the golden set on every desktop", "[command][golden]")
+TEST_CASE("command: the golden description makes the golden set on every desktop", "[command][golden][ADL-TOR-044]")
 {
     const fs::path data = fs::path{ADL_MAKE_SET_DATA_DIR} / "golden";
     adl::test::TempDir out;

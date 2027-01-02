@@ -28,6 +28,7 @@ set(ADL_PLATFORM_SOURCES
     windows/files_windows.cpp
     windows/threads_windows.cpp
     windows/network_windows.cpp
+    windows/process_windows.cpp
     windows/host_windows.cpp
     detail/ring_queue.cpp)
 
@@ -47,6 +48,23 @@ set(ADL_PLATFORM_COMPILE_DEFINITIONS
 # A graphical program starts without a console window.
 function(adl_platform_configure_app target)
     set_target_properties(${target} PROPERTIES WIN32_EXECUTABLE ON)
+endfunction()
+
+# The icon and the version information of the program's file: what Explorer, the Start menu, the taskbar
+# and Installed apps show. The resource compiler (RC) is part of the MSVC toolchain in CMake.
+function(adl_platform_identify_program target icon description)
+    get_target_property(_name ${target} OUTPUT_NAME)
+    if(NOT _name)
+        set(_name "${target}")
+    endif()
+    set(ADL_RC_ICON "${CMAKE_SOURCE_DIR}/packaging/windows/icons/${icon}.ico")
+    set(ADL_RC_PROGRAM "${_name}")
+    set(ADL_RC_DESCRIPTION "${description}")
+    string(REPLACE "." "," ADL_RC_VERSION_NUMBERS "${PROJECT_VERSION}.0")
+    set(_resource "${CMAKE_CURRENT_BINARY_DIR}/${target}.rc")
+    configure_file("${CMAKE_SOURCE_DIR}/packaging/windows/program.rc.in" "${_resource}" @ONLY)
+    set_source_files_properties("${_resource}" PROPERTIES OBJECT_DEPENDS "${ADL_RC_ICON}")
+    target_sources(${target} PRIVATE "${_resource}")
 endfunction()
 
 # Qt's DLLs are not next to the executable or on PATH by default, so it fails
@@ -90,15 +108,17 @@ endfunction()
 
 # ---- packaging (cmake/AdlInstall.cmake, cmake/AdlPackage.cmake) ----------------------------------
 # Where the install tree puts things: the programs and the Qt files beside them in the top directory,
-# so the unpacked archive is a portable folder (no installer, nothing written outside it).
+# so the unpacked archive is a portable folder that writes nothing outside itself.
 set(ADL_PLATFORM_INSTALL_BINDIR ".")
 set(ADL_PLATFORM_INSTALL_DOCDIR ".")
 
-# What CPack makes: a zip of the runtime component and a zip of the development component. There is
-# no installer: one that is not signed with a certificate the system trusts only adds a warning to the
-# one the zip already earns, and the folder does not touch the registry.
+# What CPack makes: a zip of the runtime component and a zip of the development component, and an
+# installer of the runtime component for all users of the machine (packaging/windows/installer.cmake).
 set(ADL_PLATFORM_PACKAGE_RUNTIME_GENERATORS ZIP)
 set(ADL_PLATFORM_PACKAGE_DEVELOPMENT_GENERATORS ZIP)
+set(ADL_PLATFORM_PACKAGE_INSTALLER_GENERATORS NSIS)
+set(ADL_PLATFORM_PACKAGE_INSTALLER_COMPONENTS runtime)
+set(ADL_PLATFORM_PACKAGE_INSTALLER_PREFIX "/")
 
 # Qt's own deployment tool (windeployqt, driven by Qt's install-time deploy script) puts the Qt DLLs,
 # the platform and style plugins, the QML modules the program imports and the compiler runtime beside
@@ -108,6 +128,7 @@ function(adl_platform_install_app target qml_dir)
     install(SCRIPT "${deploy_script}" COMPONENT runtime)
 endfunction()
 
-# CPack settings only this platform has (none for a zip).
-function(adl_platform_configure_packaging)
-endfunction()
+# CPack settings only this platform has: the installer's.
+macro(adl_platform_configure_packaging)
+    include("${CMAKE_SOURCE_DIR}/packaging/windows/installer.cmake")
+endmacro()

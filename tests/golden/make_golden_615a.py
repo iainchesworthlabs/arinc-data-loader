@@ -154,11 +154,13 @@ def files():
     out["upload_status_start_hex"] = protocol_file(
         u16(0x0001), ltext(""), u16(0), u16(0), u16(0), pct(0), u16(0))
 
-    # 6.4.6 .LNR: per file, the name, then the user defined data length and the data.
+    # 6.4.6 .LNR: the file names, then one user defined data length and the data (Table 6.4.6-1
+    # repeats only the name's two fields for each file).
     out["download_request_hex"] = protocol_file(
         u16(2),
-        ltext("LOG1.BIN") + u8(4) + bytes.fromhex("DEADBEEF"),
-        ltext("LOG2.BIN") + u8(0),
+        ltext("LOG1.BIN"),
+        ltext("LOG2.BIN"),
+        u8(4) + bytes.fromhex("DEADBEEF"),
     )
 
     # 6.4.7 .LNS

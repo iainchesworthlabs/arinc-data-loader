@@ -22,6 +22,7 @@ enum class Reason : std::uint8_t
     target_aborted,       // the target ended the operation
     load_failed,          // the upload ended and the target failed at least one load
     missing_files,        // the download ended with fewer files than were asked for, or a file failed
+    checksum_mismatch,    // the download got every file, and the check value of at least one did not match
     protocol_error,       // what the target sent could not be understood, or its protocol version is not supported
     aborted,              // the operation was aborted from this side
     usage,                // wrong options
@@ -45,6 +46,8 @@ enum class Reason : std::uint8_t
         return "load_failed";
     case Reason::missing_files:
         return "missing_files";
+    case Reason::checksum_mismatch:
+        return "checksum_mismatch";
     case Reason::protocol_error:
         return "protocol_error";
     case Reason::aborted:
@@ -73,6 +76,7 @@ enum class Reason : std::uint8_t
     case Reason::target_aborted:
     case Reason::load_failed:
     case Reason::missing_files:
+    case Reason::checksum_mismatch:
     case Reason::protocol_error:
     case Reason::aborted:
         return exit_failed;
@@ -104,6 +108,8 @@ enum class Reason : std::uint8_t
         return Reason::load_failed;
     case adl::loader_core::Reason::missing_files:
         return Reason::missing_files;
+    case adl::loader_core::Reason::checksum_mismatch:
+        return Reason::checksum_mismatch;
     case adl::loader_core::Reason::protocol_error:
         return Reason::protocol_error;
     case adl::loader_core::Reason::aborted:

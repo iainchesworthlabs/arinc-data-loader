@@ -62,8 +62,10 @@ inline constexpr unsigned dlp_retries = 1;
 
 // RFC 1350's optional dally: after the last ACK of a file it received, a receiver stays for
 // this long to answer a repeat of the last block (section 5.4.3.1 of the standard calls it
-// "an optional two second dally time delay").
-inline constexpr Duration tftp_dally = whole_seconds(2);
+// "an optional two second dally time delay"). The sender repeats the block when tftp_timeout
+// ends, which is also two seconds, so a receiver that left after exactly two would be gone
+// just as the repeat arrived. It stays half a second longer.
+inline constexpr Duration tftp_dally = std::chrono::milliseconds(2500);
 
 // Attachment 3, 3-2: how long the data loader collects FIND answers.
 inline constexpr Duration find_window = whole_seconds(3);

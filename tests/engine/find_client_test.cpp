@@ -48,7 +48,7 @@ TEST_CASE("the FIND request is the opcode, a null and 0x10", "[engine][find]")
     CHECK(client.destinations()[0] == Address::broadcast());
 }
 
-TEST_CASE("valid answers are registered for three seconds and then the window closes", "[engine][find]")
+TEST_CASE("valid answers are registered for three seconds and then the window closes", "[engine][find][ADL-TOR-089]")
 {
     FindClient client{FindConfig{}};
     client.start(Instant{});
@@ -72,7 +72,7 @@ TEST_CASE("valid answers are registered for three seconds and then the window cl
     CHECK(client.targets()[1].position.view() == "R");
 }
 
-TEST_CASE("an answer after the window is not registered", "[engine][find]")
+TEST_CASE("an answer after the window is not registered", "[engine][find][ADL-TOR-089]")
 {
     FindClient client{FindConfig{}};
     client.start(Instant{});
@@ -83,7 +83,7 @@ TEST_CASE("an answer after the window is not registered", "[engine][find]")
     CHECK(client.targets().empty());
 }
 
-TEST_CASE("what is not a valid answer is ignored", "[engine][find]")
+TEST_CASE("what is not a valid answer is ignored", "[engine][find][ADL-TOR-089]")
 {
     FindClient client{FindConfig{}};
     client.start(Instant{});
@@ -120,7 +120,8 @@ TEST_CASE("what is not a valid answer is ignored", "[engine][find]")
     CHECK(client.targets().size() == 1);
 }
 
-TEST_CASE("an answer repeated is registered once, and a second identity from one host is kept", "[engine][find]")
+TEST_CASE("an answer repeated is registered once, and a second identity from one host is kept",
+          "[engine][find][ADL-TOR-089]")
 {
     FindClient client{FindConfig{}};
     client.start(Instant{});

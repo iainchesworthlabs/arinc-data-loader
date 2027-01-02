@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later OR BSD-2-Clause
-# The owner's licence tool: makes a signing key, issues a licence file, checks one and writes a revocation list
-# (docs/licence-owner-tool.md). It is a program for the owner's own computer and for the tests, so it is
+# The owner's licence tool: makes a signing key, issues a licence file, checks one, writes a revocation list, signs a
+# companion's manifest and keeps the list of the keys that sign companions (docs/licence-owner-tool.md). It is a program for the owner's own computer and for the tests, so it is
 # built with the other tools and is never installed, packed or exported: no install rule names it, and
 # tools/release/check_package_contents.py fails a package that holds it, a signing library or a key file.
 #
@@ -14,6 +14,7 @@
 add_library(adl_licence_owner_core STATIC
     src/commands.cpp
     src/files.cpp
+    src/keylist_commands.cpp
     src/messages.cpp
     src/options.cpp
     src/owner.cpp

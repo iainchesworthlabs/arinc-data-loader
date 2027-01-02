@@ -1,0 +1,19 @@
+Fixtures written by Thomas Vogt's tools (https://git.thomas-vogt.de/avionics, MPL-2.0 tools; the
+input is made up for this test and holds nothing of theirs). Built 2026-12-10.
+
+Tool commits:
+  arinc-665 b2ffa0ad4f8209b6f9589fe7dbe762f7ba19f0c6
+  arinc-615a 44f816d9b8f1e792515b99c26cc7795aa1d08608
+  arinc-649 d8ed3e430391cc9b49aa7f81e8515e59529900ae
+  helper 5c2fbe803effdb6e85ecb5a507c1f1297acf5771
+  commands ccd331911badff188dd53f3ce80b78e721234363
+  tftp 91dcd5deaf0db8f30feeff2935a0f03a866336dc
+  qt-icon-resources d2bb9afff2943317deea26bd2d6fc76cd9605af3
+
+Media sets: <name>/member_00N. Their input is xml/<name>.xml, with the payload files in sources/.
+  arinc_665_media_set_compiler --xml-file xml/<name>.xml --source-directory sources \
+      --destination-directory <out> --create-batch-files All --create-load-header-files All --version Supplement345
+The compiler writes <out>/<media set PN>/MEDIUM_00N; here each is renamed member_00N, the layout
+ADL reads. No file content is changed. The compiler is deterministic for the same input.
+
+

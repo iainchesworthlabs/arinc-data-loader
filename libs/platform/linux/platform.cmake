@@ -30,6 +30,7 @@ set(ADL_PLATFORM_SOURCES
     posix/files_posix.cpp
     posix/threads_posix.cpp
     posix/network_posix.cpp
+    posix/process_posix.cpp
     posix/host_posix.cpp
     detail/ring_queue.cpp)
 
@@ -39,6 +40,10 @@ set(ADL_PLATFORM_COMPILE_DEFINITIONS "")
 
 # An ordinary executable is already what a Linux desktop launches.
 function(adl_platform_configure_app target)
+endfunction()
+
+# An executable has no icon here: the desktop entry names it (adl_platform_install_app below).
+function(adl_platform_identify_program target icon description)
 endfunction()
 
 # Nothing to deploy: Qt comes from the system or from CMAKE_PREFIX_PATH and is
@@ -52,12 +57,14 @@ endfunction()
 set(ADL_PLATFORM_INSTALL_BINDIR "bin")
 set(ADL_PLATFORM_INSTALL_DOCDIR "share/doc/arinc-data-loader")
 
-# What CPack makes: a tar.gz of the runtime component and one of the development component. No
-# distribution package: one that carries its own Qt belongs to a maintainer who can keep it patched
-# for a distribution's libraries, and an AppImage needs a build tool fetched at packaging time that
-# this repository has no pin for yet (docs/releasing.md).
+# What CPack makes: a tar.gz of the runtime component and one of the development component, and a .deb
+# and an .rpm of the runtime component (packaging/linux/system-packages.cmake). No AppImage: it needs a
+# build tool fetched at packaging time that this repository has no pin for (docs/releasing.md).
 set(ADL_PLATFORM_PACKAGE_RUNTIME_GENERATORS TGZ)
 set(ADL_PLATFORM_PACKAGE_DEVELOPMENT_GENERATORS TGZ)
+set(ADL_PLATFORM_PACKAGE_INSTALLER_GENERATORS DEB RPM)
+set(ADL_PLATFORM_PACKAGE_INSTALLER_COMPONENTS runtime integration)
+set(ADL_PLATFORM_PACKAGE_INSTALLER_PREFIX "/opt/arinc-data-loader")
 
 # The program finds the Qt libraries deployed beside it (../lib); the desktop entry and the icon go
 # where a desktop looks (share/applications, share/icons) once the tree is unpacked under a prefix;
@@ -73,6 +80,7 @@ function(adl_platform_install_app target qml_dir)
     install(SCRIPT "${deploy_script}" COMPONENT runtime)
 endfunction()
 
-# CPack settings only this platform has (none for a tar.gz).
-function(adl_platform_configure_packaging)
-endfunction()
+# CPack settings only this platform has: those of the .deb and the .rpm.
+macro(adl_platform_configure_packaging)
+    include("${CMAKE_SOURCE_DIR}/packaging/linux/system-packages.cmake")
+endmacro()

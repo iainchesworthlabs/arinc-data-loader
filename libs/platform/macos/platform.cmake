@@ -30,6 +30,7 @@ set(ADL_PLATFORM_SOURCES
     posix/files_posix.cpp
     posix/threads_posix.cpp
     posix/network_posix.cpp
+    posix/process_posix.cpp
     posix/host_posix.cpp
     detail/ring_queue.cpp)
 
@@ -59,6 +60,18 @@ function(adl_platform_configure_app target)
         MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
         MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
         MACOSX_BUNDLE_COPYRIGHT "Free software under the GNU General Public License, version 3 or later")
+endfunction()
+
+# The icon of a bundle. A command-line program has no place for one.
+function(adl_platform_identify_program target icon description)
+    get_target_property(_bundle ${target} MACOSX_BUNDLE)
+    if(NOT _bundle)
+        return()
+    endif()
+    set(_icon "${CMAKE_SOURCE_DIR}/packaging/macos/icons/${icon}.icns")
+    set_source_files_properties("${_icon}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    target_sources(${target} PRIVATE "${_icon}")
+    set_target_properties(${target} PROPERTIES MACOSX_BUNDLE_ICON_FILE "${icon}.icns")
 endfunction()
 
 # Nothing to deploy beside the program in the build tree: a bundle there runs against the Qt

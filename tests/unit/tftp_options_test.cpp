@@ -186,6 +186,22 @@ TEST_CASE("a checksum for an algorithm the library does not know is an unknown o
     CHECK(refused("checksum_x", "1234"));
 }
 
+TEST_CASE("the number of an algorithm the library does not know is kept, so that it can be told", "[tftp][options]")
+{
+    CHECK(read_one("checksum_0", "1234")->unsupported_checksum == 0U);
+    CHECK(read_one("checksum_6", "1234")->unsupported_checksum == 6U);
+    CHECK(read_one("checksum_99", "zz")->unsupported_checksum == 99U);
+    // A known algorithm leaves it empty, and so does no checksum option at all.
+    CHECK_FALSE(read_one("checksum_2", "B1C2")->unsupported_checksum.has_value());
+    CHECK_FALSE(read_transfer_options({})->unsupported_checksum.has_value());
+    // The first of two is kept, and neither fails the request.
+    const std::array two = {TftpOption{"checksum_7", "1234"}, TftpOption{"checksum_8", "1234"}};
+    const auto both = read_transfer_options(two);
+    REQUIRE(both.has_value());
+    CHECK(both->unsupported_checksum == 7U);
+    CHECK_FALSE(both->checksum.has_value());
+}
+
 TEST_CASE("only one checksum option is accepted", "[tftp][options]")
 {
     const std::array options = {TftpOption{"checksum_2", "B1C2"}, TftpOption{"checksum_3", "DEADBEEF"}};

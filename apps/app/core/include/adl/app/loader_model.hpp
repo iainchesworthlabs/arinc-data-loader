@@ -13,12 +13,15 @@
 #include "adl/app/message.hpp"
 #include "adl/app/models.hpp"
 #include "adl/app/settings.hpp"
+#include "adl/loader_core/record.hpp"
 
 #include <QObject>
 #include <QStringList>
 #include <QThread>
 #include <QUrl>
+#include <functional>
 #include <memory>
+#include <optional>
 
 namespace adl::app
 {
@@ -87,6 +90,18 @@ class LoaderModel : public QObject
     // licence and nothing depends on it.
     Q_PROPERTY(QString licenceStamp READ licenceStamp WRITE setLicenceStamp NOTIFY licenceStampChanged)
     Q_PROPERTY(QString resultStamp READ resultStamp NOTIFY resultChanged)
+    // The record of the operation that ended last (an Information, Upload or Download operation, not a FIND or a
+    // media set check): the file that `adl_load --record` writes, made by the same code. `recordOperation` says
+    // which operation it is of (`information`, `upload`, `download_media` or `download_operator`) and `recordTarget`
+    // its THW_ID_POS. A new operation takes it away. The window writes no file of its own: a Pro tool that was asked to
+    // keep it is given a copy (companion seam, role keep_record).
+    Q_PROPERTY(bool hasRecord READ hasRecord NOTIFY recordChanged)
+    Q_PROPERTY(QString recordOperation READ recordOperation NOTIFY recordChanged)
+    Q_PROPERTY(QString recordTarget READ recordTarget NOTIFY recordChanged)
+    Q_PROPERTY(QString recordText READ recordText NOTIFY recordChanged)
+    // Another program (a Pro tool that runs a load plan) holds the loader's port, so no operation starts. The
+    // window says why. It is set by the window and nothing else changes in the model.
+    Q_PROPERTY(bool externalBusy READ externalBusy WRITE setExternalBusy NOTIFY externalBusyChanged)
     // A failed job, for the window's error dialog: what happened, what it means, and what the
     // operator can do (when the application knows). Set on every failure, one dialog per
     // failure; `dismissError` acknowledges it.
@@ -172,7 +187,7 @@ public:
     [[nodiscard]] bool targetValid() const;
     [[nodiscard]] bool canReadInformation() const
     {
-        return !busy() && (targetValid() || settings_->autoFindBeforeOperation());
+        return !busy() && !external_busy_ && (targetValid() || settings_->autoFindBeforeOperation());
     }
     [[nodiscard]] int selectedTargetIndex() const noexcept
     {
@@ -246,6 +261,39 @@ public:
         return licence_stamp_;
     }
     void setLicenceStamp(const QString& stamp);
+
+    [[nodiscard]] bool hasRecord() const noexcept
+    {
+        return !record_text_.isEmpty();
+    }
+    [[nodiscard]] QString recordOperation() const
+    {
+        return record_operation_;
+    }
+    [[nodiscard]] QString recordTarget() const
+    {
+        return record_target_;
+    }
+    // The text of the record, UTF-8 JSON, or empty when there is none.
+    [[nodiscard]] QString recordText() const
+    {
+        return record_text_;
+    }
+    [[nodiscard]] bool externalBusy() const noexcept
+    {
+        return external_busy_;
+    }
+    void setExternalBusy(bool busy);
+
+    // What the record of an operation says of the program (its version) and of the licence it ran under. The
+    // function is called on the window's thread each time an operation starts. Without it the record names no
+    // licence.
+    using RecordLicence = std::function<std::optional<adl::loader_core::RecordedLicence>()>;
+    void setRecordContext(const QString& program_version, RecordLicence licence);
+
+    // A line for the activity log from outside the engine (a Pro tool's licence line, the way a record was kept):
+    // `severity` is 0 info, 1 note, 2 warning, 3 error.
+    Q_INVOKABLE void addNote(const QString& text, int severity);
     [[nodiscard]] QString resultStamp() const
     {
         return result_stamp_;
@@ -444,6 +492,10 @@ Q_SIGNALS:
     void progressChanged();
     void resultChanged();
     void licenceStampChanged();
+    void recordChanged();
+    // The operation that just ended has its record: the window may keep it (the loader's setting) ...
+    void recordReady();
+    void externalBusyChanged();
     // A failure has been recorded (the window opens its dialog) ...
     void errorChanged();
     // ... or the text of the failure on show changed, which also happens when it is dismissed
@@ -529,6 +581,12 @@ private:
     int job_load_count_ = 0; // the ticked loads when the running job started
     int result_load_count_ = 0;
     QString result_time_;
+    QString record_text_;
+    QString record_operation_;
+    QString record_target_;
+    bool external_busy_ = false;
+    QString program_version_;
+    RecordLicence record_licence_;
     QString licence_stamp_; // what the window last said
     QString job_stamp_;     // the stamp when the running transfer started
     QString result_stamp_;  // the last transfer's

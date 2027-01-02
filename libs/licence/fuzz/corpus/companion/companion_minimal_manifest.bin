@@ -1,0 +1,31 @@
+{
+  "manifest_version": 1,
+  "id": "adl-pro-golden",
+  "name": "ARINC Data Loader golden tools",
+  "version": "0.1.0",
+  "system": "linux-x64",
+  "seam": 1,
+  "critical": [],
+  "tools": [
+    {
+      "name": "adl_rig",
+      "file": "bin/adl_rig",
+      "feature": "pro.automation",
+      "roles": [
+        "run_plan"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "bin/adl_rig",
+      "size": 44,
+      "sha512": "00310ffb6910d868a1f0fa142198064462de6e59259325dbf6419893ebc12b56fdee0346bf0357abf3ef87f11a97f9c204820b613e3ba89692d001e3a69bd5ae"
+    },
+    {
+      "path": "README.txt",
+      "size": 27,
+      "sha512": "1f0d4993c276868cbd807b3b09d7a941fa7cd5973d11a4651d642b094357142898bfb133ff88e618fd71d306437edb4a800c172779390d6a30e7eba4ae27e90f"
+    }
+  ]
+}

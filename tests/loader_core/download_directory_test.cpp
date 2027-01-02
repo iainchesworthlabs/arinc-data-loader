@@ -26,13 +26,14 @@ bool is_directory(adl::platform::FileSystem& files, std::string_view path)
 
 } // namespace
 
-TEST_CASE("the directory is named after the target and a number", "[loader_core][download_directory]")
+TEST_CASE("the directory is named after the target and a number", "[loader_core][download_directory][ADL-TOR-082]")
 {
     CHECK(download_directory_name("HNPFMS_L", 1) == "DNLD_DATA_HNPFMS_L_1");
     CHECK(download_directory_name("A", 12) == "DNLD_DATA_A_12");
 }
 
-TEST_CASE("only an id that can name a directory can be downloaded from", "[loader_core][download_directory]")
+TEST_CASE("only an id that can name a directory can be downloaded from",
+          "[loader_core][download_directory][ADL-TOR-091]")
 {
     for (const char* id : {"HNPFMS_L", "A", "pos 2"})
     {
@@ -92,7 +93,7 @@ TEST_CASE("a chain says what it could not do", "[loader_core][download_directory
     CHECK_FALSE(is_directory(memory, "/blocked/below"));
 }
 
-TEST_CASE("a download directory takes the lowest free number", "[loader_core][download_directory]")
+TEST_CASE("a download directory takes the lowest free number", "[loader_core][download_directory][ADL-TOR-082]")
 {
     adl::fake::MemoryFileSystem files;
     auto made = make_download_directory(files, "/dl/here", "HNPFMS_L");
@@ -161,7 +162,7 @@ TEST_CASE("a download directory says what it could not do", "[loader_core][downl
     CHECK(made.error().describe() == "there are already 10000 download folders for T in /dl");
 }
 
-TEST_CASE("only an empty directory is removed", "[loader_core][download_directory]")
+TEST_CASE("only an empty directory is removed", "[loader_core][download_directory][ADL-TOR-082]")
 {
     adl::fake::MemoryFileSystem memory;
     adl::test::FaultyFileSystem files(memory);
