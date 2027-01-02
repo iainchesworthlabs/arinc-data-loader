@@ -144,7 +144,7 @@ jobs:
         uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@4e9c781548ab78e34b88cf71c725a96f402459a5 # v0.1.50
 
       - name: Install CMake 4 + Ninja
-        uses: lukka/get-cmake@a1a8216777d3cbbf5602c73b9ddd3e98257ecdc4 # v4.5.1
+        uses: lukka/get-cmake@bfa51c43844b33e09e8759b33b95d6b66f879944 # v4.5.2
         with:
           cmakeVersion: "4.4.2"
           ninjaVersion: "1.13.2"
