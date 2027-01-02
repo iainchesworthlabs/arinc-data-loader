@@ -24,7 +24,7 @@ Short answers. Each one links to the page that has more. The guide has [a longer
 : Yes. ARINC is the name of the standards' publisher. Iain Chesworth Labs wrote this project from the standards. The project is not affiliated with the publisher. <!-- OWNER DECISION: confirm the wording about the name ARINC, and whether a trademark line should be added. -->
 
 **Does it include software for the target?**
-: Yes. The library `adl::arinc615a_target` is the target side of ARINC 615A. You put it in your equipment. [The command `adl_target`](target-command.md) is an example target on a desktop, and the source has examples for Zephyr and FreeRTOS. The development package has the library, from release 1.0.0-alpha.2. The command and the examples are in the source only. [The ARINC 615A target](arinc615a-target.md) says how to use them.
+: Yes. The library `adl::arinc615a_target` is the target side of ARINC 615A. You put it in your equipment. [The command `adl_target`](target-command.md) is an example target on a desktop, and the source has examples for Zephyr, FreeRTOS and [ESP32 boards](esp32.md). The development package has the library, from release 1.0.0-alpha.2. The command and the examples are in the source only. [The ARINC 615A target](arinc615a-target.md) says how to use them.
 
     The Mock Target is a different thing. It stands in for a target on the bench and in tests, and it fails when you ask it to.
 
@@ -46,7 +46,7 @@ Short answers. Each one links to the page that has more. The guide has [a longer
 : Yes. Make a media set with the generator. Start the Mock Target. Load the set from the Data Loader. Do all of this on one computer. [How to use](how-to-use.md) has the 3 steps.
 
 **Which systems does it run on?**
-: The tools run on Windows (x86-64), Linux (x86-64, glibc 2.38 or newer) and macOS (Apple silicon, 14.4 or newer). The library runs on them too. It also runs on FreeRTOS and Zephyr as experimental ports. [Platforms](platforms.md) lists each port and what ran on it.
+: The tools run on Windows (x86-64), Linux (x86-64, glibc 2.38 or newer) and macOS (Apple silicon, 14.4 or newer). The library runs on them too. It also runs on FreeRTOS, Zephyr and [ESP32 boards](esp32.md) as experimental ports. [Platforms](platforms.md) lists each port and what ran on it.
 
 **Why does FIND find nothing?**
 : FIND is a broadcast on the local network. It does not find a target on the same computer or go through routers. It cannot work on a network with no broadcast. A firewall can block it. Type the target's address. See [Troubleshooting](user-guide/troubleshooting.md#find-finds-nothing).

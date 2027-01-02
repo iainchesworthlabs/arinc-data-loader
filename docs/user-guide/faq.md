@@ -16,7 +16,7 @@ The source code has one, as an example to start from. It has these parts:
 
 - The library `adl::arinc615a_target`, which is the equipment side of ARINC 615A.
 - The command `adl_target`, an example target that uses a folder as its flash.
-- Examples of that target for Zephyr and FreeRTOS. CI loads them with `adl_load` in their simulators.
+- Examples of that target for Zephyr, FreeRTOS and [ESP32 boards](../esp32.md). CI loads them with `adl_load` in simulators.
 
 The development package of release 1.0.0-alpha.2 and newer has the library. The command and the examples are in the source only. See [The ARINC 615A target](../arinc615a-target.md).
 
