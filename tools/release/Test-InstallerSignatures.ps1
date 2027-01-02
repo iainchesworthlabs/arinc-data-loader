@@ -3,7 +3,8 @@
 #requires -Version 7.0
 #
 # Checks that every program and library in the Windows installer has an Authenticode signature: ours, Qt's,
-# Microsoft's, the uninstaller, and the DLLs of NSIS. It unpacks the installer with 7-Zip and does not run it.
+# Microsoft's, the uninstaller, and the DLLs of NSIS. It also checks that the installer and the uninstaller have a
+# product name and a version. It unpacks the installer with 7-Zip and does not run it.
 #
 #   Test-InstallerSignatures.ps1 -Installer <arinc-data-loader-VERSION-windows-x86_64-setup-testsigned.exe>
 #
@@ -49,6 +50,11 @@ try {
             }
         })
     if ($bad) { throw "not signed:`n    $($bad -join "`n    ")" }
+    # A program with no details looks suspicious to an antivirus program.
+    foreach ($path in (Resolve-Path -LiteralPath $Installer).Path, $uninstaller) {
+        $details = (Get-Item -LiteralPath $path).VersionInfo
+        if (-not $details.ProductName -or -not $details.ProductVersion) { throw "$(Split-Path $path -Leaf) has no product name or version." }
+    }
     Write-Host "$(Split-Path $Installer -Leaf): the $($files.Count) programs and libraries in it are signed"
 } catch {
     Write-Host "  FAIL  $($_.Exception.Message)" -ForegroundColor Red
