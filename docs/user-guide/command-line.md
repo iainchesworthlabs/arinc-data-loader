@@ -981,7 +981,7 @@ Removed ADL-2026-900001.adllic from your licence folder. The file it was importe
 
 ### `adl_licence --version`
 
-It prints one line with the program's name and its version (`adl_licence v1.0.0-rc.4`).
+It prints one line with the program's name and its version (`adl_licence v1.0.0`).
 
 ### Exit codes
 

@@ -23,7 +23,7 @@ pages are in [`docs/`](docs/README.md).
 
 ## Status
 
-Version 1.0.0-rc.4 is a preliminary release.
+Version 1.0.0 is the latest release. It is preliminary, because nothing was checked against real equipment.
 
 - The libraries, the data loader and the other programs operate together on one computer. The tests use simulated targets and
   loopback sockets.
@@ -32,7 +32,7 @@ Version 1.0.0-rc.4 is a preliminary release.
 - **The project did not test anything against real equipment.**
 
 Each [release](https://github.com/iainchesworthlabs/arinc-data-loader/releases) has a portable package for Windows
-(x86-64), Linux (x86-64, glibc 2.38 or newer) and macOS (Apple silicon, 14.4 or newer). From 1.0.0-rc.2, there is also
+(x86-64), Linux (x86-64, glibc 2.38 or newer) and macOS (Apple silicon, 14.4 or newer). There is also
 an installer for Windows, and a `.deb` and an `.rpm` for Linux ([Installing](docs/user-guide/installing.md)). The
 project signs each file with its release key. Each release also has checksums and a software bill of materials
 ([Verifying a release](docs/verifying-releases.md)). You can also build the programs from the source.
