@@ -50,7 +50,7 @@ gpg --import arinc-data-loader-release-key.pgp     # or docs/signing-key.asc fro
 gpg --fingerprint 8149254C41894DBE       # compare with the table above, character by character
 
 gpg --verify SHA512SUMS.asc SHA512SUMS
-gpg --verify arinc-data-loader-1.0.0-rc.4-linux-x86_64.tar.gz.asc arinc-data-loader-1.0.0-rc.4-linux-x86_64.tar.gz
+gpg --verify arinc-data-loader-1.0.0-linux-x86_64.tar.gz.asc arinc-data-loader-1.0.0-linux-x86_64.tar.gz
 ```
 
 A good signature says `Good signature from "Iain Chesworth Labs Releases <...>"`. gpg also prints
@@ -65,7 +65,7 @@ shasum -a 512 --check SHA512SUMS                  # macOS
 
 ```powershell
 # Windows: compare by eye with the line in SHA512SUMS
-Get-FileHash -Algorithm SHA512 .\arinc-data-loader-1.0.0-rc.4-windows-x86_64-testsigned.zip
+Get-FileHash -Algorithm SHA512 .\arinc-data-loader-1.0.0-windows-x86_64-testsigned.zip
 ```
 
 A signature on `SHA512SUMS` covers each file that it lists. A good signature on `SHA512SUMS` and a sum
@@ -76,12 +76,12 @@ that agrees are equivalent to a signature on the file.
 Use the [GitHub CLI](https://cli.github.com/) (`gh`). Run `gh auth login` first. Then run:
 
 ```sh
-gh attestation verify arinc-data-loader-1.0.0-rc.4-linux-x86_64.tar.gz \
+gh attestation verify arinc-data-loader-1.0.0-linux-x86_64.tar.gz \
     --repo iainchesworthlabs/arinc-data-loader \
     --signer-workflow iainchesworthlabs/icl-common-infra/.github/workflows/release-publish.yml
 ```
 
-It prints the commit and the workflow run that the file came from. The option `--source-ref refs/tags/v1.0.0-rc.4`
+It prints the commit and the workflow run that the file came from. The option `--source-ref refs/tags/v1.0.0`
 also pins the tag. If you do not have `gh`, find the attestation on the
 [attestations page](https://github.com/iainchesworthlabs/arinc-data-loader/attestations) of the release.
 

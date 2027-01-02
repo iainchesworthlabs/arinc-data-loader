@@ -21,6 +21,17 @@
   !error "This installer was not built from the template that passes /ADLUPGRADE=1 (packaging/windows/nsis-template.cmake). Check CPACK_MODULE_PATH."
 !endif
 
+; The details that Windows shows for the installer. NSIS writes them in the uninstaller too. VERSION is the version of the
+; package (CPack's template), and the number cannot hold the "-rc.1" of a pre-release.
+!searchparse "${VERSION}-" "" ADL_VERSION_NUMBERS "-"
+VIProductVersion "${ADL_VERSION_NUMBERS}.0"
+VIAddVersionKey "ProductName" "ARINC Data Loader"
+VIAddVersionKey "ProductVersion" "${VERSION}"
+VIAddVersionKey "FileDescription" "Setup of ARINC Data Loader"
+VIAddVersionKey "FileVersion" "${VERSION}"
+VIAddVersionKey "CompanyName" "Iain Chesworth Labs"
+VIAddVersionKey "LegalCopyright" "Free software under the GNU General Public License, version 3 or later"
+
 !include "nsDialogs.nsh"
 !include "LogicLib.nsh"
 !include "FileFunc.nsh"

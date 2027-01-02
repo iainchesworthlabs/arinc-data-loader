@@ -298,4 +298,4 @@ repository ([Pricing](pricing.md)).
 
 Release 1.0.0-alpha.2 added the target library. Release 1.0.0-rc.1 (2026-12-17) added the Pro tools window of the
 loader ([Pro tools](user-guide/pro-tools.md)). Release 1.0.0-rc.2 added the installers. Release 1.0.0-rc.3
-corrected them. Release 1.0.0-rc.4 added the ESP32 target.
+corrected them. Release 1.0.0-rc.4 added the ESP32 target. Release 1.0.0 (2027-01-02) is the final release of these.

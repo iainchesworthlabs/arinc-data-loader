@@ -13,7 +13,7 @@ Changes that are waiting for the next release are kept as small files in
 [`changelog.d`](changelog.d/README.md), one per change, and are assembled into this file
 when a release is cut ([docs/releasing.md](docs/releasing.md)).
 
-## [1.0.0] - 2026-12-07
+## [1.0.0] - 2027-01-02
 
 This release adds installers for Windows and Linux, and four command-line programs: `adl_load`, `adl_mock`,
 `adl_make_set` and `adl_licence`. They do from a script, a test rig or a CI job what the programs with windows do by
@@ -21,7 +21,7 @@ hand. It also adds a target side of ARINC 615A for your equipment, a way to make
 something wrong on purpose, the record of an operation, the licence and edition, and the Pro tools in the loader's
 window. The development package gains the libraries `adl::arinc615a_target` and `adl::loader_core`.
 
-The pre-releases are `v1.0.0-alpha.1`, `v1.0.0-alpha.2`, `v1.0.0-rc.1`, `v1.0.0-rc.2`, `v1.0.0-rc.3` and `v1.0.0-rc.4`. They do not mean that the programs were checked against real equipment. See *Known limitations*. The target library, the example targets and the fixes under *Fixed* are in alpha.2 and not in alpha.1. The loader's window for the Pro tools, and what it needs to check them, are in rc.1 and not in alpha.2. The installers, and the new failures and findings for a check value and for a changed file, are in rc.2 and not in rc.1. In rc.3, the window finds the Pro tools that a `.deb` or an `.rpm` installed, its Pro tools list is not cut off by the scroll bar, and the programs and the Windows installer have their icons. The ESP32 target, the reason of a target that did not store a file and the FreeRTOS port without a file system are in rc.4 and not in rc.3.
+The pre-releases are `v1.0.0-alpha.1`, `v1.0.0-alpha.2`, `v1.0.0-rc.1`, `v1.0.0-rc.2`, `v1.0.0-rc.3` and `v1.0.0-rc.4`. They do not mean that the programs were checked against real equipment. See *Known limitations*. The target library, the example targets and the fixes under *Fixed* are in alpha.2 and not in alpha.1. The loader's window for the Pro tools, and what it needs to check them, are in rc.1 and not in alpha.2. The installers, and the new failures and findings for a check value and for a changed file, are in rc.2 and not in rc.1. In rc.3, the window finds the Pro tools that a `.deb` or an `.rpm` installed, its Pro tools list is not cut off by the scroll bar, and the programs and the Windows installer have their icons. The ESP32 target, the reason of a target that did not store a file and the FreeRTOS port without a file system are in rc.4 and not in rc.3. The names of the release files, the details of the Windows setup program and Tracy 0.15.1 are in 1.0.0 and not in rc.4.
 
 ### Known limitations
 
@@ -240,6 +240,9 @@ The pre-releases are `v1.0.0-alpha.1`, `v1.0.0-alpha.2`, `v1.0.0-rc.1`, `v1.0.0-
   operator sees it in place of "could not store a file of the load". A store that gives no reason works as
   before. See [the ARINC 615A target](docs/arinc615a-target.md).
 
+- **The name of each file of a release says what it is.** The Windows installer has `-setup` in its name. The lists of what
+  Qt contains start with `arinc-data-loader` and the version. See [Installing](docs/user-guide/installing.md).
+
 ### Fixed
 
 - **A download whose files fail their check value no longer ends as a success.** When every file of a download arrives
@@ -331,6 +334,9 @@ The pre-releases are `v1.0.0-alpha.1`, `v1.0.0-alpha.2`, `v1.0.0-rc.1`, `v1.0.0-
   target) in `operation_ended`. An ABORT with another code is answered with 0x1004 and ends the operation. The page also says
   what the target does when the acknowledgement of the last block of an initialization file is lost: it sends the block
   again after two seconds. See [the mock target](docs/mock-target.md).
+
+- **The Windows setup program and its uninstaller say what they are.** Their details in Windows now have the product, the
+  version and the company. An antivirus program can take a program without these details for a harmful one.
 
 ## [0.1.2] - 2026-11-19
 
