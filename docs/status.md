@@ -8,6 +8,7 @@ This page is for engineers, technicians and programmers. They must know in one p
 - The tests are the project's own. A test has two ends: the library, and the simulated or mock target. The project wrote the two ends from the same reading of the standards. The tests show that the code does what that reading says. They cannot show that the reading is right.
 - The automated tests run on Windows, Linux and macOS in continuous integration. The project used the programs by hand on Windows only.
 - FreeRTOS and Zephyr ran on simulators only. No board ran them.
+- The ESP32 example ran in an emulator. A different project loaded one ESP32-S3 board, one time ([An ESP32 board as a target](esp32.md)).
 - The project builds the paid tools of Pro and Enterprise in a private repository. [One section](#the-paid-tools) of this page says what the project ran with them and what it did not run.
 
 ## The evidence levels
@@ -110,12 +111,13 @@ The columns are the levels above. The table uses these entries.
 | macOS | Supported, not tried by hand | CI builds and tests it with AppleClang, in a Release build. Nobody ran it on a Mac by hand |
 | FreeRTOS | Experimental | CI builds it. The conformance suite and the 615A engine tests run on the kernel's POSIX simulator port. The setup is FreeRTOS-Kernel V11.2.0, lwIP 2.2.1 through its loopback interface, and littlefs on a RAM block device. CI also builds the example target and loads it with `adl_load`. Nobody built it with an embedded toolchain |
 | Zephyr | Experimental | CI builds it. The conformance suite and the 615A engine tests run on `native_sim` (Zephyr 4.4.2, its own IPv4/UDP stack through its loopback interface, littlefs on simulated flash). The full suite also runs on QEMU as a Cortex-A9 with the Zephyr SDK's own toolchain. A smoke program runs on a Cortex-M3 without exceptions. CI also builds the example target and loads it with `adl_load`. No board ran it |
+| ESP32-S3, ESP32-P4 (ESP-IDF v6.1) | Experimental | CI builds the component and the example for the two chips. It loads an ESP32-S3 in Espressif's emulator with `adl_load`. The conformance suite does not run on it. A different project loaded one ESP32-S3 board, one time. Nothing loaded an ESP32-P4 ([An ESP32 board as a target](esp32.md#not-done-and-not-known)) |
 | QNX Neutrino | Port written | Code is there. The selector accepts it only if you give `-DADL_ACCEPT_UNBUILT_PLATFORM=ON`. The Enterprise target example for QNX builds with QNX SDP 8.0 for `aarch64le` and `x86_64`. In an `x86_64` virtual machine, `adl_load` found that target, read its configuration, uploaded a load and downloaded a file. Nothing ran on a board |
 | INTEGRITY 5.0.8 (GHS) | Unbuilt | Code is there. Nobody compiled or ran it. No GHS toolchain is there on the project's machines |
 | INTEGRITY-178B (GHS) | Unbuilt | Code is there. Nobody compiled it. `Threading::spawn` and the `FileSystem` are `unsupported` on purpose |
 | VxWorks | Port written | No code in this repository. A build stops with an explanation. The Enterprise target example for VxWorks has a port of its own. It builds with the VxWorks SDK for the Raspberry Pi 4. It did not run |
 
-"Experimental" is a status of its own. It is more than unbuilt code, because the code compiles and a test suite passes on it in CI. It is less than supported, because only a simulator ran the code. The sources are [Platform abstraction](platform-abstraction.md#what-is-verified-and-what-is-a-design) and, for the INTEGRITY ports, [Green Hills INTEGRITY](platform-ghs.md).
+"Experimental" is a status of its own. It is more than unbuilt code, because the code compiles and a test suite passes on it in CI. For the ESP32, CI loads the example in an emulator in the place of the suite. It is less than supported, because CI ran the code only on a simulator. The sources are [Platform abstraction](platform-abstraction.md#what-is-verified-and-what-is-a-design) and, for the INTEGRITY ports, [Green Hills INTEGRITY](platform-ghs.md).
 
 ### What CI and the release workflow build and run
 

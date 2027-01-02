@@ -12,7 +12,7 @@ description: A C++23 library for the ARINC 615A loading protocol and ARINC 665 m
 <h1>Build data loading into your own tools</h1>
 <p class="icl-lead">ARINC Data Loader is a C++23 library for the ARINC 615A loading protocol and ARINC 665 media sets, and the tools that use it. Put the library in your ground support equipment, your loader hardware or the equipment that you load. Use the tools to package loads, load targets and test on the bench.</p>
 <div class="icl-actions"><a class="icl-button" href="downloads/">Download</a><a class="icl-button icl-button--ghost" href="pricing/">Compare editions</a></div>
-<ul class="icl-tags"><li>C++23 and CMake</li><li>Windows, Linux, macOS</li><li>FreeRTOS and Zephyr</li><li>Signed releases with a bill of materials</li></ul>
+<ul class="icl-tags"><li>C++23 and CMake</li><li>Windows, Linux, macOS</li><li>FreeRTOS, Zephyr and ESP32</li><li>Signed releases with a bill of materials</li></ul>
 </div>
 <figure class="adl-hero-shot"><img src="images/app-upload-complete.png" width="1280" height="900" alt="The Data Loader after an upload: the header says COMPLETE and the load is at 100 percent."></figure>
 </div></div></section>
@@ -39,7 +39,7 @@ description: A C++23 library for the ARINC 615A loading protocol and ARINC 665 m
 <li>CMake selects the operating system. The code uses one platform layer to connect to it. The code has no <code>#ifdef</code>.</li>
 <li>A fake platform runs full loading operations with no network and no real time. This makes your own tests repeatable.</li>
 <li>Each error is a value (<code>std::expected</code>). Nothing throws across a library boundary.</li>
-<li>The library has the target side too. Put it in your equipment, and a data loader can load it. The source has example targets for Zephyr and FreeRTOS.</li>
+<li>The library has the target side too. Put it in your equipment, and a data loader can load it. The source has example targets for Zephyr, FreeRTOS and ESP32 boards.</li>
 </ul>
 <ul class="adl-links"><li><a href="products/library/">The library</a></li><li><a href="developers/arinc615a-target/">The ARINC 615A target</a></li><li><a href="developers/architecture/">Architecture</a></li></ul>
 </div>
@@ -75,6 +75,7 @@ description: A C++23 library for the ARINC 615A loading protocol and ARINC 665 m
 <tbody>
 <tr><th scope="row">Windows, Linux, macOS</th><td><span class="adl-chip adl-chip--ok">Supported</span></td><td><span class="adl-chip adl-chip--ok">Supported</span></td></tr>
 <tr><th scope="row">FreeRTOS, Zephyr</th><td><span class="adl-chip adl-chip--exp">Experimental</span></td><td><span class="adl-no"><span class="icl-sr">Not offered</span></span></td></tr>
+<tr><th scope="row">ESP32-S3, ESP32-P4 (ESP-IDF)</th><td><span class="adl-chip adl-chip--exp">Experimental</span></td><td><span class="adl-no"><span class="icl-sr">Not offered</span></span></td></tr>
 <tr><th scope="row">QNX, VxWorks, Green Hills INTEGRITY</th><td><span class="adl-chip adl-chip--port">Port written</span></td><td><span class="adl-no"><span class="icl-sr">Not offered</span></span></td></tr>
 </tbody></table></div>
 <ul class="adl-links"><li><a href="platforms/">Each platform, and what has run on it</a></li><li><a href="developers/platform-abstraction/">Porting to your platform</a></li></ul>

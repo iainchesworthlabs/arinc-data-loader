@@ -20,7 +20,8 @@ programs use. Select one:
 | Fedora and Red Hat (x86-64, glibc 2.38 or newer) | `arinc-data-loader-<version>-1.x86_64.rpm` | `sudo dnf install ./arinc-data-loader-<version>-1.x86_64.rpm` |
 
 The names of the Linux packages of a pre-release are slightly different: `arinc-data-loader_1.0.0.rc.4-1_amd64.deb` and
-`arinc-data-loader-1.0.0-0.rc.4.x86_64.rpm`. For macOS, use the disk image below.
+`arinc-data-loader-1.0.0-0.rc.4.x86_64.rpm`. In 1.0.0-rc.4 and earlier, the name of the Windows installer does not have
+`-setup`: `arinc-data-loader-1.0.0-rc.4-windows-x86_64-testsigned.exe`. For macOS, use the disk image below.
 
 **The Windows installer:**
 
