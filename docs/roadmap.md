@@ -198,7 +198,7 @@ The application continues to have these items:
 
 ## 5. Profiling
 
-The project uses Tracy 0.13.1 as an opt-in build. `cmake/Tracy.cmake`, the `profiling` vcpkg feature
+The project uses Tracy 0.15.1 as an opt-in build. `cmake/Tracy.cmake`, the `profiling` vcpkg feature
 and `-DADL_ENABLE_TRACY=ON` are the switch. The zones are in the libraries, the
 application's engine and window, and its frame loop. The frame loop has frame marks, the frame interval
 and the render thread's time as plots.
